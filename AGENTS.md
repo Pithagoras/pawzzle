@@ -1,0 +1,21 @@
+# Pawzzle — Istruzioni per gli agenti
+
+## Obiettivo
+PWA puzzle logico mobile-first, inizialmente gratuita, per validare una pipeline di vibe coding. Nessun backend.
+
+## Fonti normative
+Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-technical-design.md`, `04-puzzle-engine.md`, `05-test-strategy.md`, `06-development-roadmap.md`. Le specifiche prevalgono sugli esempi e sui mockup precedenti. In caso di conflitto segnalare, non inventare requisiti.
+
+## Regole di lavoro
+- Implementare solo la fase assegnata. Non anticipare funzionalità future.
+- TypeScript strict; logica di dominio pura, indipendente da React, DOM e storage.
+- KISS: niente Redux, backend, Docker, account, DI enterprise o dipendenze superflue.
+- Non cambiare regole, UX, soglia tap (300 ms) o scope senza approvazione.
+- Testare prima di dichiarare concluso un task; non alterare test per nascondere difetti.
+- Bloccare versioni compatibili nel package-lock.json; usare npm ci in CI.
+- Asset originali, locali, SVG/CSS; niente copia di asset di Meowdoku.
+- Non inserire segreti nel repository; non pubblicare o attivare servizi a pagamento senza consenso.
+- A fine fase riportare file modificati, comandi eseguiti, risultati test, problemi aperti e verifiche manuali da svolgere. Non dichiarare verificato un iPhone non realmente testato.
+
+## Prima attività
+Eseguire esclusivamente SPK in `docs/06-development-roadmap.md`. Fermarsi alla consegna dello spike e attendere approvazione prima di F0.

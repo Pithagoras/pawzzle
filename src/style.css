@@ -1,0 +1,56 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #382d29;
+  background: #f5f2ea;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+main {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: clamp(1.75rem, 8vw, 2.75rem); }
+p { margin: 0.5rem 0 1rem; line-height: 1.4; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, max(12rem, calc(100dvh - 10rem)));
+  margin-inline: auto;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.cell img { width: 65%; pointer-events: none; }
+.cell:focus-visible { outline: 3px solid #382d29; outline-offset: -4px; }
+.region-0 { background: #edbe9e; }
+.region-1 { background: #b7cfbd; }
+.region-2 { background: #e7d488; }
+.region-3 { background: #cbc3e4; }
+
+main > button { margin-top: 0.75rem; min-height: 44px; }
