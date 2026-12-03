@@ -43,7 +43,8 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
         lives <= INITIAL_LIVES &&
         (status === 'playing' || status === 'won' || status === 'lost') &&
         status === gameStatus(puzzle.size, board, lives) &&
-        board.filter((cell) => cell === 'error-cross').length === INITIAL_LIVES - lives &&
+        // Migrated error crosses can outnumber the lives spent in this game.
+        board.filter((cell) => cell === 'error-cross').length >= INITIAL_LIVES - lives &&
         errors >= INITIAL_LIVES - lives &&
         board.every((cell, index) => {
           if (cell === 'paw') return puzzle.solution.includes(index);
@@ -71,7 +72,7 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
       const migrated = board.map((cell, index) => {
         if (cell !== 'paw' || puzzle.solution.includes(index)) return cell;
         converted++;
-        return 'cross';
+        return 'error-cross';
       });
       return {
         kind: 'migrated',

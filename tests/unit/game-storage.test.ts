@@ -36,10 +36,17 @@ describe('compatibilità del salvataggio F1', () => {
       converted: 1,
       state: { lives: INITIAL_LIVES, errors: 5, status: 'playing' },
     });
-    expect(migrated.state.board.slice(0, 3)).toEqual(['paw', 'cross', 'cross']);
+    expect(migrated.state.board.slice(0, 3)).toEqual(['paw', 'error-cross', 'cross']);
     writeGame(firstPuzzle.id, migrated.state, storage);
     expect(storage.getItem(legacyKey)).toBe(raw);
-    expect(readGame(firstPuzzle, storage)).toEqual({ kind: 'ready', state: migrated.state });
+    const restored = readGame(firstPuzzle, storage);
+    expect(restored).toEqual({ kind: 'ready', state: migrated.state });
+    expect(playTap(firstPuzzle, restored.state, 1, 'single')).toBe(restored.state);
+    expect(playTap(firstPuzzle, restored.state, 1, 'double')).toBe(restored.state);
+    const next = playTap(firstPuzzle, restored.state, 3, 'double');
+    expect(next).toMatchObject({ lives: INITIAL_LIVES - 1, errors: 6 });
+    writeGame(firstPuzzle.id, next, storage);
+    expect(readGame(firstPuzzle, storage)).toEqual({ kind: 'ready', state: next });
     writeGame(firstPuzzle.id, newGame(6), storage);
     expect(readGame(firstPuzzle, storage).state).toEqual(newGame(6));
   });

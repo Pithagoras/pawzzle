@@ -62,7 +62,7 @@ Implementazione approvata. La build e la regressione completa sono passate prima
 ## F1 — Core gameplay
 Griglie giocabili da 6×6 a 10×10, regioni, input definitivo, puzzle giocabile certificato, validator, convalida immediata, tre vite, croci di errore e stati di vittoria e sconfitta. DoD: RF01–08, RF15, RF48–52, RF55 per Normale, RF57–59 e test relativi; unicità del puzzle giocabile controllata automaticamente con enumerazione indipendente prima del solver completo. Le fixture 4×4 restano utilizzabili nei test degli algoritmi.
 
-F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Il tentativo errato mostra una croce rossa protetta e costa una vita. Il reset svuota la griglia e ripristina le vite. L’aggiornamento dello schema recupera le marcature compatibili, converte in croci normali le vecchie impronte errate e mantiene intatto l’originale. La gestione delle sessioni e il catalogo iniziale di dieci puzzle restano in F3.
+F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Il tentativo errato mostra una croce rossa protetta e costa una vita. Il reset svuota la griglia e ripristina le vite. L’aggiornamento dello schema recupera le marcature compatibili, converte le vecchie impronte errate in croci di errore immutabili senza sottrarre vite e mantiene intatto l’originale. La gestione delle sessioni e il catalogo iniziale di dieci puzzle restano in F3.
 
 ### Verifiche F1
 

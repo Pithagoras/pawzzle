@@ -33,8 +33,10 @@ una partita in corso.
 Invio e Spazio attivano la cella con le stesse regole.
 Il puzzle salva marcature, vite, errori ed esito in `pawzzle.core.LEVEL_001.v2`
 per origine. Il salvataggio F1 precedente viene recuperato con tutte le vite.
-Le impronte errate diventano croci normali e il salvataggio originale resta conservato. La build di regressione mantiene la migrazione della
-demo dalla chiave `pawzzle.spike.board` a `pawzzle.demo`.
+Le impronte errate diventano croci di errore permanenti senza costare vite,
+e il salvataggio originale resta conservato. Un salvataggio v2 già presente
+mantiene la precedenza. La build di regressione mantiene la migrazione
+della demo dalla chiave `pawzzle.spike.board` a `pawzzle.demo`.
 
 Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
 `npm.cmd run dev -- --host 0.0.0.0` e aprire l’URL **Network** mostrato da

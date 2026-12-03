@@ -75,7 +75,9 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(page.getByRole('status')).toHaveCount(0);
 });
 
-test('migra un salvataggio F1 senza penalità e conserva la copia originale', async ({ page }) => {
+test('migra croci di errore immutabili senza penalità e conserva la copia originale', async ({
+  page,
+}) => {
   const key = `pawzzle.core.${firstPuzzle.id}`;
   const board = ['paw', 'paw', 'cross', ...Array(33).fill('empty')];
   const raw = JSON.stringify({
@@ -89,15 +91,41 @@ test('migra un salvataggio F1 senza penalità e conserva la copia originale', as
   await page.goto('./');
   const cells = page.getByRole('group').getByRole('button');
   await expect(page.getByRole('status')).toContainText(
-    'Le impronte errate sono diventate croci normali.',
+    'Le impronte errate sono diventate croci di errore permanenti.',
   );
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
-  await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
+  const errorCross = cells.nth(1);
+  await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
+  await expect(errorCross.locator('img')).toHaveAttribute('src', /error-cross|a51c30/);
   await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);
   await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('status')).toHaveCount(0);
-  await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
+  await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await errorCross.tap();
+  await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
+  await page.clock.runFor(251);
+  await errorCross.tap();
+  await errorCross.tap();
+  await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
+  async function drag(from: number, to: number) {
+    const start = (await cells.nth(from).boundingBox())!;
+    const end = (await cells.nth(to).boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2);
+    await page.mouse.up();
+  }
+  await drag(2, 0);
+  await expect(cells.nth(2)).toHaveAccessibleName(/vuota$/);
+  await drag(2, 0);
+  await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);
+  await drag(1, 3);
+  await expect(cells.nth(3)).toHaveAccessibleName(/vuota$/);
+  await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
+  await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(raw);
 });
 

@@ -137,7 +137,8 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
       {showMigration && initial.kind === 'migrated' && (
         <p role="status">
           Salvataggio precedente recuperato con tutte le vite.
-          {initial.converted > 0 && ' Le impronte errate sono diventate croci normali.'}
+          {initial.converted > 0 &&
+            ' Le impronte errate sono diventate croci di errore permanenti.'}
         </p>
       )}
       {saveMessage && <p role="status">{saveMessage}</p>}
