@@ -105,6 +105,8 @@ Passati in locale lint, Prettier, typecheck, gate audit, 60 test unitari, build 
 ## F4 — Aiuti
 Fase autorizzata. Rivela impronta corretta con conferma, saldo globale iniziale configurabile (10), impronte dorate immutabili conservate anche nei nuovi tentativi, statistiche di vittoria e persistenza atomica di rivelazione, consumo e progressione. Revisione dei comandi di gioco per l’uso mobile. Nessun rifornimento. DoD: RF14,33–41,43–44, E2E07/13 e collaudo su iPhone reale.
 
+**Implementata e verificata in locale.** Passati lint, Prettier, typecheck, gate audit, 65 test unitari, build PWA e 79 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. A 320×568 la griglia 10×10 conserva 296 px di larghezza; per raggiungere la seconda riga dei comandi può servire uno scorrimento verticale. La F4 resta aperta per il collaudo su iPhone reale, in particolare dialogo, leggibilità delle impronte dorate, accessibilità dei comandi, persistenza e utilizzo offline.
+
 ## F5 — Puzzle Engine
 Solver completo, generatore CLI deterministico per dimensioni intere da 6 a 10, validazione del catalogo tramite solver e benchmark per tutte le dimensioni ammesse. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; dimensioni fuori intervallo e limite tentativi gestiti; nessun generator runtime. Revisionare manualmente la difficoltà dei nuovi candidati.
 

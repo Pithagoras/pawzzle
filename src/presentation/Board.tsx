@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import cross from '../assets/cross.svg';
 import paw from '../assets/paw.svg';
+import revealedPaw from '../assets/revealed-paw.svg';
 import errorCross from '../assets/error-cross.svg';
 import { isPaw, nextCell } from '../domain/board';
 import type { CellState, Tap } from '../domain/board';
@@ -253,7 +254,15 @@ export function Board({
         >
           {cell !== 'empty' && (
             <img
-              src={isPaw(cell) ? paw : cell === 'error-cross' ? errorCross : cross}
+              src={
+                cell === 'revealed-paw'
+                  ? revealedPaw
+                  : isPaw(cell)
+                    ? paw
+                    : cell === 'error-cross'
+                      ? errorCross
+                      : cross
+              }
               alt=""
               draggable={false}
             />

@@ -63,6 +63,11 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     const cells = page.getByRole('group').getByRole('button');
     await cells.nth(0).dblclick();
     await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
+    await page.getByRole('button', { name: 'Aiuto 10' }).click();
+    await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+    const revealed = page.getByRole('button', { name: /impronta rivelata$/ });
+    await expect(revealed).toHaveCount(1);
+    const revealedLabel = await revealed.getAttribute('aria-label');
     let navigations = 0;
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) navigations++;
@@ -100,6 +105,8 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     const restored = reopened.getByRole('group').getByRole('button');
     await expect(restored.nth(0)).toHaveAccessibleName(/impronta$/);
     await expect(restored.nth(1)).toHaveAccessibleName(/croce di errore$/);
+    await expect(reopened.getByRole('button', { name: revealedLabel!, exact: true })).toBeVisible();
+    await expect(reopened.getByRole('button', { name: 'Aiuto 9' })).toBeVisible();
     await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
     await restored.nth(1).dblclick();
     await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();

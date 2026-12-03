@@ -178,11 +178,12 @@ for (const { size } of layouts) {
     expect(
       await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
-        height: document.documentElement.scrollHeight,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
       })),
-    ).toEqual({ width: 320, height: 568, viewportWidth: 320, viewportHeight: 568 });
+    ).toEqual({ width: 320, viewportWidth: 320, viewportHeight: 568 });
+    await expect(grid).toBeInViewport({ ratio: 1 });
+    expect((await grid.boundingBox())?.width).toBe(296);
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     const last = cells.nth(99);

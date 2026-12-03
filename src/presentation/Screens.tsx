@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { countPaws } from '../application/game';
 import type { Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import paw from '../assets/paw.svg';
+import bulb from '../assets/bulb.svg';
 
 interface ScreenProps {
   puzzle: PuzzleDefinition | undefined;
@@ -67,6 +69,14 @@ export function Result({
   onHome: () => void;
 }) {
   const won = session.game.status === 'won';
+  const pressedButton = useRef<HTMLButtonElement>(null);
+
+  function activate(event: MouseEvent<HTMLButtonElement>, action: () => void) {
+    // The tap that finished the board may still dispatch a click after this screen mounts.
+    const pressed = pressedButton.current === event.currentTarget;
+    pressedButton.current = null;
+    if (pressed || event.detail === 0) action();
+  }
   return (
     <main className="flow-screen">
       <svg
@@ -85,7 +95,7 @@ export function Result({
         Livello {puzzle.level}
         {won ? ' completato' : ''}
       </p>
-      <dl className="flow-stats">
+      <dl className="flow-stats" data-hints={won || undefined}>
         <div>
           <dt>Tempo impiegato</dt>
           <dd>
@@ -102,15 +112,38 @@ export function Result({
             </strong>
           </dd>
         </div>
+        {won && (
+          <div>
+            <dt>Aiuti utilizzati</dt>
+            <dd>
+              <img src={bulb} alt="" />
+              <strong>{session.hintsUsed}</strong>
+            </dd>
+          </div>
+        )}
       </dl>
       {!won || nextPuzzle ? (
-        <button className="flow-primary" type="button" onClick={onContinue}>
+        <button
+          className="flow-primary"
+          type="button"
+          onPointerDown={(event) => {
+            pressedButton.current = event.currentTarget;
+          }}
+          onClick={(event) => activate(event, onContinue)}
+        >
           {won ? 'Prossimo livello' : 'Ricomincia'}
         </button>
       ) : (
         <p>Hai completato tutti i livelli disponibili!</p>
       )}
-      <button className="flow-secondary" type="button" onClick={onHome}>
+      <button
+        className="flow-secondary"
+        type="button"
+        onPointerDown={(event) => {
+          pressedButton.current = event.currentTarget;
+        }}
+        onClick={(event) => activate(event, onHome)}
+      >
         Torna alla Home
       </button>
       {updateButton}

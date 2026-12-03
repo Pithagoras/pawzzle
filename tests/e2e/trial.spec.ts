@@ -27,22 +27,27 @@ test('livello e banner mantengono il tabellone fermo a 320 pixel', async ({ page
   const background = page.locator('html');
   await expect(level).toBeVisible();
   await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
-  const boardBounds = await board.boundingBox();
-  const bannerBounds = await normal.boundingBox();
+  const documentBounds = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + scrollX, y: y + scrollY, width, height };
+    });
+  const boardBounds = await documentBounds(board);
+  const bannerBounds = await documentBounds(normal);
   await page.getByRole('button', { name: 'Prova' }).click();
   await expect(trial).toBeVisible();
   await expect(level).toBeVisible();
   await expect(background).toHaveCSS('background-color', 'rgb(240, 232, 250)');
   await expect(trial).toHaveCSS('background-color', 'rgb(97, 39, 139)');
-  expect(await trial.boundingBox()).toEqual(bannerBounds);
-  expect(await board.boundingBox()).toEqual(boardBounds);
+  expect(await documentBounds(trial)).toEqual(bannerBounds);
+  expect(await documentBounds(board)).toEqual(boardBounds);
   await doubleTap(cells.nth(1));
   await expect(cells.nth(1)).toHaveAccessibleName(/impronta \(ipotesi\)$/);
   await page.getByRole('button', { name: 'Annulla' }).click();
   await expect(normal).toBeVisible();
   await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
-  expect(await normal.boundingBox()).toEqual(bannerBounds);
-  expect(await board.boundingBox()).toEqual(boardBounds);
+  expect(await documentBounds(normal)).toEqual(bannerBounds);
+  expect(await documentBounds(board)).toEqual(boardBounds);
 });
 
 test('ipotesi isolate, undo di tap e doppio, croci rosse protette e annullamento', async ({

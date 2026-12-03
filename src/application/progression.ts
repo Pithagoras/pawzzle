@@ -9,12 +9,16 @@ export interface Session {
   trial: TrialState | null;
   elapsedMs: number;
   hasUnknownPriorTime: boolean;
+  hintsUsed: number;
 }
 
 export interface Profile {
   completedLevelIds: string[];
   session: Session | null;
+  availableHints: number;
 }
+
+export const INITIAL_HINTS = 10;
 
 export function currentPuzzle(profile: Profile, catalog: readonly PuzzleDefinition[]) {
   return catalog[profile.completedLevelIds.length];
@@ -27,7 +31,14 @@ export function newSession(puzzle: PuzzleDefinition, previous?: Session): Sessio
       if (cell === 'revealed-paw') game.board[index] = cell;
     });
   }
-  return { puzzleId: puzzle.id, game, trial: null, elapsedMs: 0, hasUnknownPriorTime: false };
+  return {
+    puzzleId: puzzle.id,
+    game,
+    trial: null,
+    elapsedMs: 0,
+    hasUnknownPriorTime: false,
+    hintsUsed: previous?.puzzleId === puzzle.id ? previous.hintsUsed : 0,
+  };
 }
 
 export function saveSession(
@@ -37,6 +48,7 @@ export function saveSession(
 ): Profile {
   if (currentPuzzle(profile, catalog)?.id !== session.puzzleId) return profile;
   return {
+    ...profile,
     session,
     completedLevelIds:
       session.game.status === 'won'

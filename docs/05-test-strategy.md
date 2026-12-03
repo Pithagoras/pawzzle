@@ -49,6 +49,8 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | E2E13 | Reset preserva paw rivelati |
 | E2E14 | Sconfitta a vite esaurite e blocco dell’input dopo entrambi gli esiti |
 
+Per F4, `tests/unit/hints.test.ts` usa una sorgente casuale controllata per verificare le candidate, i no-op, la vittoria e la migrazione F3 con Prova attiva. `tests/e2e/hints.spec.ts` copre dialogo, doppia conferma, reset e nuovo tentativo, disponibilità offline e layout a 320×568. La regressione di aggiornamento PWA verifica anche la conservazione di un’impronta rivelata e del saldo. Il test di fine catalogo a 320×568 verifica che il tap che completa il tabellone non attivi un comando della schermata successiva.
+
 Per F3, `tests/unit/progression.test.ts` verifica idempotenza, salvataggi v3, tempo sconosciuto, reset con impronte rivelate e profilo con catalogo esteso. `tests/e2e/progression.spec.ts` percorre Home, partita Prova ed esiti offline. Il clock controllato verifica la pausa in Home, la sequenza visibilitychange/pagehide, il checkpoint periodico, il reload e l’arresto all’esito. La verifica del decimo livello esercita una griglia 10×10 e la schermata finale a 320×568.
 
 ## Collaudo iPhone reale (utente)

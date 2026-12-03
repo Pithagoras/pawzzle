@@ -1,4 +1,4 @@
-import { saveSession } from '../application/progression';
+import { INITIAL_HINTS, saveSession } from '../application/progression';
 import type { Profile, Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { hasLegacyGame, parseGame, readGame } from './game-storage';
@@ -10,14 +10,17 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Profile | null {
-  if (!object(value) || value.schemaVersion !== 1) return null;
+  if (!object(value) || (value.schemaVersion !== 1 && value.schemaVersion !== 2)) return null;
+  const legacy = value.schemaVersion === 1;
+  const availableHints = legacy ? INITIAL_HINTS : value.availableHints;
+  if (!nonnegativeInteger(availableHints)) return null;
   const { completedLevelIds, session } = value;
   if (
     !Array.isArray(completedLevelIds) ||
     !completedLevelIds.every((id, index) => id === catalog[index]?.id)
   )
     return null;
-  if (session === null) return { completedLevelIds, session };
+  if (session === null) return { completedLevelIds, session, availableHints };
   if (!object(session) || !object(session.game)) return null;
   const { puzzleId, game, trial, elapsedMs, hasUnknownPriorTime } = session;
   const expectedIndex = completedLevelIds.length - Number(game.status === 'won');
@@ -25,38 +28,49 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
   if (
     !puzzle ||
     puzzle.id !== puzzleId ||
-    typeof elapsedMs !== 'number' ||
-    !Number.isSafeInteger(elapsedMs) ||
-    elapsedMs < 0 ||
+    !nonnegativeInteger(elapsedMs) ||
     typeof hasUnknownPriorTime !== 'boolean'
   )
     return null;
   const parsed = parseGame({ ...game, trial }, puzzle);
   if (!parsed) return null;
+  const revealed = parsed.state.board.filter((cell) => cell === 'revealed-paw').length;
+  const hintsUsed = legacy ? revealed : session.hintsUsed;
+  if (hintsUsed !== revealed) return null;
   return {
     completedLevelIds,
+    availableHints,
     session: {
       puzzleId: puzzle.id,
       game: parsed.state,
       trial: parsed.trial,
       elapsedMs,
       hasUnknownPriorTime,
+      hintsUsed,
     },
   };
+}
+
+function nonnegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function readProfile(
   catalog: readonly PuzzleDefinition[],
   storage?: Pick<Storage, 'getItem'>,
 ) {
-  const empty: Profile = { completedLevelIds: [], session: null };
+  const empty: Profile = { completedLevelIds: [], session: null, availableHints: INITIAL_HINTS };
   const unreadable = { profile: empty, kind: 'unreadable' } as const;
   try {
     const source = storage ?? localStorage;
     const raw = source.getItem(profileKey);
     if (raw !== null) {
-      const profile = parseProfile(JSON.parse(raw), catalog);
-      return profile ? { profile, kind: 'ready' as const } : unreadable;
+      const data: unknown = JSON.parse(raw);
+      const profile = parseProfile(data, catalog);
+      if (!profile || !object(data)) return unreadable;
+      return data.schemaVersion === 1
+        ? { profile, kind: 'migrated' as const, converted: 0 }
+        : { profile, kind: 'ready' as const };
     }
 
     const first = catalog[0];
@@ -71,6 +85,7 @@ export function readProfile(
       trial: previous.trial,
       elapsedMs: 0,
       hasUnknownPriorTime: true,
+      hintsUsed: previous.state.board.filter((cell) => cell === 'revealed-paw').length,
     };
     return {
       profile: saveSession(empty, catalog, session),
@@ -83,5 +98,5 @@ export function readProfile(
 }
 
 export function writeProfile(profile: Profile, storage?: Pick<Storage, 'setItem'>) {
-  (storage ?? localStorage).setItem(profileKey, JSON.stringify({ schemaVersion: 1, ...profile }));
+  (storage ?? localStorage).setItem(profileKey, JSON.stringify({ schemaVersion: 2, ...profile }));
 }

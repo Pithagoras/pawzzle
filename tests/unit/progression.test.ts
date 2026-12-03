@@ -21,7 +21,7 @@ function memoryStorage() {
 }
 
 it('salva la vittoria una sola volta e rifiuta salti e replay', () => {
-  const empty: Profile = { completedLevelIds: [], session: null };
+  const empty: Profile = { completedLevelIds: [], session: null, availableHints: 10 };
   const first = catalog[0];
   const session = newSession(first);
   const won = { ...session, game: { ...session.game, status: 'won' as const } };
@@ -86,6 +86,7 @@ it('migra una Prova v3 senza ripetere mosse o penalità', () => {
     trial,
     elapsedMs: 0,
     hasUnknownPriorTime: true,
+    hintsUsed: 0,
   });
   writeProfile(loaded.profile, storage);
   expect(readProfile(catalog, storage)).toEqual({ kind: 'ready', profile: loaded.profile });
@@ -121,7 +122,7 @@ it('apre un profilo completo con il catalogo esteso e respinge progressi incoere
     session.game.board[index] = 'paw';
   });
   session.game.status = 'won';
-  const complete = { completedLevelIds: catalog.map(({ id }) => id), session };
+  const complete = { completedLevelIds: catalog.map(({ id }) => id), session, availableHints: 10 };
   writeProfile(complete, storage);
   expect(currentPuzzle(readProfile(catalog, storage).profile, catalog)).toBeUndefined();
   const extended = [...catalog, next];

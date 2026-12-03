@@ -129,11 +129,13 @@ test('su mobile conclude il catalogo dopo il 10×10 e conserva il completamento 
   await expect(page.getByRole('button', { name: 'Continua Livello 10' })).toBeVisible();
   await page.getByRole('button', { name: /Continua/ }).click();
   await expect(board(page)).toHaveCount(100);
-  await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeInViewport();
+  const home = page.getByRole('button', { name: 'Home', exact: true });
+  await home.scrollIntoViewIfNeeded();
+  await expect(home).toBeInViewport();
   for (const index of last.solution) await pair(board(page).nth(index));
   await expect(page.getByText('Livello 10 completato')).toBeVisible();
   const cards = page.locator('.flow-stats > div');
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(3);
   const firstCard = (await cards.nth(0).boundingBox())!;
   const secondCard = (await cards.nth(1).boundingBox())!;
   expect(firstCard).toMatchObject({

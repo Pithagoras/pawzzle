@@ -43,8 +43,8 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF37 | Immutabilità paw rivelati | O |
 | RF38 | Distinzione paw rivelati | O |
 | RF39 | Aiuti disabilitati in Prova | O |
-| RF40 | Statistica aiuti usati | O |
-| RF41 | Conservazione paw rivelati al reset | O |
+| RF40 | Statistica degli aiuti usati nel livello nella schermata di vittoria, compresi quelli usati nei tentativi precedenti | O |
+| RF41 | Conservazione paw rivelati e contatore aiuti del livello al reset e nei nuovi tentativi dopo sconfitta | O |
 | RF42 | Acquisizione nuovi aiuti | F |
 | RF43 | Riserva globale aiuti | O |
 | RF44 | Nessun limite di aiuti per partita oltre al saldo | O |

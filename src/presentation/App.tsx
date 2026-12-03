@@ -3,6 +3,7 @@ import { createClock, currentPuzzle, newSession, saveSession } from '../applicat
 import type { Profile } from '../application/progression';
 import type { GameState } from '../application/game';
 import type { TrialState } from '../application/trial';
+import { revealHint } from '../application/hints';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { readProfile, writeProfile } from '../infrastructure/profile-storage';
 import { registerUpdate } from '../infrastructure/pwa';
@@ -135,6 +136,29 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
     return session.game;
   }
 
+  function useHint() {
+    if (!inGame.current) return null;
+    const revealed = revealHint(latest.current, catalog, Math.random);
+    if (revealed === latest.current || !revealed.session) return null;
+    const current = checkpoint(canCount());
+    const next = {
+      ...revealed,
+      session: { ...revealed.session, elapsedMs: current.session!.elapsedMs },
+    };
+    if (!persist(next)) {
+      latest.current = current;
+      return null;
+    }
+    setProfile(next);
+    if (next.session.game.status === 'won') {
+      inGame.current = false;
+      clock.checkpoint(false);
+      setShowMigration(false);
+      setScreen('result');
+    }
+    return next.session.game;
+  }
+
   async function applyUpdate() {
     if (!persist(checkpoint(canCount()))) return;
     try {
@@ -163,6 +187,8 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
         onChange={change}
         onReset={() => reset(puzzle)}
         onHome={home}
+        availableHints={profile.availableHints}
+        onHint={useHint}
         updateButton={updateButton}
         message={message}
       />

@@ -9,10 +9,12 @@ import {
   undoTrial,
 } from '../application/trial';
 import type { TrialState } from '../application/trial';
+import { findRevealableCells } from '../application/hints';
 import type { CellState, Tap } from '../domain/board';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
+import { GameActions } from './GameActions';
 import heart from '../assets/heart.svg';
 import './style.css';
 
@@ -23,6 +25,8 @@ interface GameProps {
   onChange: (game: GameState, trial: TrialState | null) => void;
   onReset: () => GameState;
   onHome: () => void;
+  onHint: () => GameState | null;
+  availableHints: number;
   updateButton: React.ReactNode;
   message: string;
 }
@@ -34,6 +38,8 @@ export function Game({
   onChange,
   onReset,
   onHome,
+  onHint,
+  availableHints,
   updateButton,
   message,
 }: GameProps) {
@@ -132,6 +138,11 @@ export function Game({
 
   const visibleBoard = trial?.workingBoard ?? game.board;
   const paws = countPaws(visibleBoard);
+  const canReveal =
+    !trial &&
+    game.status === 'playing' &&
+    availableHints > 0 &&
+    findRevealableCells(puzzle, game).length > 0;
   return (
     <main className="game" data-mode={trial ? 'trial' : 'normal'}>
       <h1>Pawzzle</h1>
@@ -173,34 +184,25 @@ export function Game({
         gameGrid
         locked={game.status !== 'playing'}
       />
-      <div className="game-actions">
-        {trial ? (
-          <>
-            <button type="button" onClick={cancelTrial}>
-              Annulla
-            </button>
-            <button type="button" onClick={undo} disabled={trial.undoHistory.length === 0}>
-              Undo
-            </button>
-            <button type="button" onClick={confirm}>
-              Conferma
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" onClick={enterTrial} disabled={game.status !== 'playing'}>
-              Prova
-            </button>
-            <button type="button" onClick={reset}>
-              Ricomincia
-            </button>
-          </>
-        )}
-        <button type="button" onClick={onHome}>
-          Home
-        </button>
-        {updateButton}
-      </div>
+      <GameActions
+        trial={trial !== null}
+        canUndo={Boolean(trial?.undoHistory.length)}
+        availableHints={availableHints}
+        canReveal={canReveal}
+        onTrial={enterTrial}
+        onCancel={cancelTrial}
+        onUndo={undo}
+        onConfirm={confirm}
+        onHome={onHome}
+        onReset={reset}
+        onReveal={() => {
+          const revealed = onHint();
+          if (!revealed) return;
+          clearInput();
+          show(revealed, null);
+        }}
+        updateButton={updateButton}
+      />
       {message && <p role="status">{message}</p>}
     </main>
   );

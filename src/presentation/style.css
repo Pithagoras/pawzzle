@@ -110,16 +110,102 @@ p {
   border-radius: 2px;
   color: inherit;
 }
-.game-stats,
-.game-actions {
+.game-stats {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
   margin: 0.65rem 0;
 }
-.game-actions button {
+.game-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  width: min(100%, max(12rem, calc(100dvh - 10rem)));
+  margin: 0.5rem auto;
+}
+
+.game-actions button,
+.hint-dialog button {
   min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid #d9ccbb;
+  border-radius: 0.55rem;
+  padding: 0.375rem;
+  cursor: pointer;
+}
+
+.game-actions button {
+  color: #382d29;
+  background: #fffdf8;
+}
+
+.game-actions .action-main {
+  min-height: 68px;
+}
+
+.game-actions .action-trial {
+  background: #e9ddf5;
+  border-color: #ccb7df;
+}
+
+.game-actions .action-hint {
+  background: #f5e7bc;
+  border-color: #d7be83;
+}
+
+.game-actions button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.game-actions button:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+.game-actions img {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+}
+
+.hint-balance {
+  display: inline-block;
+  min-width: 1.25em;
+  border-radius: 0.35em;
+  background: #fff6db;
+}
+
+.hint-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 20rem);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid #d9ccbb;
+  border-radius: 0.85rem;
+  padding: 1rem;
+  background: #faf7ef;
+  color: #382d29;
+}
+
+.hint-dialog::backdrop {
+  background: rgb(38 28 31 / 48%);
+}
+
+.hint-dialog > img {
+  width: 2rem;
+}
+
+.hint-dialog h2 {
+  margin: 0.375rem 0;
+}
+
+.hint-dialog button {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
 }
 .game-lives {
   display: inline-flex;
@@ -169,9 +255,11 @@ p {
     margin: 0.25rem 0;
     line-height: 1.2;
   }
-  .game-stats,
-  .game-actions {
+  .game-stats {
     margin: 0.25rem 0;
+  }
+  .game-actions .action-main {
+    min-height: 64px;
   }
 }
 
@@ -276,6 +364,10 @@ body:has(.flow-screen) #root {
   background: #eee7da;
   border-radius: 0.65rem;
   padding: 0.5rem;
+}
+
+.flow-stats[data-hints] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .flow-stats dt {

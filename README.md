@@ -39,6 +39,11 @@ che differiscono dalla partita effettiva, comprese quelle svuotate.
 **Conferma** valida tutto insieme. Ogni impronta errata diventa una croce
 rossa e costa una vita fino a zero.
 
+**Aiuto** mostra il saldo globale e chiede conferma prima di rivelare
+un’impronta corretta. La riserva iniziale è 10. Le impronte dorate restano
+anche dopo reset o sconfitta, e il totale degli aiuti utilizzati compare
+tra le statistiche di vittoria.
+
 Il comando **Home** salva il tabellone, le vite, gli errori, il tempo e l’eventuale Prova con la
 cronologia Undo. Il tempo conta solo a partita aperta e visibile e compare nelle statistiche finali.
 Il record locale `pawzzle.savegame` conserva una sola partita e registra il completamento insieme
