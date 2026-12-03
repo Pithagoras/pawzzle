@@ -18,8 +18,8 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 - A fine fase riportare file modificati, comandi eseguiti, risultati test, problemi aperti e verifiche manuali da svolgere. Non dichiarare verificato un iPhone non realmente testato.
 
 ## Fase autorizzata
-SPK, F1 e F2 sono conclusi. Il perimetro autorizzato per lo sviluppo è F3 in `docs/06-development-roadmap.md`.
-Preservare il comportamento approvato su iPhone. La F4 richiede approvazione esplicita.
+SPK, F1, F2 e F3 sono conclusi. Il perimetro autorizzato per lo sviluppo è F4 in `docs/06-development-roadmap.md`.
+Preservare il comportamento approvato su iPhone. La F5 richiede approvazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

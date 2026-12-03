@@ -98,13 +98,17 @@ Il numero del livello è visibile sotto il titolo in entrambe le modalità e a p
 ## F3 — Catalogo, persistenza e progressione
 Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una partita conservata durante la navigazione e sblocco sequenziale senza selezione o replay. La vittoria avanza la progressione atomicamente; la sconfitta permette tentativi immediati e illimitati sullo stesso livello. Schermate dedicate per vittoria, sconfitta e fine catalogo. Timer del solo gioco visibile, statistiche finali, migrazione v3 e ripristino offline anche di Prova e Undo. DoD: RF09–12,16,29–30,56 e RNF10, E2E08–10, pipeline remota e collaudo su iPhone reale.
 
-**Implementata e verificata in locale.** Passati lint, Prettier, typecheck, gate audit, 60 test unitari, build PWA e 73 E2E su Chromium e WebKit. Un caso touch via CDP è escluso su WebKit. La F3 resta aperta per la pipeline remota e il collaudo su iPhone reale. Sul dispositivo verificare Home e ripresa offline con Prova attiva, vittoria e sconfitta, sospensione e ripristino del timer, leggibilità delle schermate e uso della griglia 10×10. La F4 richiede autorizzazione.
+**F3 formalmente conclusa e approvata.** L’utente ha riportato 28 PASS su 28 nel collaudo su iPhone reale. Approvati Home, navigazione, progressione, schermate di vittoria e sconfitta, timer, persistenza, funzionamento offline e catalogo. Modello, versione iOS e identificativo della build non sono stati comunicati.
+
+Passati in locale lint, Prettier, typecheck, gate audit, 60 test unitari, build PWA e 73 E2E su Chromium e WebKit. Un caso touch via CDP è escluso su WebKit.
 
 ## F4 — Aiuti
-Rivela impronta corretta senza costo in vite, vittoria se è l’ultima impronta, preservazione delle impronte rivelate al reset, saldo iniziale configurabile (10), debug refill solo dev, immutabilità, persistenza atomica, stats/reset. DoD: RF14,33–41,43–44, E2E07/13. Nessun reward service, pubblicità o acquisto.
+Fase autorizzata. Rivela impronta corretta con conferma, saldo globale iniziale configurabile (10), impronte dorate immutabili conservate anche nei nuovi tentativi, statistiche di vittoria e persistenza atomica di rivelazione, consumo e progressione. Revisione dei comandi di gioco per l’uso mobile. Nessun rifornimento. DoD: RF14,33–41,43–44, E2E07/13 e collaudo su iPhone reale.
 
 ## F5 — Puzzle Engine
 Solver completo, generatore CLI deterministico per dimensioni intere da 6 a 10, validazione del catalogo tramite solver e benchmark per tutte le dimensioni ammesse. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; dimensioni fuori intervallo e limite tentativi gestiti; nessun generator runtime. Revisionare manualmente la difficoltà dei nuovi candidati.
+
+Per il futuro catalogo esteso, valutare una progressione dimensionale più rapida, introducendo 7×7 e 8×8 entro i primi dieci livelli e stabilizzandosi gradualmente sulle griglie 10×10. Inserire occasionalmente puzzle più semplici e defaticanti e classificare la difficoltà anche in base alle deduzioni richieste. L’eventuale 11×11 è da valutare e collaudare in F5. I limiti attuali 6×6–10×10 e il catalogo F3 approvato restano in vigore.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
