@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './presentation/App';
-import { firstPuzzle } from './data/first-puzzle';
+import { catalog } from './data/catalog';
 
 const root = createRoot(document.getElementById('root')!);
 if (import.meta.env.MODE === 'regression') {
@@ -8,5 +8,5 @@ if (import.meta.env.MODE === 'regression') {
     renderRegression(root),
   );
 } else {
-  root.render(<App puzzle={firstPuzzle} />);
+  root.render(<App catalog={catalog} />);
 }

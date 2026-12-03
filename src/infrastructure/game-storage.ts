@@ -51,6 +51,39 @@ function validTrial(value: unknown, board: CellState[], size: number): value is 
   return validWorkingBoard(value.workingBoard) && value.undoHistory.every(validWorkingBoard);
 }
 
+export function parseGame(
+  data: Record<string, unknown>,
+  puzzle: PuzzleDefinition,
+): { kind: 'ready'; state: GameState; trial: TrialState | null } | null {
+  const { board, errors, lives, status, trial } = data;
+  if (
+    isBoard(board, puzzle.size) &&
+    validErrors(errors) &&
+    typeof lives === 'number' &&
+    Number.isInteger(lives) &&
+    lives >= 0 &&
+    lives <= INITIAL_LIVES &&
+    (status === 'playing' || status === 'won' || status === 'lost') &&
+    status === gameStatus(puzzle.size, board, lives) &&
+    // Migrated error crosses can outnumber the lives spent in this game.
+    board.filter((cell) => cell === 'error-cross').length >= INITIAL_LIVES - lives &&
+    errors >= INITIAL_LIVES - lives &&
+    board.every((cell, index) => {
+      if (cell === 'paw' || cell === 'revealed-paw') return puzzle.solution.includes(index);
+      if (cell === 'error-cross') return !puzzle.solution.includes(index);
+      return true;
+    }) &&
+    (trial === null || (status === 'playing' && validTrial(trial, board, puzzle.size)))
+  ) {
+    return { kind: 'ready' as const, state: { board, errors, lives, status }, trial };
+  }
+  return null;
+}
+
+export function hasLegacyGame(id: string, storage: Pick<Storage, 'getItem'>) {
+  return [key(id, 3), key(id, 2), legacyKey(id)].some((name) => storage.getItem(name) !== null);
+}
+
 export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getItem'>): GameLoad {
   const fresh = newGame(puzzle.size);
   const unreadable = { kind: 'unreadable', state: fresh, trial: null } as const;
@@ -60,31 +93,10 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
     const raw = current ?? source.getItem(key(puzzle.id, 2));
     if (raw !== null) {
       const data = record(raw);
-      const { schemaVersion, board, errors, lives, status } = data;
-      const trial = current === null ? null : data.trial;
-      if (
-        schemaVersion === (current === null ? 2 : 3) &&
-        isBoard(board, puzzle.size) &&
-        validErrors(errors) &&
-        typeof lives === 'number' &&
-        Number.isInteger(lives) &&
-        lives >= 0 &&
-        lives <= INITIAL_LIVES &&
-        (status === 'playing' || status === 'won' || status === 'lost') &&
-        status === gameStatus(puzzle.size, board, lives) &&
-        // Migrated error crosses can outnumber the lives spent in this game.
-        board.filter((cell) => cell === 'error-cross').length >= INITIAL_LIVES - lives &&
-        errors >= INITIAL_LIVES - lives &&
-        board.every((cell, index) => {
-          if (cell === 'paw' || cell === 'revealed-paw') return puzzle.solution.includes(index);
-          if (cell === 'error-cross') return !puzzle.solution.includes(index);
-          return true;
-        }) &&
-        (trial === null || (status === 'playing' && validTrial(trial, board, puzzle.size)))
-      ) {
-        return { kind: 'ready', state: { board, errors, lives, status }, trial };
-      }
-      return unreadable;
+      if (data.schemaVersion !== (current === null ? 2 : 3)) return unreadable;
+      return (
+        parseGame({ ...data, trial: current === null ? null : data.trial }, puzzle) ?? unreadable
+      );
     }
 
     const legacy = source.getItem(legacyKey(puzzle.id));

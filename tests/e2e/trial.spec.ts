@@ -5,6 +5,7 @@ import { firstPuzzle } from '../../src/data/first-puzzle';
 async function openGame(page: Page) {
   await page.clock.install();
   await page.goto('./');
+  await page.getByRole('button', { name: /Continua/ }).click();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   const cells = page.getByRole('group', { name: 'Tabellone 6 per 6' }).getByRole('button');
   await expect(cells).toHaveCount(36);
@@ -112,6 +113,7 @@ test('undo multiplo offline dopo reload, incluso un trascinamento interrotto', a
   await page.mouse.up();
 
   await page.reload();
+  await page.getByRole('button', { name: /Continua/ }).click();
   const banner = page.getByText('MODALITÀ PROVA', { exact: true });
   await expect(banner).toBeVisible();
   await expect(banner).toHaveCSS('background-color', 'rgb(97, 39, 139)');
@@ -133,15 +135,13 @@ test('la conferma completa il puzzle senza anticipare la vittoria', async ({ pag
   await start.click();
   for (const index of firstPuzzle.solution) await doubleTap(cells.nth(index));
   await expect(page.getByText('Impronte 6/6')).toBeVisible();
-  await expect(page.getByText('Puzzle completato!')).toHaveCount(0);
+  await expect(page.getByText('Ben fatto!')).toHaveCount(0);
   await page.getByRole('button', { name: 'Conferma' }).click();
-  await expect(page.getByText('Puzzle completato!')).toBeVisible();
-  await expect(page.getByText('MODALITÀ NORMALE', { exact: true })).toBeVisible();
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(245, 242, 234)');
-  await expect(page.getByText(`Livello ${firstPuzzle.level}`, { exact: true })).toBeVisible();
-  await expect(start).toBeDisabled();
-  await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
-  await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
+  await expect(page.getByText('Ben fatto!')).toBeVisible();
+  await expect(page.getByText('Livello 1 completato')).toBeVisible();
+  await expect(page.getByRole('group', { name: /Tabellone/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await expect(page.getByRole('button', { name: /Continua Livello 2/ })).toBeVisible();
 });
 
 test('la conferma converte gli errori e applica la sconfitta in un solo passaggio', async ({
@@ -157,15 +157,14 @@ test('la conferma converte gli errori e applica la sconfitta in un solo passaggi
   await expect(page.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
   await start.click();
   for (const index of [2, 3, 4]) await doubleTap(cells.nth(index));
-  await expect(page.getByText('Partita persa')).toHaveCount(0);
+  await expect(page.getByText('Vite esaurite')).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
   await confirm.click();
-  await expect(page.getByText('Partita persa')).toBeVisible();
-  await expect(page.getByText('MODALITÀ NORMALE', { exact: true })).toBeVisible();
+  await expect(page.getByText('Vite esaurite')).toBeVisible();
   await expect(page.getByText(`Livello ${firstPuzzle.level}`, { exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Vite residue: 0 su 3' })).toBeVisible();
-  for (const index of [1, 2, 3, 4])
-    await expect(cells.nth(index)).toHaveAccessibleName(/croce di errore$/);
-  await expect(start).toBeDisabled();
-  await expect(cells.nth(0)).toBeDisabled();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+  expect(saved.session.game).toMatchObject({ status: 'lost', lives: 0, errors: 4 });
+  for (const index of [1, 2, 3, 4]) expect(saved.session.game.board[index]).toBe('error-cross');
+  expect(saved.session.trial).toBeNull();
+  await expect(cells).toHaveCount(0);
 });

@@ -5,6 +5,7 @@ import { layouts } from '../fixtures/layouts';
 test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({ page }) => {
   await page.clock.install();
   await page.goto('./');
+  await page.getByRole('button', { name: /Continua/ }).click();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   const cells = page.getByRole('group', { name: 'Tabellone 6 per 6' }).getByRole('button');
   const reset = page.getByRole('button', { name: 'Ricomincia' });
@@ -55,6 +56,7 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   page.once('dialog', (dialog) => dialog.dismiss());
   await reset.click();
   await page.reload();
+  await page.getByRole('button', { name: /Continua/ }).click();
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
   await expect(cells.nth(1)).toHaveAccessibleName(/croce di errore$/);
   await doubleTap(1);
@@ -65,29 +67,22 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(cells.nth(3)).toBeEnabled();
   await doubleTap(3);
-  await expect(cells.nth(3)).toHaveAccessibleName(/croce di errore$/);
-  await expect(lives(0)).toBeVisible();
-  await expect(lives(0).locator('[data-spent]')).toHaveCount(3);
-  await expect(page.getByRole('status')).toHaveText('Partita persa');
-  const grid = page.getByRole('group', { name: 'Tabellone 6 per 6' });
-  await expect(grid.locator('button:disabled')).toHaveCount(36);
-  await expect(reset).toBeEnabled();
-  const untouched = (await cells.nth(4).boundingBox())!;
-  await page.mouse.dblclick(untouched.x + untouched.width / 2, untouched.y + untouched.height / 2);
-  await expect(cells.nth(4)).toHaveAccessibleName(/vuota$/);
-  await expect(lives(0)).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('status')).toHaveText('Partita persa');
-  await expect(lives(0)).toBeVisible();
-  await expect(grid.locator('button:disabled')).toHaveCount(36);
+  await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
+  await expect(page.getByText('1/6', { exact: true })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+  expect(saved.session.game).toMatchObject({ status: 'lost', lives: 0, errors: 3 });
+  expect(saved.session.game.board[3]).toBe('error-cross');
   await reset.click();
   await expect(lives(3)).toBeVisible();
   await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(36);
   await expect(page.getByRole('status')).toHaveCount(0);
-  await expect(grid.locator('button:disabled')).toHaveCount(0);
+  await expect(cells.nth(4)).toBeEnabled();
   await cells.nth(4).tap();
   await expect(cells.nth(4)).toHaveAccessibleName(/croce$/);
   await expect(lives(3)).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
+  await reset.click();
+  await expect(cells.nth(4)).toHaveAccessibleName(/vuota$/);
 });
 
 test('migra croci di errore immutabili senza penalità e conserva la copia originale', async ({
@@ -104,6 +99,7 @@ test('migra croci di errore immutabili senza penalità e conserva la copia origi
   });
   await page.addInitScript(({ key, raw }) => localStorage.setItem(key, raw), { key, raw });
   await page.goto('./');
+  await page.getByRole('button', { name: /Continua/ }).click();
   const cells = page.getByRole('group').getByRole('button');
   await expect(page.getByRole('status')).toContainText(
     'Le impronte errate sono diventate croci di errore permanenti.',
@@ -115,6 +111,7 @@ test('migra croci di errore immutabili senza penalità e conserva la copia origi
   await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);
   await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: /Continua/ }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
   await page.clock.install();
@@ -147,6 +144,7 @@ test('migra croci di errore immutabili senza penalità e conserva la copia origi
 test('vince al posizionamento dell’ultima impronta e blocca il tabellone', async ({ page }) => {
   await page.clock.install();
   await page.goto('./');
+  await page.getByRole('button', { name: /Continua/ }).click();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   const cells = page.getByRole('group').getByRole('button');
   for (const [step, index] of firstPuzzle.solution.entries()) {
@@ -154,17 +152,20 @@ test('vince al posizionamento dell’ultima impronta e blocca il tabellone', asy
     await cells.nth(index).tap();
     if (step < firstPuzzle.size - 1) await expect(page.getByRole('status')).toHaveCount(0);
   }
-  await expect(page.getByRole('status')).toHaveText('Puzzle completato!');
-  await expect(cells.nth(1)).toBeDisabled();
+  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await expect(cells).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('status')).toHaveText('Puzzle completato!');
-  await expect(cells.nth(1)).toBeDisabled();
+  await expect(page.getByText('1 puzzle completato')).toBeVisible();
+  await page.getByRole('button', { name: /Continua/ }).click();
+  await expect(page.getByText('Livello 2', { exact: true })).toBeVisible();
 });
 
 for (const { size } of layouts) {
   test(`fixture ${size}×${size} su viewport mobile`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(`http://127.0.0.1:4174/pawzzle/?fixture=${size}`);
+
+    await page.getByRole('button', { name: /Continua/ }).click();
     const grid = page.getByRole('group', { name: `Tabellone ${size} per ${size}` });
     const cells = grid.getByRole('button');
     await expect(cells).toHaveCount(size ** 2);

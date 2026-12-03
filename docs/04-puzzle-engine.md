@@ -13,6 +13,8 @@ Indici row-major. La fixture resta nei test, fuori dal catalogo giocabile. Verif
 
 Il primo livello giocabile F1 è `LEVEL_001`, 6×6 e classificato manualmente come facile. Due regioni di una sola cella forniscono deduzioni immediate. Un test enumera tutte le permutazioni di colonna e filtra per adiacenza e regioni. Il test richiede un solo risultato, identico alla soluzione dichiarata. L’enumerazione resta nei test.
 
+Il catalogo F3 vive in `src/data/catalog.ts` e riusa `LEVEL_001` invariato. La suite certifica ogni livello partendo da dimensione e regioni. Prima controlla le etichette e la connettività, poi enumera i piazzamenti riga per riga ed esclude in anticipo soltanto colonne, regioni e contatti vietati. Il test richiede esattamente la soluzione dichiarata. I livelli 2 e 3 sono risolvibili partendo dai candidati unici e propagando le esclusioni. I livelli 4 e 7 richiedono deduzioni ulteriori, mentre l’8 torna a consentire candidati unici per tutta la risoluzione. La classificazione è assegnata nei dati e resta provvisoria.
+
 ## Validator
 `validateSolution(puzzle, board): {valid:boolean, violations:RuleViolation[]}`. Controllare dimensione e stati; contare paw (PAW o REVEALED_PAW) per riga/colonna/regione; richiedere esattamente N; controllare adiacenze a 8 vicini. O(N²). Le croci normali e di errore non contano come paw. La convalida strutturale e l’enumerazione certificano il puzzle. In Normale la singola posizione tentata è confrontata con gli indici della soluzione certificata, con croce di errore e costo in vite quando errata.
 

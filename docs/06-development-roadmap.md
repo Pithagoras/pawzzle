@@ -98,6 +98,8 @@ Il numero del livello è visibile sotto il titolo in entrambe le modalità e a p
 ## F3 — Catalogo, persistenza e progressione
 Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una partita conservata durante la navigazione e sblocco sequenziale senza selezione o replay. La vittoria avanza la progressione atomicamente; la sconfitta permette tentativi immediati e illimitati sullo stesso livello. Schermate dedicate per vittoria, sconfitta e fine catalogo. Timer del solo gioco visibile, statistiche finali, migrazione v3 e ripristino offline anche di Prova e Undo. DoD: RF09–12,16,29–30,56 e RNF10, E2E08–10, pipeline remota e collaudo su iPhone reale.
 
+**Implementata e verificata in locale.** Passati lint, Prettier, typecheck, gate audit, 60 test unitari, build PWA e 73 E2E su Chromium e WebKit. Un caso touch via CDP è escluso su WebKit. La F3 resta aperta per la pipeline remota e il collaudo su iPhone reale. Sul dispositivo verificare Home e ripresa offline con Prova attiva, vittoria e sconfitta, sospensione e ripristino del timer, leggibilità delle schermate e uso della griglia 10×10. La F4 richiede autorizzazione.
+
 ## F4 — Aiuti
 Rivela impronta corretta senza costo in vite, vittoria se è l’ultima impronta, preservazione delle impronte rivelate al reset, saldo iniziale configurabile (10), debug refill solo dev, immutabilità, persistenza atomica, stats/reset. DoD: RF14,33–41,43–44, E2E07/13. Nessun reward service, pubblicità o acquisto.
 

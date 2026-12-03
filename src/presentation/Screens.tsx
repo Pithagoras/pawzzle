@@ -1,0 +1,120 @@
+import type { ReactNode } from 'react';
+import { countPaws } from '../application/game';
+import type { Session } from '../application/progression';
+import type { PuzzleDefinition } from '../domain/puzzle';
+import paw from '../assets/paw.svg';
+
+interface ScreenProps {
+  puzzle: PuzzleDefinition | undefined;
+  onContinue: () => void;
+  updateButton: ReactNode;
+  message: string;
+}
+
+export function Home({
+  puzzle,
+  completed,
+  onContinue,
+  updateButton,
+  message,
+}: ScreenProps & { completed: number }) {
+  return (
+    <main className="flow-screen">
+      <img className="flow-icon" src={paw} alt="" />
+      <h1>Pawzzle</h1>
+      <p className="flow-subtitle">Un’impronta alla volta.</p>
+      {puzzle ? (
+        <button className="flow-primary" type="button" onClick={onContinue}>
+          Continua
+          <span>Livello {puzzle.level}</span>
+        </button>
+      ) : (
+        <p>Hai completato tutti i livelli disponibili!</p>
+      )}
+      <p className="flow-completed">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="currentColor" />
+          <path d="m7 12 3 3 7-7" fill="none" stroke="white" strokeWidth="2" />
+        </svg>
+        <span>
+          {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
+        </span>
+      </p>
+      {updateButton}
+      {message && <p role="status">{message}</p>}
+    </main>
+  );
+}
+
+function timeLabel(session: Session) {
+  if (session.hasUnknownPriorTime) return 'Non disponibile';
+  const seconds = Math.floor(session.elapsedMs / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function Result({
+  puzzle,
+  session,
+  nextPuzzle,
+  onContinue,
+  onHome,
+  updateButton,
+  message,
+}: Omit<ScreenProps, 'puzzle'> & {
+  puzzle: PuzzleDefinition;
+  session: Session;
+  nextPuzzle: PuzzleDefinition | undefined;
+  onHome: () => void;
+}) {
+  const won = session.game.status === 'won';
+  return (
+    <main className="flow-screen">
+      <svg
+        className={`flow-icon ${won ? 'flow-trophy' : 'flow-broken-heart'}`}
+        viewBox="0 0 64 64"
+        aria-hidden="true"
+      >
+        {won ? (
+          <path d="M17 9h30v6h10v7c0 10-6 15-15 16a16 16 0 0 1-7 5v8h9v5H20v-5h9v-8a16 16 0 0 1-7-5C13 37 7 32 7 22v-7h10zm0 11h-5v2c0 5 2 8 7 10a24 24 0 0 1-2-12zm30 0a24 24 0 0 1-2 12c5-2 7-5 7-10v-2z" />
+        ) : (
+          <path d="M29 15c-10-10-24-3-24 10 0 12 13 22 24 31l-2-15 6-7-8-7zm9-1c10-8 21-1 21 11 0 12-13 22-24 31l-2-13 8-10-9-8z" />
+        )}
+      </svg>
+      <h1>{won ? 'Ben fatto!' : 'Vite esaurite'}</h1>
+      <p className="flow-subtitle">
+        Livello {puzzle.level}
+        {won ? ' completato' : ''}
+      </p>
+      <dl className="flow-stats">
+        <div>
+          <dt>Tempo impiegato</dt>
+          <dd>
+            <span aria-hidden="true">◷</span>
+            <strong>{timeLabel(session)}</strong>
+          </dd>
+        </div>
+        <div>
+          <dt>{won ? 'Errori commessi' : 'Impronte corrette'}</dt>
+          <dd>
+            {won ? <span aria-hidden="true">×</span> : <img src={paw} alt="" />}
+            <strong>
+              {won ? session.game.errors : `${countPaws(session.game.board)}/${puzzle.size}`}
+            </strong>
+          </dd>
+        </div>
+      </dl>
+      {!won || nextPuzzle ? (
+        <button className="flow-primary" type="button" onClick={onContinue}>
+          {won ? 'Prossimo livello' : 'Ricomincia'}
+        </button>
+      ) : (
+        <p>Hai completato tutti i livelli disponibili!</p>
+      )}
+      <button className="flow-secondary" type="button" onClick={onHome}>
+        Torna alla Home
+      </button>
+      {updateButton}
+      {message && <p role="status">{message}</p>}
+    </main>
+  );
+}

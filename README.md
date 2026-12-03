@@ -3,8 +3,10 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-Pawzzle offre un puzzle facile 6×6 e la modalità Prova. Il tabellone supporta le dimensioni da 6×6 a
-10×10. La demo 4×4 dello SPK e le fixture sono disponibili nella build di
+Pawzzle offre dieci puzzle certificati da 6×6 a 10×10 e la modalità Prova. La Home
+mostra il livello corrente e il numero di puzzle completati. **Continua** riprende la
+partita salvata o avvia il primo livello incompleto. La vittoria sblocca il livello
+successivo. Dopo una sconfitta si può riprovare subito. La demo 4×4 dello SPK e le fixture sono disponibili nella build di
 regressione. Le gesture v3 e v4 sono state approvate su iPhone reale e i
 criteri obbligatori dello SPK sono soddisfatti. Gli esiti sono nella
 [roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
@@ -37,10 +39,12 @@ che differiscono dalla partita effettiva, comprese quelle svuotate.
 **Conferma** valida tutto insieme. Ogni impronta errata diventa una croce
 rossa e costa una vita fino a zero.
 
-Il salvataggio `pawzzle.core.LEVEL_001.v3` conserva la partita, la modalità
-Prova attiva, le ipotesi e la cronologia Undo. I salvataggi F1 v2 sono letti
-con le vite e gli esiti esistenti. La migrazione v1 conserva l’originale e
-converte le vecchie impronte errate in croci di errore senza sottrarre vite.
+Il comando **Home** salva il tabellone, le vite, gli errori, il tempo e l’eventuale Prova con la
+cronologia Undo. Il tempo conta solo a partita aperta e visibile e compare nelle statistiche finali.
+Il record locale `pawzzle.savegame` conserva una sola partita e registra il completamento insieme
+alla vittoria. Dopo l’ultimo puzzle la Home mostra il catalogo completato. I salvataggi F2 v3 e
+F1 compatibili vengono migrati conservando l’originale. Le partite precedenti al timer mostrano il
+tempo complessivo come non disponibile.
 La build di regressione conserva la migrazione della demo da
 `pawzzle.spike.board` a `pawzzle.demo`.
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstPuzzle } from '../../src/data/first-puzzle';
+import { catalog } from '../../src/data/catalog';
 import { newGame, playTap } from '../../src/application/game';
 import type { CellState } from '../../src/domain/board';
 import { INITIAL_LIVES, validateSolution } from '../../src/domain/puzzle';
@@ -39,6 +40,44 @@ function boardWith(size: number, paws: readonly number[]): CellState[] {
 }
 
 describe('puzzle giocabile', () => {
+  it('distribuisce dieci livelli numerati e con identificativi stabili', () => {
+    expect(catalog.map(({ size }) => size)).toEqual([6, 6, 6, 6, 7, 7, 8, 8, 9, 10]);
+    expect(catalog[0]).toBe(firstPuzzle);
+    catalog.forEach(({ id, level }, index) => {
+      expect(level).toBe(index + 1);
+      expect(id).toBe(`LEVEL_${String(level).padStart(3, '0')}`);
+    });
+  });
+
+  it.each(catalog)('certifica struttura e unicità di $id', ({ size, regions, solution }) => {
+    expect(regions).toHaveLength(size ** 2);
+    expect([...new Set(regions)].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: size }, (_, index) => index),
+    );
+    expect(connectedRegions(size, regions)).toBe(true);
+
+    // Enumerate placements from size and regions alone. Prune only prohibited placements.
+    const found: number[][] = [];
+    function search(paws: number[], columns: Set<number>, usedRegions: Set<number>) {
+      const row = paws.length;
+      if (row === size) {
+        found.push(paws);
+        return;
+      }
+      const previous = paws.at(-1);
+      for (let column = 0; column < size; column++) {
+        const index = row * size + column;
+        const region = regions[index];
+        if (columns.has(column) || usedRegions.has(region)) continue;
+        if (previous !== undefined && Math.abs((previous % size) - column) <= 1) continue;
+        search([...paws, index], new Set([...columns, column]), new Set([...usedRegions, region]));
+      }
+    }
+    search([], new Set(), new Set());
+    expect(found).toEqual([solution]);
+    expect(validateSolution({ size, regions }, boardWith(size, solution)).valid).toBe(true);
+  });
+
   it('ha regioni connesse e una sola soluzione che coincide con quella dichiarata', () => {
     const { size, regions, solution } = firstPuzzle;
     expect(size).toBe(6);

@@ -183,3 +183,117 @@ main > button {
   margin-top: 0.75rem;
   min-height: 44px;
 }
+
+:root:has(.flow-screen) {
+  background: #faf7ef;
+}
+
+body:has(.flow-screen) #root {
+  width: min(100%, 26rem);
+}
+
+.flow-screen {
+  display: grid;
+  justify-items: center;
+  row-gap: 0.75rem;
+  color: #685548;
+  padding-block: 0.75rem;
+}
+
+.flow-screen p {
+  margin: 0;
+}
+
+.flow-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.flow-trophy {
+  fill: #bd9746;
+}
+
+.flow-broken-heart {
+  fill: #bc7777;
+}
+
+.flow-subtitle {
+  color: #786756;
+}
+
+.flow-screen button {
+  font: inherit;
+  font-weight: 650;
+  width: min(100%, 20rem);
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+
+.flow-primary {
+  min-height: 3.25rem;
+  border: 1px solid transparent;
+  background: #7960a3;
+  color: white;
+}
+
+.flow-primary span {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.flow-secondary {
+  border: 1px solid #d9ccbb;
+  background: #faf7ef;
+  color: inherit;
+}
+
+.flow-completed {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.flow-completed svg {
+  width: 1rem;
+  color: #49765d;
+}
+
+.flow-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 20rem);
+  margin: 0.25rem 0;
+}
+
+.flow-stats div {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  background: #eee7da;
+  border-radius: 0.65rem;
+  padding: 0.5rem;
+}
+
+.flow-stats dt {
+  grid-row: 2;
+  font-size: 0.875rem;
+}
+
+.flow-stats dd span,
+.flow-stats dd img {
+  display: block;
+  height: 1.25rem;
+  margin: 0 auto 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.flow-stats dd {
+  grid-row: 1;
+  margin: 0;
+  font-weight: 700;
+}

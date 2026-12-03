@@ -59,6 +59,7 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     const page = await context.newPage();
     await page.goto(url);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.getByRole('button', { name: /Continua/ }).click();
     const cells = page.getByRole('group').getByRole('button');
     await cells.nth(0).dblclick();
     await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
@@ -95,6 +96,7 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     await context.setOffline(true);
     await reopened.reload();
     await expect(reopened.locator('meta[name=pawzzle-test-version]')).toHaveCount(1);
+    await reopened.getByRole('button', { name: /Continua/ }).click();
     const restored = reopened.getByRole('group').getByRole('button');
     await expect(restored.nth(0)).toHaveAccessibleName(/impronta$/);
     await expect(restored.nth(1)).toHaveAccessibleName(/croce di errore$/);
