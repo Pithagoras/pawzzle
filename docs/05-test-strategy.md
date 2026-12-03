@@ -1,12 +1,16 @@
 # Strategia di testing
 
 ## Principi
-Vitest per dominio/reducer/gesture con fake timers e clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
+Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
+
+La suite SPK comprende i test Vitest per tap e transizioni della cella e i test Playwright sulla build di produzione. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 ## Unit e component
 | Area | Casi minimi |
 |---|---|
-| Gesture RF04/05/48 | t=0 nessun simbolo; t=299 ancora vuoto; scadenza 300 singolo; secondo a 299 doppio senza croce; secondo oltre soglia due singoli; confine 300 testare ordine eventi; celle diverse; triplo; PAW e CROSS; rivelato immutabile; pointercancel; drag; multitouch; cambio modalità/livello/background; no callback tardivo; una sola mossa Undo per doppio |
+| Gesture RF04/05/48–49 | Singolo applicato e persistito al rilascio; a 249 e 250 ms il secondo tap sostituisce il primo risultato con paw; a 251 ms è un nuovo singolo; celle diverse senza ritardi; interruzione alla pressione di un’altra cella e all’avvio del drag; triplo; CROSS cancellabile con singolo; PAW immutabile tramite entrambi i tap in Normale e rimovibile con singolo in Prova; rivelato immutabile; cambio modalità/livello/background; in F2 un solo Undo per doppio con ripristino dello stato precedente al primo tap |
+| Trascinamento RF50–53, RNF15–16 | Feedback alla pressione; inserimento immediato per completare righe, colonne e regioni parzialmente segnate; cancellazione multipla attraverso stati misti; modalità fissata dalla prima cella; ripassi e inversioni idempotenti; impronte protette e avvio da impronta bloccato; diagonale e svolte con pochi campioni; rilascio senza tap; pointercancel, multitouch e uscita con rientro; in F2 una sola operazione Undo per ciascun trascinamento in entrambe le modalità |
+| Reset demo SPK | Annullamento preserva le celle; conferma azzera croci e impronte, anche dopo reload |
 | Validator | soluzione valida; cardinalità; righe/colonne/regioni duplicate; contatto diagonale; indici/length invalidi; croci irrilevanti; paw rivelato valido |
 | Solver | fixture unica, impossibile, multipla; maxSolutions=2; confronto con enumerazione brute force delle permutazioni per N piccoli; nessuna dipendenza da soluzione dichiarata |
 | Generator | N 4..10; struttura, contiguità, soluzione e unicità; determinismo; budget esaurito; duplicati; benchmark separato |
@@ -21,7 +25,7 @@ Vitest per dominio/reducer/gesture con fake timers e clock iniettabile; React Te
 | ID | Scenario |
 |---|---|
 | E2E01 | Avvio e completamento manuale fixture |
-| E2E02 | Singolo differito/doppio senza croce intermedia |
+| E2E02 | Singolo immediato, doppio entro 250 ms inclusi e nuovo singolo oltre la finestra |
 | E2E03 | Verifica errata, +1 e messaggio generico |
 | E2E04 | Prova, modifiche e undo multiplo |
 | E2E05 | Conferma ipotesi senza verifica |
@@ -36,7 +40,9 @@ Vitest per dominio/reducer/gesture con fake timers e clock iniettabile; React Te
 | E2E14 | Verifica disabilitata fuori condizione N/Normale |
 
 ## Collaudo iPhone reale (utente)
-Registrare modello, versione iOS, URL/build, esito. Aprire Safari HTTPS, aggiungere alla Home, avviare standalone; provare tap singolo/doppio rapido e lento, consecutivi su celle diverse, assenza zoom/flash; verificare comfort 4×4 e successivamente 10×10, safe area e assenza scroll necessario. Chiudere e riaprire, riavviare offline in modalità aereo dopo precache; modificare e ripristinare dati offline; deploy nuova build, applicare update senza perdita. Non dichiarare PASS senza prova reale. Se non passa, correggere prima di procedere.
+Registrare modello, versione iOS, URL/build, esito. Aprire Safari HTTPS, aggiungere alla Home, avviare standalone; provare tap singolo/doppio rapido e lento, consecutivi su celle diverse, assenza di zoom involontario e feedback di luminosità; provare inserimento e cancellazione rapidi in ogni direzione, svolte e ripassi, stati misti, avvio da impronta, rilascio, multitouch e uscita dalla griglia; verificare comfort 4×4 e successivamente 10×10, safe area e assenza scroll necessario. Chiudere e riaprire, riavviare offline in modalità aereo dopo precache; modificare e ripristinare dati offline; deploy nuova build, applicare update senza perdita. Non dichiarare PASS senza prova reale. Se non passa, correggere prima di procedere.
 
 ## CI gate
+npm ci, Vitest, typecheck incluso nella build ed E2E Chromium/WebKit sono i controlli del workflow manuale SPK. La sequenza completa seguente riguarda l’MVP.
+
 npm ci → lint → typecheck → unit/component → build → E2E produzione → validazione catalogo (da F5; fixture prima) → deploy solo main e solo se verde. Conservare log e report. Non imporre soglie numeriche arbitrarie di coverage o performance; coprire invarianti e misurare baseline. Test falliti bloccano completamento della fase.

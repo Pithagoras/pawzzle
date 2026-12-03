@@ -1,40 +1,31 @@
-export const DOUBLE_TAP_MS = 300;
+export const DOUBLE_TAP_MS = 250;
 export type Tap = 'single' | 'double';
 
 export function createGesture(
   emit: (index: number, tap: Tap) => void,
   now: () => number = () => performance.now(),
 ) {
-  let pending: { index: number; deadline: number; timer: ReturnType<typeof setTimeout> } | undefined;
+  let previous: { index: number; timestamp: number } | undefined;
 
-  function cancel() {
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    pending = undefined;
-  }
-
-  function flush() {
-    if (!pending) return;
-    const { index } = pending;
-    cancel();
-    emit(index, 'single');
+  function reset() {
+    previous = undefined;
   }
 
   function tap(index: number) {
     const timestamp = now();
-    if (pending?.index === index && timestamp <= pending.deadline) {
-      cancel();
+    if (previous?.index === index && timestamp - previous.timestamp <= DOUBLE_TAP_MS) {
+      reset();
       emit(index, 'double');
       return;
     }
 
-    flush();
-    pending = {
-      index,
-      deadline: timestamp + DOUBLE_TAP_MS,
-      timer: setTimeout(flush, DOUBLE_TAP_MS),
-    };
+    previous = { index, timestamp };
+    emit(index, 'single');
   }
 
-  return { tap, flush, cancel };
+  function press(index: number) {
+    if (previous && previous.index !== index) reset();
+  }
+
+  return { press, tap, reset };
 }

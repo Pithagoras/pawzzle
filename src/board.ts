@@ -5,6 +5,7 @@ export const STORAGE_KEY = 'pawzzle.spike.board';
 export type Cell = 'empty' | 'cross' | 'paw';
 
 export function nextCell(cell: Cell, tap: Tap): Cell {
+  if (cell === 'paw') return cell;
   if (tap === 'double') return 'paw';
   return cell === 'empty' ? 'cross' : 'empty';
 }

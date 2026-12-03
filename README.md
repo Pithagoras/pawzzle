@@ -1,11 +1,13 @@
 # Pawzzle
 
-Puzzle logico a regioni: posizionare un'impronta per riga, colonna e regione, senza adiacenze anche diagonali. PWA mobile-first, offline, con modalità Prova e aiuti.
+Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
 Il repository contiene lo spike SPK di Pawzzle. La griglia dimostrativa 4×4
-verifica input, salvataggio locale e funzionamento offline della PWA. La
-pubblicazione HTTPS e il collaudo su iPhone reale sono gate dello spike.
+verifica input, salvataggio locale e funzionamento offline della PWA. Le
+gesture v3 e v4 sono state approvate su iPhone reale. La chiusura definitiva
+attende il collaudo dell’aggiornamento della PWA sul dispositivo. Gli esiti
+e le verifiche di distribuzione sono nella [roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
 
 ## Avvio locale su Windows
 
@@ -16,11 +18,21 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Aprire l’URL mostrato da Vite. Un tap singolo risolve dopo 300 ms. Un secondo
-tap sulla stessa cella entro la finestra produce direttamente l’impronta.
-Se a 300 ms il singolo è già stato emesso, il nuovo tap apre una nuova finestra.
+Aprire l’URL mostrato da Vite. Il singolo modifica la cella al rilascio.
+Se il secondo tap sulla stessa cella arriva entro 250 ms inclusi, sostituisce
+la marcatura appena applicata con un’impronta. Premere un’altra cella o
+iniziare un trascinamento interrompe il riconoscimento del doppio tap.
+Trascinare da una casella vuota inserisce croci e da una croce le cancella.
+La prima cella è inclusa e la modalità resta fissa anche sui ripassi.
+Le impronte bloccano l’avvio e restano intatte durante tap e trascinamento.
+**Azzera demo** svuota la griglia dopo conferma.
 Invio e Spazio attivano la cella con le stesse regole.
 Le celle demo sono salvate per origine nella chiave `pawzzle.spike.board`.
+
+Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
+`npm.cmd run dev -- --host 0.0.0.0` e aprire l’URL **Network** mostrato da
+Vite in Safari. Il collaudo dalla rete locale copre l’input. Installazione,
+offline e aggiornamento richiedono la build PWA servita in HTTPS.
 
 ## Test e build di produzione
 
@@ -41,7 +53,7 @@ di produzione.
 
 ## Pubblicazione e collaudo SPK
 
-Dopo autorizzazione, impostare GitHub Actions come sorgente in **Settings →
+Quando sarà autorizzata la pubblicazione, impostare GitHub Actions come sorgente in **Settings →
 Pages** e avviare manualmente il workflow **Pawzzle SPK · GitHub Pages** da
 `main`. Il deploy parte dopo unit test, build e test browser. Annotare l’URL
 HTTPS e la revisione collaudata.
@@ -50,7 +62,11 @@ HTTPS e la revisione collaudata.
   Home e avviare in standalone. Registrare modello, versione iOS, URL/build
   ed esito.
 - Provare tap singolo, doppio rapido e lento, tap su celle diverse e triplo.
-  Verificare assenza di croce intermedia, zoom involontario e scroll necessario.
+  Verificare il riscontro alla pressione, la modifica immediata al rilascio
+  e l’assenza di zoom involontario o scroll necessario. Provare trascinamenti rapidi in ogni
+  direzione in inserimento e cancellazione, con stati misti, ripassi e
+  inversioni. Verificare anche multitouch, uscita dal tabellone, impronte
+  bloccate e reset generale.
   Controllare safe area e comodità delle celle in portrait.
 - Dopo il precache, chiudere l’app e riaprirla in modalità aereo. Modificare
   le celle, chiudere, riaprire e verificare il ripristino.

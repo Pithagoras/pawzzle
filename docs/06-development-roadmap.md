@@ -3,30 +3,47 @@
 Una fase per volta; attendere approvazione utente prima della successiva. Le funzionalità future non vanno implementate anticipatamente.
 
 ## SPK — Spike tecnologico (primo incarico)
-Obiettivo: validare pipeline Windows→build web→hosting HTTPS→iPhone PWA e gesture. Realizzare una semplice griglia 4×4 (layout dimostrativo, non necessariamente puzzle giocabile), croce e paw SVG originali, tap singolo differito/doppio a 300 ms, cancellazione e salvataggio/ripristino locale. Configurare Vite, TypeScript, React, PWA, manifest e icone minime; predisporre build e workflow GitHub Pages (non pubblicare senza accesso/consenso). Usare test mirati sulle gesture con fake timer e smoke build. Nessun motore di gioco, verifica, Prova, aiuto, progressione, generator o rifinitura artistica.
+Obiettivo: validare pipeline Windows→build web→hosting HTTPS→iPhone PWA e gesture. Realizzare una griglia demo 4×4, croce e paw SVG originali, tap singolo immediato al rilascio e doppio entro 250 ms, feedback di pressione, trascinamento bidirezionale, impronte bloccate, reset generale e salvataggio/ripristino locale. Configurare Vite, TypeScript, React, PWA, manifest e icone minime; predisporre build e workflow GitHub Pages (non pubblicare senza accesso/consenso). Usare test mirati sulle gesture con clock controllato e smoke build. Nessun motore di gioco, verifica, Prova, aiuto, progressione, generator o rifinitura artistica.
 
-Criteri di accettazione:
-- [ ] Progetto eseguibile localmente da Windows; istruzioni e comandi reali.
-- [ ] Griglia 4×4 e asset locali originali.
-- [ ] Primo tap nessuna croce durante 300 ms; scadenza singolo; doppio direttamente paw.
-- [ ] Tap differenti, cancellazione, triplo tap, no eventi duplicati; test automatici.
-- [ ] Reload ripristina celle.
-- [ ] Build produzione e PWA precache funzionanti; workflow Pages pronto.
-- [ ] URL HTTPS effettivamente pubblicato, quando autorizzato.
-- [ ] iPhone: nessuno zoom involontario, Home/standalone, gesture confortevoli.
-- [ ] iPhone: avvio in modalità aereo, modifica e ripristino.
-- [ ] Aggiornamento PWA senza perdita di salvataggio.
+### Verifiche locali
 
-Separare verifiche automatizzate da quelle manuali. Se manca accesso GitHub o iPhone, consegnare quanto verificato e segnare i gate manuali come pendenti; non dichiarare SPK completato. Lo spike può essere incorporato nella foundation, senza duplicare progetti.
+- [x] Progetto eseguibile su Windows, con istruzioni e comandi verificati.
+- [x] Griglia 4×4 e asset locali originali.
+- [x] Singolo al rilascio senza attese. Doppio entro 250 ms inclusi, coperto dai test a 249, 250 e 251 ms.
+- [x] Interruzione del riconoscimento del doppio alla pressione di un’altra cella o all’avvio di un trascinamento. Sequenze rapide, cancellazione e triplo tap.
+- [x] Lieve feedback di luminosità alla pressione.
+- [x] Trascinamento bidirezionale con modalità fissata dalla prima cella, stati misti, ripassi e inversioni.
+- [x] Impronte bloccate e ripristino della demo dopo reset confermato.
+- [x] Interruzioni del trascinamento e rilascio senza tap involontario.
+- [x] Ripristino delle celle e avvio offline nei test browser di produzione.
+- [x] Build e precache verificati in locale, workflow Pages predisposto.
+
+### Collaudi gesture su iPhone reale
+
+| Versione | Esito comunicato dall’utente | Perimetro |
+|---|---|---|
+| v3 | 10 criteri su 10 superati | Singolo immediato, doppio entro 250 ms, feedback alla pressione e trascinamento |
+| v4 | 12 criteri su 12 superati | Trascinamento bidirezionale, impronte bloccate e reset demo |
+
+Il sistema di input è approvato. Modello, versione iOS e identificativi delle build non sono stati comunicati.
+
+### Verifiche di distribuzione
+
+- [ ] URL HTTPS, quando la pubblicazione sarà autorizzata.
+- [ ] Su iPhone, installazione dalla Home e avvio standalone della build PWA.
+- [ ] Su iPhone, avvio standalone in modalità aereo, modifica e ripristino.
+- [ ] Su iPhone, aggiornamento tra due build PWA sullo stesso URL con conservazione del salvataggio.
+
+La chiusura definitiva dello SPK resta subordinata al collaudo dell’aggiornamento della PWA su iPhone reale. La F0 richiede approvazione esplicita.
 
 ## F0 — Foundation
 Consolidare struttura, dipendenze/lockfile, comandi, lint/typecheck, unit/component/E2E, CI, storage versionato e documentazione setup. DoD: pipeline verde; nessuna logica futura anticipata; gestire eventuale migrazione dei soli dati demo senza fingere che siano partite reali.
 
 ## F1 — Core gameplay
-Griglie 4..10, regioni, input definitivo, fixture certificata, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48 e test relativi; nessun feedback anticipato; fixture controllata con enumerazione indipendente prima del solver completo.
+Griglie 4..10, regioni, input definitivo, fixture certificata, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48–52, RF55 per Normale e test relativi; nessun feedback anticipato sugli errori; fixture controllata con enumerazione indipendente prima del solver completo.
 
 ## F2 — Modalità Prova
-Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. DoD: RF17,23–28,31–32; doppio tap una mossa; no undo normale; E2E04–06.
+Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
 
 ## F3 — Persistenza e progressione
 Home, livelli statici certificati, una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30; offline save e migrazioni verificati, E2E08–10.

@@ -24,6 +24,7 @@ h1 { margin: 0; font-size: clamp(1.75rem, 8vw, 2.75rem); }
 p { margin: 0.5rem 0 1rem; line-height: 1.4; }
 
 .board {
+  touch-action: pinch-zoom;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
@@ -39,7 +40,6 @@ p { margin: 0.5rem 0 1rem; line-height: 1.4; }
   border: 0;
   border-radius: 6px;
   padding: 0;
-  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -47,6 +47,7 @@ p { margin: 0.5rem 0 1rem; line-height: 1.4; }
 }
 
 .cell img { width: 65%; pointer-events: none; }
+.cell[data-pressed] { filter: brightness(0.96); }
 .cell:focus-visible { outline: 3px solid #382d29; outline-offset: -4px; }
 .region-0 { background: #edbe9e; }
 .region-1 { background: #b7cfbd; }

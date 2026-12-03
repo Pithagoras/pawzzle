@@ -1,84 +1,67 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { nextCell } from '../src/board';
 import { createGesture } from '../src/gesture';
 
 describe('gesture demo', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it('emette il singolo una volta alla scadenza, senza evento iniziale', () => {
-    const emit = vi.fn();
-    const gesture = createGesture(emit);
-    gesture.tap(0);
-    expect(emit).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(299);
-    expect(emit).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    vi.runAllTimers();
-    expect(emit.mock.calls).toEqual([[0, 'single']]);
-  });
-
-  it('emette direttamente il doppio e tratta il terzo tap come nuovo singolo', () => {
-    const emit = vi.fn();
-    const gesture = createGesture(emit, () => Date.now());
-    gesture.tap(0);
-    vi.advanceTimersByTime(299);
-    gesture.tap(0);
-    expect(emit.mock.calls).toEqual([[0, 'double']]);
-    gesture.tap(0);
-    vi.runAllTimers();
-    expect(emit.mock.calls).toEqual([[0, 'double'], [0, 'single']]);
-  });
-
-  it('risolve subito il tap precedente su una cella diversa', () => {
-    const emit = vi.fn();
-    const gesture = createGesture(emit);
-    gesture.tap(0);
-    gesture.tap(1);
-    expect(emit.mock.calls).toEqual([[0, 'single']]);
-    vi.runAllTimers();
-    expect(emit.mock.calls).toEqual([[0, 'single'], [1, 'single']]);
-  });
-
   it.each([
-    [300, [['double']]],
-    [301, [['single'], ['single']]],
-  ] as const)('usa il timestamp a %i ms anche se il timer è in ritardo', (elapsed, expected) => {
+    [249, 'double'],
+    [250, 'double'],
+    [251, 'single'],
+  ] as const)('applica il singolo subito e riconosce a %i ms: %s', (elapsed, expected) => {
     const emit = vi.fn();
     let timestamp = 0;
     const gesture = createGesture(emit, () => timestamp);
     gesture.tap(0);
+    expect(emit.mock.calls).toEqual([[0, 'single']]);
     timestamp = elapsed;
     gesture.tap(0);
-    vi.runAllTimers();
-    expect(emit.mock.calls.map(([, tap]) => [tap])).toEqual(expected);
+    expect(emit.mock.calls).toEqual([[0, 'single'], [0, expected]]);
   });
 
-  it('a 300 ms avvia una nuova attesa se il timer ha già emesso il singolo', () => {
+  it('tratta il terzo tap come nuovo singolo', () => {
     const emit = vi.fn();
-    const gesture = createGesture(emit, () => Date.now());
+    const gesture = createGesture(emit, () => 0);
     gesture.tap(0);
-    vi.advanceTimersByTime(300);
     gesture.tap(0);
-    vi.runAllTimers();
+    gesture.tap(0);
+    expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'double'], [0, 'single']]);
+  });
+
+  it('emette subito ogni singolo nelle sequenze rapide su celle diverse', () => {
+    const emit = vi.fn();
+    const gesture = createGesture(emit, () => 0);
+    for (const [position, index] of [0, 1, 2, 0].entries()) {
+      gesture.press(index);
+      expect(emit).toHaveBeenCalledTimes(position);
+      gesture.tap(index);
+      expect(emit.mock.lastCall).toEqual([index, 'single']);
+      expect(emit).toHaveBeenCalledTimes(position + 1);
+    }
+  });
+
+  it('interrompe la coppia già alla pressione di una cella diversa', () => {
+    const emit = vi.fn();
+    const gesture = createGesture(emit, () => 0);
+    gesture.tap(0);
+    gesture.press(1);
+    gesture.tap(0);
     expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'single']]);
   });
 
-  it('risolve il pending in background e può annullarlo senza callback tardivi', () => {
+  it('il reset interrompe la coppia senza emettere un altro evento', () => {
     const emit = vi.fn();
-    const gesture = createGesture(emit);
+    const gesture = createGesture(emit, () => 0);
     gesture.tap(0);
-    gesture.flush();
-    gesture.tap(1);
-    gesture.cancel();
-    vi.runAllTimers();
-    expect(emit.mock.calls).toEqual([[0, 'single']]);
+    gesture.press(0);
+    gesture.reset();
+    gesture.tap(0);
+    expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'single']]);
   });
 
   it.each([
     ['empty', 'single', 'cross'],
     ['cross', 'single', 'empty'],
-    ['paw', 'single', 'empty'],
+    ['paw', 'single', 'paw'],
     ['empty', 'double', 'paw'],
     ['cross', 'double', 'paw'],
     ['paw', 'double', 'paw'],

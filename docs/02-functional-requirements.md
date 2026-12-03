@@ -7,8 +7,8 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF01 | Visualizzazione tabellone | O |
 | RF02 | Dimensioni 4×4–10×10 | O |
 | RF03 | N regioni colorate e connesse | O |
-| RF04 | Tap singolo differito: croce/cancellazione | O |
-| RF05 | Doppio tap temporizzato: paw | O |
+| RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
+| RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
 | RF06 | Validazione regole solo su richiesta | O |
 | RF07 | Completamento su verifica corretta | O |
 | RF08 | Reset partita con conferma | O |
@@ -20,7 +20,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF14 | Sistema aiuti | O |
 | RF15 | Contatore verifiche errate senza limite | O |
 | RF16 | Timer solo statistiche finali | O |
-| RF17 | Undo multiplo solo in Prova | O |
+| RF17 | Undo multiplo solo in Prova, con una sola operazione per doppio tap che ripristina lo stato precedente al primo | O |
 | RF18 | Audio | F |
 | RF19 | Animazioni di completamento | F |
 | RF20 | Tutorial interattivo | F |
@@ -51,7 +51,14 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF45 | Deduzione delle esclusioni | F |
 | RF46 | Evidenziazione deduzioni | F |
 | RF47 | Spiegazione deduzioni | F |
-| RF48 | Nessuna modifica visiva durante attesa secondo tap | O |
+| RF48 | Il doppio tap sostituisce con un’impronta la marcatura applicata dal primo tap | O |
+| RF49 | Pressione di un’altra cella o avvio del trascinamento interrompono il riconoscimento del doppio tap | O |
+| RF50 | Lieve variazione di luminosità durante la pressione | O |
+| RF51 | Trascinamento immediato in ogni direzione, inclusa la cella iniziale. Da vuoto inserisce solo croci su celle vuote, da croce cancella solo croci. La modalità resta fissa per tutto il percorso | O |
+| RF52 | Trascinamento idempotente su ripassi e inversioni. Impronte protette lungo il percorso, avvio da impronta escluso e nessun tap al rilascio | O |
+| RF53 | Un solo Undo per trascinamento di inserimento o cancellazione in modalità Prova | O |
+| RF54 | Feedback aptico per una futura distribuzione nativa | F |
+| RF55 | Impronte del giocatore immutabili tramite tap in Normale e rimovibili con un singolo in Prova. Impronte rivelate immutabili in entrambe le modalità | O |
 
 | ID | Requisito non funzionale |
 |---|---|
@@ -67,7 +74,10 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF10 | Validazione automatica unicità catalogo |
 | RNF11 | Ripristino dopo chiusura normale, nei limiti dello storage locale |
 | RNF12 | Nessuno scroll richiesto durante partita sui dispositivi target, da validare nello spike |
-| RNF13 | Soglia configurabile nel codice, default 300 ms |
+| RNF13 | Soglia configurabile nel codice, default 250 ms |
+| RNF14 | Tap singoli applicati al rilascio, senza timer di attesa o ritardi artificiali |
+| RNF15 | Interpolazione del percorso senza salti delle celle intermedie, anche con campionamento rado |
+| RNF16 | Interruzione del trascinamento su pointercancel, multitouch o uscita dal tabellone, con conservazione delle marcature applicate |
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; nessun completamento senza verifica manuale; nessuna modifica a un paw rivelato; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

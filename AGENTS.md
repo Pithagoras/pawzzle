@@ -10,7 +10,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 - Implementare solo la fase assegnata. Non anticipare funzionalità future.
 - TypeScript strict; logica di dominio pura, indipendente da React, DOM e storage.
 - KISS: niente Redux, backend, Docker, account, DI enterprise o dipendenze superflue.
-- Non cambiare regole, UX, soglia tap (300 ms) o scope senza approvazione.
+- Non cambiare regole, UX, soglia tap (250 ms) o scope senza approvazione.
 - Testare prima di dichiarare concluso un task; non alterare test per nascondere difetti.
 - Bloccare versioni compatibili nel package-lock.json; usare npm ci in CI.
 - Asset originali, locali, SVG/CSS; niente copia di asset di Meowdoku.
