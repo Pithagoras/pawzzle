@@ -20,7 +20,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 ## Fase autorizzata
 Lo SPK è concluso. Il perimetro autorizzato per lo sviluppo è F1 in `docs/06-development-roadmap.md`.
 Preservare il comportamento approvato su iPhone. La F2 richiede approvazione esplicita.
-La pubblicazione richiede consenso. Il workflow Pages si avvia manualmente da `main`.
+Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation
 Eseguire lint, controllo della formattazione, typecheck, audit, unit, build ed E2E su Chromium e WebKit. Il gate audit ammette soltanto gli advisory moderati accettati nel design tecnico, nella catena autorizzata. Ogni altro rilievo richiede valutazione e blocca la pubblicazione.

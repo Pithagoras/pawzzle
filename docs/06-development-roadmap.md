@@ -57,7 +57,7 @@ Implementazione approvata. La build e la regressione completa sono passate prima
 
 - **Impedimento ambientale verificato.** Su Windows, dopo l’installazione pulita, il caricamento del modulo nativo di Rollup 4.69.3 fallisce con errore 4551. Il caricamento diretto tramite Node riproduce il rifiuto. Il log Windows Code Integrity registra gli eventi 3077 e 3033 sullo stesso file e indica la policy `VerifiedAndReputableDesktop`. Versione e integrità del pacchetto nel lockfile coincidono con lo SPK.
 - **Dettaglio ancora da confermare.** Il motivo preciso per cui la policy rifiuta il binario dopo la reinstallazione, mentre la build precedente era riuscita, resta da determinare. Le dipendenze e le protezioni di sistema non sono state modificate per aggirare il blocco.
-- **Verifiche residue.** Eseguire il workflow GitHub Actions dopo il push manuale e verificare build ed E2E da installazione pulita sul runner. Verificare il deploy manuale dopo i controlli verdi e svolgere il collaudo finale della Foundation su iPhone reale.
+- **Verifiche residue.** Verificare build ed E2E da installazione pulita sul runner, il deploy dopo i controlli verdi e il collaudo finale della Foundation su iPhone reale.
 
 ## F1 — Core gameplay
 Griglie giocabili da 6×6 a 10×10, regioni, input definitivo, puzzle giocabile certificato, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48–52, RF55 per Normale e test relativi; nessun feedback anticipato sugli errori; unicità del puzzle giocabile controllata automaticamente con enumerazione indipendente prima del solver completo. Le fixture 4×4 restano utilizzabili nei test degli algoritmi.
@@ -68,7 +68,7 @@ F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Una verifica errata ripetut
 
 - **Passati in locale.** ESLint, Prettier, typecheck, gate audit e 31 unit test, inclusa la certificazione di `LEVEL_001`. Con Vite in sviluppo sono passati 47 test browser su Chromium e WebKit, inclusa la griglia 10×10 a 320×568. Il caso touch via CDP è escluso su WebKit.
 - **Blocco ambientale.** L’errore Windows 4551 descritto in F0 si ripresenta nella generazione del service worker. La build PWA e i test di produzione, precache e aggiornamento restano da eseguire sul runner GitHub. Dipendenze e protezioni del sistema restano quelle approvate.
-- **Workflow verificato localmente.** Le suite F1 rientrano nei comandi unit e Playwright. Il deploy Pages da `main` richiede avvio manuale e successo del job con tutti i controlli.
+- **Workflow verificato localmente.** Le suite F1 rientrano nei comandi unit e Playwright. Il deploy Pages parte dopo un push su `main` o un avvio manuale da `main` e richiede il successo del job con tutti i controlli. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 Review tecnica approvata. F1 resta aperta fino al completamento della pipeline remota e del collaudo su iPhone reale. La F2 richiede autorizzazione.
 

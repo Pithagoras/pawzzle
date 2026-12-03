@@ -57,12 +57,14 @@ locale. Attendere che la pagina sia sotto il controllo del service worker
 prima di provare il reload offline. Il service worker è attivo nella build
 di produzione.
 
-## Pubblicazione e collaudo SPK
+## Pubblicazione e collaudo PWA
 
-Quando sarà autorizzata la pubblicazione, impostare GitHub Actions come sorgente in **Settings →
-Pages** e avviare manualmente il workflow **Pawzzle · CI e GitHub Pages** da
-`main`. Push a `main` e pull request eseguono i controlli CI. Il deploy
-manuale parte dopo lint, formattazione, typecheck, audit, unit, build e test browser.
+Impostare GitHub Actions come sorgente in **Settings → Pages**. Ogni push
+su `main` avvia **Pawzzle · CI e GitHub Pages** e pubblica dopo lint,
+formattazione, typecheck, audit, unit, build e test browser. Si può anche
+avviare il workflow manualmente da `main` con **Run workflow**. Le pull
+request eseguono la CI. La pubblicazione è riservata ai due eventi indicati
+su `main`.
 Il gate audit segnala i rilievi e accetta solo quelli già approvati nella catena di build.
 Annotare l’URL
 HTTPS e la revisione collaudata.
