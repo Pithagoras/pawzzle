@@ -15,7 +15,7 @@ export default defineConfig({
     },
     {
       command:
-        'npm run preview -- --base /pawzzle/ --host 127.0.0.1 --port 4174 --strictPort --outDir dist-regression',
+        'npm run preview -- dist-regression --base /pawzzle/ --host 127.0.0.1 --port 4174 --strictPort --outDir site',
       url: 'http://127.0.0.1:4174/pawzzle/',
     },
   ],

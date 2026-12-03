@@ -16,7 +16,7 @@
     "test": "vitest run",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test:e2e": "vite build --mode regression --outDir dist-regression && playwright test"
+    "test:e2e": "vite build --mode regression --outDir dist-regression/site && playwright test"
   },
   "dependencies": {
     "react": "19.3.1",
