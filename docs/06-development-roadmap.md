@@ -81,6 +81,18 @@ Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guard
 
 **Implementazione verificata in locale.** Schema v3 con compatibilità F1, Prova e cronologia persistite, esiti di conferma atomici. ESLint, Prettier, typecheck, gate audit, build PWA, 43 unit test e 63 E2E di produzione e regressione sono passati su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Restano da verificare la revisione sul runner remoto e il comportamento su iPhone reale, compresa la riapertura offline con Prova attiva. La F3 richiede autorizzazione.
 
+### Collaudo F2 su iPhone reale
+
+L’utente ha riportato 25 criteri su 28 superati. È stato superato anche il caso limite con rimozione di un’impronta corretta, inserimento di un’impronta errata, Undo multiplo e successiva conferma.
+
+| Criterio ancora aperto | Verifica manuale residua |
+|---|---|
+| Modalità attiva chiaramente riconoscibile | Approvare il banner neutro in Normale, il banner viola e lo sfondo lavanda in Prova. Verificare anche la riapertura con Prova attiva e il ritorno a Normale dopo Annulla o Conferma. |
+| Marcature ipotetiche chiaramente distinguibili | Rivalutare l’indicatore esistente, comprese le celle svuotate, con il nuovo sfondo. |
+| Nessuna vittoria automatica durante Prova | Inserire tutte le impronte corrette in Prova e verificare che la vittoria compaia solo dopo Conferma. |
+
+Il numero del livello è visibile sotto il titolo in entrambe le modalità e a partita conclusa. La F2 resta aperta fino all’approvazione delle modifiche visive e alla verifica dei tre criteri residui.
+
 ## F3 — Persistenza e progressione
 Home, catalogo statico iniziale di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30,56 e RNF10; unicità di ogni puzzle verificata automaticamente, primi livelli semplici e difficoltà rivista manualmente anche in base alle deduzioni richieste; offline save e migrazioni verificati, E2E08–10.
 

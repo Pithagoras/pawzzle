@@ -150,17 +150,16 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
   const visibleBoard = trial?.workingBoard ?? game.board;
   const paws = countPaws(visibleBoard);
   return (
-    <main>
+    <main className="game" data-mode={trial ? 'trial' : 'normal'}>
       <h1>Pawzzle</h1>
+      <p className="game-level">Livello {puzzle.level}</p>
+      <p className="game-mode" aria-live="polite">
+        {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
+      </p>
       <p className="game-instructions">
         Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
         diagonale. Un tap per una croce, due tap per un’impronta.
       </p>
-      {trial && (
-        <p className="trial-status" role="status">
-          Modalità Prova
-        </p>
-      )}
       <div className="game-stats" aria-label="Contatori">
         <span>
           Impronte{' '}

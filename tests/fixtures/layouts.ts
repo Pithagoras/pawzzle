@@ -8,6 +8,7 @@ export const layouts = [6, 7, 8, 9, 10].map((size): PuzzleDefinition => {
   ];
   return {
     id: `FIXTURE_${size}`,
+    level: size - 5,
     size,
     difficulty: 'EASY',
     regions: Array.from({ length: size ** 2 }, (_, index) => Math.floor(index / size)),

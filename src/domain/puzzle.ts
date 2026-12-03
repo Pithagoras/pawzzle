@@ -8,6 +8,7 @@ export interface PuzzleLayout {
 
 export interface PuzzleDefinition extends PuzzleLayout {
   id: string;
+  level: number;
   difficulty: 'BEGINNER' | 'EASY' | 'MEDIUM' | 'HARD';
   solution: readonly number[];
 }

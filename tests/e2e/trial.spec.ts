@@ -16,6 +16,34 @@ async function doubleTap(cell: Locator) {
   await cell.tap();
 }
 
+test('livello e banner mantengono il tabellone fermo a 320 pixel', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const cells = await openGame(page);
+  const board = page.getByRole('group', { name: 'Tabellone 6 per 6' });
+  const normal = page.getByText('MODALITÀ NORMALE', { exact: true });
+  const trial = page.getByText('MODALITÀ PROVA', { exact: true });
+  const level = page.getByText(`Livello ${firstPuzzle.level}`, { exact: true });
+  const background = page.locator('html');
+  await expect(level).toBeVisible();
+  await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
+  const boardBounds = await board.boundingBox();
+  const bannerBounds = await normal.boundingBox();
+  await page.getByRole('button', { name: 'Prova' }).click();
+  await expect(trial).toBeVisible();
+  await expect(level).toBeVisible();
+  await expect(background).toHaveCSS('background-color', 'rgb(240, 232, 250)');
+  await expect(trial).toHaveCSS('background-color', 'rgb(97, 39, 139)');
+  expect(await trial.boundingBox()).toEqual(bannerBounds);
+  expect(await board.boundingBox()).toEqual(boardBounds);
+  await doubleTap(cells.nth(1));
+  await expect(cells.nth(1)).toHaveAccessibleName(/impronta \(ipotesi\)$/);
+  await page.getByRole('button', { name: 'Annulla' }).click();
+  await expect(normal).toBeVisible();
+  await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
+  expect(await normal.boundingBox()).toEqual(bannerBounds);
+  expect(await board.boundingBox()).toEqual(boardBounds);
+});
+
 test('ipotesi isolate, undo di tap e doppio, croci rosse protette e annullamento', async ({
   page,
 }) => {
@@ -23,7 +51,7 @@ test('ipotesi isolate, undo di tap e doppio, croci rosse protette e annullamento
   await doubleTap(cells.nth(0));
   await doubleTap(cells.nth(1));
   await page.getByRole('button', { name: 'Prova' }).click();
-  await expect(page.getByText('Modalità Prova')).toBeVisible();
+  await expect(page.getByText('MODALITÀ PROVA', { exact: true })).toBeVisible();
   const undo = page.getByRole('button', { name: 'Undo' });
   await expect(undo).toBeDisabled();
   await cells.nth(1).tap();
@@ -84,7 +112,10 @@ test('undo multiplo offline dopo reload, incluso un trascinamento interrotto', a
   await page.mouse.up();
 
   await page.reload();
-  await expect(page.getByText('Modalità Prova')).toBeVisible();
+  const banner = page.getByText('MODALITÀ PROVA', { exact: true });
+  await expect(banner).toBeVisible();
+  await expect(banner).toHaveCSS('background-color', 'rgb(97, 39, 139)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(240, 232, 250)');
   await expect(cells.nth(6)).toHaveAccessibleName(/impronta \(ipotesi\)$/);
   const undo = page.getByRole('button', { name: 'Undo' });
   await undo.click();
@@ -105,7 +136,9 @@ test('la conferma completa il puzzle senza anticipare la vittoria', async ({ pag
   await expect(page.getByText('Puzzle completato!')).toHaveCount(0);
   await page.getByRole('button', { name: 'Conferma' }).click();
   await expect(page.getByText('Puzzle completato!')).toBeVisible();
-  await expect(page.getByText('Modalità Prova')).toHaveCount(0);
+  await expect(page.getByText('MODALITÀ NORMALE', { exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(245, 242, 234)');
+  await expect(page.getByText(`Livello ${firstPuzzle.level}`, { exact: true })).toBeVisible();
   await expect(start).toBeDisabled();
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
   await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
@@ -128,6 +161,8 @@ test('la conferma converte gli errori e applica la sconfitta in un solo passaggi
   await expect(page.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
   await confirm.click();
   await expect(page.getByText('Partita persa')).toBeVisible();
+  await expect(page.getByText('MODALITÀ NORMALE', { exact: true })).toBeVisible();
+  await expect(page.getByText(`Livello ${firstPuzzle.level}`, { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Vite residue: 0 su 3' })).toBeVisible();
   for (const index of [1, 2, 3, 4])
     await expect(cells.nth(index)).toHaveAccessibleName(/croce di errore$/);

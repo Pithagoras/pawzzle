@@ -2,6 +2,7 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 
 export const firstPuzzle: PuzzleDefinition = {
   id: 'LEVEL_001',
+  level: 1,
   size: 6,
   difficulty: 'EASY',
   regions: [

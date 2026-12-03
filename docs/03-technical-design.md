@@ -56,6 +56,7 @@ Struttura indicativa, non creare placeholder per funzionalità future. Dominio p
 type Difficulty = 'BEGINNER' | 'EASY' | 'MEDIUM' | 'HARD';
 interface PuzzleDefinition {
   id: string;
+  level: number;
   size: number;
   regions: number[];
   solution: number[];
