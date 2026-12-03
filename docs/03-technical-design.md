@@ -1,7 +1,7 @@
 # Design tecnico v1.1
 
 ## Stack e confini
-React, TypeScript strict, Vite, Node LTS, npm, React Router (hash routing per hosting statico), useReducer, CSS/SVG locali, vite-plugin-pwa, Vitest, React Testing Library, Playwright, ESLint, Prettier, GitHub Actions/Pages. Selezionare versioni stabili compatibili durante setup e fissarle nel lockfile. Nessun backend, database, Redux, Docker, account o servizi a pagamento. Orientamento portrait preferito, layout responsive e safe area iOS.
+React, TypeScript strict, Vite, Node LTS, npm, CSS/SVG locali, vite-plugin-pwa, Vitest, React Testing Library, Playwright, ESLint, Prettier, GitHub Actions/Pages. Selezionare versioni stabili compatibili durante setup e fissarle nel lockfile. Nessun backend, database, Redux, Docker, account o servizi a pagamento. Orientamento portrait preferito, layout responsive e safe area iOS.
 
 Lo SPK usa React, TypeScript strict, Vite, vite-plugin-pwa, Vitest e Playwright. La Foundation mantiene le versioni dirette e aggiunge ESLint, il parser Babel per TS/TSX, Prettier e le definizioni Node usate dai test browser. TypeScript 7 esegue il typecheck e controlla le dichiarazioni inutilizzate. Il parser Babel consente il lint sintattico con TypeScript 7 senza un secondo compilatore.
 
@@ -74,23 +74,13 @@ interface GameSession {
   board: CellState[];
   errors: number;
   lives: number;
-  hintsUsed: number;
+  hasUnknownPriorTime: boolean;
   elapsedMs: number;
-  status: 'IN_PROGRESS' | 'COMPLETED' | 'LOST';
+  status: 'playing' | 'won' | 'lost';
   trial: TrialState | null;
 }
-interface LevelResult {
-  puzzleId: string;
-  elapsedMs: number;
-  errors: number;
-  hintsUsed: number;
-  completedAt: string;
-}
-interface LevelHistory { first: LevelResult; latest: LevelResult; }
 interface PlayerProfile {
-  availableHints: number;
-  highestUnlockedLevel: number; // posizione zero-based nel catalogo
-  completedLevels: Record<string, LevelHistory>;
+  completedLevelIds: string[]; // prefisso del catalogo, in ordine
 }
 interface SaveGame {
   schemaVersion: number;
@@ -129,12 +119,12 @@ F2 usa un record atomico `pawzzle.core.<id>.v3` con lo stato effettivo e `trial`
 
 Il primo cambiamento del drag registra lo snapshot, i campioni successivi dello stesso gesto riutilizzano la voce. Le interruzioni lasciano disponibile quell’Undo. Il doppio tap aggiorna la voce del primo singolo quando ha prodotto un cambiamento e la elimina se l’esito netto è invariato. La finestra del doppio tap resta transitoria e riparte vuota al reload. La UI evidenzia in viola le sole differenze fra copia e tabellone effettivo, anche se la cella è stata svuotata.
 
-In F4 REVEAL_HINT aggiunge una sola impronta corretta, aggiornando board, saldo e statistica insieme. Una rivelazione non costa vite. L’ultima impronta rivelata determina la vittoria. Il reset conserva paw rivelati e saldo, ripristina le vite e azzera gli errori. Il replay mantiene lo storico e inizia una nuova sessione.
+In F4 REVEAL_HINT aggiunge una sola impronta corretta, aggiornando board, saldo e statistica insieme. Una rivelazione non costa vite. L’ultima impronta rivelata determina la vittoria. Il reset conserva paw rivelati e saldo, ripristina le vite e azzera gli errori.
 
-Salvare un unico JSON `pawzzle.savegame` con schemaVersion iniziale 1. Validare shape, range, lunghezze, puzzleId, trial, saldo e integrità; gestione esplicita di dati incompatibili/corrotti (non sovrascrivere silenziosamente). Gestire quota/errore storage con messaggio e possibilità di riprovare; non dichiarare persistenza riuscita se fallisce. Inizializzazione profilo solo se realmente nuovo. Salvataggio dopo ogni azione persistente, checkpoint timer periodico (proposta 5 s) e visibilitychange/pagehide. Misurare solo schermata partita visibile e attiva, inclusa Prova; nessun tick mentre hidden/completed. Nessuna garanzia di recupero se il sistema cancella storage. Multi-tab: non supportare editing concorrente nell'MVP; avvisare in caso di modifica esterna e richiedere reload per evitare overwrite.
+Salvare un unico record versionato pawzzle.savegame. Validare struttura, valori, prefisso completato, puzzleId, sessione e snapshot Prova. Se il profilo manca, migrare LEVEL_001 con il lettore v3, mantenendo la compatibilità v2 e legacy e conservando le copie originali. Se v3 indica vittoria, includere LEVEL_001 nel prefisso completato. Il tempo pregresso resta sconosciuto. Il timer aggiunge solo gli intervalli monotoni di gioco visibile e salva dopo le azioni persistenti, con checkpoint periodici e alle transizioni di schermata, visibilitychange e pagehide. Il passaggio a vittoria salva sessione finale e prefisso completato nello stesso record. Home conserva la sessione. Continua riusa una sessione in corso o avvia un nuovo tentativo del livello corrente. Proteggere i record incompatibili dalle sovrascritture silenziose e segnalare eventuali errori di salvataggio.
 
 ## PWA e hosting
-Manifest name/short_name Pawzzle, display standalone, orientation portrait, start_url/scope coerenti con base path; icone originali PNG 192/512 e apple-touch-icon; theme/background provvisori. Precache app shell, bundle, livelli, CSS, asset; nessun CDN runtime. HTTPS. Hash routing per refresh su Pages; base relativa o /repository/ corretta in Vite, manifest e SW. Gli aggiornamenti devono preservare i salvataggi e l’uso in corso. Nello SPK `registerType: 'prompt'` lascia il nuovo worker in attesa finché esistono client controllati, salvo richiesta esplicita. `clientsClaim` opera all’attivazione. Il comando facoltativo **Aggiorna Pawzzle** tenta il salvataggio prima di chiedere `SKIP_WAITING`. Per l’MVP verificare anche migrazioni e compatibilità del catalogo.
+Manifest name/short_name Pawzzle, display standalone, orientation portrait, start_url/scope coerenti con base path; icone originali PNG 192/512 e apple-touch-icon; theme/background provvisori. Precache app shell, bundle, livelli, CSS, asset; nessun CDN runtime. HTTPS. Base relativa o /repository/ corretta in Vite, manifest e SW. Gli aggiornamenti devono preservare i salvataggi e l’uso in corso. Nello SPK `registerType: 'prompt'` lascia il nuovo worker in attesa finché esistono client controllati, salvo richiesta esplicita. `clientsClaim` opera all’attivazione. Il comando facoltativo **Aggiorna Pawzzle** tenta il salvataggio prima di chiedere `SKIP_WAITING`. Per l’MVP verificare anche migrazioni e compatibilità del catalogo.
 
 ## Decisioni rimandate
 Feedback aptico per una futura distribuzione nativa, Deduction Engine, economia aiuti, monetizzazione, account/cloud, generazione sul device, audio e rifiniture decorative. Non creare astrazioni speculative.

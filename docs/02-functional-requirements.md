@@ -14,12 +14,12 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF08 | Reset ripristina le vite e azzera gli errori, con conferma in corso di partita. Conserva soltanto le future impronte rivelate | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
-| RF11 | Selezione livelli | O |
-| RF12 | Sblocco sequenziale e replay | O |
+| RF11 | Home all’avvio, con livello corrente, numero di puzzle completati e Continua per riprendere o avviare il tentativo appropriato. Il ritorno alla Home conserva la sessione e Undo | O |
+| RF12 | Progressione sequenziale senza salti o rigiocabilità. La vittoria registra il completamento in modo atomico; la sconfitta permette un nuovo tentativo illimitato. A fine catalogo il profilo consente di riprendere quando vengono aggiunti livelli | O |
 | RF13 | Generatore procedurale offline CLI | O |
 | RF14 | Sistema aiuti | O |
 | RF15 | Tre vite a inizio livello, indicatori a cuore, una vita persa per impronta errata, sconfitta a zero e contatore errori interno | O |
-| RF16 | Timer solo statistiche finali | O |
+| RF16 | Timer persistente del solo gioco visibile, incluse le ipotesi, sospeso in background e in Home. Azzerato al nuovo tentativo, fermato all’esito e mostrato solo nelle statistiche finali | O |
 | RF17 | Undo multiplo solo in Prova, con una sola operazione per doppio tap che ripristina lo stato precedente al primo | O |
 | RF18 | Audio | F |
 | RF19 | Animazioni di completamento | F |

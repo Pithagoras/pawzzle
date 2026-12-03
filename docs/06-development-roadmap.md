@@ -85,7 +85,7 @@ Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guard
 
 L’utente ha riportato 25 criteri su 28 superati. È stato superato anche il caso limite con rimozione di un’impronta corretta, inserimento di un’impronta errata, Undo multiplo e successiva conferma.
 
-| Criterio ancora aperto | Verifica manuale residua |
+| Criterio rinviato al collaudo conclusivo | Verifica manuale prevista |
 |---|---|
 | Modalità attiva chiaramente riconoscibile | Approvare il banner neutro in Normale, il banner viola e lo sfondo lavanda in Prova. Verificare anche la riapertura con Prova attiva e il ritorno a Normale dopo Annulla o Conferma. |
 | Marcature ipotetiche chiaramente distinguibili | Rivalutare l’indicatore esistente, comprese le celle svuotate, con il nuovo sfondo. |

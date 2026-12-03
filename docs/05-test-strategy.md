@@ -26,7 +26,7 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | Catalogo statico iniziale | Esattamente 10 livelli, distribuzione 4/2/2/1/1 sulle dimensioni da 6×6 a 10×10, esclusione delle fixture 4×4, verifica automatica di struttura, unicità di ogni puzzle e coincidenza con la soluzione dichiarata. Revisione manuale della semplicità dei livelli iniziali e della difficoltà |
 | Prova | isolamento board, undo multiplo, commit, rollback, nessuna modifica rivelati; blocco aiuti; nessuna validazione, penalità o vittoria durante le ipotesi; conferma atomica, conversione di tutte le impronte errate, vite a minimo zero, sconfitta prioritaria; no-op non registrato; ripristino history |
 | Aiuti | candidato vuoto/croce, saldo zero, no candidati, nessun limite per partita, paw errati non rimossi, aggiornamento atomico, reset, no consumo in prova |
-| Progressione | primo livello; blocco livelli; unlock una volta; replay; ultimo livello; abbandono confermato/negato; statistiche first/latest |
+| Progressione | primo livello, assenza di salti e replay, vittoria atomica e idempotente, tentativi illimitati, ultimo livello ed estensione del catalogo |
 | Persistenza | nuovo profilo, reload, trial, saldo, errori, schema non supportato/corrotto, quota, aggiornamento senza perdita, conflitto multi-tab |
 | Timer | foreground, background, navigazione, prova, completamento, checkpoint, ripristino, no doppio conteggio |
 | UI | stati e disabilitazioni coerenti, regioni distinguibili, modifica ipotesi anche cella svuotata, rivelato immutabile, croce di errore rossa più spessa e cuori pieni o attenuati |
@@ -43,7 +43,7 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | E2E07 | Consumo aiuto, immutabilità, saldo persistente |
 | E2E08 | Reload partita e timer |
 | E2E09 | Reload Prova e cronologia |
-| E2E10 | Sblocco sequenziale, replay e abbandono |
+| E2E10 | Home e ripresa integrale anche in Prova, vittoria e livello successivo, sconfitta e nuovo tentativo, ultimo livello e navigazione offline |
 | E2E11 | SW installato, offline, avvio e salvataggio |
 | E2E12 | Installazione di una nuova versione senza reload durante l’uso, impronte, croci di errore e vite preservate dopo attivazione, riapertura e avvio offline. Comando volontario facoltativo |
 | E2E13 | Reset preserva paw rivelati |
