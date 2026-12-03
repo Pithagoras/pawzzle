@@ -79,7 +79,7 @@ Fase autorizzata.
 
 Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. In Prova le ipotesi non sono validate né consumano vite, non generano croci di errore e non dichiarano vittoria. Annulla ripristina lo stato precedente. Conferma valida tutte le impronte, converte le errate in croci di errore, sottrae una vita per errore fino a zero e determina sconfitta o vittoria. Le croci di errore preesistenti restano immutabili. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
 
-**Implementazione verificata in locale.** Schema v3 con compatibilità F1, Prova e cronologia persistite, esiti di conferma atomici. ESLint, Prettier, typecheck, gate audit, build PWA, 43 unit test e 63 E2E di produzione e regressione sono passati su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Restano da verificare la revisione sul runner remoto e il comportamento su iPhone reale, compresa la riapertura offline con Prova attiva. La F3 richiede autorizzazione.
+**Implementazione verificata in locale.** Schema v3 con compatibilità F1, Prova e cronologia persistite, esiti di conferma atomici. Dopo l’aggiornamento grafico sono passati ESLint, Prettier, typecheck, gate audit, build PWA, 43 unit test e 65 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit.
 
 ### Collaudo F2 su iPhone reale
 
@@ -91,10 +91,12 @@ L’utente ha riportato 25 criteri su 28 superati. È stato superato anche il ca
 | Marcature ipotetiche chiaramente distinguibili | Rivalutare l’indicatore esistente, comprese le celle svuotate, con il nuovo sfondo. |
 | Nessuna vittoria automatica durante Prova | Inserire tutte le impronte corrette in Prova e verificare che la vittoria compaia solo dopo Conferma. |
 
-Il numero del livello è visibile sotto il titolo in entrambe le modalità e a partita conclusa. La F2 resta aperta fino all’approvazione delle modifiche visive e alla verifica dei tre criteri residui.
+Il numero del livello è visibile sotto il titolo in entrambe le modalità e a partita conclusa.
 
-## F3 — Persistenza e progressione
-Home, catalogo statico iniziale di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30,56 e RNF10; unicità di ogni puzzle verificata automaticamente, primi livelli semplici e difficoltà rivista manualmente anche in base alle deduzioni richieste; offline save e migrazioni verificati, E2E08–10.
+**F2 formalmente conclusa e approvata.** L’utente ha riportato 8 PASS su 8 nel collaudo conclusivo su iPhone reale per i criteri residui e di regressione. Sono approvati riconoscibilità grafica della modalità, marcature ipotetiche, assenza di vittoria automatica in Prova, Undo, Conferma, Annulla, persistenza e funzionamento offline. Modello, versione iOS e identificativo della build non sono stati comunicati.
+
+## F3 — Catalogo, persistenza e progressione
+Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una partita conservata durante la navigazione e sblocco sequenziale senza selezione o replay. La vittoria avanza la progressione atomicamente; la sconfitta permette tentativi immediati e illimitati sullo stesso livello. Schermate dedicate per vittoria, sconfitta e fine catalogo. Timer del solo gioco visibile, statistiche finali, migrazione v3 e ripristino offline anche di Prova e Undo. DoD: RF09–12,16,29–30,56 e RNF10, E2E08–10, pipeline remota e collaudo su iPhone reale.
 
 ## F4 — Aiuti
 Rivela impronta corretta senza costo in vite, vittoria se è l’ultima impronta, preservazione delle impronte rivelate al reset, saldo iniziale configurabile (10), debug refill solo dev, immutabilità, persistenza atomica, stats/reset. DoD: RF14,33–41,43–44, E2E07/13. Nessun reward service, pubblicità o acquisto.
