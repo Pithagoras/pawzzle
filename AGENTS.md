@@ -17,5 +17,10 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 - Non inserire segreti nel repository; non pubblicare o attivare servizi a pagamento senza consenso.
 - A fine fase riportare file modificati, comandi eseguiti, risultati test, problemi aperti e verifiche manuali da svolgere. Non dichiarare verificato un iPhone non realmente testato.
 
-## Prima attività
-Eseguire esclusivamente SPK in `docs/06-development-roadmap.md`. Fermarsi alla consegna dello spike e attendere approvazione prima di F0.
+## Fase autorizzata
+Lo SPK è concluso. Il perimetro autorizzato è F0 in `docs/06-development-roadmap.md`.
+Preservare il comportamento approvato su iPhone. La F1 richiede approvazione esplicita.
+La pubblicazione richiede consenso. Il workflow Pages si avvia manualmente da `main`.
+
+## Controlli Foundation
+Eseguire lint, controllo della formattazione, typecheck, audit, unit, build ed E2E su Chromium e WebKit. Il gate audit ammette soltanto gli advisory moderati accettati nel design tecnico, nella catena autorizzata. Ogni altro rilievo richiede valutazione e blocca la pubblicazione.

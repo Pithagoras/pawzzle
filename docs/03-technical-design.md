@@ -3,7 +3,9 @@
 ## Stack e confini
 React, TypeScript strict, Vite, Node LTS, npm, React Router (hash routing per hosting statico), useReducer, CSS/SVG locali, vite-plugin-pwa, Vitest, React Testing Library, Playwright, ESLint, Prettier, GitHub Actions/Pages. Selezionare versioni stabili compatibili durante setup e fissarle nel lockfile. Nessun backend, database, Redux, Docker, account o servizi a pagamento. Orientamento portrait preferito, layout responsive e safe area iOS.
 
-Lo SPK usa React, TypeScript strict, Vite, vite-plugin-pwa, Vitest e Playwright. La schermata demo è unica e salva un array JSON di 16 celle in `pawzzle.spike.board`. Moduli, routing, reducer e schema di salvataggio descritti qui sotto appartengono al progetto MVP.
+Lo SPK usa React, TypeScript strict, Vite, vite-plugin-pwa, Vitest e Playwright. La Foundation mantiene le versioni dirette e aggiunge ESLint, il parser Babel per TS/TSX, Prettier e le definizioni Node usate dai test browser. TypeScript 7 esegue il typecheck e controlla le dichiarazioni inutilizzate. Il parser Babel consente il lint sintattico con TypeScript 7 senza un secondo compilatore.
+
+La demo F0 ha un entry point `src/main.tsx` e quattro moduli: `domain` contiene stati e transizioni della cella, `application` contiene riconoscimento del tap e geometria del drag, `presentation` contiene la schermata React e il collegamento ai Pointer Events, `infrastructure` contiene persistenza e registrazione PWA. Domain e Application sono indipendenti da React, DOM e storage. I modelli di sessione, routing e reducer descritti qui sotto appartengono al progetto MVP.
 
 ### Audit dipendenze SPK · 3 dicembre 2026
 
@@ -18,6 +20,8 @@ Lo SPK usa React, TypeScript strict, Vite, vite-plugin-pwa, Vitest e Playwright.
 **Esposizione per ambiente.** In sviluppo le librerie coinvolte sono installate con la toolchain e il percorso esaminato le usa nella build locale di produzione. In CI/CD la generazione del precache avviene nel job di build del workflow manuale su `main`, usando configurazione e sorgenti del repository. Limitare l’eventuale esposizione mantenendo fidati questi input. Nell’app distribuita il browser riceve il service worker e il manifest di precache generati. Glob e minimatch sono strumenti Node del processo di build e non vengono eseguiti dalla PWA.
 
 **Decisione approvata.** Si accettano temporaneamente soltanto i tre advisory moderati documentati sopra, nelle versioni e nella catena analizzate. L’accettazione si fonda sull’esposizione limitata alla build e resta valida con sorgenti, configurazioni e pattern fidati. Esclude override, downgrade e aggiornamenti forzati. Riesaminare il rischio quando saranno disponibili correzioni compatibili o cambieranno catena, gravità o condizioni di esposizione. Eventuali nuovi advisory richiedono valutazione esplicita. Le segnalazioni high o critical impediscono la pubblicazione.
+
+In F0 `npm run audit` esamina il JSON di npm e il lockfile. L’eccezione verifica gli advisory, la severità moderata, le versioni, i percorsi installati e la catena approvata, comprese le segnalazioni transitive. Ogni rilievo fuori dall’eccezione, oppure un report non valido, fa fallire il gate. La CI conserva `audit-report.json`.
 
 ## Moduli
 ```text
@@ -107,6 +111,10 @@ Pointer Events o equivalente verificato su iPhone. Un solo flusso di input, evit
 - Uscita dal tabellone, pointercancel, perdita della cattura e multitouch terminano il trascinamento e conservano le modifiche già applicate. Ignorare l’eventuale rientro con lo stesso contatto e il tap al rilascio. Nella futura modalità Prova, conservare un solo snapshot pre-trascinamento se il gesto di inserimento o cancellazione modifica almeno una cella.
 
 ## Reducer e persistenza
+
+La demo F0 salva `{ schemaVersion: 1, board }` in `pawzzle.demo` sullo stesso origin. Se la chiave manca, una copia legacy valida di 16 celle in `pawzzle.spike.board` viene letta e salvata in v1. La copia legacy viene conservata. Le scritture successive, incluso il reset, aggiornano v1. Dati corrotti, versioni sconosciute o errori di lettura non vengono sovrascritti automaticamente. Il reset confermato permette di sostituirli. Se una scrittura fallisce, l’interfaccia avvisa e conserva le modifiche in memoria. Lo schema della demo è indipendente da `SaveGame`.
+
+### Persistenza MVP
 Azioni semantiche SINGLE_TAP, DOUBLE_TAP, START_TRIAL, UNDO_TRIAL, COMMIT_TRIAL, CANCEL_TRIAL, VERIFY, REVEAL_HINT, RESET, START_LEVEL, ABANDON, TIMER_CHECKPOINT. Reducer puro; timestamp e scelta casuale forniti come input, non generati dentro reducer. Copiare array senza mutazioni. In Prova board consolidato resta immutato; workingBoard copia; history contiene snapshot pre-mossa solo per cambi reali. Conferma sostituisce board; Annulla scarta trial. Guardie anche nel reducer, non solo UI. Aiuto: candidato corretto mancante, saldo>0, Normale e partita in corso; aggiornare board+saldo+statistica insieme. Verifica: N paw, Normale, partita in corso; errori senza indicazioni di celle. Completamento aggiorna profilo e sessione insieme, idempotente. Il reset conserva paw rivelati e saldo; azzera tempo/errori secondo proposta funzionale. Replay mantiene storico e inizia nuova sessione.
 
 Salvare un unico JSON `pawzzle.savegame` con schemaVersion iniziale 1. Validare shape, range, lunghezze, puzzleId, trial, saldo e integrità; gestione esplicita di dati incompatibili/corrotti (non sovrascrivere silenziosamente). Gestire quota/errore storage con messaggio e possibilità di riprovare; non dichiarare persistenza riuscita se fallisce. Inizializzazione profilo solo se realmente nuovo. Salvataggio dopo ogni azione persistente, checkpoint timer periodico (proposta 5 s) e visibilitychange/pagehide. Misurare solo schermata partita visibile e attiva, inclusa Prova; nessun tick mentre hidden/completed. Nessuna garanzia di recupero se il sistema cancella storage. Multi-tab: non supportare editing concorrente nell'MVP; avvisare in caso di modifica esterna e richiedere reload per evitare overwrite.

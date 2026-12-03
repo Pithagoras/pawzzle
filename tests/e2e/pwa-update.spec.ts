@@ -1,0 +1,106 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
+import { expect, test } from '@playwright/test';
+
+const types: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+};
+
+test('una nuova revisione resta in attesa durante l’uso e preserva le celle offline', async ({
+  context,
+}) => {
+  const files = new Map(
+    await Promise.all(
+      (await readdir('dist', { recursive: true, withFileTypes: true }))
+        .filter((entry) => entry.isFile())
+        .map(async (entry) => {
+          const path = join(entry.parentPath, entry.name);
+          const url = '/pawzzle/' + path.slice(5).replaceAll('\\', '/');
+          return [url, await readFile(path)] as const;
+        }),
+    ),
+  );
+  const html = files.get('/pawzzle/index.html')!.toString();
+  const nextHtml = html.replace('</head>', '<meta name="pawzzle-test-version" content="2"></head>');
+  const hash = createHash('md5').update(nextHtml).digest('hex');
+  const worker = files.get('/pawzzle/sw.js')!.toString();
+  const nextWorker = worker.replace(
+    /(url:"index.html",revision:")[^"]+/,
+    (_, prefix) => prefix + hash,
+  );
+  expect(nextWorker).not.toBe(worker);
+
+  let updated = false;
+  const server = createServer((request, response) => {
+    let path = new URL(request.url!, 'http://127.0.0.1').pathname;
+    if (path === '/pawzzle/') path += 'index.html';
+    const body = files.get(path);
+    if (!body) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.setHeader('content-type', types[extname(path)] ?? 'application/octet-stream');
+    response.setHeader('cache-control', 'no-store');
+    if (updated && path === '/pawzzle/index.html') response.end(nextHtml);
+    else if (updated && path === '/pawzzle/sw.js') response.end(nextWorker);
+    else response.end(body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Missing test server address');
+  const url = `http://127.0.0.1:${address.port}/pawzzle/`;
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const cells = page.getByRole('group').getByRole('button');
+    await cells.nth(0).tap();
+    await expect(cells.nth(0)).toHaveAccessibleName(/croce$/);
+    let navigations = 0;
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) navigations++;
+    });
+    await page.evaluate(() => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        document.documentElement.dataset.controllerChanged = 'true';
+      });
+    });
+
+    updated = true;
+    await page.evaluate(async () => {
+      await (await navigator.serviceWorker.ready).update();
+    });
+    await page.waitForFunction(
+      async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+    );
+    await expect(page.getByRole('button', { name: 'Aggiorna Pawzzle' })).toBeVisible();
+    await cells.nth(1).tap();
+    await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
+    await expect(page.locator('meta[name=pawzzle-test-version]')).toHaveCount(0);
+    await expect(page.locator('html[data-controller-changed]')).toHaveCount(0);
+    expect(navigations).toBe(0);
+    await page.close();
+
+    const reopened = await context.newPage();
+    await reopened.goto(url);
+    await expect(reopened.locator('meta[name=pawzzle-test-version]')).toHaveCount(1);
+    await reopened.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await reopened.reload();
+    await expect(reopened.locator('meta[name=pawzzle-test-version]')).toHaveCount(1);
+    const restored = reopened.getByRole('group').getByRole('button');
+    await expect(restored.nth(0)).toHaveAccessibleName(/croce$/);
+    await expect(restored.nth(1)).toHaveAccessibleName(/croce$/);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+      server.closeAllConnections();
+    });
+  }
+});

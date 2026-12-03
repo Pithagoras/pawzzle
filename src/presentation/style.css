@@ -20,8 +20,14 @@ main {
   text-align: center;
 }
 
-h1 { margin: 0; font-size: clamp(1.75rem, 8vw, 2.75rem); }
-p { margin: 0.5rem 0 1rem; line-height: 1.4; }
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+}
+p {
+  margin: 0.5rem 0 1rem;
+  line-height: 1.4;
+}
 
 .board {
   touch-action: pinch-zoom;
@@ -46,12 +52,31 @@ p { margin: 0.5rem 0 1rem; line-height: 1.4; }
   cursor: pointer;
 }
 
-.cell img { width: 65%; pointer-events: none; }
-.cell[data-pressed] { filter: brightness(0.96); }
-.cell:focus-visible { outline: 3px solid #382d29; outline-offset: -4px; }
-.region-0 { background: #edbe9e; }
-.region-1 { background: #b7cfbd; }
-.region-2 { background: #e7d488; }
-.region-3 { background: #cbc3e4; }
+.cell img {
+  width: 65%;
+  pointer-events: none;
+}
+.cell[data-pressed] {
+  filter: brightness(0.96);
+}
+.cell:focus-visible {
+  outline: 3px solid #382d29;
+  outline-offset: -4px;
+}
+.region-0 {
+  background: #edbe9e;
+}
+.region-1 {
+  background: #b7cfbd;
+}
+.region-2 {
+  background: #e7d488;
+}
+.region-3 {
+  background: #cbc3e4;
+}
 
-main > button { margin-top: 0.75rem; min-height: 44px; }
+main > button {
+  margin-top: 0.75rem;
+  min-height: 44px;
+}

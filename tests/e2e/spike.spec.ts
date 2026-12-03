@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { STORAGE_KEY } from '../src/board';
+import { DEMO_STORAGE_KEY, LEGACY_STORAGE_KEY } from '../../src/infrastructure/demo-storage';
 
 for (const elapsed of [249, 250, 251]) {
   test(`singolo immediato e secondo tap a ${elapsed} ms`, async ({ page }) => {
@@ -11,8 +11,12 @@ for (const elapsed of [249, 250, 251]) {
     await expect(cells).toHaveCount(16);
     await first.tap();
     await expect(first).toHaveAccessibleName(/croce$/);
-    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!)[0], STORAGE_KEY))
-      .toBe('cross');
+    expect(
+      await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!).board[0],
+        DEMO_STORAGE_KEY,
+      ),
+    ).toBe('cross');
     await page.clock.runFor(elapsed);
     await first.tap();
     await expect(first).toHaveAccessibleName(elapsed <= 250 ? /impronta$/ : /vuota$/);
@@ -23,30 +27,48 @@ test('pointercancel e multitouch prima del trascinamento non producono mosse', a
   await page.goto('./');
   const cell = page.getByRole('button', { name: /^Riga 1, colonna 1:/ });
   await cell.evaluate((button) => {
-    button.addEventListener('pointerdown', (event) => {
-      button.dispatchEvent(new PointerEvent('pointercancel', {
-        bubbles: true,
-        pointerId: (event as PointerEvent).pointerId,
-      }));
-    }, { once: true });
+    button.addEventListener(
+      'pointerdown',
+      (event) => {
+        button.dispatchEvent(
+          new PointerEvent('pointercancel', {
+            bubbles: true,
+            pointerId: (event as PointerEvent).pointerId,
+          }),
+        );
+      },
+      { once: true },
+    );
   });
   await cell.tap();
-  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBeNull();
+  expect(await page.evaluate((key) => localStorage.getItem(key), DEMO_STORAGE_KEY)).toBeNull();
   await cell.evaluate((button) => {
-    button.addEventListener('pointerdown', (event) => {
-      const pointerId = (event as PointerEvent).pointerId + 100;
-      window.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType: 'touch' }));
-      window.addEventListener('pointerup', () => {
-        window.dispatchEvent(new PointerEvent('pointerup', { pointerId, pointerType: 'touch' }));
-      }, { once: true });
-    }, { once: true });
+    button.addEventListener(
+      'pointerdown',
+      (event) => {
+        const pointerId = (event as PointerEvent).pointerId + 100;
+        window.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType: 'touch' }));
+        window.addEventListener(
+          'pointerup',
+          () => {
+            window.dispatchEvent(
+              new PointerEvent('pointerup', { pointerId, pointerType: 'touch' }),
+            );
+          },
+          { once: true },
+        );
+      },
+      { once: true },
+    );
   });
   await cell.tap();
   await expect(cell).toHaveAccessibleName(/vuota$/);
-  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBeNull();
+  expect(await page.evaluate((key) => localStorage.getItem(key), DEMO_STORAGE_KEY)).toBeNull();
 });
 
-test('pressioni rapide su celle diverse e tastiera applicano subito il singolo', async ({ page }) => {
+test('pressioni rapide su celle diverse e tastiera applicano subito il singolo', async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto('./');
   await page.clock.pauseAt(new Date(Date.now() + 1000));
@@ -92,7 +114,9 @@ for (const { name, marked, path, expected } of [
   { name: 'colonna', marked: 4, path: [0, 12, 0, 12], expected: [0, 4, 8, 12] },
   { name: 'regione', marked: 0, path: [1, 0, 8, 0, 1], expected: [0, 1, 4, 8] },
 ]) {
-  test(`INSERT_CROSS completa una ${name} parzialmente segnata anche ripassando`, async ({ page }) => {
+  test(`INSERT_CROSS completa una ${name} parzialmente segnata anche ripassando`, async ({
+    page,
+  }) => {
     await page.goto('./');
     const cells = page.getByRole('group').getByRole('button');
     await cells.nth(marked).tap();
@@ -108,12 +132,17 @@ for (const { name, marked, path, expected } of [
   });
 }
 
-test('REMOVE_CROSS cancella più croci su stati misti e resta idempotente alle inversioni', async ({ page }) => {
+test('REMOVE_CROSS cancella più croci su stati misti e resta idempotente alle inversioni', async ({
+  page,
+}) => {
   await page.addInitScript((key) => {
     if (!localStorage.getItem(key)) {
-      localStorage.setItem(key, JSON.stringify(['cross', 'empty', 'paw', 'cross', ...Array(12).fill('empty')]));
+      localStorage.setItem(
+        key,
+        JSON.stringify(['cross', 'empty', 'paw', 'cross', ...Array(12).fill('empty')]),
+      );
     }
-  }, STORAGE_KEY);
+  }, LEGACY_STORAGE_KEY);
   await page.goto('./');
   const cells = page.getByRole('group').getByRole('button');
   for (const [step, index] of [0, 3, 0, 3].entries()) {
@@ -129,7 +158,9 @@ test('REMOVE_CROSS cancella più croci su stati misti e resta idempotente alle i
   await expect(cells.nth(2)).toHaveAccessibleName(/impronta$/);
 });
 
-test('impronta immutabile con tap e drag, rimovibile con reset generale confermato', async ({ page }) => {
+test('impronta immutabile con tap e drag, rimovibile con reset generale confermato', async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto('./');
   await page.clock.pauseAt(new Date(Date.now() + 1000));
@@ -164,13 +195,15 @@ test('impronta immutabile con tap e drag, rimovibile con reset generale conferma
   await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(16);
 });
 
-test('trascinamento rapido traccia diagonale, verticale e orizzontale preservando le marcature', async ({ page }) => {
+test('trascinamento rapido traccia diagonale, verticale e orizzontale preservando le marcature', async ({
+  page,
+}) => {
   await page.addInitScript((key) => {
     const board = Array(16).fill('empty');
     board[5] = 'paw';
     board[6] = 'cross';
     localStorage.setItem(key, JSON.stringify(board));
-  }, STORAGE_KEY);
+  }, LEGACY_STORAGE_KEY);
   await page.goto('./');
   const cells = page.getByRole('group').getByRole('button');
   async function move(index: number) {
@@ -184,20 +217,40 @@ test('trascinamento rapido traccia diagonale, verticale e orizzontale preservand
   await expect(cells.nth(5)).toHaveAccessibleName(/impronta$/);
   await move(3);
   await move(0);
-  for (const index of [1, 2, 3, 7, 11]) await expect(cells.nth(index)).toHaveAccessibleName(/croce$/);
+  for (const index of [1, 2, 3, 7, 11])
+    await expect(cells.nth(index)).toHaveAccessibleName(/croce$/);
   await expect(cells.nth(6)).toHaveAccessibleName(/croce$/);
   await expect(cells.nth(4)).toHaveAccessibleName(/vuota$/);
   await page.mouse.up();
-  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
+  const stored = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!).board,
+    DEMO_STORAGE_KEY,
+  );
   expect(stored).toEqual([
-    'cross', 'cross', 'cross', 'cross',
-    'empty', 'paw', 'cross', 'cross',
-    'empty', 'empty', 'cross', 'cross',
-    'empty', 'empty', 'empty', 'cross',
+    'cross',
+    'cross',
+    'cross',
+    'cross',
+    'empty',
+    'paw',
+    'cross',
+    'cross',
+    'empty',
+    'empty',
+    'cross',
+    'cross',
+    'empty',
+    'empty',
+    'empty',
+    'cross',
   ]);
 });
 
-test('il trascinamento touch attraversa tutte le celle della riga', async ({ page, context, browserName }) => {
+test('il trascinamento touch attraversa tutte le celle della riga', async ({
+  page,
+  context,
+  browserName,
+}) => {
   test.skip(browserName !== 'chromium', 'L’iniezione di una sequenza touch usa CDP');
   await page.goto('./');
   const cells = page.getByRole('group').getByRole('button');
@@ -206,10 +259,12 @@ test('il trascinamento touch attraversa tutte le celle della riga', async ({ pag
   const y = first.y + first.height / 2;
   const session = await context.newCDPSession(page);
   await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart', touchPoints: [{ x: first.x + first.width / 2, y }],
+    type: 'touchStart',
+    touchPoints: [{ x: first.x + first.width / 2, y }],
   });
   await session.send('Input.dispatchTouchEvent', {
-    type: 'touchMove', touchPoints: [{ x: last.x + last.width / 2, y }],
+    type: 'touchMove',
+    touchPoints: [{ x: last.x + last.width / 2, y }],
   });
   for (const index of [0, 1, 2, 3]) await expect(cells.nth(index)).toHaveAccessibleName(/croce$/);
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -226,9 +281,13 @@ for (const interruption of ['uscita', 'pointercancel', 'multitouch'] as const) {
     const box = (await first.boundingBox())!;
     const rowY = box.y + box.height / 2;
     await first.evaluate((button) => {
-      button.addEventListener('pointerdown', (event) => {
-        button.dataset.testPointer = String((event as PointerEvent).pointerId);
-      }, { once: true });
+      button.addEventListener(
+        'pointerdown',
+        (event) => {
+          button.dataset.testPointer = String((event as PointerEvent).pointerId);
+        },
+        { once: true },
+      );
     });
     await page.mouse.move(box.x + box.width / 2, rowY);
     await page.mouse.down();
@@ -257,7 +316,10 @@ for (const interruption of ['uscita', 'pointercancel', 'multitouch'] as const) {
   });
 }
 
-test('precache sotto il percorso Pages, avvio offline e ripristino delle modifiche', async ({ page, context }) => {
+test('precache sotto il percorso Pages, avvio offline e ripristino delle modifiche', async ({
+  page,
+  context,
+}) => {
   await page.goto('./');
   const cell = page.getByRole('button', { name: /^Riga 1, colonna 1:/ });
   await cell.tap();
@@ -268,13 +330,15 @@ test('precache sotto il percorso Pages, avvio offline e ripristino delle modific
     const entries = await Promise.all(keys.map(async (key) => (await caches.open(key)).keys()));
     return entries.flat().map((entry) => new URL(entry.url).pathname);
   });
-  expect(cached).toEqual(expect.arrayContaining([
-    '/pawzzle/index.html',
-    '/pawzzle/manifest.webmanifest',
-    '/pawzzle/icons/paw-192.png',
-    '/pawzzle/icons/paw-512.png',
-    '/pawzzle/icons/apple-touch-icon.png',
-  ]));
+  expect(cached).toEqual(
+    expect.arrayContaining([
+      '/pawzzle/index.html',
+      '/pawzzle/manifest.webmanifest',
+      '/pawzzle/icons/paw-192.png',
+      '/pawzzle/icons/paw-512.png',
+      '/pawzzle/icons/apple-touch-icon.png',
+    ]),
+  );
   await context.setOffline(true);
   await page.close();
   const reopened = await context.newPage();
@@ -285,6 +349,10 @@ test('precache sotto il percorso Pages, avvio offline e ripristino delle modific
   await expect(restored).toHaveAccessibleName(/vuota$/);
   await reopened.reload();
   await expect(restored).toHaveAccessibleName(/vuota$/);
-  expect(await reopened.evaluate((key) => JSON.parse(localStorage.getItem(key)!)[0], STORAGE_KEY))
-    .toBe('empty');
+  expect(
+    await reopened.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).board[0],
+      DEMO_STORAGE_KEY,
+    ),
+  ).toBe('empty');
 });

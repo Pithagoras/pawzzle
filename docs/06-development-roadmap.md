@@ -51,7 +51,13 @@ Esiti comunicati dall’utente per il collaudo della versione pubblicata. URL, m
 **SPK concluso e approvato.** I criteri obbligatori sono soddisfatti. La prova del comando di aggiornamento volontario su iPhone resta facoltativa.
 
 ## F0 — Foundation
-Consolidare struttura, dipendenze/lockfile, comandi, lint/typecheck, unit/component/E2E, CI, storage versionato e documentazione setup. DoD: pipeline verde; nessuna logica futura anticipata; gestire eventuale migrazione dei soli dati demo senza fingere che siano partite reali.
+Fase autorizzata. Consolidare Domain, Application, Presentation e Infrastructure, mantenendo lo stack SPK e l’input approvato. Aggiungere schema locale v1 limitato alla demo, con precedenza su una copia legacy valida conservata per recupero. Predisporre ESLint, Prettier, test e CI con gate audit sulle sole eccezioni moderate approvate. DoD: controlli, regressione SPK, migrazione e ciclo PWA verificati in locale. La F1 richiede approvazione esplicita.
+
+Implementazione approvata. La build e la regressione completa sono passate prima della reinstallazione da lockfile. Dopo `npm ci`, lint, formattazione, typecheck, audit e unit sono passati di nuovo.
+
+- **Impedimento ambientale verificato.** Su Windows, dopo l’installazione pulita, il caricamento del modulo nativo di Rollup 4.69.3 fallisce con errore 4551. Il caricamento diretto tramite Node riproduce il rifiuto. Il log Windows Code Integrity registra gli eventi 3077 e 3033 sullo stesso file e indica la policy `VerifiedAndReputableDesktop`. Versione e integrità del pacchetto nel lockfile coincidono con lo SPK.
+- **Dettaglio ancora da confermare.** Il motivo preciso per cui la policy rifiuta il binario dopo la reinstallazione, mentre la build precedente era riuscita, resta da determinare. Le dipendenze e le protezioni di sistema non sono state modificate per aggirare il blocco.
+- **Verifiche residue.** Eseguire il workflow GitHub Actions dopo il push manuale e verificare build ed E2E da installazione pulita sul runner. Verificare il deploy manuale dopo i controlli verdi e svolgere il collaudo finale della Foundation su iPhone reale.
 
 ## F1 — Core gameplay
 Griglie 4..10, regioni, input definitivo, fixture certificata, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48–52, RF55 per Normale e test relativi; nessun feedback anticipato sugli errori; fixture controllata con enumerazione indipendente prima del solver completo.

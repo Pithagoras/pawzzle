@@ -3,7 +3,7 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-Il repository contiene lo spike SPK di Pawzzle. La griglia dimostrativa 4×4
+Lo SPK di Pawzzle è concluso. La Foundation conserva la griglia dimostrativa 4×4 che
 verifica input, salvataggio locale e funzionamento offline della PWA. Le
 gesture v3 e v4 sono state approvate su iPhone reale e i criteri obbligatori
 dello SPK sono soddisfatti. Il comando di aggiornamento volontario resta
@@ -27,7 +27,10 @@ La prima cella è inclusa e la modalità resta fissa anche sui ripassi.
 Le impronte bloccano l’avvio e restano intatte durante tap e trascinamento.
 **Azzera demo** svuota la griglia dopo conferma.
 Invio e Spazio attivano la cella con le stesse regole.
-Le celle demo sono salvate per origine nella chiave `pawzzle.spike.board`.
+Le celle demo sono salvate per origine nella chiave `pawzzle.demo`, con
+schema v1. Alla prima apertura su un’origine già usata dallo SPK, un
+salvataggio valido in `pawzzle.spike.board` viene copiato nello schema nuovo.
+La copia legacy resta disponibile e il salvataggio v1 ha precedenza.
 
 Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
 `npm.cmd run dev -- --host 0.0.0.0` e aprire l’URL **Network** mostrato da
@@ -37,7 +40,10 @@ offline e aggiornamento richiedono la build PWA servita in HTTPS.
 ## Test e build di produzione
 
 ```powershell
+npm.cmd run lint
+npm.cmd run format:check
 npm.cmd run typecheck
+npm.cmd run audit
 npm.cmd test
 npm.cmd run build
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'
@@ -54,8 +60,11 @@ di produzione.
 ## Pubblicazione e collaudo SPK
 
 Quando sarà autorizzata la pubblicazione, impostare GitHub Actions come sorgente in **Settings →
-Pages** e avviare manualmente il workflow **Pawzzle SPK · GitHub Pages** da
-`main`. Il deploy parte dopo unit test, build e test browser. Annotare l’URL
+Pages** e avviare manualmente il workflow **Pawzzle · CI e GitHub Pages** da
+`main`. Push a `main` e pull request eseguono i controlli CI. Il deploy
+manuale parte dopo lint, formattazione, typecheck, audit, unit, build e test browser.
+Il gate audit segnala i rilievi e accetta solo quelli già approvati nella catena di build.
+Annotare l’URL
 HTTPS e la revisione collaudata.
 
 - In Safari su iPhone reale, aprire l’URL HTTPS, aggiungere alla schermata

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { nextCell } from '../src/board';
-import { createGesture } from '../src/gesture';
+import { nextCell } from '../../src/domain/board';
+import { createGesture } from '../../src/application/gesture-handler';
 
 describe('gesture demo', () => {
   it.each([
@@ -15,7 +15,10 @@ describe('gesture demo', () => {
     expect(emit.mock.calls).toEqual([[0, 'single']]);
     timestamp = elapsed;
     gesture.tap(0);
-    expect(emit.mock.calls).toEqual([[0, 'single'], [0, expected]]);
+    expect(emit.mock.calls).toEqual([
+      [0, 'single'],
+      [0, expected],
+    ]);
   });
 
   it('tratta il terzo tap come nuovo singolo', () => {
@@ -24,7 +27,11 @@ describe('gesture demo', () => {
     gesture.tap(0);
     gesture.tap(0);
     gesture.tap(0);
-    expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'double'], [0, 'single']]);
+    expect(emit.mock.calls).toEqual([
+      [0, 'single'],
+      [0, 'double'],
+      [0, 'single'],
+    ]);
   });
 
   it('emette subito ogni singolo nelle sequenze rapide su celle diverse', () => {
@@ -45,7 +52,10 @@ describe('gesture demo', () => {
     gesture.tap(0);
     gesture.press(1);
     gesture.tap(0);
-    expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'single']]);
+    expect(emit.mock.calls).toEqual([
+      [0, 'single'],
+      [0, 'single'],
+    ]);
   });
 
   it('il reset interrompe la coppia senza emettere un altro evento', () => {
@@ -55,7 +65,10 @@ describe('gesture demo', () => {
     gesture.press(0);
     gesture.reset();
     gesture.tap(0);
-    expect(emit.mock.calls).toEqual([[0, 'single'], [0, 'single']]);
+    expect(emit.mock.calls).toEqual([
+      [0, 'single'],
+      [0, 'single'],
+    ]);
   });
 
   it.each([

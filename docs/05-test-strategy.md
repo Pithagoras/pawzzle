@@ -3,7 +3,7 @@
 ## Principi
 Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
 
-La suite SPK comprende i test Vitest per tap e transizioni della cella e i test Playwright sulla build di produzione. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
+La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 ## Unit e component
 | Area | Casi minimi |
@@ -49,6 +49,6 @@ Prova locale eseguita il 3 dicembre 2026 su Chromium e WebKit con la build di pr
 Su entrambi i browser, dopo il controllo aggiornamenti, il nuovo worker si è installato ed è rimasto in `waiting`. La scheda aperta ha mostrato **Aggiorna Pawzzle**, mantenuto lo stesso controller e salvato un’altra marcatura, con zero navigazioni e zero eventi `controllerchange`. Chiusa la scheda, la versione aggiornata si è aperta con entrambe le marcature, che sono rimaste disponibili anche dopo il reload offline. La prova ha seguito l’attivazione naturale senza usare il comando facoltativo. Gli esiti del dispositivo reale sono nella [roadmap](06-development-roadmap.md#collaudo-finale-pwa-su-iphone-reale).
 
 ## CI gate
-npm ci, Vitest, typecheck incluso nella build ed E2E Chromium/WebKit sono i controlli del workflow manuale SPK. La sequenza completa seguente riguarda l’MVP.
+La CI F0 esegue, in ordine, `npm ci`, ESLint, verifica Prettier, typecheck, gate audit, unit test, build di produzione ed E2E Chromium/WebKit. Gli step diagnostici possono conservare i report dopo un errore. L’artifact Pages richiede successo dei controlli, evento `workflow_dispatch` e branch `main`. Il job `deploy` applica le stesse condizioni di evento e branch e dipende dal successo di `build`. Push e pull request eseguono i controlli CI. La configurazione è verificata in locale e l’esecuzione remota resta da osservare. La validazione fixture e catalogo si aggiunge nelle fasi previste dalla roadmap.
 
 npm ci → lint → typecheck → unit/component → build → E2E produzione → validazione catalogo (da F5; fixture prima) → deploy solo main e solo se verde. Conservare log e report. Non imporre soglie numeriche arbitrarie di coverage o performance; coprire invarianti e misurare baseline. Test falliti bloccano completamento della fase.

@@ -11,8 +11,12 @@ export interface Bounds {
 }
 
 export function contains(bounds: Bounds, point: Point) {
-  return point.x >= bounds.left && point.x < bounds.right &&
-    point.y >= bounds.top && point.y < bounds.bottom;
+  return (
+    point.x >= bounds.left &&
+    point.x < bounds.right &&
+    point.y >= bounds.top &&
+    point.y < bounds.bottom
+  );
 }
 
 // Clip the segment against each axis of the cell. A corner-only contact

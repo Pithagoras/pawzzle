@@ -1,5 +1,6 @@
+import type { Tap } from '../domain/board';
+
 export const DOUBLE_TAP_MS = 250;
-export type Tap = 'single' | 'double';
 
 export function createGesture(
   emit: (index: number, tap: Tap) => void,
