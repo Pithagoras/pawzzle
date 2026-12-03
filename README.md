@@ -3,11 +3,11 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-Lo SPK di Pawzzle è concluso. La Foundation conserva la griglia dimostrativa 4×4 che
-verifica input, salvataggio locale e funzionamento offline della PWA. Le
-gesture v3 e v4 sono state approvate su iPhone reale e i criteri obbligatori
-dello SPK sono soddisfatti. Il comando di aggiornamento volontario resta
-facoltativo. Gli esiti sono nella [roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
+F1 offre un puzzle facile 6×6. Il tabellone supporta le dimensioni da 6×6 a
+10×10. La demo 4×4 dello SPK e le fixture sono disponibili nella build di
+regressione. Le gesture v3 e v4 sono state approvate su iPhone reale e i
+criteri obbligatori dello SPK sono soddisfatti. Gli esiti sono nella
+[roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
 
 ## Avvio locale su Windows
 
@@ -25,12 +25,12 @@ iniziare un trascinamento interrompe il riconoscimento del doppio tap.
 Trascinare da una casella vuota inserisce croci e da una croce le cancella.
 La prima cella è inclusa e la modalità resta fissa anche sui ripassi.
 Le impronte bloccano l’avvio e restano intatte durante tap e trascinamento.
-**Azzera demo** svuota la griglia dopo conferma.
+**Verifica** si attiva quando il numero di impronte coincide con la dimensione
+della griglia. **Ricomincia** azzera marcature ed errori dopo conferma.
 Invio e Spazio attivano la cella con le stesse regole.
-Le celle demo sono salvate per origine nella chiave `pawzzle.demo`, con
-schema v1. Alla prima apertura su un’origine già usata dallo SPK, un
-salvataggio valido in `pawzzle.spike.board` viene copiato nello schema nuovo.
-La copia legacy resta disponibile e il salvataggio v1 ha precedenza.
+Il puzzle salva marcature, errori ed esito in `pawzzle.core.LEVEL_001` per
+origine, con schema v1. La build di regressione mantiene la migrazione della
+demo dalla chiave `pawzzle.spike.board` a `pawzzle.demo`.
 
 Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
 `npm.cmd run dev -- --host 0.0.0.0` e aprire l’URL **Network** mostrato da
@@ -51,8 +51,8 @@ npx.cmd playwright install chromium webkit
 npm.cmd run test:e2e
 ```
 
-Playwright avvia automaticamente la preview sotto `/pawzzle/`, come su
-Pages. Per provarla a mano, eseguire `npm.cmd run preview` e aprire l’URL
+Playwright avvia le preview di produzione e regressione sotto `/pawzzle/`.
+Per provare la build pubblicabile a mano, eseguire `npm.cmd run preview` e aprire l’URL
 locale. Attendere che la pagina sia sotto il controllo del service worker
 prima di provare il reload offline. Il service worker è attivo nella build
 di produzione.

@@ -5,6 +5,10 @@ Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library 
 
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
+In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build di regressione separata in `dist-regression` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, confini delle regioni, tap, doppio tap e trascinamento in entrambe le direzioni di modifica.
+
+La certificazione del primo puzzle è in `tests/unit/game.test.ts` e gira con `npm test` prima della build. Su GitHub Actions, dopo `npm run build`, `npm run test:e2e` genera `dist-regression` prima di avviare Playwright. La verifica manuale, la vittoria e l’aggiornamento PWA sono testati su `dist`. Le fixture da 6×6 a 10×10 e la regressione della demo sono testate su `dist-regression`. Entrambe le suite sono prerequisiti dell’artifact Pages.
+
 ## Unit e component
 | Area | Casi minimi |
 |---|---|
@@ -13,7 +17,8 @@ La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La s
 | Reset demo SPK | Annullamento preserva le celle; conferma azzera croci e impronte, anche dopo reload |
 | Validator | soluzione valida; cardinalità; righe/colonne/regioni duplicate; contatto diagonale; indici/length invalidi; croci irrilevanti; paw rivelato valido |
 | Solver | fixture unica, impossibile, multipla; maxSolutions=2; confronto con enumerazione brute force delle permutazioni per N piccoli; nessuna dipendenza da soluzione dichiarata |
-| Generator | N 4..10; struttura, contiguità, soluzione e unicità; determinismo; budget esaurito; duplicati; benchmark separato |
+| Generator | N da 6 a 10, rifiuto delle dimensioni fuori intervallo, struttura, contiguità, soluzione e unicità, determinismo, budget esaurito, duplicati e benchmark separato |
+| Catalogo statico iniziale | Esattamente 10 livelli, distribuzione 4/2/2/1/1 sulle dimensioni da 6×6 a 10×10, esclusione delle fixture 4×4, verifica automatica di struttura, unicità di ogni puzzle e coincidenza con la soluzione dichiarata. Revisione manuale della semplicità dei livelli iniziali e della difficoltà |
 | Prova | isolamento board, undo multiplo, commit, rollback, nessuna modifica rivelati; blocco aiuto/verifica; no-op non registrato; ripristino history |
 | Aiuti | candidato vuoto/croce, saldo zero, no candidati, nessun limite per partita, paw errati non rimossi, aggiornamento atomico, reset, no consumo in prova |
 | Progressione | primo livello; blocco livelli; unlock una volta; replay; ultimo livello; abbandono confermato/negato; statistiche first/latest |
@@ -24,7 +29,7 @@ La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La s
 ## E2E
 | ID | Scenario |
 |---|---|
-| E2E01 | Avvio e completamento manuale fixture |
+| E2E01 | Avvio e completamento manuale di un puzzle certificato su griglia giocabile |
 | E2E02 | Singolo immediato, doppio entro 250 ms inclusi e nuovo singolo oltre la finestra |
 | E2E03 | Verifica errata, +1 e messaggio generico |
 | E2E04 | Prova, modifiche e undo multiplo |
@@ -40,7 +45,7 @@ La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La s
 | E2E14 | Verifica disabilitata fuori condizione N/Normale |
 
 ## Collaudo iPhone reale (utente)
-Registrare modello, versione iOS, URL/build, esito. Aprire Safari HTTPS, aggiungere alla Home, avviare standalone; provare tap singolo/doppio rapido e lento, consecutivi su celle diverse, assenza di zoom involontario e feedback di luminosità; provare inserimento e cancellazione rapidi in ogni direzione, svolte e ripassi, stati misti, avvio da impronta, rilascio, multitouch e uscita dalla griglia; verificare comfort 4×4 e successivamente 10×10, safe area e assenza scroll necessario. Chiudere e riaprire, riavviare offline in modalità aereo dopo precache; modificare e ripristinare dati offline; deploy nuova build, applicare update senza perdita. Non dichiarare PASS senza prova reale. Se non passa, correggere prima di procedere.
+Registrare modello, versione iOS, URL/build, esito. Aprire Safari HTTPS, aggiungere alla Home, avviare standalone; provare tap singolo/doppio rapido e lento, consecutivi su celle diverse, assenza di zoom involontario e feedback di luminosità; provare inserimento e cancellazione rapidi in ogni direzione, svolte e ripassi, stati misti, avvio da impronta, rilascio, multitouch e uscita dalla griglia; verificare il comfort delle griglie giocabili 6×6 e 10×10, la safe area e l’assenza di scroll necessario. Chiudere e riaprire, riavviare offline in modalità aereo dopo precache; modificare e ripristinare dati offline; deploy nuova build, applicare update senza perdita. Non dichiarare PASS senza prova reale. Se non passa, correggere prima di procedere.
 
 ## Verifica del ciclo di aggiornamento SPK
 
@@ -51,4 +56,4 @@ Su entrambi i browser, dopo il controllo aggiornamenti, il nuovo worker si è in
 ## CI gate
 La CI F0 esegue, in ordine, `npm ci`, ESLint, verifica Prettier, typecheck, gate audit, unit test, build di produzione ed E2E Chromium/WebKit. Gli step diagnostici possono conservare i report dopo un errore. L’artifact Pages richiede successo dei controlli, evento `workflow_dispatch` e branch `main`. Il job `deploy` applica le stesse condizioni di evento e branch e dipende dal successo di `build`. Push e pull request eseguono i controlli CI. La configurazione è verificata in locale e l’esecuzione remota resta da osservare. La validazione fixture e catalogo si aggiunge nelle fasi previste dalla roadmap.
 
-npm ci → lint → typecheck → unit/component → build → E2E produzione → validazione catalogo (da F5; fixture prima) → deploy solo main e solo se verde. Conservare log e report. Non imporre soglie numeriche arbitrarie di coverage o performance; coprire invarianti e misurare baseline. Test falliti bloccano completamento della fase.
+La verifica di unicità copre il puzzle giocabile in F1 e si estende all’intero catalogo dalla sua introduzione. Conservare log e report. Coprire le invarianti e misurare la baseline. Test falliti bloccano il completamento della fase.

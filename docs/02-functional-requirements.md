@@ -5,7 +5,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | ID | Requisito | Stato |
 |---|---|---|
 | RF01 | Visualizzazione tabellone | O |
-| RF02 | Dimensioni 4×4–10×10 | O |
+| RF02 | Dimensioni giocabili da 6×6 a 10×10 inclusi. Griglie 4×4 ammesse come fixture o nei test unitari | O |
 | RF03 | N regioni colorate e connesse | O |
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
@@ -59,6 +59,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF53 | Un solo Undo per trascinamento di inserimento o cancellazione in modalità Prova | O |
 | RF54 | Feedback aptico per una futura distribuzione nativa | F |
 | RF55 | Impronte del giocatore immutabili tramite tap in Normale e rimovibili con un singolo in Prova. Impronte rivelate immutabili in entrambe le modalità | O |
+| RF56 | Catalogo statico iniziale di 10 puzzle. Quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Primi livelli semplici e difficoltà classificata manualmente anche in base alle deduzioni richieste | O |
 
 | ID | Requisito non funzionale |
 |---|---|
@@ -71,7 +72,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF07 | Risorse locali, nessuna dipendenza runtime da CDN |
 | RNF08 | Dominio indipendente da UI |
 | RNF09 | Test automatici del dominio |
-| RNF10 | Validazione automatica unicità catalogo |
+| RNF10 | Verifica automatica dell’unicità di ogni puzzle del catalogo, con confronto tra soluzione trovata e dichiarata |
 | RNF11 | Ripristino dopo chiusura normale, nei limiti dello storage locale |
 | RNF12 | Nessuno scroll richiesto durante partita sui dispositivi target, da validare nello spike |
 | RNF13 | Soglia configurabile nel codice, default 250 ms |

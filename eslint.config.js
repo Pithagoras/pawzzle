@@ -8,7 +8,7 @@ const rules = {
 };
 
 export default [
-  { ignores: ['dist/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['dist/**', 'dist-regression/**', 'playwright-report/**', 'test-results/**'] },
   {
     files: ['**/*.js'],
     rules: { ...rules, 'no-undef': 'error', 'no-unused-vars': ['error', { args: 'none' }] },

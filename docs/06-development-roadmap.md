@@ -60,19 +60,29 @@ Implementazione approvata. La build e la regressione completa sono passate prima
 - **Verifiche residue.** Eseguire il workflow GitHub Actions dopo il push manuale e verificare build ed E2E da installazione pulita sul runner. Verificare il deploy manuale dopo i controlli verdi e svolgere il collaudo finale della Foundation su iPhone reale.
 
 ## F1 — Core gameplay
-Griglie 4..10, regioni, input definitivo, fixture certificata, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48–52, RF55 per Normale e test relativi; nessun feedback anticipato sugli errori; fixture controllata con enumerazione indipendente prima del solver completo.
+Griglie giocabili da 6×6 a 10×10, regioni, input definitivo, puzzle giocabile certificato, validator, Verifica manuale, contatore errori e vittoria. DoD: RF01–08, RF15, RF48–52, RF55 per Normale e test relativi; nessun feedback anticipato sugli errori; unicità del puzzle giocabile controllata automaticamente con enumerazione indipendente prima del solver completo. Le fixture 4×4 restano utilizzabili nei test degli algoritmi.
+
+F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Una verifica errata ripetuta sulla stessa disposizione di impronte, anche dopo modifiche alle croci, mantiene il contatore precedente. La schermata mostra un messaggio generico. Il reset confermato svuota la griglia e azzera il contatore. Il salvataggio locale del singolo puzzle mantiene separati partita corrente e dati della demo. La gestione delle sessioni e il catalogo iniziale di dieci puzzle restano in F3.
+
+### Verifiche F1
+
+- **Passati in locale.** ESLint, Prettier, typecheck, gate audit e 31 unit test, inclusa la certificazione di `LEVEL_001`. Con Vite in sviluppo sono passati 47 test browser su Chromium e WebKit, inclusa la griglia 10×10 a 320×568. Il caso touch via CDP è escluso su WebKit.
+- **Blocco ambientale.** L’errore Windows 4551 descritto in F0 si ripresenta nella generazione del service worker. La build PWA e i test di produzione, precache e aggiornamento restano da eseguire sul runner GitHub. Dipendenze e protezioni del sistema restano quelle approvate.
+- **Workflow verificato localmente.** Le suite F1 rientrano nei comandi unit e Playwright. Il deploy Pages da `main` richiede avvio manuale e successo del job con tutti i controlli.
+
+Review tecnica approvata. F1 resta aperta fino al completamento della pipeline remota e del collaudo su iPhone reale. La F2 richiede autorizzazione.
 
 ## F2 — Modalità Prova
 Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
 
 ## F3 — Persistenza e progressione
-Home, livelli statici certificati, una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30; offline save e migrazioni verificati, E2E08–10.
+Home, catalogo statico iniziale di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30,56 e RNF10; unicità di ogni puzzle verificata automaticamente, primi livelli semplici e difficoltà rivista manualmente anche in base alle deduzioni richieste; offline save e migrazioni verificati, E2E08–10.
 
 ## F4 — Aiuti
 Rivela impronta, saldo iniziale configurabile (10), debug refill solo dev, immutabilità, persistenza atomica, stats/reset. DoD: RF14,33–41,43–44, E2E07/13. Nessun reward service, pubblicità o acquisto.
 
 ## F5 — Puzzle Engine
-Solver completo, generatore CLI deterministico, validazione catalogo, benchmark per tutte le dimensioni, catalogo revisionato manualmente. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; limite tentativi gestito; nessun generator runtime. Quantità livelli e classificazione finale da concordare dopo risultati empirici.
+Solver completo, generatore CLI deterministico per dimensioni intere da 6 a 10, validazione del catalogo tramite solver e benchmark per tutte le dimensioni ammesse. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; dimensioni fuori intervallo e limite tentativi gestiti; nessun generator runtime. Revisionare manualmente la difficoltà dei nuovi candidati.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

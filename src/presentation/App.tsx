@@ -1,292 +1,132 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
-import cross from '../assets/cross.svg';
-import paw from '../assets/paw.svg';
-import { emptyBoard, nextCell, SIZE } from '../domain/board';
-import { contains, crossesCell } from '../application/drag';
-import type { Point } from '../application/drag';
-import { createGesture } from '../application/gesture-handler';
-import { readDemo, writeDemo } from '../infrastructure/demo-storage';
+import { newGame, pawIndices, verifyGame } from '../application/game';
+import type { GameState } from '../application/game';
+import type { CellState } from '../domain/board';
+import type { PuzzleDefinition } from '../domain/puzzle';
+import { readGame, writeGame } from '../infrastructure/game-storage';
 import { registerUpdate } from '../infrastructure/pwa';
+import { Board } from './Board';
 import './style.css';
 
-const labels = { empty: 'vuota', cross: 'croce', paw: 'impronta' };
-const regions = [0, 0, 1, 1, 0, 2, 1, 1, 0, 2, 2, 3, 2, 2, 3, 3];
-const TAP_SLOP = 10;
-
-interface ActivePointer {
-  id: number;
-  index: number;
-  start: Point;
-  previous: Point;
-  boardBounds: DOMRect;
-  cellBounds: DOMRect[];
-  readonly dragMode: 'INSERT_CROSS' | 'REMOVE_CROSS' | null;
-  dragging: boolean;
-}
-
-function pointOf(event: globalThis.PointerEvent): Point {
-  return { x: event.clientX, y: event.clientY };
-}
-
-export function App() {
-  const [initial] = useState(() => readDemo());
-  const [board, setBoard] = useState(initial.board);
-  const savedBoard = useRef(board);
-  const storageReadFailed = useRef(initial.status === 'unreadable');
-  const [storageMessage, setStorageMessage] = useState(
-    initial.status === 'unreadable'
-      ? 'Impossibile leggere il salvataggio. Le modifiche restano in memoria.'
-      : '',
+export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
+  const [initial] = useState(() => readGame(puzzle));
+  const [game, setGame] = useState(initial.state);
+  const latest = useRef(game);
+  const board = useRef(game.board);
+  const readable = useRef(initial.readable);
+  const [boardVersion, setBoardVersion] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const [saveMessage, setSaveMessage] = useState(
+    initial.readable ? '' : 'Salvataggio illeggibile. Le modifiche restano in memoria.',
   );
   const [updateReady, setUpdateReady] = useState(false);
-  const [updateMessage, setUpdateMessage] = useState('');
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
-  const pointer = useRef<ActivePointer | null>(null);
-  const [pressedCell, setPressedCell] = useState<number | null>(null);
-  const boardElement = useRef<HTMLDivElement>(null);
-  const pressed = useRef(new Set<number>());
-  const overlappingPointers = useRef(false);
 
-  function persist(allowOverwrite = false) {
-    if (storageReadFailed.current && !allowOverwrite) return false;
+  useEffect(() => {
+    update.current = registerUpdate(() => setUpdateReady(true));
+  }, []);
+
+  function persist(state: GameState) {
+    if (!readable.current) return false;
     try {
-      writeDemo(savedBoard.current);
-      storageReadFailed.current = false;
-      setStorageMessage('');
+      writeGame(puzzle.id, state);
+      setSaveMessage('');
       return true;
     } catch {
-      setStorageMessage('Salvataggio non riuscito. Le modifiche restano in memoria.');
+      setSaveMessage('Salvataggio non riuscito. Le modifiche restano in memoria.');
       return false;
     }
   }
 
-  const [gesture] = useState(() =>
-    createGesture((index, tap) => {
-      const current = savedBoard.current[index];
-      const next = nextCell(current, tap);
-      if (next === current) return;
-      const updated = [...savedBoard.current];
-      updated[index] = next;
-      savedBoard.current = updated;
-      setBoard(updated);
-      persist();
-    }),
-  );
+  function commit(state: GameState) {
+    latest.current = state;
+    board.current = state.board;
+    setGame(state);
+    persist(state);
+  }
 
-  useEffect(() => {
-    const down = (event: globalThis.PointerEvent) => {
-      pressed.current.add(event.pointerId);
-      if (pressed.current.size > 1) {
-        overlappingPointers.current = true;
-        pointer.current = null;
-        setPressedCell(null);
-      }
-    };
-    const end = (event: globalThis.PointerEvent) => {
-      pressed.current.delete(event.pointerId);
-      if (pressed.current.size === 0) overlappingPointers.current = false;
-      if (pointer.current?.id === event.pointerId) {
-        pointer.current = null;
-        setPressedCell(null);
-      }
-    };
-    const background = () => {
-      pointer.current = null;
-      setPressedCell(null);
-      pressed.current.clear();
-      overlappingPointers.current = false;
-      gesture.reset();
-    };
-    const visibility = () => {
-      if (document.hidden) background();
-    };
-    window.addEventListener('pointerdown', down, true);
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
-    window.addEventListener('pagehide', background);
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      window.removeEventListener('pointerdown', down, true);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      window.removeEventListener('pagehide', background);
-      document.removeEventListener('visibilitychange', visibility);
-      gesture.reset();
-    };
-  }, [gesture]);
+  function changeBoard(cells: CellState[]) {
+    if (latest.current.completed) return;
+    setFeedback('');
+    commit({ ...latest.current, board: cells });
+  }
 
-  useEffect(() => {
-    if (initial.status === 'legacy') persist();
-    update.current = registerUpdate(() => setUpdateReady(true));
-  }, []);
+  function verify() {
+    const current = latest.current;
+    if (current.completed || pawIndices(current.board).length !== puzzle.size) return;
+    const next = verifyGame(puzzle, current);
+    setBoardVersion((version) => version + 1);
+    if (next !== current) commit(next);
+    setFeedback(next.completed ? '' : 'La disposizione non è corretta.');
+  }
 
-  function begin(event: PointerEvent<HTMLButtonElement>, index: number) {
+  function reset() {
     if (
-      !event.isPrimary ||
-      event.button !== 0 ||
-      overlappingPointers.current ||
-      !pressed.current.has(event.pointerId)
+      !window.confirm('Vuoi ricominciare il puzzle? Le marcature e gli errori verranno azzerati.')
     )
       return;
-    const element = boardElement.current;
-    if (!element) return;
-    gesture.press(index);
-    const start = pointOf(event.nativeEvent);
-    const startCell = savedBoard.current[index];
-    pointer.current = {
-      id: event.pointerId,
-      index,
-      start,
-      previous: start,
-      boardBounds: element.getBoundingClientRect(),
-      cellBounds: Array.from(element.children, (cell) => cell.getBoundingClientRect()),
-      dragMode:
-        startCell === 'empty' ? 'INSERT_CROSS' : startCell === 'cross' ? 'REMOVE_CROSS' : null,
-      dragging: false,
-    };
-    setPressedCell(index);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function trace(event: PointerEvent<HTMLButtonElement>) {
-    const active = pointer.current;
-    if (active?.id !== event.pointerId) return;
-
-    const samples = event.nativeEvent.getCoalescedEvents?.() ?? [];
-    const from = active.dragMode === 'INSERT_CROSS' ? 'empty' : 'cross';
-    const to = active.dragMode === 'INSERT_CROSS' ? 'cross' : 'empty';
-    let updated: typeof board | undefined;
-    for (const sample of [...samples, event.nativeEvent]) {
-      const current = pointOf(sample);
-      const inside = contains(active.boardBounds, current);
-      if (
-        !active.dragging &&
-        (Math.hypot(current.x - active.start.x, current.y - active.start.y) > TAP_SLOP ||
-          (inside &&
-            active.cellBounds.some(
-              (bounds, index) => index !== active.index && contains(bounds, current),
-            )))
-      ) {
-        setPressedCell(null);
-        gesture.reset();
-        if (active.dragMode === null) {
-          pointer.current = null;
-          break;
-        }
-        active.dragging = true;
-      }
-
-      if (active.dragging) {
-        active.cellBounds.forEach((bounds, index) => {
-          if (
-            (updated ?? savedBoard.current)[index] === from &&
-            crossesCell(active.previous, current, bounds)
-          ) {
-            updated ??= [...savedBoard.current];
-            updated[index] = to;
-          }
-        });
-        active.previous = current;
-      }
-      if (!inside) {
-        pointer.current = null;
-        setPressedCell(null);
-        break;
-      }
-    }
-
-    if (updated) {
-      savedBoard.current = updated;
-      setBoard(updated);
-      persist();
-    }
-  }
-
-  function finish(event: PointerEvent<HTMLButtonElement>) {
-    trace(event);
-    const active = pointer.current;
-    if (active?.id !== event.pointerId) return;
-    pointer.current = null;
-    setPressedCell(null);
-    if (!active.dragging && contains(active.cellBounds[active.index], pointOf(event.nativeEvent))) {
-      gesture.tap(active.index);
-    }
+    readable.current = true;
+    setBoardVersion((version) => version + 1);
+    setFeedback('');
+    commit(newGame(puzzle.size));
   }
 
   async function applyUpdate() {
-    gesture.reset();
-    if (!persist()) return;
+    setBoardVersion((version) => version + 1);
+    if (!persist(latest.current)) return;
     try {
       await update.current?.(true);
     } catch {
-      setUpdateMessage('Aggiornamento non riuscito. Riprova.');
+      setSaveMessage('Aggiornamento non riuscito. Riprova.');
     }
   }
 
-  function resetDemo() {
-    if (!window.confirm('Vuoi cancellare tutte le marcature della demo?')) return;
-    gesture.reset();
-    pointer.current = null;
-    setPressedCell(null);
-    const empty = emptyBoard();
-    savedBoard.current = empty;
-    setBoard(empty);
-    persist(true);
-  }
-
+  const paws = pawIndices(game.board).length;
   return (
     <main>
       <h1>Pawzzle</h1>
-      <p>
-        Un tap per segnare o cancellare. Due tap per un’impronta. Trascina da una casella vuota per
-        segnare o da una croce per cancellare.
+      <p className="game-instructions">
+        Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
+        diagonale. Un tap per una croce, due tap per un’impronta.
       </p>
-      <div
-        ref={boardElement}
-        className="board"
-        role="group"
-        aria-label="Griglia dimostrativa 4 per 4"
-      >
-        {board.map((cell, index) => (
-          <button
-            className={`cell region-${regions[index]}`}
-            data-pressed={pressedCell === index || undefined}
-            key={index}
-            type="button"
-            aria-label={`Riga ${Math.floor(index / SIZE) + 1}, colonna ${(index % SIZE) + 1}: ${labels[cell]}`}
-            onPointerDown={(event) => begin(event, index)}
-            onPointerMove={trace}
-            onPointerUp={finish}
-            onLostPointerCapture={(event) => {
-              if (pointer.current?.id === event.pointerId) {
-                pointer.current = null;
-                setPressedCell(null);
-              }
-            }}
-            onClick={(event) => {
-              const native = event.nativeEvent;
-              if (event.detail === 0 && !('pointerType' in native && native.pointerType)) {
-                gesture.tap(index);
-              }
-            }}
-          >
-            {cell !== 'empty' && (
-              <img src={cell === 'cross' ? cross : paw} alt="" draggable={false} />
-            )}
-          </button>
-        ))}
+      <div className="game-stats" aria-label="Contatori">
+        <span>
+          Impronte{' '}
+          <strong>
+            {paws}/{puzzle.size}
+          </strong>
+        </span>
+        <span>
+          Errori <strong>{game.errors}</strong>
+        </span>
       </div>
-      <button type="button" onClick={resetDemo}>
-        Azzera demo
-      </button>
-      {storageMessage && <p role="status">{storageMessage}</p>}
-      {updateReady && (
-        <button type="button" onClick={() => void applyUpdate()}>
-          Aggiorna Pawzzle
+      <Board
+        key={boardVersion}
+        board={game.board}
+        savedBoard={board}
+        size={puzzle.size}
+        regions={puzzle.regions}
+        label={`Tabellone ${puzzle.size} per ${puzzle.size}`}
+        onChange={changeBoard}
+        outlined
+        locked={game.completed}
+      />
+      {game.completed && <h2 role="status">Puzzle completato!</h2>}
+      {feedback && <p role="status">{feedback}</p>}
+      <div className="game-actions">
+        <button type="button" onClick={verify} disabled={game.completed || paws !== puzzle.size}>
+          Verifica
         </button>
-      )}
-      {updateMessage && <p role="status">{updateMessage}</p>}
+        <button type="button" onClick={reset}>
+          Ricomincia
+        </button>
+        {updateReady && (
+          <button type="button" onClick={() => void applyUpdate()}>
+            Aggiorna Pawzzle
+          </button>
+        )}
+      </div>
+      {saveMessage && <p role="status">{saveMessage}</p>}
     </main>
   );
 }

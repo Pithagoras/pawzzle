@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-regression/
 playwright-report/
 test-results/
 audit-report.json

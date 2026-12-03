@@ -4,7 +4,9 @@
 Puzzle logico ispirato alla famiglia Star Battle/Queens, con impronte feline originali al posto di musetti. PWA portrait, desktop e iPhone, offline dopo primo caricamento. Grafica funzionale essenziale; cornici, sfondi, animazioni, audio e monetizzazione rimandati.
 
 ## Regole
-Griglia N×N, N da 4 a 10, N regioni colorate non vuote e ortogonalmente connesse. Ogni riga, colonna e regione contiene esattamente un paw. Vietate adiacenze anche diagonali (non diagonali intere). Ogni puzzle ha una sola soluzione. Le croci sono annotazioni manuali di esclusione, non obbligatorie per vincere.
+Griglia giocabile N×N, con N intero da 6 a 10 e N regioni colorate non vuote e ortogonalmente connesse. Ogni riga, colonna e regione contiene esattamente un paw. Vietate adiacenze anche diagonali (non diagonali intere). Ogni puzzle ha una sola soluzione, verificata automaticamente prima dell’inclusione nel catalogo. Le croci sono annotazioni manuali di esclusione, non obbligatorie per vincere.
+
+Il catalogo statico iniziale contiene 10 puzzle: quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. I primi livelli sono semplici per aiutare il giocatore a familiarizzare con le regole. La difficoltà è classificata manualmente tenendo conto delle deduzioni richieste, oltre alla dimensione della griglia. Le griglie 4×4 possono essere usate nelle fixture e nei test degli algoritmi, fuori dal catalogo giocabile.
 
 ## Gesture definitive
 La pressione di una cella produce una lieve variazione di luminosità. Al rilascio valido senza trascinamento il primo tap modifica subito la marcatura. Un secondo tap sulla stessa cella entro 250 ms, inclusi, sostituisce quel risultato con un’impronta. La croce prodotta dal primo tap può essere visibile nel frattempo. Oltre 250 ms il secondo tap è un nuovo singolo. La pressione di un’altra cella o l’avvio di un trascinamento interrompono il riconoscimento del doppio. Un triplo tap è doppio seguito da singolo. In Normale le impronte del giocatore sono immutabili tramite tap. La futura modalità Prova potrà rimuoverle con un singolo. Le impronte rivelate restano immutabili in entrambe le modalità.

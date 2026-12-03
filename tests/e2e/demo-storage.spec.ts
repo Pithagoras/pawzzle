@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { DEMO_STORAGE_KEY, LEGACY_STORAGE_KEY } from '../../src/infrastructure/demo-storage';
 
+test.use({ baseURL: 'http://127.0.0.1:4174/pawzzle/' });
+
 test('all’apertura migra il salvataggio SPK e dopo il reset non ripristina la copia legacy', async ({
   page,
 }) => {

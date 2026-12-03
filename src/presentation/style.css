@@ -32,7 +32,7 @@ p {
 .board {
   touch-action: pinch-zoom;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
   gap: 4px;
   width: min(100%, max(12rem, calc(100dvh - 10rem)));
   margin-inline: auto;
@@ -74,6 +74,56 @@ p {
 }
 .region-3 {
   background: #cbc3e4;
+}
+.region-4 {
+  background: #c1d9e8;
+}
+.region-5 {
+  background: #e7bfd0;
+}
+.region-6 {
+  background: #d3dd9f;
+}
+.region-7 {
+  background: #d8c4ad;
+}
+.region-8 {
+  background: #a9d8d1;
+}
+.region-9 {
+  background: #dac2ed;
+}
+
+.board[data-game-grid] {
+  gap: 0;
+  border: 2px solid #382d29;
+  box-sizing: border-box;
+}
+.board[data-game-grid] .cell {
+  border-radius: 0;
+  border-inline-start: 1px solid #382d2950;
+  border-block-start: 1px solid #382d2950;
+  color: inherit;
+}
+.board[data-game-grid] .cell[data-edge-top] {
+  border-block-start: 3px solid #382d29;
+}
+.board[data-game-grid] .cell[data-edge-left] {
+  border-inline-start: 3px solid #382d29;
+}
+.game-stats,
+.game-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.65rem 0;
+}
+.game-actions button {
+  min-height: 44px;
+}
+.game-instructions {
+  font-size: 0.875rem;
 }
 
 main > button {

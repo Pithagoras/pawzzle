@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { DEMO_STORAGE_KEY, LEGACY_STORAGE_KEY } from '../../src/infrastructure/demo-storage';
 
+test.use({ baseURL: 'http://127.0.0.1:4174/pawzzle/' });
+
 for (const elapsed of [249, 250, 251]) {
   test(`singolo immediato e secondo tap a ${elapsed} ms`, async ({ page }) => {
     await page.clock.install();

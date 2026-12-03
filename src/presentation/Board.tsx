@@ -1,0 +1,247 @@
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent, RefObject } from 'react';
+import cross from '../assets/cross.svg';
+import paw from '../assets/paw.svg';
+import { nextCell } from '../domain/board';
+import type { CellState } from '../domain/board';
+import { contains, crossesCell } from '../application/drag';
+import type { Point } from '../application/drag';
+import { createGesture } from '../application/gesture-handler';
+
+const labels = { empty: 'vuota', cross: 'croce', paw: 'impronta' };
+const TAP_SLOP = 10;
+
+interface ActivePointer {
+  id: number;
+  index: number;
+  start: Point;
+  previous: Point;
+  boardBounds: DOMRect;
+  cellBounds: DOMRect[];
+  readonly dragMode: 'INSERT_CROSS' | 'REMOVE_CROSS' | null;
+  dragging: boolean;
+}
+
+function pointOf(event: globalThis.PointerEvent): Point {
+  return { x: event.clientX, y: event.clientY };
+}
+
+interface BoardProps {
+  board: CellState[];
+  savedBoard: RefObject<CellState[]>;
+  size: number;
+  regions: readonly number[];
+  label: string;
+  onChange: (board: CellState[]) => void;
+  outlined?: boolean;
+  locked?: boolean;
+}
+
+export function Board({
+  board,
+  savedBoard,
+  size,
+  regions,
+  label,
+  onChange,
+  outlined,
+  locked,
+}: BoardProps) {
+  const pointer = useRef<ActivePointer | null>(null);
+  const [pressedCell, setPressedCell] = useState<number | null>(null);
+  const boardElement = useRef<HTMLDivElement>(null);
+  const pressed = useRef(new Set<number>());
+  const overlappingPointers = useRef(false);
+
+  const [gesture] = useState(() =>
+    createGesture((index, tap) => {
+      const current = savedBoard.current[index];
+      const next = nextCell(current, tap);
+      if (next === current) return;
+      const updated = [...savedBoard.current];
+      updated[index] = next;
+      onChange(updated);
+    }),
+  );
+
+  useEffect(() => {
+    const down = (event: globalThis.PointerEvent) => {
+      pressed.current.add(event.pointerId);
+      if (pressed.current.size > 1) {
+        overlappingPointers.current = true;
+        pointer.current = null;
+        setPressedCell(null);
+      }
+    };
+    const end = (event: globalThis.PointerEvent) => {
+      pressed.current.delete(event.pointerId);
+      if (pressed.current.size === 0) overlappingPointers.current = false;
+      if (pointer.current?.id === event.pointerId) {
+        pointer.current = null;
+        setPressedCell(null);
+      }
+    };
+    const background = () => {
+      pointer.current = null;
+      setPressedCell(null);
+      pressed.current.clear();
+      overlappingPointers.current = false;
+      gesture.reset();
+    };
+    const visibility = () => {
+      if (document.hidden) background();
+    };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('pagehide', background);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('pagehide', background);
+      document.removeEventListener('visibilitychange', visibility);
+      gesture.reset();
+    };
+  }, [gesture]);
+
+  function begin(event: PointerEvent<HTMLButtonElement>, index: number) {
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      overlappingPointers.current ||
+      !pressed.current.has(event.pointerId)
+    )
+      return;
+    const element = boardElement.current;
+    if (!element) return;
+    gesture.press(index);
+    const start = pointOf(event.nativeEvent);
+    const startCell = savedBoard.current[index];
+    pointer.current = {
+      id: event.pointerId,
+      index,
+      start,
+      previous: start,
+      boardBounds: element.getBoundingClientRect(),
+      cellBounds: Array.from(element.children, (cell) => cell.getBoundingClientRect()),
+      dragMode:
+        startCell === 'empty' ? 'INSERT_CROSS' : startCell === 'cross' ? 'REMOVE_CROSS' : null,
+      dragging: false,
+    };
+    setPressedCell(index);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function trace(event: PointerEvent<HTMLButtonElement>) {
+    const active = pointer.current;
+    if (active?.id !== event.pointerId) return;
+
+    const samples = event.nativeEvent.getCoalescedEvents?.() ?? [];
+    const from = active.dragMode === 'INSERT_CROSS' ? 'empty' : 'cross';
+    const to = active.dragMode === 'INSERT_CROSS' ? 'cross' : 'empty';
+    let updated: typeof board | undefined;
+    for (const sample of [...samples, event.nativeEvent]) {
+      const current = pointOf(sample);
+      const inside = contains(active.boardBounds, current);
+      if (
+        !active.dragging &&
+        (Math.hypot(current.x - active.start.x, current.y - active.start.y) > TAP_SLOP ||
+          (inside &&
+            active.cellBounds.some(
+              (bounds, index) => index !== active.index && contains(bounds, current),
+            )))
+      ) {
+        setPressedCell(null);
+        gesture.reset();
+        if (active.dragMode === null) {
+          pointer.current = null;
+          break;
+        }
+        active.dragging = true;
+      }
+
+      if (active.dragging) {
+        active.cellBounds.forEach((bounds, index) => {
+          if (
+            (updated ?? savedBoard.current)[index] === from &&
+            crossesCell(active.previous, current, bounds)
+          ) {
+            updated ??= [...savedBoard.current];
+            updated[index] = to;
+          }
+        });
+        active.previous = current;
+      }
+      if (!inside) {
+        pointer.current = null;
+        setPressedCell(null);
+        break;
+      }
+    }
+
+    if (updated) {
+      onChange(updated);
+    }
+  }
+
+  function finish(event: PointerEvent<HTMLButtonElement>) {
+    trace(event);
+    const active = pointer.current;
+    if (active?.id !== event.pointerId) return;
+    pointer.current = null;
+    setPressedCell(null);
+    if (!active.dragging && contains(active.cellBounds[active.index], pointOf(event.nativeEvent))) {
+      gesture.tap(active.index);
+    }
+  }
+
+  return (
+    <div
+      ref={boardElement}
+      className="board"
+      role="group"
+      aria-label={label}
+      style={{ '--size': size } as CSSProperties}
+      data-game-grid={outlined || undefined}
+    >
+      {board.map((cell, index) => (
+        <button
+          className={`cell region-${regions[index]}`}
+          data-region={regions[index]}
+          data-edge-top={
+            (outlined && index >= size && regions[index - size] !== regions[index]) || undefined
+          }
+          data-edge-left={
+            (outlined && index % size !== 0 && regions[index - 1] !== regions[index]) || undefined
+          }
+          disabled={locked}
+          data-pressed={pressedCell === index || undefined}
+          key={index}
+          type="button"
+          aria-label={`Riga ${Math.floor(index / size) + 1}, colonna ${(index % size) + 1}: ${labels[cell]}`}
+          onPointerDown={(event) => begin(event, index)}
+          onPointerMove={trace}
+          onPointerUp={finish}
+          onLostPointerCapture={(event) => {
+            if (pointer.current?.id === event.pointerId) {
+              pointer.current = null;
+              setPressedCell(null);
+            }
+          }}
+          onClick={(event) => {
+            const native = event.nativeEvent;
+            if (event.detail === 0 && !('pointerType' in native && native.pointerType)) {
+              gesture.tap(index);
+            }
+          }}
+        >
+          {cell !== 'empty' && (
+            <img src={cell === 'cross' ? cross : paw} alt="" draggable={false} />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
