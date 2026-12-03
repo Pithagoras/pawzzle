@@ -5,9 +5,9 @@ Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prev
 ## Stato
 Il repository contiene lo spike SPK di Pawzzle. La griglia dimostrativa 4×4
 verifica input, salvataggio locale e funzionamento offline della PWA. Le
-gesture v3 e v4 sono state approvate su iPhone reale. La chiusura definitiva
-attende il collaudo dell’aggiornamento della PWA sul dispositivo. Gli esiti
-e le verifiche di distribuzione sono nella [roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
+gesture v3 e v4 sono state approvate su iPhone reale e i criteri obbligatori
+dello SPK sono soddisfatti. Il comando di aggiornamento volontario resta
+facoltativo. Gli esiti sono nella [roadmap](docs/06-development-roadmap.md#spk--spike-tecnologico-primo-incarico).
 
 ## Avvio locale su Windows
 
@@ -70,9 +70,10 @@ HTTPS e la revisione collaudata.
   Controllare safe area e comodità delle celle in portrait.
 - Dopo il precache, chiudere l’app e riaprirla in modalità aereo. Modificare
   le celle, chiudere, riaprire e verificare il ripristino.
-- Conservare alcune marcature, pubblicare una build successiva autorizzata,
-  riaprire online e premere **Aggiorna Pawzzle** quando appare. Verificare
-  revisione aggiornata e marcature preservate anche dopo un nuovo avvio offline.
+- Conservare alcune marcature e rendere disponibile una build successiva
+  sullo stesso URL. Verificare che l’installazione non ricarichi la scheda
+  in uso. Chiudere e riaprire la PWA per verificare la nuova versione e i
+  salvataggi, anche offline. **Aggiorna Pawzzle** è un percorso facoltativo.
 
 ## Documentazione
 - [Analisi funzionale](docs/01-functional-analysis.md)

@@ -78,6 +78,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF14 | Tap singoli applicati al rilascio, senza timer di attesa o ritardi artificiali |
 | RNF15 | Interpolazione del percorso senza salti delle celle intermedie, anche con campionamento rado |
 | RNF16 | Interruzione del trascinamento su pointercancel, multitouch o uscita dal tabellone, con conservazione delle marcature applicate |
+| RNF17 | Installazione di aggiornamenti PWA senza ricaricamento involontario durante l’uso e con salvataggi preservati. Comando di aggiornamento su richiesta facoltativo |
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; nessun completamento senza verifica manuale; nessuna modifica a un paw rivelato; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

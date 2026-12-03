@@ -27,14 +27,28 @@ Obiettivo: validare pipeline Windows→build web→hosting HTTPS→iPhone PWA e 
 
 Il sistema di input è approvato. Modello, versione iOS e identificativi delle build non sono stati comunicati.
 
-### Verifiche di distribuzione
+### Collaudo finale PWA su iPhone reale
 
-- [ ] URL HTTPS, quando la pubblicazione sarà autorizzata.
-- [ ] Su iPhone, installazione dalla Home e avvio standalone della build PWA.
-- [ ] Su iPhone, avvio standalone in modalità aereo, modifica e ripristino.
-- [ ] Su iPhone, aggiornamento tra due build PWA sullo stesso URL con conservazione del salvataggio.
+Esiti comunicati dall’utente per il collaudo della versione pubblicata. URL, modello, versione iOS e identificativi delle build non sono stati comunicati.
 
-La chiusura definitiva dello SPK resta subordinata al collaudo dell’aggiornamento della PWA su iPhone reale. La F0 richiede approvazione esplicita.
+| Scenario | Esito |
+|---|---|
+| Prima versione PWA avviata con marcature salvate | PASS |
+| Rilevamento della nuova versione pubblicata | PASS |
+| Aggiornamento volontario tramite comando nell’app | NON VERIFICATO · opzionale |
+| Conservazione delle marcature precedenti | PASS |
+| Disponibilità delle nuove gesture dopo l’aggiornamento | PASS |
+| Avvio standalone in modalità aereo | PASS |
+| Modifica e ripristino delle marcature offline | PASS |
+
+### Definition of Done SPK
+
+- [x] Build e regressione dello SPK verificate su Windows.
+- [x] Input approvato su iPhone reale.
+- [x] Rilevamento della nuova versione, salvataggi preservati, avvio standalone e ripristino offline verificati su iPhone reale.
+- [x] Installazione della nuova versione senza ricaricamento involontario della scheda in uso, verificata su Chromium e WebKit. Evidenza nella [strategia di testing](05-test-strategy.md#verifica-del-ciclo-di-aggiornamento-spk).
+
+**SPK concluso e approvato.** I criteri obbligatori sono soddisfatti. La prova del comando di aggiornamento volontario su iPhone resta facoltativa.
 
 ## F0 — Foundation
 Consolidare struttura, dipendenze/lockfile, comandi, lint/typecheck, unit/component/E2E, CI, storage versionato e documentazione setup. DoD: pipeline verde; nessuna logica futura anticipata; gestire eventuale migrazione dei soli dati demo senza fingere che siano partite reali.

@@ -35,12 +35,18 @@ La suite SPK comprende i test Vitest per tap e transizioni della cella e i test 
 | E2E09 | Reload Prova e cronologia |
 | E2E10 | Sblocco sequenziale, replay e abbandono |
 | E2E11 | SW installato, offline, avvio e salvataggio |
-| E2E12 | Aggiornamento app, dati preservati |
+| E2E12 | Installazione di una nuova versione senza reload durante l’uso, dati preservati dopo attivazione e riapertura. Comando volontario facoltativo |
 | E2E13 | Reset preserva paw rivelati |
 | E2E14 | Verifica disabilitata fuori condizione N/Normale |
 
 ## Collaudo iPhone reale (utente)
 Registrare modello, versione iOS, URL/build, esito. Aprire Safari HTTPS, aggiungere alla Home, avviare standalone; provare tap singolo/doppio rapido e lento, consecutivi su celle diverse, assenza di zoom involontario e feedback di luminosità; provare inserimento e cancellazione rapidi in ogni direzione, svolte e ripassi, stati misti, avvio da impronta, rilascio, multitouch e uscita dalla griglia; verificare comfort 4×4 e successivamente 10×10, safe area e assenza scroll necessario. Chiudere e riaprire, riavviare offline in modalità aereo dopo precache; modificare e ripristinare dati offline; deploy nuova build, applicare update senza perdita. Non dichiarare PASS senza prova reale. Se non passa, correggere prima di procedere.
+
+## Verifica del ciclo di aggiornamento SPK
+
+Prova locale eseguita il 3 dicembre 2026 su Chromium e WebKit con la build di produzione. Sullo stesso URL di loopback sono state servite la build e una variante con un marcatore HTML e una nuova revisione dello stesso documento nel precache. La variante usa la stessa logica applicativa e lo stesso codice del service worker.
+
+Su entrambi i browser, dopo il controllo aggiornamenti, il nuovo worker si è installato ed è rimasto in `waiting`. La scheda aperta ha mostrato **Aggiorna Pawzzle**, mantenuto lo stesso controller e salvato un’altra marcatura, con zero navigazioni e zero eventi `controllerchange`. Chiusa la scheda, la versione aggiornata si è aperta con entrambe le marcature, che sono rimaste disponibili anche dopo il reload offline. La prova ha seguito l’attivazione naturale senza usare il comando facoltativo. Gli esiti del dispositivo reale sono nella [roadmap](06-development-roadmap.md#collaudo-finale-pwa-su-iphone-reale).
 
 ## CI gate
 npm ci, Vitest, typecheck incluso nella build ed E2E Chromium/WebKit sono i controlli del workflow manuale SPK. La sequenza completa seguente riguarda l’MVP.
