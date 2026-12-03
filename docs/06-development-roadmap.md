@@ -70,7 +70,7 @@ F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Il tentativo errato mostra 
 - **Ambiente Windows.** L’errore 4551 descritto in F0 resta documentato come precedente. Non si è ripresentato nella build PWA e nella build di regressione di questa revisione. Dipendenze e protezioni del sistema restano quelle approvate.
 - **Workflow verificato localmente.** Le suite F1 rientrano nei comandi unit e Playwright. Il deploy Pages parte dopo un push su `main` o un avvio manuale da `main` e richiede il successo del job con tutti i controlli. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
-Il primo collaudo F1 su iPhone reale è riportato come positivo. F1 resta aperta fino alla regressione remota e al collaudo su iPhone reale di separatori, vite, nuovi esiti e migrazione. La F2 richiede autorizzazione.
+Il collaudo F1 su iPhone reale ha superato quasi tutti i criteri funzionali. I separatori scuri sono stati sostituiti da spazi chiari da 2 px, mantenendo la palette. Restano da approvare su iPhone il nuovo aspetto del tabellone e la sequenza di sconfitta al terzo errore, inclusi blocco delle celle e riavvio. La F1 resta aperta fino al collaudo finale. La F2 richiede autorizzazione.
 
 Il primo run remoto F1 ha completato la build di produzione. Gli E2E si sono fermati all’avvio della seconda preview Vite e il deploy è stato saltato. I run successivi con root distinte hanno superato la CI. Il job ora usa l’immagine Playwright allineata al lockfile, con Node 24 e gli stessi controlli. La verifica remota del container e il confronto dei tempi restano aperti. [Diagnosi e configurazione](05-test-strategy.md#ci-gate)
 

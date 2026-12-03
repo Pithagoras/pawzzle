@@ -95,15 +95,11 @@ p {
 }
 
 .board[data-game-grid] {
-  gap: 0;
-  border-inline-end: 1px solid #382d2950;
-  border-block-end: 1px solid #382d2950;
-  box-sizing: border-box;
+  gap: 2px;
+  background: #fffdf8;
 }
 .board[data-game-grid] .cell {
-  border-radius: 0;
-  border-inline-start: 1px solid #382d2950;
-  border-block-start: 1px solid #382d2950;
+  border-radius: 2px;
   color: inherit;
 }
 .game-stats,

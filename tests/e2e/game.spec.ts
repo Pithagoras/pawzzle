@@ -23,8 +23,8 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
     await page.mouse.up();
   }
   await expect(cells).toHaveCount(36);
-  await expect(cells.nth(1)).toHaveCSS('border-left-width', '1px');
-  await expect(cells.nth(2)).toHaveCSS('border-left-width', '1px');
+  await expect(cells.nth(1)).toHaveCSS('border-left-width', '0px');
+  await expect(cells.nth(2)).toHaveCSS('border-left-width', '0px');
   await expect(cells.nth(0)).not.toHaveCSS('background-color', 'rgb(183, 207, 189)');
   await expect(cells.nth(1)).toHaveCSS('background-color', 'rgb(183, 207, 189)');
   await expect(page.getByRole('button', { name: 'Verifica' })).toHaveCount(0);
@@ -62,17 +62,32 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(page.getByText('Impronte 1/6')).toBeVisible();
   await doubleTap(2);
   await expect(lives(1)).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(cells.nth(3)).toBeEnabled();
   await doubleTap(3);
+  await expect(cells.nth(3)).toHaveAccessibleName(/croce di errore$/);
   await expect(lives(0)).toBeVisible();
+  await expect(lives(0).locator('[data-spent]')).toHaveCount(3);
   await expect(page.getByRole('status')).toHaveText('Partita persa');
-  await expect(cells.nth(4)).toBeDisabled();
+  const grid = page.getByRole('group', { name: 'Tabellone 6 per 6' });
+  await expect(grid.locator('button:disabled')).toHaveCount(36);
+  await expect(reset).toBeEnabled();
+  const untouched = (await cells.nth(4).boundingBox())!;
+  await page.mouse.dblclick(untouched.x + untouched.width / 2, untouched.y + untouched.height / 2);
+  await expect(cells.nth(4)).toHaveAccessibleName(/vuota$/);
+  await expect(lives(0)).toBeVisible();
   await page.reload();
   await expect(page.getByRole('status')).toHaveText('Partita persa');
   await expect(lives(0)).toBeVisible();
+  await expect(grid.locator('button:disabled')).toHaveCount(36);
   await reset.click();
   await expect(lives(3)).toBeVisible();
   await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(36);
   await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(grid.locator('button:disabled')).toHaveCount(0);
+  await cells.nth(4).tap();
+  await expect(cells.nth(4)).toHaveAccessibleName(/croce$/);
+  await expect(lives(3)).toBeVisible();
 });
 
 test('migra croci di errore immutabili senza penalità e conserva la copia originale', async ({
@@ -153,8 +168,11 @@ for (const { size } of layouts) {
     const grid = page.getByRole('group', { name: `Tabellone ${size} per ${size}` });
     const cells = grid.getByRole('button');
     await expect(cells).toHaveCount(size ** 2);
-    await expect(cells.nth(size)).toHaveCSS('border-top-width', '1px');
-    await expect(cells.nth(1)).toHaveCSS('border-left-width', '1px');
+    await expect(grid).toHaveCSS('gap', '2px');
+    await expect(grid).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+    await expect(grid).toHaveCSS('border-top-width', '0px');
+    await expect(cells.nth(size)).toHaveCSS('border-top-width', '0px');
+    await expect(cells.nth(1)).toHaveCSS('border-left-width', '0px');
     if (size !== 10) return;
     expect(
       await page.evaluate(() => ({

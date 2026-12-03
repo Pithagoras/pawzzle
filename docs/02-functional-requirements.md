@@ -62,7 +62,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF56 | Catalogo statico iniziale di 10 puzzle. Quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Primi livelli semplici e difficoltà classificata manualmente anche in base alle deduzioni richieste | O |
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
-| RF59 | Regioni distinte per colore, con separatori sottili e uniformi tra celle | O |
+| RF59 | Regioni distinte per colore, con separatori chiari e uniformi tra celle | O |
 
 | ID | Requisito non funzionale |
 |---|---|
