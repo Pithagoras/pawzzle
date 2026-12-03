@@ -66,6 +66,11 @@ avviare il workflow manualmente da `main` con **Run workflow**. Le pull
 request eseguono la CI. La pubblicazione è riservata ai due eventi indicati
 su `main`.
 Il gate audit segnala i rilievi e accetta solo quelli già approvati nella catena di build.
+Il job di build e test gira sul runner GitHub-hosted Ubuntu 24.04 nel
+container Microsoft Playwright della stessa versione del lockfile. Il container
+fornisce Chromium, WebKit e le librerie Linux. GitHub Actions seleziona Node 24,
+mantiene la cache npm ed esegue `npm ci`. Aggiornare insieme il tag del
+container e la versione Playwright del lockfile.
 Annotare l’URL
 HTTPS e la revisione collaudata.
 

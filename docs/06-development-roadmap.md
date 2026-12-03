@@ -72,7 +72,7 @@ F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Una verifica errata ripetut
 
 Review tecnica approvata. F1 resta aperta fino al completamento della pipeline remota e del collaudo su iPhone reale. La F2 richiede autorizzazione.
 
-Il primo run remoto F1 ha completato la build di produzione. Gli E2E si sono fermati all’avvio della seconda preview Vite e il deploy è stato saltato. Le preview ora hanno root distinte e la CI usa Ubuntu 24.04 con installazione Playwright separata e timeout. La correzione attende un nuovo run remoto. [Diagnosi e configurazione](05-test-strategy.md#ci-gate)
+Il primo run remoto F1 ha completato la build di produzione. Gli E2E si sono fermati all’avvio della seconda preview Vite e il deploy è stato saltato. I run successivi con root distinte hanno superato la CI. Il job ora usa l’immagine Playwright allineata al lockfile, con Node 24 e gli stessi controlli. La verifica remota del container e il confronto dei tempi restano aperti. [Diagnosi e configurazione](05-test-strategy.md#ci-gate)
 
 ## F2 — Modalità Prova
 Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
