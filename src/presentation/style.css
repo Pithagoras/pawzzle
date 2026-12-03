@@ -128,6 +128,13 @@ p {
 .game-instructions {
   font-size: 0.875rem;
 }
+.trial-status {
+  color: #61278b;
+  font-weight: 600;
+}
+.cell[data-hypothesis] {
+  box-shadow: inset 0 0 0 2px #783ba0;
+}
 
 main > button {
   margin-top: 0.75rem;

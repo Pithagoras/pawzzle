@@ -3,7 +3,7 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-F1 offre un puzzle facile 6×6. Il tabellone supporta le dimensioni da 6×6 a
+Pawzzle offre un puzzle facile 6×6 e la modalità Prova. Il tabellone supporta le dimensioni da 6×6 a
 10×10. La demo 4×4 dello SPK e le fixture sono disponibili nella build di
 regressione. Le gesture v3 e v4 sono state approvate su iPhone reale e i
 criteri obbligatori dello SPK sono soddisfatti. Gli esiti sono nella
@@ -31,12 +31,18 @@ L’ultima impronta corretta determina la vittoria. A zero vite la partita è pe
 **Ricomincia** ripristina tutte le vite e svuota la griglia, con conferma durante
 una partita in corso.
 Invio e Spazio attivano la cella con le stesse regole.
-Il puzzle salva marcature, vite, errori ed esito in `pawzzle.core.LEVEL_001.v2`
-per origine. Il salvataggio F1 precedente viene recuperato con tutte le vite.
-Le impronte errate diventano croci di errore permanenti senza costare vite,
-e il salvataggio originale resta conservato. Un salvataggio v2 già presente
-mantiene la precedenza. La build di regressione mantiene la migrazione
-della demo dalla chiave `pawzzle.spike.board` a `pawzzle.demo`.
+**Prova** crea una copia modificabile del tabellone. Il viola indica le celle
+che differiscono dalla partita effettiva, comprese quelle svuotate.
+**Undo** annulla tap, doppi tap e trascinamenti. **Annulla** scarta le ipotesi.
+**Conferma** valida tutto insieme. Ogni impronta errata diventa una croce
+rossa e costa una vita fino a zero.
+
+Il salvataggio `pawzzle.core.LEVEL_001.v3` conserva la partita, la modalità
+Prova attiva, le ipotesi e la cronologia Undo. I salvataggi F1 v2 sono letti
+con le vite e gli esiti esistenti. La migrazione v1 conserva l’originale e
+converte le vecchie impronte errate in croci di errore senza sottrarre vite.
+La build di regressione conserva la migrazione della demo da
+`pawzzle.spike.board` a `pawzzle.demo`.
 
 Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
 `npm.cmd run dev -- --host 0.0.0.0` e aprire l’URL **Network** mostrato da

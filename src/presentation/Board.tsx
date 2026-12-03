@@ -27,6 +27,7 @@ interface ActivePointer {
   cellBounds: DOMRect[];
   readonly dragMode: 'INSERT_CROSS' | 'REMOVE_CROSS' | null;
   dragging: boolean;
+  dragChanged: boolean;
 }
 
 function pointOf(event: globalThis.PointerEvent): Point {
@@ -39,10 +40,11 @@ interface BoardProps {
   size: number;
   regions: readonly number[];
   label: string;
-  onChange: (board: CellState[]) => void;
+  onChange: (board: CellState[], extendDrag?: boolean) => void;
   gameGrid?: boolean;
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
+  baseBoard?: readonly CellState[];
 }
 
 export function Board({
@@ -55,6 +57,7 @@ export function Board({
   gameGrid,
   onTap,
   locked,
+  baseBoard,
 }: BoardProps) {
   const pointer = useRef<ActivePointer | null>(null);
   const [pressedCell, setPressedCell] = useState<number | null>(null);
@@ -142,6 +145,7 @@ export function Board({
       dragMode:
         startCell === 'empty' ? 'INSERT_CROSS' : startCell === 'cross' ? 'REMOVE_CROSS' : null,
       dragging: false,
+      dragChanged: false,
     };
     setPressedCell(index);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -195,7 +199,9 @@ export function Board({
     }
 
     if (updated) {
-      onChange(updated);
+      const extendDrag = active.dragChanged;
+      active.dragChanged = true;
+      onChange(updated, extendDrag);
     }
   }
 
@@ -225,9 +231,10 @@ export function Board({
           data-region={regions[index]}
           disabled={locked}
           data-pressed={pressedCell === index || undefined}
+          data-hypothesis={baseBoard && baseBoard[index] !== cell ? true : undefined}
           key={index}
           type="button"
-          aria-label={`Riga ${Math.floor(index / size) + 1}, colonna ${(index % size) + 1}: ${labels[cell]}`}
+          aria-label={`Riga ${Math.floor(index / size) + 1}, colonna ${(index % size) + 1}: ${labels[cell]}${baseBoard && baseBoard[index] !== cell ? ' (ipotesi)' : ''}`}
           onPointerDown={(event) => begin(event, index)}
           onPointerMove={trace}
           onPointerUp={finish}

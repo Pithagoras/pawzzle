@@ -79,6 +79,8 @@ Fase autorizzata.
 
 Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. In Prova le ipotesi non sono validate né consumano vite, non generano croci di errore e non dichiarano vittoria. Annulla ripristina lo stato precedente. Conferma valida tutte le impronte, converte le errate in croci di errore, sottrae una vita per errore fino a zero e determina sconfitta o vittoria. Le croci di errore preesistenti restano immutabili. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
 
+**Implementazione verificata in locale.** Schema v3 con compatibilità F1, Prova e cronologia persistite, esiti di conferma atomici. ESLint, Prettier, typecheck, gate audit, build PWA, 43 unit test e 63 E2E di produzione e regressione sono passati su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Restano da verificare la revisione sul runner remoto e il comportamento su iPhone reale, compresa la riapertura offline con Prova attiva. La F3 richiede autorizzazione.
+
 ## F3 — Persistenza e progressione
 Home, catalogo statico iniziale di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una sessione, sblocco sequenziale, replay, timer/statistiche, restore prova/Undo, reset e abbandono. DoD: RF09–12,16,29–30,56 e RNF10; unicità di ogni puzzle verificata automaticamente, primi livelli semplici e difficoltà rivista manualmente anche in base alle deduzioni richieste; offline save e migrazioni verificati, E2E08–10.
 

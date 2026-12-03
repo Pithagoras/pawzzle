@@ -1,6 +1,8 @@
 import { gameStatus, newGame } from '../application/game';
 import type { GameState } from '../application/game';
+import type { TrialState } from '../application/trial';
 import { isBoard } from '../domain/board';
+import type { CellState } from '../domain/board';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 
@@ -8,13 +10,13 @@ function legacyKey(id: string) {
   return `pawzzle.core.${id}`;
 }
 
-function key(id: string) {
-  return `${legacyKey(id)}.v2`;
+function key(id: string, version: 2 | 3) {
+  return `${legacyKey(id)}.v${version}`;
 }
 
 type GameLoad =
-  | { kind: 'ready' | 'unreadable'; state: GameState }
-  | { kind: 'migrated'; state: GameState; converted: number };
+  | { kind: 'ready' | 'unreadable'; state: GameState; trial: TrialState | null }
+  | { kind: 'migrated'; state: GameState; trial: null; converted: number };
 
 function record(raw: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(raw);
@@ -26,15 +28,42 @@ function validErrors(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
+function validTrial(value: unknown, board: CellState[], size: number): value is TrialState {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('workingBoard' in value) ||
+    !('undoHistory' in value) ||
+    !Array.isArray(value.undoHistory)
+  ) {
+    return false;
+  }
+  function validWorkingBoard(candidate: unknown) {
+    return (
+      isBoard(candidate, size) &&
+      candidate.every((cell, index) => {
+        const current = board[index];
+        if (current === 'error-cross' || current === 'revealed-paw') return cell === current;
+        return cell !== 'error-cross' && cell !== 'revealed-paw';
+      })
+    );
+  }
+  return validWorkingBoard(value.workingBoard) && value.undoHistory.every(validWorkingBoard);
+}
+
 export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getItem'>): GameLoad {
   const fresh = newGame(puzzle.size);
+  const unreadable = { kind: 'unreadable', state: fresh, trial: null } as const;
   try {
     const source = storage ?? localStorage;
-    const raw = source.getItem(key(puzzle.id));
+    const current = source.getItem(key(puzzle.id, 3));
+    const raw = current ?? source.getItem(key(puzzle.id, 2));
     if (raw !== null) {
-      const { schemaVersion, board, errors, lives, status } = record(raw);
+      const data = record(raw);
+      const { schemaVersion, board, errors, lives, status } = data;
+      const trial = current === null ? null : data.trial;
       if (
-        schemaVersion === 2 &&
+        schemaVersion === (current === null ? 2 : 3) &&
         isBoard(board, puzzle.size) &&
         validErrors(errors) &&
         typeof lives === 'number' &&
@@ -47,18 +76,19 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
         board.filter((cell) => cell === 'error-cross').length >= INITIAL_LIVES - lives &&
         errors >= INITIAL_LIVES - lives &&
         board.every((cell, index) => {
-          if (cell === 'paw') return puzzle.solution.includes(index);
+          if (cell === 'paw' || cell === 'revealed-paw') return puzzle.solution.includes(index);
           if (cell === 'error-cross') return !puzzle.solution.includes(index);
-          return cell !== 'revealed-paw';
-        })
+          return true;
+        }) &&
+        (trial === null || (status === 'playing' && validTrial(trial, board, puzzle.size)))
       ) {
-        return { kind: 'ready', state: { board, errors, lives, status } };
+        return { kind: 'ready', state: { board, errors, lives, status }, trial };
       }
-      return { kind: 'unreadable', state: fresh };
+      return unreadable;
     }
 
     const legacy = source.getItem(legacyKey(puzzle.id));
-    if (legacy === null) return { kind: 'ready', state: fresh };
+    if (legacy === null) return { kind: 'ready', state: fresh, trial: null };
     const { schemaVersion, board, errors, completed, lastFailedPawSignature } = record(legacy);
     if (
       schemaVersion === 1 &&
@@ -77,6 +107,7 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
       return {
         kind: 'migrated',
         converted,
+        trial: null,
         state: {
           ...fresh,
           board: migrated,
@@ -88,9 +119,17 @@ export function readGame(puzzle: PuzzleDefinition, storage?: Pick<Storage, 'getI
   } catch {
     // Keep an unreadable save until the player explicitly resets it.
   }
-  return { kind: 'unreadable', state: fresh };
+  return unreadable;
 }
 
-export function writeGame(id: string, state: GameState, storage?: Pick<Storage, 'setItem'>) {
-  (storage ?? localStorage).setItem(key(id), JSON.stringify({ schemaVersion: 2, ...state }));
+export function writeGame(
+  id: string,
+  state: GameState,
+  trial: TrialState | null,
+  storage?: Pick<Storage, 'setItem'>,
+) {
+  (storage ?? localStorage).setItem(
+    key(id, 3),
+    JSON.stringify({ schemaVersion: 3, ...state, trial }),
+  );
 }

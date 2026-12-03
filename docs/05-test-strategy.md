@@ -9,6 +9,8 @@ In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separat
 
 La certificazione del primo puzzle è in `tests/unit/game.test.ts` e gira con `npm test` prima della build. Su GitHub Actions, dopo `npm run build`, `npm run test:e2e` genera la build di regressione prima di avviare Playwright. La validazione immediata, gli esiti di vittoria e sconfitta e l’aggiornamento PWA sono testati su `dist`. Le fixture da 6×6 a 10×10 e la regressione della demo sono testate su `dist-regression/site`. Entrambe le suite sono prerequisiti dell’artifact Pages.
 
+In F2, `tests/unit/trial.test.ts` copre le transizioni pure e `tests/unit/game-storage.test.ts` controlla la compatibilità F1 e lo schema v3. `tests/e2e/trial.spec.ts` esercita Annulla, Undo e Conferma su `dist`, incluso il ripristino offline della Prova e della cronologia dopo un drag interrotto. Verificare su iPhone reale il viola sulle celle svuotate, i comandi e un ripristino offline con ipotesi ancora attive.
+
 Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/47164168971), Playwright avviava due CLI Vite preview con la stessa root, configurazione e modalità. Vite 8 considera questi processi duplicati anche con porte e `outDir` diversi. Il secondo processo si è fermato prima dell’avvio dei test. La preview principale mantiene la root del repository e la porta 4173. La preview di regressione usa la root `dist-regression`, serve `site` e ascolta sulla porta 4174. Playwright gestisce il ciclo di vita dei due processi. Le porte distinte isolano origin, storage, cache e registrazioni dei service worker.
 
 ## Unit e component

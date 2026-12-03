@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { countPaws, newGame, playTap } from '../application/game';
 import type { GameState } from '../application/game';
+import {
+  changeTrialBoard,
+  confirmTrial,
+  startTrial,
+  tapTrial,
+  undoTrial,
+} from '../application/trial';
+import type { TrialState } from '../application/trial';
 import type { CellState, Tap } from '../domain/board';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
@@ -13,8 +21,11 @@ import './style.css';
 export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
   const [initial] = useState(() => readGame(puzzle));
   const [game, setGame] = useState(initial.state);
+  const [trial, setTrial] = useState(initial.trial);
   const latest = useRef(game);
-  const board = useRef(game.board);
+  const latestTrial = useRef(trial);
+  const board = useRef(trial?.workingBoard ?? game.board);
+  const changedSingle = useRef(false);
   const readable = useRef(initial.kind !== 'unreadable');
   const [boardVersion, setBoardVersion] = useState(0);
   const [showMigration, setShowMigration] = useState(initial.kind === 'migrated');
@@ -27,14 +38,14 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
 
   useEffect(() => {
-    if (initial.kind === 'migrated') persist(latest.current);
+    if (initial.kind === 'migrated') persist(latest.current, latestTrial.current);
     update.current = registerUpdate(() => setUpdateReady(true));
   }, []);
 
-  function persist(state: GameState) {
+  function persist(state: GameState, hypothesis: TrialState | null) {
     if (!readable.current) return false;
     try {
-      writeGame(puzzle.id, state);
+      writeGame(puzzle.id, state, hypothesis);
       setSaveMessage('');
       return true;
     } catch {
@@ -43,25 +54,76 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
     }
   }
 
-  function commit(state: GameState) {
+  function commit(state: GameState, hypothesis: TrialState | null = null) {
     latest.current = state;
-    board.current = state.board;
+    latestTrial.current = hypothesis;
+    board.current = hypothesis?.workingBoard ?? state.board;
     setGame(state);
-    persist(state);
+    setTrial(hypothesis);
+    persist(state, hypothesis);
   }
 
-  function changeBoard(cells: CellState[]) {
+  function changeBoard(cells: CellState[], extendDrag = false) {
     if (latest.current.status !== 'playing') return;
+    const hypothesis = latestTrial.current;
+    if (hypothesis) {
+      changedSingle.current = false;
+      commit(latest.current, changeTrialBoard(hypothesis, cells, extendDrag));
+      return;
+    }
     commit({ ...latest.current, board: cells });
   }
 
   function tapCell(index: number, tap: Tap) {
     const current = latest.current;
+    const hypothesis = latestTrial.current;
+    if (hypothesis) {
+      const next = tapTrial(hypothesis, index, tap, tap === 'double' && changedSingle.current);
+      changedSingle.current = tap === 'single' && next !== hypothesis;
+      if (next !== hypothesis) commit(current, next);
+      return;
+    }
     const next = playTap(puzzle, current, index, tap);
     if (next !== current) commit(next);
   }
 
+  function clearInput() {
+    changedSingle.current = false;
+    setBoardVersion((version) => version + 1);
+  }
+
+  function enterTrial() {
+    if (latestTrial.current) return;
+    const next = startTrial(latest.current);
+    if (!next) return;
+    clearInput();
+    commit(latest.current, next);
+  }
+
+  function cancelTrial() {
+    if (!latestTrial.current) return;
+    clearInput();
+    commit(latest.current);
+  }
+
+  function undo() {
+    const hypothesis = latestTrial.current;
+    if (!hypothesis) return;
+    const next = undoTrial(hypothesis);
+    if (next === hypothesis) return;
+    clearInput();
+    commit(latest.current, next);
+  }
+
+  function confirm() {
+    const hypothesis = latestTrial.current;
+    if (!hypothesis) return;
+    clearInput();
+    commit(confirmTrial(puzzle, latest.current, hypothesis));
+  }
+
   function reset() {
+    if (latestTrial.current) return;
     if (
       latest.current.status === 'playing' &&
       !window.confirm(
@@ -70,14 +132,14 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
     )
       return;
     readable.current = true;
-    setBoardVersion((version) => version + 1);
+    clearInput();
     setShowMigration(false);
     commit(newGame(puzzle.size));
   }
 
   async function applyUpdate() {
-    setBoardVersion((version) => version + 1);
-    if (!persist(latest.current)) return;
+    clearInput();
+    if (!persist(latest.current, latestTrial.current)) return;
     try {
       await update.current?.(true);
     } catch {
@@ -85,7 +147,8 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
     }
   }
 
-  const paws = countPaws(game.board);
+  const visibleBoard = trial?.workingBoard ?? game.board;
+  const paws = countPaws(visibleBoard);
   return (
     <main>
       <h1>Pawzzle</h1>
@@ -93,6 +156,11 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
         Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
         diagonale. Un tap per una croce, due tap per un’impronta.
       </p>
+      {trial && (
+        <p className="trial-status" role="status">
+          Modalità Prova
+        </p>
+      )}
       <div className="game-stats" aria-label="Contatori">
         <span>
           Impronte{' '}
@@ -112,7 +180,8 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
       </div>
       <Board
         key={boardVersion}
-        board={game.board}
+        board={visibleBoard}
+        baseBoard={trial ? game.board : undefined}
         savedBoard={board}
         size={puzzle.size}
         regions={puzzle.regions}
@@ -125,9 +194,28 @@ export function App({ puzzle }: { puzzle: PuzzleDefinition }) {
       {game.status === 'won' && <h2 role="status">Puzzle completato!</h2>}
       {game.status === 'lost' && <h2 role="status">Partita persa</h2>}
       <div className="game-actions">
-        <button type="button" onClick={reset}>
-          Ricomincia
-        </button>
+        {trial ? (
+          <>
+            <button type="button" onClick={cancelTrial}>
+              Annulla
+            </button>
+            <button type="button" onClick={undo} disabled={trial.undoHistory.length === 0}>
+              Undo
+            </button>
+            <button type="button" onClick={confirm}>
+              Conferma
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={enterTrial} disabled={game.status !== 'playing'}>
+              Prova
+            </button>
+            <button type="button" onClick={reset}>
+              Ricomincia
+            </button>
+          </>
+        )}
         {updateReady && (
           <button type="button" onClick={() => void applyUpdate()}>
             Aggiorna Pawzzle
