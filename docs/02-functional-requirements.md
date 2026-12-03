@@ -9,16 +9,16 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF03 | N regioni colorate e connesse | O |
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
-| RF06 | Validazione regole solo su richiesta | O |
-| RF07 | Completamento su verifica corretta | O |
-| RF08 | Reset partita con conferma | O |
+| RF06 | Validazione immediata dei tentativi di impronta in Normale sulla soluzione certificata. Le croci normali non attivano la validazione | O |
+| RF07 | Completamento automatico con tutte le N impronte corrette. Vittoria e sconfitta bloccano il tabellone | O |
+| RF08 | Reset ripristina le vite e azzera gli errori, con conferma in corso di partita. Conserva soltanto le future impronte rivelate | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
 | RF11 | Selezione livelli | O |
 | RF12 | Sblocco sequenziale e replay | O |
 | RF13 | Generatore procedurale offline CLI | O |
 | RF14 | Sistema aiuti | O |
-| RF15 | Contatore verifiche errate senza limite | O |
+| RF15 | Tre vite a inizio livello, indicatori a cuore, una vita persa per impronta errata, sconfitta a zero e contatore errori interno | O |
 | RF16 | Timer solo statistiche finali | O |
 | RF17 | Undo multiplo solo in Prova, con una sola operazione per doppio tap che ripristina lo stato precedente al primo | O |
 | RF18 | Audio | F |
@@ -29,14 +29,14 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF23 | Attivazione Prova | O |
 | RF24 | Conservazione stato consolidato | O |
 | RF25 | Modifica temporanea celle editabili | O |
-| RF26 | Conferma ipotesi | O |
+| RF26 | Conferma con validazione di tutte le impronte, conversione di quelle errate, costo in vite limitato a zero, sconfitta prioritaria sulla vittoria | O |
 | RF27 | Annullamento totale ipotesi | O |
 | RF28 | Distinzione visiva ipotesi | O |
 | RF29 | Persistenza Prova | O |
 | RF30 | Persistenza Undo | O |
-| RF31 | Nessuna verifica durante Prova | O |
-| RF32 | Nessuna penalità durante Prova | O |
-| RF33 | Rivela impronta corretta mancante | O |
+| RF31 | Nessuna validazione o vittoria durante la formulazione delle ipotesi | O |
+| RF32 | Nessuna penalità o generazione di croci di errore durante la formulazione delle ipotesi. Croci di errore preesistenti immutabili | O |
+| RF33 | Rivela impronta corretta mancante senza costo in vite. L’ultima impronta rivelata completa il puzzle | O |
 | RF34 | Gestione saldo aiuti | O |
 | RF35 | Visualizzazione saldo | O |
 | RF36 | Persistenza saldo | O |
@@ -51,15 +51,18 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF45 | Deduzione delle esclusioni | F |
 | RF46 | Evidenziazione deduzioni | F |
 | RF47 | Spiegazione deduzioni | F |
-| RF48 | Il doppio tap sostituisce con un’impronta la marcatura applicata dal primo tap | O |
+| RF48 | Il doppio tap sostituisce la marcatura del primo tap con l’esito del tentativo di impronta | O |
 | RF49 | Pressione di un’altra cella o avvio del trascinamento interrompono il riconoscimento del doppio tap | O |
 | RF50 | Lieve variazione di luminosità durante la pressione | O |
 | RF51 | Trascinamento immediato in ogni direzione, inclusa la cella iniziale. Da vuoto inserisce solo croci su celle vuote, da croce cancella solo croci. La modalità resta fissa per tutto il percorso | O |
-| RF52 | Trascinamento idempotente su ripassi e inversioni. Impronte protette lungo il percorso, avvio da impronta escluso e nessun tap al rilascio | O |
+| RF52 | Trascinamento idempotente su ripassi e inversioni. Impronte e croci di errore protette lungo il percorso e non utilizzabili come origine e nessun tap al rilascio | O |
 | RF53 | Un solo Undo per trascinamento di inserimento o cancellazione in modalità Prova | O |
 | RF54 | Feedback aptico per una futura distribuzione nativa | F |
 | RF55 | Impronte del giocatore immutabili tramite tap in Normale e rimovibili con un singolo in Prova. Impronte rivelate immutabili in entrambe le modalità | O |
 | RF56 | Catalogo statico iniziale di 10 puzzle. Quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Primi livelli semplici e difficoltà classificata manualmente anche in base alle deduzioni richieste | O |
+| RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
+| RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
+| RF59 | Regioni distinte per colore, con separatori sottili e uniformi tra celle | O |
 
 | ID | Requisito non funzionale |
 |---|---|
@@ -82,4 +85,4 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF17 | Installazione di aggiornamenti PWA senza ricaricamento involontario durante l’uso e con salvataggi preservati. Comando di aggiornamento su richiesta facoltativo |
 
 ## Invarianti
-Una sessione corrente; nessun saldo negativo; nessun completamento senza verifica manuale; nessuna modifica a un paw rivelato; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.
+Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; nessuna modifica alle croci di errore prima del reset o ai paw rivelati; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

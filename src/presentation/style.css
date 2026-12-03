@@ -96,7 +96,8 @@ p {
 
 .board[data-game-grid] {
   gap: 0;
-  border: 2px solid #382d29;
+  border-inline-end: 1px solid #382d2950;
+  border-block-end: 1px solid #382d2950;
   box-sizing: border-box;
 }
 .board[data-game-grid] .cell {
@@ -104,12 +105,6 @@ p {
   border-inline-start: 1px solid #382d2950;
   border-block-start: 1px solid #382d2950;
   color: inherit;
-}
-.board[data-game-grid] .cell[data-edge-top] {
-  border-block-start: 3px solid #382d29;
-}
-.board[data-game-grid] .cell[data-edge-left] {
-  border-inline-start: 3px solid #382d29;
 }
 .game-stats,
 .game-actions {
@@ -121,6 +116,18 @@ p {
 }
 .game-actions button {
   min-height: 44px;
+}
+.game-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.game-lives img {
+  width: 1.15rem;
+}
+.game-lives img[data-spent] {
+  filter: grayscale(1);
+  opacity: 0.45;
 }
 .game-instructions {
   font-size: 0.875rem;

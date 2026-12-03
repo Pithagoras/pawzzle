@@ -63,7 +63,7 @@ interface PuzzleDefinition {
   seed?: number;
   generatorVersion?: number;
 }
-enum CellState { EMPTY = 0, CROSS = 1, PAW = 2, REVEALED_PAW = 3 }
+enum CellState { EMPTY = 0, CROSS = 1, PAW = 2, REVEALED_PAW = 3, ERROR_CROSS = 4 }
 interface TrialState {
   workingBoard: CellState[];
   undoHistory: CellState[][];
@@ -72,11 +72,11 @@ interface GameSession {
   puzzleId: string;
   board: CellState[];
   errors: number;
+  lives: number;
   hintsUsed: number;
   elapsedMs: number;
-  status: 'IN_PROGRESS' | 'COMPLETED';
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'LOST';
   trial: TrialState | null;
-  lastFailedPawSignature?: string;
 }
 interface LevelResult {
   puzzleId: string;
@@ -97,7 +97,7 @@ interface SaveGame {
   currentSession: GameSession | null;
 }
 ```
-Tabellone flat row-major, index = row * N + col; solution = indici dei paw. Catalogo ordinato, ID stabili e definizioni immutabili tra release (non sovrascrivere un puzzle esistente). Stati 2 e 3 contano entrambi come paw. Livello iniziale indice 0.
+Tabellone flat row-major, index = row * N + col; solution = indici dei paw. Catalogo ordinato, ID stabili e definizioni immutabili tra release (non sovrascrivere un puzzle esistente). PAW e REVEALED_PAW contano come paw. ERROR_CROSS è immutabile fino al reset. I valori dello schema MVP qui illustrato sono distinti dai valori testuali della F1. Livello iniziale indice 0.
 
 I livelli giocabili hanno `size` intera da 6 a 10. Il catalogo statico iniziale contiene 10 definizioni, con distribuzione 4/2/2/1/1 sulle dimensioni da 6×6 a 10×10. L’ordine inizia con livelli semplici, valutati manualmente anche in base alle deduzioni richieste. La verifica automatica del catalogo controlla dimensioni, distribuzione, struttura e unicità di ogni soluzione. Le fixture 4×4 restano nei dati di test, separate dai livelli distribuiti.
 
@@ -105,11 +105,11 @@ I livelli giocabili hanno `size` intera da 6 a 10. Il catalogo statico iniziale 
 Pointer Events o equivalente verificato su iPhone. Un solo flusso di input, evitare duplicazione click/pointer. Gestire Pointer Events e tastiera accessibile. Usare pointer capture e `touch-action: pinch-zoom` sul tabellone per riservare al trascinamento il movimento a un dito, mantenere il pinch zoom ed evitare lo zoom da doppio tap. Evitare la selezione del testo. Il feedback di pressione è una lieve variazione di luminosità, indipendente dalla marcatura.
 - Costante configurabile `DOUBLE_TAP_MS = 250`.
 - Al primo rilascio valido senza trascinamento emettere subito SINGLE_TAP e salvare l’eventuale modifica. Conservare solo indice e timestamp monotono per riconoscere una possibile coppia.
-- Un secondo rilascio sulla stessa cella entro 250 ms inclusi emette DOUBLE_TAP e imposta l’impronta. L’effetto del primo tap è visibile e può essere una croce. Oltre 250 ms il rilascio emette un nuovo SINGLE_TAP. Il riconoscimento usa i timestamp, senza timer.
+- Un secondo rilascio sulla stessa cella entro 250 ms inclusi emette DOUBLE_TAP e tenta l’impronta. L’effetto del primo tap è visibile e può essere una croce. Oltre 250 ms il rilascio emette un nuovo SINGLE_TAP. Il riconoscimento usa i timestamp, senza timer.
 - La pressione di un’altra cella, l’avvio di un trascinamento, le azioni esplicite e il passaggio in background azzerano il riconoscimento della coppia. Il primo singolo resta applicato. Dopo un doppio azzerare il riconoscimento, così il terzo tap è un nuovo singolo.
 - In Prova un doppio tap è una sola operazione logica di Undo. Al primo tap registrare lo snapshot pre-mossa e riutilizzarlo se il secondo tap completa la coppia. Undo ripristina la cella allo stato precedente al primo tap. Una cella rivelata rimane immutabile e non produce Undo.
-- Singolo: EMPTY→CROSS e CROSS→EMPTY. Solo in Prova PAW→EMPTY. In Normale PAW resta invariato a entrambi i tap. Il doppio imposta PAW sulle celle editabili e REVEALED_PAW rimane immutabile in entrambe le modalità. Lo SPK usa le regole di Normale e offre un reset generale con conferma.
-- Trascinamento: partire al superamento della tolleranza del tap o all’ingresso in un’altra cella, senza attesa. Per ogni segmento, includere i campioni coalescenti disponibili e intersecare il percorso con le celle. Un contatto di solo vertice non attraversa la cella. Fissare la modalità allo stato della cella iniziale alla pressione: EMPTY seleziona INSERT_CROSS, CROSS seleziona REMOVE_CROSS, PAW e REVEALED_PAW impediscono l’avvio. Applicare subito la sola transizione EMPTY→CROSS per INSERT_CROSS o CROSS→EMPTY per REMOVE_CROSS, anche sulla prima cella, e salvare le modifiche della demo. La modalità resta fissa e i ripassi sono idempotenti.
+- Singolo: EMPTY→CROSS e CROSS→EMPTY. Solo in Prova PAW→EMPTY. In Normale PAW resta invariato a entrambi i tap. Il doppio tenta PAW sulle celle editabili. REVEALED_PAW ed ERROR_CROSS rimangono immutabili in entrambe le modalità. La demo storica SPK conserva le proprie transizioni.
+- Trascinamento: partire al superamento della tolleranza del tap o all’ingresso in un’altra cella, senza attesa. Per ogni segmento, includere i campioni coalescenti disponibili e intersecare il percorso con le celle. Un contatto di solo vertice non attraversa la cella. Fissare la modalità allo stato della cella iniziale alla pressione: EMPTY seleziona INSERT_CROSS, CROSS seleziona REMOVE_CROSS, PAW, REVEALED_PAW ed ERROR_CROSS impediscono l’avvio. Applicare subito la sola transizione EMPTY→CROSS per INSERT_CROSS o CROSS→EMPTY per REMOVE_CROSS, anche sulla prima cella, e salvare le modifiche della demo. La modalità resta fissa e i ripassi sono idempotenti.
 - Uscita dal tabellone, pointercancel, perdita della cattura e multitouch terminano il trascinamento e conservano le modifiche già applicate. Ignorare l’eventuale rientro con lo stesso contatto e il tap al rilascio. Nella futura modalità Prova, conservare un solo snapshot pre-trascinamento se il gesto di inserimento o cancellazione modifica almeno una cella.
 
 ## Reducer e persistenza
@@ -118,8 +118,13 @@ La demo F0 salva `{ schemaVersion: 1, board }` in `pawzzle.demo` sullo stesso or
 
 ### Persistenza MVP
 
-F1 mantiene un salvataggio locale v1 limitato al puzzle corrente, in `pawzzle.core.<id>`. Conserva tabellone, contatore errori, esito e firma dell’ultima disposizione errata. Un dato illeggibile resta preservato fino a un reset confermato. La demo continua a usare le sue chiavi nella build di regressione. Il formato `SaveGame` e la gestione delle sessioni appartengono alle fasi successive.
-Azioni semantiche SINGLE_TAP, DOUBLE_TAP, START_TRIAL, UNDO_TRIAL, COMMIT_TRIAL, CANCEL_TRIAL, VERIFY, REVEAL_HINT, RESET, START_LEVEL, ABANDON, TIMER_CHECKPOINT. Reducer puro; timestamp e scelta casuale forniti come input, non generati dentro reducer. Copiare array senza mutazioni. In Prova board consolidato resta immutato; workingBoard copia; history contiene snapshot pre-mossa solo per cambi reali. Conferma sostituisce board; Annulla scarta trial. Guardie anche nel reducer, non solo UI. Aiuto: candidato corretto mancante, saldo>0, Normale e partita in corso; aggiornare board+saldo+statistica insieme. Verifica: N paw, Normale, partita in corso; errori senza indicazioni di celle. Completamento aggiorna profilo e sessione insieme, idempotente. Il reset conserva paw rivelati e saldo; azzera tempo/errori secondo proposta funzionale. Replay mantiene storico e inizia nuova sessione.
+F1 salva schema v2 in `pawzzle.core.<id>.v2`. Lo stato contiene tabellone, vite, errori interni ed esito. Lo schema verifica le invarianti delle vite e della griglia durante la lettura, senza applicare penalità. Se v2 manca, il salvataggio v1 valido in `pawzzle.core.<id>` viene migrato conservando impronte corrette, croci normali ed errori storici. Le vecchie impronte errate diventano croci normali. Tutte le vite sono disponibili e la vittoria è ricalcolata dalle impronte corrette presenti. La copia v1 resta intatta. L’interfaccia segnala la migrazione e le conversioni. V2 ha precedenza su v1 e una copia v2 illeggibile non viene sostituita automaticamente. Il reset confermato permette di partire con uno stato pulito. La demo conserva le chiavi esistenti nella build di regressione.
+
+Le transizioni F1 sono pure. In Normale una croce non richiede validazione. Un doppio tap su cella editabile tenta un’impronta sulla soluzione certificata. Una transizione errata aggiorna insieme ERROR_CROSS, vite ed errori. `INITIAL_LIVES` è definita nel dominio. Zero vite determina la sconfitta. Altrimenti N impronte corrette determinano la vittoria. Entrambi gli esiti bloccano le modifiche.
+
+Per l’MVP, timestamp e scelta casuale provengono dal chiamante. In Prova il board consolidato resta immutato. Il working board ammette impronte ipotetiche errate, conserva croci di errore e paw rivelati e registra solo mosse effettive. Annulla scarta la copia, lasciando intatti anche vite, errori ed esito. COMMIT_TRIAL convalida tutte le impronte del risultato, trasforma tutte le errate in ERROR_CROSS e incrementa gli errori una volta per impronta convertita. Sottrae altrettante vite con minimo zero. Zero vite determina la sconfitta, altrimenti N impronte corrette determinano la vittoria. La valutazione è atomica. Durante Prova nessuna validazione, perdita di vite o vittoria.
+
+In F4 REVEAL_HINT aggiunge una sola impronta corretta, aggiornando board, saldo e statistica insieme. Una rivelazione non costa vite. L’ultima impronta rivelata determina la vittoria. Il reset conserva paw rivelati e saldo, ripristina le vite e azzera gli errori. Il replay mantiene lo storico e inizia una nuova sessione.
 
 Salvare un unico JSON `pawzzle.savegame` con schemaVersion iniziale 1. Validare shape, range, lunghezze, puzzleId, trial, saldo e integrità; gestione esplicita di dati incompatibili/corrotti (non sovrascrivere silenziosamente). Gestire quota/errore storage con messaggio e possibilità di riprovare; non dichiarare persistenza riuscita se fallisce. Inizializzazione profilo solo se realmente nuovo. Salvataggio dopo ogni azione persistente, checkpoint timer periodico (proposta 5 s) e visibilitychange/pagehide. Misurare solo schermata partita visibile e attiva, inclusa Prova; nessun tick mentre hidden/completed. Nessuna garanzia di recupero se il sistema cancella storage. Multi-tab: non supportare editing concorrente nell'MVP; avvisare in caso di modifica esterna e richiedere reload per evitare overwrite.
 

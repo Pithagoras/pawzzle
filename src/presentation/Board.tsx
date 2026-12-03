@@ -2,13 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import cross from '../assets/cross.svg';
 import paw from '../assets/paw.svg';
-import { nextCell } from '../domain/board';
-import type { CellState } from '../domain/board';
+import errorCross from '../assets/error-cross.svg';
+import { isPaw, nextCell } from '../domain/board';
+import type { CellState, Tap } from '../domain/board';
 import { contains, crossesCell } from '../application/drag';
 import type { Point } from '../application/drag';
 import { createGesture } from '../application/gesture-handler';
 
-const labels = { empty: 'vuota', cross: 'croce', paw: 'impronta' };
+const labels = {
+  empty: 'vuota',
+  cross: 'croce',
+  paw: 'impronta',
+  'error-cross': 'croce di errore',
+  'revealed-paw': 'impronta rivelata',
+};
 const TAP_SLOP = 10;
 
 interface ActivePointer {
@@ -33,7 +40,8 @@ interface BoardProps {
   regions: readonly number[];
   label: string;
   onChange: (board: CellState[]) => void;
-  outlined?: boolean;
+  gameGrid?: boolean;
+  onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
 }
 
@@ -44,7 +52,8 @@ export function Board({
   regions,
   label,
   onChange,
-  outlined,
+  gameGrid,
+  onTap,
   locked,
 }: BoardProps) {
   const pointer = useRef<ActivePointer | null>(null);
@@ -55,6 +64,10 @@ export function Board({
 
   const [gesture] = useState(() =>
     createGesture((index, tap) => {
+      if (onTap) {
+        onTap(index, tap);
+        return;
+      }
       const current = savedBoard.current[index];
       const next = nextCell(current, tap);
       if (next === current) return;
@@ -204,18 +217,12 @@ export function Board({
       role="group"
       aria-label={label}
       style={{ '--size': size } as CSSProperties}
-      data-game-grid={outlined || undefined}
+      data-game-grid={gameGrid || undefined}
     >
       {board.map((cell, index) => (
         <button
           className={`cell region-${regions[index]}`}
           data-region={regions[index]}
-          data-edge-top={
-            (outlined && index >= size && regions[index - size] !== regions[index]) || undefined
-          }
-          data-edge-left={
-            (outlined && index % size !== 0 && regions[index - 1] !== regions[index]) || undefined
-          }
           disabled={locked}
           data-pressed={pressedCell === index || undefined}
           key={index}
@@ -238,7 +245,11 @@ export function Board({
           }}
         >
           {cell !== 'empty' && (
-            <img src={cell === 'cross' ? cross : paw} alt="" draggable={false} />
+            <img
+              src={isPaw(cell) ? paw : cell === 'error-cross' ? errorCross : cross}
+              alt=""
+              draggable={false}
+            />
           )}
         </button>
       ))}

@@ -60,8 +60,8 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     await page.goto(url);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     const cells = page.getByRole('group').getByRole('button');
-    await cells.nth(0).tap();
-    await expect(cells.nth(0)).toHaveAccessibleName(/croce$/);
+    await cells.nth(0).dblclick();
+    await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
     let navigations = 0;
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) navigations++;
@@ -80,8 +80,9 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
       async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
     );
     await expect(page.getByRole('button', { name: 'Aggiorna Pawzzle' })).toBeVisible();
-    await cells.nth(1).tap();
-    await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
+    await cells.nth(1).dblclick();
+    await expect(cells.nth(1)).toHaveAccessibleName(/croce di errore$/);
+    await expect(page.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
     await expect(page.locator('meta[name=pawzzle-test-version]')).toHaveCount(0);
     await expect(page.locator('html[data-controller-changed]')).toHaveCount(0);
     expect(navigations).toBe(0);
@@ -95,8 +96,11 @@ test('una nuova revisione resta in attesa durante l’uso e preserva le celle of
     await reopened.reload();
     await expect(reopened.locator('meta[name=pawzzle-test-version]')).toHaveCount(1);
     const restored = reopened.getByRole('group').getByRole('button');
-    await expect(restored.nth(0)).toHaveAccessibleName(/croce$/);
-    await expect(restored.nth(1)).toHaveAccessibleName(/croce$/);
+    await expect(restored.nth(0)).toHaveAccessibleName(/impronta$/);
+    await expect(restored.nth(1)).toHaveAccessibleName(/croce di errore$/);
+    await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
+    await restored.nth(1).dblclick();
+    await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

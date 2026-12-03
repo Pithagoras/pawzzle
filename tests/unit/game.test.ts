@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { firstPuzzle } from '../../src/data/first-puzzle';
-import { newGame, verifyGame } from '../../src/application/game';
+import { newGame, playTap } from '../../src/application/game';
 import type { CellState } from '../../src/domain/board';
-import { validateSolution } from '../../src/domain/puzzle';
+import { INITIAL_LIVES, validateSolution } from '../../src/domain/puzzle';
 import { layouts } from '../fixtures/layouts';
 
 function connectedRegions(size: number, regions: readonly number[]) {
@@ -70,22 +70,36 @@ describe('puzzle giocabile', () => {
     expect(validateSolution(firstPuzzle, duplicateColumn).violations.has('column')).toBe(true);
   });
 
-  it('verifica solo con N impronte, conta un errore per disposizione e completa senza mutazioni', () => {
+  it('valida solo il doppio tap e modifica atomicamente vite, errori e cella', () => {
     const fresh = newGame(6);
-    expect(verifyGame(firstPuzzle, fresh)).toBe(fresh);
-    const bad = { ...fresh, board: boardWith(6, [0, 1, 2, 3, 4, 5]) };
-    const failed = verifyGame(firstPuzzle, bad);
-    expect(failed.errors).toBe(1);
-    expect(verifyGame(firstPuzzle, failed)).toBe(failed);
-    const crossed = { ...failed, board: [...failed.board] };
-    crossed.board[6] = 'cross';
-    expect(verifyGame(firstPuzzle, crossed)).toBe(crossed);
-    expect(bad.errors).toBe(0);
-    const completed = verifyGame(firstPuzzle, {
-      ...fresh,
-      board: boardWith(6, firstPuzzle.solution),
-    });
-    expect(completed.completed).toBe(true);
-    expect(verifyGame(firstPuzzle, completed)).toBe(completed);
+    const crossed = playTap(firstPuzzle, fresh, 1, 'single');
+    expect(crossed).toMatchObject({ errors: 0, lives: INITIAL_LIVES, status: 'playing' });
+    expect(crossed.board[1]).toBe('cross');
+    const failed = playTap(firstPuzzle, crossed, 1, 'double');
+    expect(failed).toMatchObject({ errors: 1, lives: INITIAL_LIVES - 1, status: 'playing' });
+    expect(failed.board[1]).toBe('error-cross');
+    expect(playTap(firstPuzzle, failed, 1, 'single')).toBe(failed);
+    expect(playTap(firstPuzzle, failed, 1, 'double')).toBe(failed);
+    expect(fresh.board[1]).toBe('empty');
+    const correct = playTap(firstPuzzle, failed, 0, 'double');
+    expect(correct.board[0]).toBe('paw');
+    expect(correct.lives).toBe(failed.lives);
+    expect(playTap(firstPuzzle, correct, 0, 'single')).toBe(correct);
+  });
+
+  it('perde alla terza impronta errata e vince automaticamente con l’ultima corretta', () => {
+    const lost = [1, 2, 3].reduce(
+      (state, index) => playTap(firstPuzzle, state, index, 'double'),
+      newGame(6),
+    );
+    expect(lost).toMatchObject({ lives: 0, errors: INITIAL_LIVES, status: 'lost' });
+    expect(playTap(firstPuzzle, lost, 4, 'double')).toBe(lost);
+    expect(playTap(firstPuzzle, lost, 0, 'single')).toBe(lost);
+    const won = firstPuzzle.solution.reduce(
+      (state, index) => playTap(firstPuzzle, state, index, 'double'),
+      newGame(6),
+    );
+    expect(won).toMatchObject({ lives: INITIAL_LIVES, errors: 0, status: 'won' });
+    expect(playTap(firstPuzzle, won, 1, 'single')).toBe(won);
   });
 });

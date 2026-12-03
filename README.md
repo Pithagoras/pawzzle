@@ -25,11 +25,15 @@ iniziare un trascinamento interrompe il riconoscimento del doppio tap.
 Trascinare da una casella vuota inserisce croci e da una croce le cancella.
 La prima cella è inclusa e la modalità resta fissa anche sui ripassi.
 Le impronte bloccano l’avvio e restano intatte durante tap e trascinamento.
-**Verifica** si attiva quando il numero di impronte coincide con la dimensione
-della griglia. **Ricomincia** azzera marcature ed errori dopo conferma.
+Ogni livello parte con tre vite. Un tentativo di impronta errato lascia una
+croce rossa permanente e costa una vita. Le croci normali restano modificabili.
+L’ultima impronta corretta determina la vittoria. A zero vite la partita è persa.
+**Ricomincia** ripristina tutte le vite e svuota la griglia, con conferma durante
+una partita in corso.
 Invio e Spazio attivano la cella con le stesse regole.
-Il puzzle salva marcature, errori ed esito in `pawzzle.core.LEVEL_001` per
-origine, con schema v1. La build di regressione mantiene la migrazione della
+Il puzzle salva marcature, vite, errori ed esito in `pawzzle.core.LEVEL_001.v2`
+per origine. Il salvataggio F1 precedente viene recuperato con tutte le vite.
+Le impronte errate diventano croci normali e il salvataggio originale resta conservato. La build di regressione mantiene la migrazione della
 demo dalla chiave `pawzzle.spike.board` a `pawzzle.demo`.
 
 Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire

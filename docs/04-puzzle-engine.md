@@ -14,7 +14,7 @@ Indici row-major. La fixture resta nei test, fuori dal catalogo giocabile. Verif
 Il primo livello giocabile F1 è `LEVEL_001`, 6×6 e classificato manualmente come facile. Due regioni di una sola cella forniscono deduzioni immediate. Un test enumera tutte le permutazioni di colonna e filtra per adiacenza e regioni. Il test richiede un solo risultato, identico alla soluzione dichiarata. L’enumerazione resta nei test.
 
 ## Validator
-`validateSolution(puzzle, board): {valid:boolean, violations:RuleViolation[]}`. Controllare dimensione e stati; contare paw (PAW o REVEALED_PAW) per riga/colonna/regione; richiedere esattamente N; controllare adiacenze a 8 vicini. O(N²). Le croci non influiscono sulla vittoria. Nessuna informazione di dettaglio mostrata in UI a seguito di fallimento.
+`validateSolution(puzzle, board): {valid:boolean, violations:RuleViolation[]}`. Controllare dimensione e stati; contare paw (PAW o REVEALED_PAW) per riga/colonna/regione; richiedere esattamente N; controllare adiacenze a 8 vicini. O(N²). Le croci normali e di errore non contano come paw. La convalida strutturale e l’enumerazione certificano il puzzle. In Normale la singola posizione tentata è confrontata con gli indici della soluzione certificata, con croce di errore e costo in vite quando errata.
 
 ## Solver
 `solvePuzzle(layout, maxSolutions=2): {solutions:number[][], solutionCount:number, exploredNodes:number, exhausted:boolean}`. Input: size e regions validi, non usare solution come scorciatoia. Backtracking per riga, candidati colonne; escludere colonne e regioni già usate, e colonne con distanza <=1 dal paw nella riga precedente. Nessun vincolo di diagonale a lunga distanza. Bitmask o Set, KISS. Al raggiungimento del limite interrompere; 1 soluzione certifica unicità soltanto se exhausted. Timeout/limite di ricerca non certifica unicità. Misure di tempo effettuate dal chiamante. Per N=10 spazio delle permutazioni di colonne <=10!; pruning riduce la ricerca. Benchmark prima di ottimizzare.
@@ -32,7 +32,7 @@ L’opzione `--size` accetta soltanto interi da 6 a 10 inclusi. Valori fuori int
 La crescita casuale non garantisce qualità o tasso di successo accettabile. Misurare per N da 6 a 10 e registrare tentativi, tempi e cause di scarto. Eventuali strategie migliorative solo dopo benchmark. Nessuna generazione runtime nell'MVP.
 
 ## Aiuti
-`findRevealableCells(puzzle, board): number[]`: indici soluzione il cui stato è EMPTY/CROSS. Scelta casuale in applicazione con input RNG controllabile nei test. Rivelazione immutabile e consumo atomico dello stato; non correggere altri paw. Nessun limite per livello oltre al saldo e ai candidati. Nessun aiuto durante Prova.
+`findRevealableCells(puzzle, board): number[]`: indici soluzione il cui stato è EMPTY/CROSS. Scelta casuale in applicazione con input RNG controllabile nei test. Rivelazione immutabile e consumo atomico dello stato; non correggere altri paw. Nessun limite per livello oltre al saldo e ai candidati. Nessun aiuto durante Prova. Una rivelazione è corretta e non costa vite. Se completa le N impronte, determina la vittoria automatica. Il reset conserva le impronte rivelate.
 
 ## Difficoltà
 Manuale per MVP, non equiparare dimensione e difficoltà. Futuro Deduction Engine: esclusione per riga/colonna/regione e adiacenza, candidati unici, intersezioni regioni-linee, gruppi e contraddizioni. Suggerimenti devono spiegare perché una croce è deducibile; non implementare oggi. Unicità non implica risolvibilità mediante un insieme ristretto di tecniche umane.
