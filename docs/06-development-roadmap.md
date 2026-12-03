@@ -70,11 +70,13 @@ F1 autorizzata. Il primo puzzle è `LEVEL_001` 6×6. Il tentativo errato mostra 
 - **Ambiente Windows.** L’errore 4551 descritto in F0 resta documentato come precedente. Non si è ripresentato nella build PWA e nella build di regressione di questa revisione. Dipendenze e protezioni del sistema restano quelle approvate.
 - **Workflow verificato localmente.** Le suite F1 rientrano nei comandi unit e Playwright. Il deploy Pages parte dopo un push su `main` o un avvio manuale da `main` e richiede il successo del job con tutti i controlli. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
-Il collaudo F1 su iPhone reale ha superato quasi tutti i criteri funzionali. I separatori scuri sono stati sostituiti da spazi chiari da 2 px, mantenendo la palette. Restano da approvare su iPhone il nuovo aspetto del tabellone e la sequenza di sconfitta al terzo errore, inclusi blocco delle celle e riavvio. La F1 resta aperta fino al collaudo finale. La F2 richiede autorizzazione.
+**F1 formalmente conclusa e approvata.** L’utente ha riportato 17 criteri su 17 superati nel collaudo definitivo su iPhone reale. Approvati anche il layout con spazi chiari da 2 px e la sconfitta al terzo errore. Modello, versione iOS e identificativo della build non sono stati comunicati.
 
 Il primo run remoto F1 ha completato la build di produzione. Gli E2E si sono fermati all’avvio della seconda preview Vite e il deploy è stato saltato. I run successivi con root distinte hanno superato la CI. Il job ora usa l’immagine Playwright allineata al lockfile, con Node 24 e gli stessi controlli. La verifica remota del container e il confronto dei tempi restano aperti. [Diagnosi e configurazione](05-test-strategy.md#ci-gate)
 
 ## F2 — Modalità Prova
+Fase autorizzata.
+
 Working board, snapshots, Undo, Conferma, Annulla, indicatori temporanei e guardie. In Prova le ipotesi non sono validate né consumano vite, non generano croci di errore e non dichiarano vittoria. Annulla ripristina lo stato precedente. Conferma valida tutte le impronte, converte le errate in croci di errore, sottrae una vita per errore fino a zero e determina sconfitta o vittoria. Le croci di errore preesistenti restano immutabili. DoD: RF17,23–28,31–32,53,55 per Prova; un doppio tap conta come una mossa Undo che ripristina lo stato precedente al primo tap e un intero trascinamento, di inserimento o cancellazione, conta come una mossa Undo; no undo normale; E2E04–06.
 
 ## F3 — Persistenza e progressione
