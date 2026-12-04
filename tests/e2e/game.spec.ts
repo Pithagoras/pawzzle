@@ -26,8 +26,10 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(cells).toHaveCount(36);
   await expect(cells.nth(1)).toHaveCSS('border-left-width', '0px');
   await expect(cells.nth(2)).toHaveCSS('border-left-width', '0px');
-  await expect(cells.nth(0)).not.toHaveCSS('background-color', 'rgb(183, 207, 189)');
-  await expect(cells.nth(1)).toHaveCSS('background-color', 'rgb(183, 207, 189)');
+  const regionColor = (index: number) =>
+    cells.nth(index).evaluate((cell) => getComputedStyle(cell, '::before').backgroundColor);
+  expect(await regionColor(0)).toBe('rgb(237, 190, 158)');
+  expect(await regionColor(1)).toBe('rgb(183, 207, 189)');
   await expect(page.getByRole('button', { name: 'Verifica' })).toHaveCount(0);
   await cells.nth(1).tap();
   await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
@@ -174,6 +176,28 @@ for (const { size } of layouts) {
     await expect(grid).toHaveCSS('border-top-width', '0px');
     await expect(cells.nth(size)).toHaveCSS('border-top-width', '0px');
     await expect(cells.nth(1)).toHaveCSS('border-left-width', '0px');
+    const firstCell = cells.first();
+    const initialBounds = await firstCell.boundingBox();
+    const initialGrid = await grid.boundingBox();
+    async function checkCellAppearance() {
+      expect(await firstCell.boundingBox()).toEqual(initialBounds);
+      expect(await grid.boundingBox()).toEqual(initialGrid);
+      expect(
+        await firstCell.evaluate((cell) => {
+          const { left, top, right, bottom } = cell.getBoundingClientRect();
+          return {
+            radius: getComputedStyle(cell, '::before').borderRadius,
+            squareHitArea: [left + 0.25, right - 0.25].every((x) =>
+              [top + 0.25, bottom - 0.25].every((y) => document.elementFromPoint(x, y) === cell),
+            ),
+          };
+        }),
+      ).toEqual({ radius: '3px', squareHitArea: true });
+    }
+    await checkCellAppearance();
+    await page.getByRole('button', { name: 'Prova' }).click();
+    await checkCellAppearance();
+    await page.getByRole('button', { name: 'Annulla' }).click();
     if (size !== 10) return;
     expect(
       await page.evaluate(() => ({

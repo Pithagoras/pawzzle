@@ -53,6 +53,7 @@ p {
   aspect-ratio: 1;
   border: 0;
   border-radius: 6px;
+  background: var(--region-color);
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
@@ -72,34 +73,34 @@ p {
   outline-offset: -4px;
 }
 .region-0 {
-  background: #edbe9e;
+  --region-color: #edbe9e;
 }
 .region-1 {
-  background: #b7cfbd;
+  --region-color: #b7cfbd;
 }
 .region-2 {
-  background: #e7d488;
+  --region-color: #e7d488;
 }
 .region-3 {
-  background: #cbc3e4;
+  --region-color: #cbc3e4;
 }
 .region-4 {
-  background: #c1d9e8;
+  --region-color: #c1d9e8;
 }
 .region-5 {
-  background: #e7bfd0;
+  --region-color: #e7bfd0;
 }
 .region-6 {
-  background: #d3dd9f;
+  --region-color: #d3dd9f;
 }
 .region-7 {
-  background: #d8c4ad;
+  --region-color: #d8c4ad;
 }
 .region-8 {
-  background: #a9d8d1;
+  --region-color: #a9d8d1;
 }
 .region-9 {
-  background: #dac2ed;
+  --region-color: #dac2ed;
 }
 
 .board[data-game-grid] {
@@ -107,8 +108,27 @@ p {
   background: #fffdf8;
 }
 .board[data-game-grid] .cell {
-  border-radius: 2px;
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  background: transparent;
   color: inherit;
+}
+.board[data-game-grid] .cell::before,
+.board[data-game-grid] .cell[data-hypothesis]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.board[data-game-grid] .cell::before {
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--region-color);
+}
+.board[data-game-grid] .cell[data-hypothesis]::after {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px #783ba0;
 }
 .game-stats {
   display: flex;
@@ -263,7 +283,7 @@ p {
   }
 }
 
-.cell[data-hypothesis] {
+.board:not([data-game-grid]) .cell[data-hypothesis] {
   box-shadow: inset 0 0 0 2px #783ba0;
 }
 
