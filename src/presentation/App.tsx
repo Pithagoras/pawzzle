@@ -3,6 +3,7 @@ import {
   completedCount,
   createClock,
   currentPuzzle,
+  freshProfile,
   newSession,
   saveSession,
   sessionPuzzle,
@@ -27,9 +28,11 @@ import { Home, Result } from './Screens';
 export function App({
   catalog,
   reserveCapacity = 0,
+  enableProfileReset = false,
 }: {
   catalog: readonly PuzzleDefinition[];
   reserveCapacity?: number;
+  enableProfileReset?: boolean;
 }) {
   const [initial] = useState(() => {
     const loaded = readProfile(catalog);
@@ -38,14 +41,7 @@ export function App({
       ...loaded,
       profile: {
         ...loaded.profile,
-        procedural: {
-          seed: crypto.getRandomValues(new Uint32Array(1))[0],
-          completed: 0,
-          active: null,
-          reserve: [],
-          recent: [],
-          search: null,
-        },
+        procedural: freshProfile(crypto.getRandomValues(new Uint32Array(1))[0]).procedural,
       } satisfies Profile,
     };
   });
@@ -236,6 +232,27 @@ export function App({
     setScreen('home');
   }
 
+  function resetProfile() {
+    if (!window.confirm('Vuoi cancellare tutti i progressi e ricominciare dal livello 1?')) return;
+    queue.current?.update(false);
+    const previous = latest.current;
+    const wasReadable = readable.current;
+    const seed = reserveCapacity > 0 ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
+    const next = freshProfile(seed);
+    readable.current = true;
+    if (!persist(next)) {
+      latest.current = previous;
+      readable.current = wasReadable;
+      return;
+    }
+    inGame.current = false;
+    clock.checkpoint(false);
+    setShowMigration(false);
+    setProfile(next);
+    setScreen('home');
+    syncQueue();
+  }
+
   function change(game: GameState, trial: TrialState | null) {
     const terminal = game.status !== 'playing';
     if (terminal) inGame.current = false;
@@ -348,6 +365,7 @@ export function App({
       onContinue={continueGame}
       preparing={preparing}
       onRetry={retryPuzzle}
+      onResetProfile={enableProfileReset ? resetProfile : undefined}
       updateButton={updateButton}
       message={error}
     />

@@ -23,7 +23,8 @@ export function Home({
   message,
   preparing,
   onRetry,
-}: ScreenProps & { completed: number }) {
+  onResetProfile,
+}: ScreenProps & { completed: number; onResetProfile?: () => void }) {
   return (
     <main className="flow-screen">
       <img className="flow-icon" src={paw} alt="" />
@@ -53,6 +54,14 @@ export function Home({
         </span>
       </p>
       {updateButton}
+      {onResetProfile && (
+        <section className="testing-tools" aria-labelledby="testing-tools-title">
+          <h2 id="testing-tools-title">Strumenti di collaudo</h2>
+          <button type="button" className="flow-secondary" onClick={onResetProfile}>
+            Reset profilo
+          </button>
+        </section>
+      )}
       {message && <p role="status">{message}</p>}
     </main>
   );

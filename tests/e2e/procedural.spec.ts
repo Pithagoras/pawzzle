@@ -187,3 +187,78 @@ test('mostra Riprova dopo un esaurimento e riparte solo su richiesta, anche dopo
   });
   expect((await saved(page)).procedural?.reserve[0].level).toBe(11);
 });
+
+test('resetta il profilo offline, ignora risposte precedenti e conserva le chiavi legacy', async ({
+  page,
+  context,
+}) => {
+  await seedCompletedCatalog(page);
+  const legacyKey = 'pawzzle.core.LEVEL_001.v3';
+  const legacyGame = newSession(catalog[0]).game;
+  legacyGame.board[0] = 'paw';
+  await page.addInitScript(
+    ({ key, game }) => {
+      localStorage.setItem(key, JSON.stringify({ schemaVersion: 3, ...game, trial: null }));
+      localStorage.setItem('test-unrelated', 'preservato');
+      const RealWorker = Worker;
+      window.Worker = class extends RealWorker {
+        postMessage(message: { id: number }) {
+          if (sessionStorage.getItem('held-reset-job')) {
+            super.postMessage(message);
+            return;
+          }
+          sessionStorage.setItem('held-reset-job', String(message.id));
+          const receive = this.onmessage;
+          window.addEventListener(
+            'stale-test-outcome',
+            () => {
+              receive?.call(
+                this,
+                new MessageEvent('message', {
+                  data: { kind: 'exhausted', id: message.id, attempts: 48 },
+                }),
+              );
+            },
+            { once: true },
+          );
+        }
+      };
+    },
+    { key: legacyKey, game: legacyGame },
+  );
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.waitForFunction(() => sessionStorage.getItem('held-reset-job'));
+  await context.setOffline(true);
+  const tools = page.getByRole('region', { name: 'Strumenti di collaudo' });
+  const reset = tools.getByRole('button', { name: 'Reset profilo' });
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await reset.click();
+  await expect(page.getByText('10 puzzle completati')).toBeVisible();
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toMatch(/cancellare tutti i progressi/i);
+    await dialog.accept();
+  });
+  await reset.click();
+  await expect(page.getByText('0 puzzle completati')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('stale-test-outcome')));
+  const start = page.getByRole('button', { name: 'Continua Livello 1' });
+  await expect(start).toBeVisible();
+  expect(await saved(page)).toMatchObject({
+    completedLevelIds: [],
+    session: null,
+    availableHints: 10,
+    procedural: { active: null, completed: 0, recent: [], search: null },
+  });
+  await expect
+    .poll(async () => (await saved(page)).procedural?.reserve.length, {
+      timeout: 20000,
+    })
+    .toBe(5);
+  await page.reload();
+  await start.click();
+  await expect(page.getByRole('button', { name: 'Aiuto 10' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(36);
+  expect(await page.evaluate((key) => localStorage.getItem(key) !== null, legacyKey)).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('test-unrelated'))).toBe('preservato');
+});

@@ -23,6 +23,21 @@ export interface Profile {
 
 export const INITIAL_HINTS = 10;
 
+export function freshProfile(seed?: number): Profile {
+  const profile: Profile = { completedLevelIds: [], session: null, availableHints: INITIAL_HINTS };
+  if (seed !== undefined) {
+    profile.procedural = {
+      seed,
+      completed: 0,
+      active: null,
+      reserve: [],
+      recent: [],
+      search: null,
+    };
+  }
+  return profile;
+}
+
 export function completedCount(profile: Profile) {
   return profile.completedLevelIds.length + (profile.procedural?.completed ?? 0);
 }

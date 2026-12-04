@@ -529,6 +529,10 @@ Il collaudo su iPhone reale si è interrotto al LEVEL_010. Le coordinate a parti
 
 Le regole CSS associavano alle regioni 3 e 9 i colori `#cbc3e4` e `#dac2ed`, corrispondenti agli RGB segnalati. La loro distanza euclidea OKLab era 0,0259. La palette pastello rivista porta la distanza della coppia a 0,1268 e la distanza minima tra tutte le 45 coppie a 0,0750. Il contrasto minimo calcolato sul fondo delle regioni è 5,51:1 per le croci normali e 3,09:1 per quelle rosse. Il simbolo dorato mantiene il tratto scuro sul proprio fondo chiaro con 5,26:1. L’OKLab è un controllo preliminare della separazione percettiva. Rimane il collaudo visivo della palette su iPhone reale.
 
+### Reset del profilo di collaudo
+
+La Home della build pubblicabile espone temporaneamente **Strumenti di collaudo**. Verificare annullamento, conferma, sostituzione atomica del record corrente, ripristino di livello 1 e 10 aiuti, ripresa della riserva offline e scarto delle risposte del Worker precedente. I test conservano una chiave legacy valida e una chiave estranea e verificano che nessuna venga cancellata e che il profilo appena scritto impedisca la reimportazione legacy. La Release Candidate deve disabilitare il comando con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo.
+
 ## E2E
 | ID | Scenario |
 |---|---|

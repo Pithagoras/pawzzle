@@ -358,6 +358,15 @@ body:has(.flow-screen) #root {
   color: inherit;
 }
 
+.testing-tools {
+  width: min(100%, 20rem);
+}
+
+.testing-tools h2 {
+  margin: 0 0 0.375rem;
+  font-size: 0.875rem;
+}
+
 .flow-completed {
   display: flex;
   gap: 0.5rem;

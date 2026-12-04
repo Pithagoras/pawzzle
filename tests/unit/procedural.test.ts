@@ -7,6 +7,7 @@ import type { PuzzleJob, PuzzleOutcome } from '../../src/application/procedural-
 import {
   completedCount,
   currentPuzzle,
+  freshProfile,
   newSession,
   saveSession,
 } from '../../src/application/progression';
@@ -15,7 +16,7 @@ import { catalog } from '../../src/data/catalog';
 import { difficultyTarget } from '../../src/domain/puzzle-difficulty';
 import { layoutFingerprint, nextGenerationLevel } from '../../src/domain/procedural-puzzle';
 import { createPuzzleQueue } from '../../src/infrastructure/puzzle-queue';
-import { readProfile, writeProfile } from '../../src/infrastructure/profile-storage';
+import { profileKey, readProfile, writeProfile } from '../../src/infrastructure/profile-storage';
 import { enumerateSolutions } from '../fixtures/puzzle-reference';
 
 const request: PuzzleJob = { id: 1, level: 11, seed: 20261204, round: 0, excluded: [] };
@@ -26,6 +27,31 @@ function generated(job = request) {
 }
 
 afterEach(() => vi.useRealTimers());
+
+it('sostituisce solo il profilo e impedisce una nuova migrazione legacy', () => {
+  const legacy = 'pawzzle.core.LEVEL_001.v3';
+  const game = newSession(catalog[0]).game;
+  game.board[0] = 'paw';
+  const items = new Map([
+    [legacy, JSON.stringify({ schemaVersion: 3, ...game, trial: null })],
+    ['unrelated', 'preservato'],
+  ]);
+  const storage = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+  expect(readProfile(catalog, storage).kind).toBe('migrated');
+  const empty = freshProfile(123);
+  writeProfile(empty, storage);
+  const loaded = readProfile(catalog, storage);
+  expect(loaded).toEqual({ kind: 'ready', profile: empty });
+  expect(currentPuzzle(loaded.profile, catalog)).toBe(catalog[0]);
+  expect(items.has(legacy)).toBe(true);
+  expect(items.has(profileKey)).toBe(true);
+  expect(items.get('unrelated')).toBe('preservato');
+});
 
 it('genera un livello riproducibile, ricertificato indipendentemente, ed evita i duplicati', () => {
   const first = generated();

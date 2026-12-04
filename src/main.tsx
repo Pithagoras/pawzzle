@@ -9,5 +9,11 @@ if (import.meta.env.MODE === 'regression') {
     renderRegression(root),
   );
 } else {
-  root.render(<App catalog={catalog} reserveCapacity={RESERVE_CAPACITY} />);
+  root.render(
+    <App
+      catalog={catalog}
+      reserveCapacity={RESERVE_CAPACITY}
+      enableProfileReset={import.meta.env.VITE_ENABLE_PROFILE_RESET !== 'false'}
+    />,
+  );
 }
