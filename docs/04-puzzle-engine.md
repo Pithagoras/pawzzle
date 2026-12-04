@@ -40,7 +40,7 @@ Ogni puzzle giocabile deve avere esattamente una soluzione. Il Solver certifica 
 | `invalid` | `reason` è `size`, `regions` o `max-nodes` |
 | `unsatisfiable` | Ricerca esaurita senza soluzioni |
 | `unique` | `solution` contiene gli indici row-major in ordine di riga |
-| `multiple` | Ricerca terminata alla seconda soluzione |
+| `multiple` | Ricerca terminata alla seconda soluzione. Con `includeWitnesses: true`, `witnesses` contiene le prime due soluzioni distinte in ordine di visita. |
 | `interrupted` | `reason` è `cancelled` o `node-limit` |
 
 Ogni esito include `metrics` con `exploredNodes`, `solutionCount` e `prunedPlacements`. Il budget conta i nodi visitati, inclusi radice e piazzamenti completi. Il valore zero interrompe prima della radice e l’omissione lascia la ricerca senza limite esplicito. La cancellazione è controllata prima di entrare in ciascun nodo. Le misure di tempo sono responsabilità del chiamante.
@@ -64,11 +64,29 @@ Generazione locale automatica e completamente offline. A parità di layout richi
 | Stato | Dati specifici |
 |---|---|
 | `success` | `puzzle` con dimensione, regioni, soluzione, seed e versione. `regionSizes` con minimo, massimo e istogramma delle dimensioni |
-| `invalid` | `reason` è `size`, `seed` o `budget` |
+| `invalid` | `reason` è `size`, `seed`, `budget` o `strategy`. |
 | `budget-exhausted` | `reason` è `candidates` o `work` |
 | `cancelled` | `reason` è `cancelled` |
 
 Ogni esito include i contatori di generazione e certificazione. Il costo del lavoro è discreto. Ordinare le colonne e visitare i vicini ha un costo limitato dalla dimensione per unità di costruzione. Il Solver conta i nodi visitati e valida una mappa di al massimo 100 celle prima della ricerca. Il limite per singola certificazione scarta il candidato incompleto. Un budget complessivo residuo consente di tentare un altro candidato entro il limite dei candidati. L’osservatore facoltativo riceve `start` e `end` per ogni certificazione. La CLI misura il tempo totale attorno alla chiamata e usa gli eventi per sommare il tempo dedicato al Solver.
+
+### Piano tecnico F5.2b
+
+La baseline ha prodotto 70 successi a 9×9 e 8 a 10×10 su 1.000 richieste per dimensione. A 10×10 sono state interrotte 36 certificazioni su oltre un milione di candidati. Quasi tutti gli scarti derivano dall’ambiguità, quindi aumentare il budget non risolve il basso rendimento per candidato. I fallimenti 10×10 hanno richiesto 237,82 ms in media. Includendo i fallimenti, il tempo medio per risultato ottenuto è circa 29,6 s.
+
+1. **Riferimento.** Conservare la versione 1 con lo stesso ordine delle scelte casuali e mantenere selezionabili le strategie sperimentali. Conservare le misure F5.2 e rieseguire la versione 1 con la stessa CLI e lo stesso strumento temporale delle alternative.
+2. **Riparazione guidata.** Permettere al Solver di restituire, su richiesta, le due soluzioni che determinano `multiple`. Il Solver continua a ricevere solo il layout. Usare un testimone diverso dalla disposizione costruita. Spostare una sua impronta non coincidente con le ancore verso una regione adiacente che contiene già un’altra impronta del testimone. Verificare che il distacco lasci connessa la regione di origine. L’ancora originale rimane in ogni regione, e la destinazione cresce solo per contatto ortogonale.
+3. **Controlli e arresto.** Tenere traccia delle mappe già certificate per ogni candidato. Imporre un limite configurabile di riparazioni per candidato e addebitare al budget comune la valutazione dei trasferimenti e i nodi del Solver. Quando nessuna mossa ammissibile è disponibile, o una ricerca resta incompleta, passare al candidato successivo entro i limiti. Una mossa blocca il testimone scelto e può introdurre altre soluzioni. Certificare ogni layout modificato e accettare soltanto l’esito unico coincidente con la soluzione costruita.
+4. **Crescita alternativa.** Confrontare con una crescita che assegna velocità pseudo-casuali alle regioni prima di espandere la frontiera. Valutare se l’eterogeneità così introdotta aumenta la resa senza concentrare le regioni nelle taglie più piccole. Esaminare minimi, massimi, istogrammi e singoletti delle mappe accettate. Le prove deduttive appartengono alla F5.3.
+5. **Esperimento.** Usare prima un campione separato per confrontare i meccanismi. Misurare poi 1.000 richieste per dimensione con i seed e i limiti della baseline, più un campione di conferma. Registrare tempi e costo per puzzle ottenuto includendo gli insuccessi, candidati, riparazioni, chiamate e nodi del Solver, limiti, anomalie e duplicati dopo rinomina e simmetrie del quadrato. Certificare indipendentemente un sottoinsieme riproducibile per ogni strategia. Valutare a 10×10 l’obiettivo sperimentale di 95% di successo e al massimo 500 ms per risultato, insieme a unicità, validità e varietà.
+
+### Strategie F5.2b implementate
+
+`GeneratorOptions.strategy` seleziona `baseline` (versione 1, selezionabile per riprodurre le richieste F5.2), `repair` (versione 2, predefinita nell’API) o `weighted-growth` (versione 3). `maxRepairs` limita le modifiche per candidato e ha valore predefinito 64. Con zero riparazioni, la strategia di riparazione usa la stessa sequenza costruttiva della baseline. La crescita pesata assegna a ogni regione una propensione estratta tra ¼, ½, ¾ e 1. Un arco ancora libero può restare in frontiera se la prova casuale lo rinvia. Anche i rinvii consumano lavoro.
+
+Una riparazione sposta una cella occupata in almeno un testimone e libera nella soluzione costruita. Ogni regione di destinazione contiene già un’altra impronta del testimone, quindi il trasferimento blocca quel piazzamento. Il controllo di connettività parte dall’ancora della regione di origine. Tra i trasferimenti provati hanno precedenza quelli che non creano una regione di una sola cella. In assenza di tali mosse valide si possono provare gli altri trasferimenti. Questo ordine influenza la ricerca, mentre l’accettazione continua a richiedere unicità certificata. Le etichette sono ancorate alla soluzione costruita e ogni mappa visitata è registrata durante la catena di riparazioni.
+
+`solverCalls` conta tutte le invocazioni, incluse le ricertificazioni. `repairsAttempted` conta i trasferimenti applicati e sottoposti a ricertificazione. `repairsSucceeded` conta i trasferimenti che hanno condotto a un esito unico e accettato. `ambiguous` conta gli esiti ambigui del Solver, che possono superare i candidati iniziali. La scansione dei due testimoni opera al più su 20 impronte e quattro vicini ciascuna. Ogni trasferimento verificato consuma lavoro, anche quando il controllo di connettività o il registro delle mappe lo esclude.
 
 ## Deduction Engine
 

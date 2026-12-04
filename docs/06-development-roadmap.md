@@ -138,6 +138,7 @@ La progettazione complessiva è approvata. Dopo la chiusura formale della F4, l�
 |---|---|
 | F5.1 – Solver | Certificazione indipendente dell'unicità, test incrociati sui dieci puzzle del catalogo, CLI locale di benchmark e baseline. Piano tecnico approvato. |
 | F5.2 – Generator | Generazione procedurale deterministica per seed e versione e scarto dei candidati privi di certificazione. |
+| F5.2b – Ottimizzazione del Generator | Confrontare crescita e riparazione guidata, misurando resa, costo e varietà rispetto alla baseline. |
 | F5.3 – Deduction Engine | Tecniche logiche esplicite e sequenza verificabile di deduzioni, indipendenti dalla soluzione certificata. |
 | F5.4 – Difficulty Engine | Classificazione per carico dimensionale e complessità deduttiva. Definizione della progressione e delle tecniche ammesse per fascia. |
 | F5.5 – Integrazione e generazione locale in background | Generazione offline in Web Worker, riserva configurabile e persistenza dei puzzle generati. |
@@ -154,7 +155,13 @@ Il Solver e il certificatore indipendente hanno trovato la medesima soluzione un
 
 L’autorizzazione riguarda il [Generator e il suo piano tecnico](04-puzzle-engine.md#piano-tecnico-f52). I risultati sono candidati matematicamente certificati. La certificazione deduttiva richiede F5.3, soggetta ad approvazione separata.
 
-**F5.2 implementata e verificata in locale, in attesa di approvazione.** Passati lint, formattazione, typecheck, gate audit, 115 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Misurate 5.000 richieste nella [baseline F5.2](05-test-strategy.md#baseline-f52). F5.3 richiede approvazione esplicita.
+**F5.2 approvata per correttezza matematica, validità, determinismo, budget e certificazione indipendente. La fase resta aperta per la resa.** Passati lint, formattazione, typecheck, gate audit, 115 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Misurate 5.000 richieste nella [baseline F5.2](05-test-strategy.md#baseline-f52). F5.3 richiede approvazione esplicita.
+
+### F5.2b autorizzata
+
+La baseline 10×10 ha prodotto 8 risultati su 1.000 richieste, con il 99,9992% dei candidati scartati. La [F5.2b](04-puzzle-engine.md#piano-tecnico-f52b) valuta strategie alternative con seed, dimensioni e budget confrontabili. Resta in vigore il limite 6×6–10×10 per il Generator. F5.3 richiede approvazione separata.
+
+**F5.2b implementata e verificata in locale, in attesa di approvazione. F5.2 resta aperta.** Riparazione selezionata dopo il confronto. A 10×10, 1000 successi su 1.000 e 77.85 ms per risultato. Passati lint, formattazione, typecheck, gate audit, 121 test unitari, build PWA e 81 E2E su Chromium e WebKit, con esclusione del caso CDP su WebKit. [Benchmark comparativo](05-test-strategy.md#benchmark-comparativo-f52b)
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

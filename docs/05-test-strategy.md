@@ -68,7 +68,7 @@ Il caso impossibile 11×11 ha richiesto oltre 6,5 milioni di nodi per esecuzione
 
 I test in `tests/unit/puzzle-generator.test.ts` verificano dimensioni ammesse, struttura, connettività, regole di piazzamento, unicità, determinismo, diagnostica della geometria, ambiguità, cancellazione e limiti. L’enumeratore con Set e la verifica indipendente della connettività del catalogo sono riusati da `tests/fixtures/puzzle-reference.ts`. I test ordinari usano seed fissi e budget deterministici, senza soglie temporali.
 
-La CLI `node scripts/benchmark-generator.js [richieste] [size] [maxCandidates] [maxSolverNodes] [maxWork]` usa Node 24 e carica il modulo TypeScript tramite Vite in modalità middleware. Il valore `0` nel secondo argomento seleziona tutte le dimensioni ammesse. I valori predefiniti sono 1.000 richieste per dimensione, 1.024 candidati, 50.000 nodi per certificazione e 5.000.000 unità complessive per richiesta. Certifica con l’enumeratore di riferimento i primi dieci successi di ogni dimensione, o quelli disponibili, fuori dal tempo misurato. I duplicati sono layout accettati ripetuti dopo normalizzazione delle etichette, per dimensione e senza identificare rotazioni o riflessioni. Le distribuzioni separano richieste riuscite e fallite e riportano i percentili a rango `ceil(p × n)` quando il gruppo ha almeno 100 misure.
+La CLI `node scripts/benchmark-generator.js [richieste] [size] [maxCandidates] [maxSolverNodes] [maxWork] [strategia] [maxRepairs] [primoSeed]` usa Node 24 e carica il modulo TypeScript tramite Vite in modalità middleware. Il valore `0` nel secondo argomento seleziona tutte le dimensioni ammesse. La CLI mantiene `baseline` come strategia predefinita per riprodurre il comando storico. I valori predefiniti sono 1.000 richieste per dimensione, 1.024 candidati, 50.000 nodi per certificazione e 5.000.000 unità complessive per richiesta. Certifica con l’enumeratore di riferimento i primi dieci successi di ogni dimensione, o quelli disponibili, fuori dal tempo misurato. I duplicati sono layout accettati ripetuti dopo normalizzazione delle etichette, per dimensione e senza identificare rotazioni o riflessioni. La CLI riporta anche i duplicati tra le otto simmetrie del quadrato, la distribuzione delle dimensioni delle regioni e la frequenza dei singoletti tra i layout accettati. Le distribuzioni separano richieste riuscite e fallite e riportano i percentili a rango `ceil(p × n)` quando il gruppo ha almeno 100 misure.
 
 ### Baseline F5.2
 
@@ -125,6 +125,113 @@ L’enumeratore con Set ha trovato la stessa soluzione unica per tutti i 48 cand
 - 10×10 · 275, 288, 313, 464, 519, 561, 642, 927
 
 Il calo di resa a 9×9 e 10×10 è il limite principale della crescita casuale in versione 1 con i limiti misurati. Il test indipendente per il seed 15 a 10×10 certifica anche un risultato ottenuto con un tetto più alto di 8.192 candidati. La baseline misura unicità matematica e lavoro su Windows. La risolvibilità deduttiva richiede la fase dedicata, e le prestazioni sul dispositivo richiedono misure successive.
+
+## Benchmark comparativo F5.2b
+
+Esecuzione locale del 4 dicembre 2026 su Windows x64, build 10.0.26300, Intel Core i7-1255U di 12ª generazione e Node 24.13.0. In tutti i gruppi, limite di 1.024 candidati, 50.000 nodi per certificazione, 5.000.000 unità complessive e 64 modifiche per candidato quando applicabili. La baseline storica F5.2 resta riportata sopra. La sua ripetizione ha prodotto gli stessi contatori, limiti esauriti, seed certificati e distribuzioni di tentativi e nodi.
+
+```powershell
+node scripts/benchmark-generator.js 1000 0 1024 50000 5000000 baseline 64 0
+node scripts/benchmark-generator.js 1000 0 1024 50000 5000000 repair 64 0
+node scripts/benchmark-generator.js 100 0 1024 50000 5000000 weighted-growth 64 2000
+node scripts/benchmark-generator.js 100 0 1024 50000 5000000 repair 64 4096
+```
+
+I seed 0–999 sono gli stessi della baseline. I seed 2000–2099 appartengono al confronto esplorativo della crescita pesata. Nel primo confronto esplorativo 10×10 su questi stessi seed, la riparazione ha concluso 100 richieste su 100 e la crescita pesata 25. I seed 4096–4195 sono il campione di conferma della riparazione, tenuto separato dal confronto esplorativo.
+
+### Resa e tempi
+
+Tempi in millisecondi, misurati attorno a ogni richiesta, senza riscaldamento separato. L’ultima colonna divide il tempo totale delle richieste, comprese quelle fallite, per i risultati ottenuti. Il controllo indipendente e il calcolo delle simmetrie sono fuori dal cronometro. La CLI separa anche le distribuzioni delle richieste riuscite e fallite.
+
+| Strategia | Griglia | Successi | Media | Mediana | P95 | P99 | Max | ms per risultato |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 6×6 | 1000/1000 (100.0%) | 0.75 | 0.43 | 2.38 | 4.34 | 14.26 | 0.75 |
+| Baseline | 7×7 | 999/1000 (99.9%) | 8.35 | 4.75 | 28.31 | 48.15 | 80.23 | 8.36 |
+| Baseline | 8×8 | 584/1000 (58.4%) | 42.58 | 49.15 | 75.01 | 87.37 | 133.28 | 72.91 |
+| Baseline | 9×9 | 70/1000 (7.0%) | 106.03 | 106.26 | 137.32 | 152.46 | 172.99 | 1514.70 |
+| Baseline | 10×10 | 8/1000 (0.8%) | 112.12 | 89.12 | 253.89 | 292.16 | 482.64 | 14015.24 |
+| Riparazione | 6×6 | 1000/1000 (100.0%) | 0.08 | 0.05 | 0.20 | 0.48 | 2.68 | 0.08 |
+| Riparazione | 7×7 | 1000/1000 (100.0%) | 0.18 | 0.13 | 0.47 | 0.78 | 1.07 | 0.18 |
+| Riparazione | 8×8 | 1000/1000 (100.0%) | 0.69 | 0.52 | 1.90 | 2.87 | 3.96 | 0.69 |
+| Riparazione | 9×9 | 1000/1000 (100.0%) | 8.14 | 4.96 | 26.80 | 46.40 | 65.42 | 8.14 |
+| Riparazione | 10×10 | 1000/1000 (100.0%) | 77.85 | 50.69 | 233.17 | 368.99 | 727.15 | 77.85 |
+| Crescita pesata | 6×6 | 100/100 (100.0%) | 0.58 | 0.24 | 1.57 | 7.46 | 9.13 | 0.58 |
+| Crescita pesata | 7×7 | 100/100 (100.0%) | 1.08 | 0.82 | 3.04 | 3.97 | 6.49 | 1.08 |
+| Crescita pesata | 8×8 | 100/100 (100.0%) | 5.01 | 3.63 | 13.80 | 18.90 | 19.70 | 5.01 |
+| Crescita pesata | 9×9 | 77/100 (77.0%) | 45.59 | 42.35 | 124.28 | 132.85 | 139.48 | 59.21 |
+| Crescita pesata | 10×10 | 25/100 (25.0%) | 225.07 | 236.01 | 318.98 | 352.50 | 359.31 | 900.30 |
+| Riparazione · conferma | 6×6 | 100/100 (100.0%) | 0.21 | 0.11 | 0.63 | 1.36 | 2.67 | 0.21 |
+| Riparazione · conferma | 7×7 | 100/100 (100.0%) | 0.20 | 0.16 | 0.47 | 0.64 | 0.66 | 0.20 |
+| Riparazione · conferma | 8×8 | 100/100 (100.0%) | 0.70 | 0.53 | 1.87 | 2.54 | 3.19 | 0.70 |
+| Riparazione · conferma | 9×9 | 100/100 (100.0%) | 3.49 | 2.33 | 11.00 | 14.08 | 18.26 | 3.49 |
+| Riparazione · conferma | 10×10 | 100/100 (100.0%) | 48.37 | 24.93 | 165.09 | 287.79 | 417.57 | 48.37 |
+
+### Costo e cause di arresto
+
+I budget esauriti si riferiscono a richieste concluse senza risultato. Le certificazioni interrotte sono tentativi individuali che hanno incontrato il limite di nodi. I candidati contano le costruzioni iniziali e le riparazioni riuscite sono i trasferimenti seguiti da unicità certificata.
+
+| Strategia | Griglia | Candidati | Riparazioni tentate | Riparazioni riuscite | Chiamate al Solver | Nodi totali | Limiti candidati / lavoro | Certificazioni interrotte |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 6×6 | 23592 | 0 | 0 | 23592 | 854586 | 0 / 0 | 0 |
+| Baseline | 7×7 | 155704 | 0 | 0 | 155704 | 9880697 | 1 / 0 | 0 |
+| Baseline | 8×8 | 679886 | 0 | 0 | 679886 | 92195383 | 416 / 0 | 0 |
+| Baseline | 9×9 | 990914 | 0 | 0 | 990914 | 357382403 | 930 / 0 | 0 |
+| Baseline | 10×10 | 1019773 | 0 | 0 | 1019773 | 1171859035 | 992 / 0 | 36 |
+| Riparazione | 6×6 | 1551 | 5101 | 939 | 6652 | 352882 | 0 / 0 | 0 |
+| Riparazione | 7×7 | 2156 | 12411 | 985 | 14567 | 1730728 | 0 / 0 | 0 |
+| Riparazione | 8×8 | 3498 | 31581 | 1000 | 35079 | 10708856 | 0 / 0 | 0 |
+| Riparazione | 9×9 | 5664 | 72888 | 1000 | 78552 | 73093929 | 0 / 0 | 0 |
+| Riparazione | 10×10 | 8769 | 155933 | 1000 | 164702 | 526119465 | 0 / 0 | 31 |
+| Crescita pesata | 6×6 | 887 | 0 | 0 | 887 | 35838 | 0 / 0 | 0 |
+| Crescita pesata | 7×7 | 2913 | 0 | 0 | 2913 | 213492 | 0 / 0 | 0 |
+| Crescita pesata | 8×8 | 12151 | 0 | 0 | 12151 | 1850386 | 0 / 0 | 0 |
+| Crescita pesata | 9×9 | 54673 | 0 | 0 | 54673 | 21100484 | 23 / 0 | 0 |
+| Crescita pesata | 10×10 | 91508 | 0 | 0 | 91508 | 104244587 | 75 / 0 | 1 |
+| Riparazione · conferma | 6×6 | 158 | 461 | 93 | 619 | 33066 | 0 / 0 | 0 |
+| Riparazione · conferma | 7×7 | 197 | 1208 | 97 | 1405 | 177916 | 0 / 0 | 0 |
+| Riparazione · conferma | 8×8 | 328 | 2989 | 100 | 3317 | 974798 | 0 / 0 | 0 |
+| Riparazione · conferma | 9×9 | 539 | 7209 | 100 | 7748 | 6629238 | 0 / 0 | 0 |
+| Riparazione · conferma | 10×10 | 940 | 16720 | 100 | 17660 | 56386963 | 0 / 0 | 2 |
+
+### Geometria e varietà
+
+Le dimensioni contano le celle per regione. Le classi riportano il numero di regioni di taglia 2–4, 5–9, 10–19 e 20 o più. La colonna dei singoletti per mappa conta i layout con 0, 1, 2 e almeno 3 regioni di una cella. I duplicati esatti ignorano la rinomina delle regioni e quelli per simmetria includono anche rotazioni e riflessioni. Il report JSON della CLI include l’istogramma di ogni dimensione.
+
+| Strategia | Griglia | Min–max | Regioni di una cella | Regioni per classe | Singoletti per mappa | Duplicati esatti / simmetria |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 6×6 | 1–23 | 15.70% | 1834 / 1922 / 1283 / 19 | 268 / 537 / 180 / 15 | 0 / 0 |
+| Baseline | 7×7 | 1–30 | 15.89% | 1885 / 1966 / 1833 / 198 | 203 / 497 / 283 / 16 | 0 / 0 |
+| Baseline | 8×8 | 1–38 | 15.71% | 1240 / 1167 / 1128 / 403 | 103 / 255 / 201 / 25 | 0 / 0 |
+| Baseline | 9×9 | 1–46 | 16.67% | 151 / 143 / 148 / 83 | 9 / 26 / 27 / 8 | 0 / 0 |
+| Baseline | 10×10 | 1–40 | 20.00% | 24 / 11 / 12 / 17 | 0 / 1 / 6 / 1 | 0 / 0 |
+| Riparazione | 6×6 | 1–23 | 9.68% | 1955 / 2277 / 1179 / 8 | 498 / 426 / 73 / 3 | 0 / 0 |
+| Riparazione | 7×7 | 1–26 | 8.44% | 2059 / 2399 / 1856 / 95 | 501 / 414 / 78 / 7 | 0 / 0 |
+| Riparazione | 8×8 | 1–34 | 8.96% | 2086 / 2424 / 2402 / 371 | 423 / 447 / 120 / 10 | 0 / 0 |
+| Riparazione | 9×9 | 1–37 | 8.39% | 2119 / 2553 / 2777 / 796 | 403 / 457 / 122 / 18 | 0 / 0 |
+| Riparazione | 10×10 | 1–46 | 7.73% | 2206 / 2526 / 3238 / 1257 | 405 / 434 / 145 / 16 | 0 / 0 |
+| Crescita pesata | 6×6 | 1–27 | 23.17% | 177 / 147 / 118 / 19 | 12 / 43 / 39 / 6 | 0 / 0 |
+| Crescita pesata | 7×7 | 1–33 | 21.86% | 205 / 147 / 146 / 49 | 11 / 41 / 34 / 14 | 0 / 0 |
+| Crescita pesata | 8×8 | 1–50 | 21.62% | 250 / 138 / 136 / 103 | 6 / 36 / 41 / 17 | 0 / 0 |
+| Crescita pesata | 9×9 | 1–54 | 23.09% | 203 / 119 / 104 / 107 | 5 / 21 / 24 / 27 | 0 / 0 |
+| Crescita pesata | 10×10 | 1–54 | 22.80% | 69 / 41 / 35 / 48 | 1 / 4 / 12 / 8 | 0 / 0 |
+| Riparazione · conferma | 6×6 | 1–21 | 9.00% | 202 / 226 / 117 / 1 | 52 / 42 / 6 / 0 | 0 / 0 |
+| Riparazione · conferma | 7×7 | 1–24 | 7.71% | 226 / 217 / 192 / 11 | 51 / 44 / 5 / 0 | 0 / 0 |
+| Riparazione · conferma | 8×8 | 1–29 | 9.38% | 209 / 241 / 235 / 40 | 37 / 51 / 12 / 0 | 0 / 0 |
+| Riparazione · conferma | 9×9 | 1–41 | 7.89% | 222 / 246 / 284 / 77 | 44 / 41 / 15 / 0 | 0 / 0 |
+| Riparazione · conferma | 10×10 | 1–41 | 7.80% | 244 / 242 / 293 / 143 | 36 / 50 / 14 / 0 | 0 / 0 |
+
+### Certificazione e scelta
+
+L’enumeratore con Set ha ricertificato 198 layout del campione, con la stessa soluzione unica in ogni verifica. Nessun candidato invalido, impossibile o con soluzione divergente. Seed verificati.
+
+- Baseline · 6×6 `0,1,2,3,4,5,6,7,8,9` · 7×7 `0,1,2,3,4,5,6,7,8,9` · 8×8 `0,1,2,3,4,5,6,7,8,10` · 9×9 `1,2,75,86,94,125,140,141,143,149` · 10×10 `275,288,313,464,519,561,642,927`
+- Riparazione · 6×6 `0,1,2,3,4,5,6,7,8,9` · 7×7 `0,1,2,3,4,5,6,7,8,9` · 8×8 `0,1,2,3,4,5,6,7,8,9` · 9×9 `0,1,2,3,4,5,6,7,8,9` · 10×10 `0,1,2,3,4,5,6,7,8,9`
+- Crescita pesata · 6×6 `2000,2001,2002,2003,2004,2005,2006,2007,2008,2009` · 7×7 `2000,2001,2002,2003,2004,2005,2006,2007,2008,2009` · 8×8 `2000,2001,2002,2003,2004,2005,2006,2007,2008,2009` · 9×9 `2000,2001,2002,2003,2004,2005,2006,2007,2008,2009` · 10×10 `2003,2004,2008,2012,2013,2020,2022,2025,2028,2032`
+- Riparazione · conferma · 6×6 `4096,4097,4098,4099,4100,4101,4102,4103,4104,4105` · 7×7 `4096,4097,4098,4099,4100,4101,4102,4103,4104,4105` · 8×8 `4096,4097,4098,4099,4100,4101,4102,4103,4104,4105` · 9×9 `4096,4097,4098,4099,4100,4101,4102,4103,4104,4105` · 10×10 `4096,4097,4098,4099,4100,4101,4102,4103,4104,4105`
+
+La riparazione è selezionata come strategia predefinita dell’API. A 10×10 ha concluso 1000 richieste su 1.000, con 77.85 ms per risultato, rispetto a 8 successi e 14015.24 ms per risultato nella ripetizione della baseline. Ha confermato il risultato con 100 successi su 100 seed separati, a 48.37 ms per risultato. La crescita pesata ha raggiunto 25 successi su 100 e ha concentrato più regioni di una cella.
+
+A 10×10 la riparazione soddisfa entrambi gli obiettivi sperimentali sul PC. Il massimo resta distinto dalla media, e le ricerche interrotte al limite di nodi vengono scartate. Le prove misurano unicità e geometria. La verifica della complessità deduttiva richiede F5.3, mentre costi e fluidità sullo smartphone richiedono i benchmark dell’integrazione.
 
 ## E2E
 | ID | Scenario |

@@ -9,17 +9,23 @@ const [
   maxCandidates = 1024,
   maxSolverNodes = 50000,
   maxWork = 5000000,
-] = process.argv.slice(2).map(Number);
+] = process.argv.slice(2, 7).map(Number);
+const strategy = process.argv[7] ?? 'baseline';
+const maxRepairs = Number(process.argv[8] ?? 64);
+const firstSeed = Number(process.argv[9] ?? 0);
 if (
-  process.argv.length > 7 ||
-  ![count, requestedSize, maxCandidates, maxSolverNodes, maxWork].every(Number.isSafeInteger) ||
+  process.argv.length > 10 ||
+  ![count, requestedSize, maxCandidates, maxSolverNodes, maxWork, maxRepairs, firstSeed].every(
+    Number.isSafeInteger,
+  ) ||
   count < 1 ||
-  count > 0x100000000 ||
+  firstSeed < 0 ||
+  firstSeed + count > 0x100000000 ||
   (requestedSize !== 0 && (requestedSize < 6 || requestedSize > 10)) ||
-  Math.min(maxCandidates, maxSolverNodes, maxWork) < 0
+  Math.min(maxCandidates, maxSolverNodes, maxWork, maxRepairs) < 0
 ) {
   console.error(
-    'Uso: node scripts/benchmark-generator.js [richieste] [size: 0=6–10] [maxCandidates] [maxSolverNodes] [maxWork]',
+    'Uso: node scripts/benchmark-generator.js [richieste] [size: 0=6–10] [maxCandidates] [maxSolverNodes] [maxWork] [strategia] [maxRepairs] [primoSeed]',
   );
   process.exit(1);
 }
@@ -58,14 +64,37 @@ function layoutKey(regions) {
     .join(',');
 }
 
+function symmetryKey(regions, size) {
+  let rotated = [...regions];
+  const keys = [];
+  for (let turn = 0; turn < 4; turn++) {
+    keys.push(layoutKey(rotated));
+    keys.push(
+      layoutKey(
+        rotated.map((_, index) => {
+          const row = Math.floor(index / size);
+          return rotated[row * size + size - 1 - (index % size)];
+        }),
+      ),
+    );
+    rotated = rotated.map(
+      (_, index) => rotated[(size - 1 - (index % size)) * size + Math.floor(index / size)],
+    );
+  }
+  return keys.sort()[0];
+}
+
 const server = await createServer({
   configFile: false,
+  optimizeDeps: { noDiscovery: true },
   server: { middlewareMode: true, ws: false },
 });
 try {
-  const { GENERATOR_VERSION, generatePuzzle } = await server.ssrLoadModule(
+  const { GENERATOR_VERSIONS, generatePuzzle } = await server.ssrLoadModule(
     '/src/domain/puzzle-generator.ts',
   );
+  if (!Object.hasOwn(GENERATOR_VERSIONS, strategy))
+    throw new Error(`Strategia sconosciuta: ${strategy}`);
   console.log(
     JSON.stringify({
       platform: platform(),
@@ -73,15 +102,26 @@ try {
       arch: arch(),
       cpu: cpus()[0]?.model,
       node: process.version,
-      generatorVersion: GENERATOR_VERSION,
-      limits: { maxCandidates, maxSolverNodes, maxWork },
-      seeds: { first: 0, last: count - 1 },
+      strategy,
+      generatorVersion: GENERATOR_VERSIONS[strategy],
+      limits: { maxCandidates, maxSolverNodes, maxWork, maxRepairs },
+      seeds: { first: firstSeed, last: firstSeed + count - 1 },
     }),
   );
   for (const size of requestedSize ? [requestedSize] : [6, 7, 8, 9, 10]) {
     const successes = [];
     const failures = [];
     const layouts = new Set();
+    const symmetries = new Set();
+    const regionSizes = {};
+    const singletonCounts = {};
+    let layoutsWithSingletons = 0;
+    let symmetryDuplicates = 0;
+    let solverCalls = 0;
+    let solverNodes = 0;
+    let repairsAttempted = 0;
+    let repairsSucceeded = 0;
+    let totalMs = 0;
     const independentlyCertifiedSeeds = [];
     const budgetExhausted = { candidates: 0, work: 0 };
     const candidates = {
@@ -94,12 +134,12 @@ try {
       solutionMismatch: 0,
     };
     let duplicates = 0;
-    for (let seed = 0; seed < count; seed++) {
+    for (let seed = firstSeed; seed < firstSeed + count; seed++) {
       let certificationStarted = 0;
       let certificationMs = 0;
       const start = performance.now();
       const result = generatePuzzle(
-        { size, seed, maxCandidates, maxSolverNodes, maxWork },
+        { size, seed, maxCandidates, maxSolverNodes, maxWork, strategy, maxRepairs },
         (phase) => {
           if (phase === 'start') certificationStarted = performance.now();
           else certificationMs += performance.now() - certificationStarted;
@@ -107,6 +147,11 @@ try {
       );
       const measurement = { result, elapsed: performance.now() - start, certificationMs };
       const metrics = result.metrics;
+      totalMs += measurement.elapsed;
+      solverCalls += metrics.solverCalls;
+      solverNodes += metrics.solverNodes;
+      repairsAttempted += metrics.repairsAttempted;
+      repairsSucceeded += metrics.repairsSucceeded;
       candidates.produced += metrics.candidatesProduced;
       for (const outcome of [
         'accepted',
@@ -130,6 +175,15 @@ try {
       const key = layoutKey(regions);
       if (layouts.has(key)) duplicates++;
       layouts.add(key);
+      const symmetry = symmetryKey(regions, size);
+      if (symmetries.has(symmetry)) symmetryDuplicates++;
+      symmetries.add(symmetry);
+      for (const [regionSize, occurrences] of Object.entries(result.regionSizes.distribution)) {
+        regionSizes[regionSize] = (regionSizes[regionSize] ?? 0) + occurrences;
+      }
+      const singletons = result.regionSizes.distribution[1] ?? 0;
+      singletonCounts[singletons] = (singletonCounts[singletons] ?? 0) + 1;
+      if (result.regionSizes.min === 1) layoutsWithSingletons++;
       if (independentlyCertifiedSeeds.length < 10) {
         const found = enumerateSolutions(size, regions);
         if (
@@ -150,8 +204,19 @@ try {
         successRate: successes.length / count,
         acceptanceRate: candidates.produced ? candidates.accepted / candidates.produced : null,
         candidates,
+        solverCalls,
+        solverNodes,
+        repairsAttempted,
+        repairsSucceeded,
+        totalMs,
+        msPerPuzzleObtained: successes.length ? totalMs / successes.length : null,
+        generationMs: distribution([...successes, ...failures].map(({ elapsed }) => elapsed)),
         budgetExhausted,
         duplicates,
+        symmetryDuplicates,
+        regionSizes,
+        singletonCounts,
+        layoutsWithSingletons,
         independentlyCertifiedSeeds,
         successes: summarize(successes),
         failures: summarize(failures),

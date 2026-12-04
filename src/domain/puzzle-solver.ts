@@ -3,6 +3,7 @@ import type { PuzzleLayout } from './puzzle';
 export interface SolverOptions {
   maxNodes?: number;
   isCancelled?: () => boolean;
+  includeWitnesses?: boolean;
 }
 
 export interface SolverMetrics {
@@ -18,7 +19,7 @@ export type SolverResult = { metrics: SolverMetrics } & (
   | { status: 'invalid'; reason: InvalidInput }
   | { status: 'unsatisfiable' }
   | { status: 'unique'; solution: number[] }
-  | { status: 'multiple' }
+  | { status: 'multiple'; witnesses?: readonly [number[], number[]] }
   | { status: 'interrupted'; reason: Interruption }
 );
 
@@ -68,13 +69,14 @@ export function solvePuzzle(layout: PuzzleLayout, options: SolverOptions = {}): 
   }
   const { regions } = layout;
   if (!validRegions(size, regions)) return { status: 'invalid', reason: 'regions', metrics };
-  const { maxNodes, isCancelled } = options;
+  const { maxNodes, isCancelled, includeWitnesses } = options;
   if (maxNodes !== undefined && (!Number.isSafeInteger(maxNodes) || maxNodes < 0)) {
     return { status: 'invalid', reason: 'max-nodes', metrics };
   }
   const nodeLimit = maxNodes ?? Infinity;
   const paws = Array<number>(size);
   let firstSolution: number[] | undefined;
+  let witnesses: [number[], number[]] | undefined;
   let interruption: Interruption | undefined;
 
   // Return true to stop the entire traversal after interruption or a second solution.
@@ -90,7 +92,10 @@ export function solvePuzzle(layout: PuzzleLayout, options: SolverOptions = {}): 
     metrics.exploredNodes++;
     if (row === size) {
       metrics.solutionCount++;
-      if (firstSolution) return true;
+      if (firstSolution) {
+        if (includeWitnesses) witnesses = [firstSolution, paws.slice()];
+        return true;
+      }
       firstSolution = paws.slice();
       return false;
     }
@@ -115,7 +120,9 @@ export function solvePuzzle(layout: PuzzleLayout, options: SolverOptions = {}): 
 
   search(0, 0, 0, -1);
   if (interruption) return { status: 'interrupted', reason: interruption, metrics };
-  if (metrics.solutionCount === 2) return { status: 'multiple', metrics };
+  if (metrics.solutionCount === 2) {
+    return witnesses ? { status: 'multiple', witnesses, metrics } : { status: 'multiple', metrics };
+  }
   if (firstSolution) return { status: 'unique', solution: firstSolution, metrics };
   return { status: 'unsatisfiable', metrics };
 }

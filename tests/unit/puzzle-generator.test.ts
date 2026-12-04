@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { generatePuzzle, GENERATOR_VERSION } from '../../src/domain/puzzle-generator';
+import { generatePuzzle, GENERATOR_VERSIONS } from '../../src/domain/puzzle-generator';
 import type { GeneratorOptions } from '../../src/domain/puzzle-generator';
 import { validateSolution } from '../../src/domain/puzzle';
 import { connectedRegions, enumerateSolutions } from '../fixtures/puzzle-reference';
 
 const options: GeneratorOptions = {
+  strategy: 'baseline',
   size: 6,
   seed: 0,
   maxCandidates: 1024,
@@ -43,7 +44,7 @@ function assertCertified(result: ReturnType<typeof generatePuzzle>) {
     impossible: 0,
     solutionMismatch: 0,
   });
-  expect(puzzle.generatorVersion).toBe(GENERATOR_VERSION);
+  expect(puzzle.generatorVersion).toBe(GENERATOR_VERSIONS.baseline);
   return puzzle;
 }
 
