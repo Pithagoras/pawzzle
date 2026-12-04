@@ -8,6 +8,10 @@ Griglia giocabile N×N, con N intero da 6 a 10 e N regioni colorate non vuote e 
 
 Il catalogo statico iniziale contiene 10 puzzle: quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. I primi livelli sono semplici per aiutare il giocatore a familiarizzare con le regole. La difficoltà è classificata manualmente tenendo conto delle deduzioni richieste, oltre alla dimensione della griglia. Le griglie 4×4 possono essere usate nelle fixture e nei test degli algoritmi, fuori dal catalogo giocabile.
 
+## Evoluzione approvata per F5
+
+La generazione locale offline aggiungerà livelli senza aggiornamenti dell'applicazione. I puzzle generati saranno persistiti e conservati dopo reset o sconfitta. Ciascun puzzle giocabile sarà certificato come unico e i nuovi puzzle generati saranno completabili con le tecniche ammesse per la relativa fascia. La difficoltà di lungo periodo terrà conto sia della dimensione sia delle deduzioni, con livelli occasionalmente più semplici e senza adattamento alle prestazioni del giocatore. La roadmap stabilisce l'ordine di attivazione.
+
 ## Gesture definitive
 La pressione di una cella produce una lieve variazione di luminosità. Al rilascio valido senza trascinamento il primo tap modifica subito la marcatura. Un secondo tap sulla stessa cella entro 250 ms, inclusi, sostituisce quel risultato con un’impronta. La croce prodotta dal primo tap può essere visibile nel frattempo. Oltre 250 ms il secondo tap è un nuovo singolo. La pressione di un’altra cella o l’avvio di un trascinamento interrompono il riconoscimento del doppio. Un triplo tap è doppio seguito da singolo. In Normale le impronte del giocatore sono immutabili tramite tap. La futura modalità Prova potrà rimuoverle con un singolo. Le impronte rivelate restano immutabili in entrambe le modalità.
 

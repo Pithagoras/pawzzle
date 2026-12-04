@@ -19,22 +19,47 @@ Il catalogo F3 vive in `src/data/catalog.ts` e riusa `LEVEL_001` invariato. La s
 `validateSolution(puzzle, board): {valid:boolean, violations:RuleViolation[]}`. Controllare dimensione e stati; contare paw (PAW o REVEALED_PAW) per riga/colonna/regione; richiedere esattamente N; controllare adiacenze a 8 vicini. O(N²). Le croci normali e di errore non contano come paw. La convalida strutturale e l’enumerazione certificano il puzzle. In Normale la singola posizione tentata è confrontata con gli indici della soluzione certificata, con croce di errore e costo in vite quando errata.
 
 ## Solver
-`solvePuzzle(layout, maxSolutions=2): {solutions:number[][], solutionCount:number, exploredNodes:number, exhausted:boolean}`. Input: size e regions validi, non usare solution come scorciatoia. Backtracking per riga, candidati colonne; escludere colonne e regioni già usate, e colonne con distanza <=1 dal paw nella riga precedente. Nessun vincolo di diagonale a lunga distanza. Bitmask o Set, KISS. Al raggiungimento del limite interrompere; 1 soluzione certifica unicità soltanto se exhausted. Timeout/limite di ricerca non certifica unicità. Misure di tempo effettuate dal chiamante. Per N=10 spazio delle permutazioni di colonne <=10!; pruning riduce la ricerca. Benchmark prima di ottimizzare.
 
-## Generatore offline
-CLI: `npm run puzzles:generate -- --size 6 --count 100 --seed 123 --max-attempts 10000` (interfaccia proposta). PRNG deterministico esplicito; versionare algoritmo PRNG e generatore. A parità di seed, N, opzioni e versione, stesso output (escludere timing/date).
-L’opzione `--size` accetta soltanto interi da 6 a 10 inclusi. Valori fuori intervallo causano un errore esplicito prima della generazione.
-1. Generare N paw mediante backtracking randomizzato per riga, senza duplicare colonne e senza adiacenze.
-2. Assegnare una regione distinta a ciascun paw come seme.
-3. Espandere regioni scegliendo con PRNG coppie (regione, cella libera ortogonalmente adiacente); ogni cella assegnata una sola volta, fino a copertura completa.
-4. Validare struttura, chiamare solver con maxSolutions=2, accettare solo ricerca esaustiva con esattamente una soluzione coincidente con quella generata.
-5. Scartare layout non univoci, duplicati esatti (normalizzare etichette regioni), riprovare entro budget. Esaurimento budget: errore esplicito, niente catalogo incompleto pubblicato come successo.
-6. Esportare candidati JSON, revisionare manualmente difficoltà e qualità, assegnare ID e ordine stabili. Non sovrascrivere livelli distribuiti; validare catalogo completo prima del deploy.
+Ogni puzzle giocabile deve avere esattamente una soluzione. Il Solver certifica partendo da dimensione e regioni, indipendentemente da qualunque soluzione dichiarata o costruita dal Generator. Il conteggio si ferma alla seconda soluzione. Solo l'esaurimento della ricerca con esattamente una soluzione certifica l'unicità. Puzzle ambigui, impossibili o con certificazione incompleta sono esclusi dalla distribuzione e dai fallback.
 
-La crescita casuale non garantisce qualità o tasso di successo accettabile. Misurare per N da 6 a 10 e registrare tentativi, tempi e cause di scarto. Eventuali strategie migliorative solo dopo benchmark. Nessuna generazione runtime nell'MVP.
+### Piano tecnico F5.1
+
+1. **Contratto di dominio.** Aggiungere `src/domain/puzzle-solver.ts` e riusare `PuzzleLayout` come input. API `solvePuzzle(layout, { maxNodes?, isCancelled? })`. Restituire un'unione discriminata per input non valido, nessuna soluzione, soluzione unica, almeno due soluzioni e ricerca interrotta. Il caso unico include gli indici row-major in ordine di riga. L'interruzione indica se causata da cancellazione o budget. Tutti gli esiti riportano nodi visitati, soluzioni individuate (0–2) e piazzamenti scartati dai vincoli. Validare separatamente il budget, previsto come intero sicuro non negativo quando fornito.
+2. **Validazione.** Verificare che N sia intero, la mappa contenga esattamente N² celle e le etichette intere da 0 a N−1 siano tutte presenti. Contare le celle per regione e confrontarle con la visita ortogonale da una sua cella. Accettare N da 1 a 11 nel dominio, riservando 1–5 alle fixture. Trattare un layout strutturalmente valido ma impossibile come ricerca con zero soluzioni.
+3. **Ricerca.** Visitare una riga alla volta in ordine crescente, provando le colonne da sinistra a destra. Due maschere di bit, rispettivamente per colonne e regioni, permettono di scartare i valori occupati con un controllo ciascuna. Undici bit per maschera rientrano nelle operazioni bitwise di TypeScript. Nelle righe consecutive scartare le colonne a distanza al più uno dalla precedente. La scelta di un paw per riga rende sufficiente questo controllo locale per l'adiacenza. Dopo N scelte valide, colonne e regioni distinte sono necessariamente tutte rappresentate. Conservare una copia del primo piazzamento completo e fermarsi al secondo. Aggiungere ulteriori potature solo a fronte di misure.
+4. **Budget e cancellazione.** Contare un nodo per ogni stato visitato, incluse radice e foglie complete. Prima di visitarlo, controllare cancellazione e disponibilità del budget. Propagare l'interruzione senza promuovere un risultato parziale a certificazione. Contare una potatura per candidato scartato, anche quando viola più vincoli. Il callback di cancellazione è interrogato cooperativamente. Il clock resta nel chiamante.
+5. **Verifica indipendente.** Aggiungere `tests/unit/puzzle-solver.test.ts` per gli esiti, i limiti e le invarianti. In `tests/unit/game.test.ts` confrontare il risultato del Solver con l'enumerazione esaustiva esistente basata su Set e con la soluzione dichiarata, per ciascuno dei dieci livelli. Conservare l'enumeratore indipendente. Per fixture piccole usare anche l'enumerazione delle permutazioni di colonna.
+6. **Benchmark e consegna.** Eseguire `node scripts/benchmark-solver.js [numero-esecuzioni]` su Node 24. Usare LEVEL_001 e fixture riproducibili da 6×6 a 11×11. Cronometrare l'intera chiamata dall'esterno, distinguere dimensioni e fixture, documentare riscaldamento e campione. Registrare la baseline nella strategia di testing. Eseguire i controlli Foundation e creare il commit locale dedicato F5.1 dopo la verifica.
+
+### Contratto implementato
+
+`solvePuzzle(layout: PuzzleLayout, options?: SolverOptions): SolverResult` in `src/domain/puzzle-solver.ts` restituisce uno di questi esiti.
+
+| Stato | Dati specifici |
+|---|---|
+| `invalid` | `reason` è `size`, `regions` o `max-nodes` |
+| `unsatisfiable` | Ricerca esaurita senza soluzioni |
+| `unique` | `solution` contiene gli indici row-major in ordine di riga |
+| `multiple` | Ricerca terminata alla seconda soluzione |
+| `interrupted` | `reason` è `cancelled` o `node-limit` |
+
+Ogni esito include `metrics` con `exploredNodes`, `solutionCount` e `prunedPlacements`. Il budget conta i nodi visitati, inclusi radice e piazzamenti completi. Il valore zero interrompe prima della radice e l’omissione lascia la ricerca senza limite esplicito. La cancellazione è controllata prima di entrare in ciascun nodo. Le misure di tempo sono responsabilità del chiamante.
+
+## Generator
+
+Generazione locale automatica e completamente offline. A parità di layout richiesto, opzioni, seed e versione dell'algoritmo, produrre lo stesso risultato. I puzzle generati sono persistiti e aggiungono livelli senza aggiornamenti dell'applicazione. Reset e sconfitta riutilizzano lo stesso puzzle. Validare struttura e unicità con il Solver confrontando solo a posteriori la soluzione trovata con quella eventualmente costruita. Accettare soltanto candidati certificati e risolvibili con le tecniche ammesse per la relativa fascia. Misurare tentativi, tempi e cause di scarto per le dimensioni previste.
+
+## Deduction Engine
+
+Applicare tecniche logiche esplicite e motivabili a partire dai vincoli e dallo stato deduttivo. Produrre una sequenza verificabile di deduzioni con le relative motivazioni, senza consultare la soluzione certificata. La sequenza deve poter sostenere futuri suggerimenti che illustrano e motivano una mossa. Scartare i puzzle che richiedono tecniche fuori fascia per essere completati. Ogni puzzle accettato è completabile senza tentativi casuali.
+
+## Difficulty Engine
+
+Distinguere il carico di lavoro associato alla dimensione dalla complessità delle deduzioni. Introdurre 7×7 e 8×8 già nei primi livelli e stabilizzarsi gradualmente su 10×10 ed eventualmente 11×11 entro circa cento livelli. L'abilitazione di 11×11 è subordinata al collaudo di usabilità e performance su iPhone reale. Prevedere livelli occasionalmente più semplici e una crescita di lungo periodo senza monotonia rigida. La progressione dell'MVP è indipendente dalle prestazioni del giocatore.
+
+## Generazione locale in background
+
+Usare un Web Worker per preservare la fluidità delle gesture e dell'interfaccia. Generare solo i puzzle necessari a riempire una riserva configurabile di cinque puzzle futuri certificati e sospendere la generazione quando è piena. Prevedere budget computazionali, cancellazione e gestione degli insuccessi con un termine alla ricerca di candidati accettabili. Misurare il consumo di risorse e la fluidità e valutare dai benchmark se sospendere o ridurre l'attività quando l'applicazione non è visibile. Tarare l'obiettivo di cinque puzzle sulle performance osservate. Eventuali fallback devono essere certificati. In F5.5 tenere conto del fatto che un Web Worker impegnato in una ricerca sincrona può elaborare un messaggio di cancellazione soltanto quando il controllo torna al suo event loop.
 
 ## Aiuti
 `findRevealableCells(puzzle, board): number[]`: indici soluzione il cui stato è EMPTY/CROSS. Scelta casuale in applicazione con input RNG controllabile nei test. Rivelazione immutabile e consumo atomico dello stato; non correggere altri paw. Nessun limite per livello oltre al saldo e ai candidati. Nessun aiuto durante Prova. Una rivelazione è corretta e non costa vite. Se completa le N impronte, determina la vittoria automatica. Le impronte rivelate persistono durante sospensione e ripresa del tentativo. Un nuovo tentativo azzera tabellone e contatore degli aiuti utilizzati senza rimborsi al saldo globale.
-
-## Difficoltà
-Manuale per MVP, non equiparare dimensione e difficoltà. Futuro Deduction Engine: esclusione per riga/colonna/regione e adiacenza, candidati unici, intersezioni regioni-linee, gruppi e contraddizioni. Suggerimenti devono spiegare perché una croce è deducibile; non implementare oggi. Unicità non implica risolvibilità mediante un insieme ristretto di tecniche umane.

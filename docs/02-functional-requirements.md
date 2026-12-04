@@ -16,7 +16,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF10 | Ripristino sessione | O |
 | RF11 | Home all’avvio, con livello corrente, numero di puzzle completati e Continua per riprendere o avviare il tentativo appropriato. Il ritorno alla Home conserva la sessione e Undo | O |
 | RF12 | Progressione sequenziale senza salti o rigiocabilità. La vittoria registra il completamento in modo atomico; la sconfitta permette un nuovo tentativo illimitato. A fine catalogo il profilo consente di riprendere quando vengono aggiunti livelli | O |
-| RF13 | Generatore procedurale offline CLI | O |
+| RF13 | Generazione automatica locale e offline, deterministica per seed e versione, con persistenza e riutilizzo del puzzle dopo reset o sconfitta. Integrazione prevista in F5.5 | O |
 | RF14 | Sistema aiuti | O |
 | RF15 | Tre vite a inizio livello, indicatori a cuore, una vita persa per impronta errata, sconfitta a zero e contatore errori interno | O |
 | RF16 | Timer persistente del solo gioco visibile, incluse le ipotesi, sospeso in background e in Home. Azzerato al nuovo tentativo, fermato all’esito e mostrato solo nelle statistiche finali | O |
@@ -75,7 +75,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF07 | Risorse locali, nessuna dipendenza runtime da CDN |
 | RNF08 | Dominio indipendente da UI |
 | RNF09 | Test automatici del dominio |
-| RNF10 | Verifica automatica dell’unicità di ogni puzzle del catalogo, con confronto tra soluzione trovata e dichiarata |
+| RNF10 | Certificazione automatica indipendente dell’unicità di ogni puzzle giocabile. Confronto a posteriori con la soluzione dichiarata, se presente |
 | RNF11 | Ripristino dopo chiusura normale, nei limiti dello storage locale |
 | RNF12 | Nessuno scroll richiesto durante partita sui dispositivi target, da validare nello spike |
 | RNF13 | Soglia configurabile nel codice, default 250 ms |
@@ -83,6 +83,10 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF15 | Interpolazione del percorso senza salti delle celle intermedie, anche con campionamento rado |
 | RNF16 | Interruzione del trascinamento su pointercancel, multitouch o uscita dal tabellone, con conservazione delle marcature applicate |
 | RNF17 | Installazione di aggiornamenti PWA senza ricaricamento involontario durante l’uso e con salvataggi preservati. Comando di aggiornamento su richiesta facoltativo |
+
+## Requisiti approvati per F5
+
+La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. L'estensione a 11×11 richiede collaudo di usabilità e performance su iPhone reale.
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

@@ -146,6 +146,10 @@ La progettazione complessiva è approvata. Dopo la chiusura formale della F4, l�
 
 Il [disegno del motore e il piano tecnico F5.1](04-puzzle-engine.md#piano-tecnico-f51) e la [strategia di verifica](05-test-strategy.md#verifiche-f51) definiscono i deliverable. Il Solver copre 6×6–11×11 a livello algoritmico e ammette fixture più piccole. Il catalogo giocabile F3 resta da 6×6 a 10×10.
 
+### Verifica locale F5.1
+
+Il Solver e il certificatore indipendente hanno trovato la medesima soluzione unica dichiarata per tutti i livelli da LEVEL_001 a LEVEL_010. Passati lint, formattazione, typecheck, gate audit, 94 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. I risultati prestazionali sono nella [baseline F5.1](05-test-strategy.md#baseline-f51). F5.2 richiede approvazione esplicita.
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

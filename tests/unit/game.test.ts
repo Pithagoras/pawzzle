@@ -4,6 +4,7 @@ import { catalog } from '../../src/data/catalog';
 import { newGame, playTap } from '../../src/application/game';
 import type { CellState } from '../../src/domain/board';
 import { INITIAL_LIVES, validateSolution } from '../../src/domain/puzzle';
+import { solvePuzzle } from '../../src/domain/puzzle-solver';
 import { layouts } from '../fixtures/layouts';
 
 function connectedRegions(size: number, regions: readonly number[]) {
@@ -75,6 +76,11 @@ describe('puzzle giocabile', () => {
     }
     search([], new Set(), new Set());
     expect(found).toEqual([solution]);
+    expect(solvePuzzle({ size, regions })).toMatchObject({
+      status: 'unique',
+      solution: found[0],
+      metrics: { solutionCount: 1 },
+    });
     expect(validateSolution({ size, regions }, boardWith(size, solution)).valid).toBe(true);
   });
 

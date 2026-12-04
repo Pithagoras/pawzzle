@@ -49,7 +49,7 @@ scripts/
 tests/
 public/icons/
 ```
-Struttura indicativa, non creare placeholder per funzionalità future. Dominio puro senza React/DOM/storage; applicazione orchestra transizioni e UI; infrastruttura gestisce I/O. Generator e Solver usati offline da CLI; evitare di includerli nel bundle runtime se non necessari.
+Struttura indicativa, non creare placeholder per funzionalità future. Dominio puro senza React/DOM/storage; applicazione orchestra transizioni e UI; infrastruttura gestisce I/O. In F5.1 il Solver è un modulo TypeScript di dominio, usato da unit test e CLI locale di benchmark. In F5.5 la generazione offline usa un Web Worker con limiti e cancellazione, una riserva configurabile e persistenza locale dei puzzle. Il contratto e le condizioni di integrazione sono nel [disegno del motore](04-puzzle-engine.md).
 
 ## Modello dati
 ```ts
@@ -133,4 +133,4 @@ F4 mantiene la stessa chiave del profilo e scrive lo schema v2. La migrazione v1
 Manifest name/short_name Pawzzle, display standalone, orientation portrait, start_url/scope coerenti con base path; icone originali PNG 192/512 e apple-touch-icon; theme/background provvisori. Precache app shell, bundle, livelli, CSS, asset; nessun CDN runtime. HTTPS. Base relativa o /repository/ corretta in Vite, manifest e SW. Gli aggiornamenti devono preservare i salvataggi e l’uso in corso. Nello SPK `registerType: 'prompt'` lascia il nuovo worker in attesa finché esistono client controllati, salvo richiesta esplicita. `clientsClaim` opera all’attivazione. Il comando facoltativo **Aggiorna Pawzzle** tenta il salvataggio prima di chiedere `SKIP_WAITING`. Per l’MVP verificare anche migrazioni e compatibilità del catalogo.
 
 ## Decisioni rimandate
-Feedback aptico per una futura distribuzione nativa, Deduction Engine, economia aiuti, monetizzazione, account/cloud, generazione sul device, audio e rifiniture decorative. Non creare astrazioni speculative.
+Feedback aptico per una futura distribuzione nativa, economia aiuti, monetizzazione, account/cloud, audio e rifiniture decorative. Non creare astrazioni speculative.

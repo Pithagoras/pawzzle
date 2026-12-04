@@ -21,8 +21,8 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | Vite e validazione F1 | Croci normali senza penalità, impronta corretta, una sola vita per errore, croce di errore protetta da input e drag, sconfitta a zero, vittoria automatica con N impronte, blocco del tabellone, reset, persistenza v2 e migrazione v1 con croci di errore rosse, immutabili anche dopo il ripristino e senza penalità |
 | Reset demo SPK | Annullamento preserva le celle; conferma azzera croci e impronte, anche dopo reload |
 | Validator | soluzione valida; cardinalità; righe/colonne/regioni duplicate; contatto diagonale; indici/length invalidi; croci irrilevanti; paw rivelato valido |
-| Solver | fixture unica, impossibile, multipla; maxSolutions=2; confronto con enumerazione brute force delle permutazioni per N piccoli; nessuna dipendenza da soluzione dichiarata |
-| Generator | N da 6 a 10, rifiuto delle dimensioni fuori intervallo, struttura, contiguità, soluzione e unicità, determinismo, budget esaurito, duplicati e benchmark separato |
+| Solver | Vedi [verifiche F5.1](#verifiche-f51) |
+| Generator | Da F5.2: limiti dimensionali della sottofase, struttura, contiguità, unicità indipendente, determinismo per seed e versione, budget esaurito e benchmark separato |
 | Catalogo statico iniziale | Esattamente 10 livelli, distribuzione 4/2/2/1/1 sulle dimensioni da 6×6 a 10×10, esclusione delle fixture 4×4, verifica automatica di struttura, unicità di ogni puzzle e coincidenza con la soluzione dichiarata. Revisione manuale della semplicità dei livelli iniziali e della difficoltà |
 | Prova | isolamento board, undo multiplo, commit, rollback, nessuna modifica rivelati; blocco aiuti; nessuna validazione, penalità o vittoria durante le ipotesi; conferma atomica, conversione di tutte le impronte errate, vite a minimo zero, sconfitta prioritaria; no-op non registrato; ripristino history |
 | Aiuti | candidato vuoto/croce, saldo zero, no candidati, nessun limite per partita, paw errati non rimossi, aggiornamento atomico, reset, no consumo in prova |
@@ -30,6 +30,39 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | Persistenza | nuovo profilo, reload, trial, saldo, errori, schema non supportato/corrotto, quota, aggiornamento senza perdita, conflitto multi-tab |
 | Timer | foreground, background, navigazione, prova, completamento, checkpoint, ripristino, no doppio conteggio |
 | UI | stati e disabilitazioni coerenti, regioni distinguibili, modifica ipotesi anche cella svuotata, rivelato immutabile, croce di errore rossa più spessa e cuori pieni o attenuati |
+
+## Verifiche F5.1
+
+- Input invalidi per dimensione, lunghezza, etichette o connettività. Fixture valide uniche, impossibili e ambigue. Verificare tutte le dimensioni da 6×6 a 11×11 e le fixture più piccole.
+- Verificare esattamente un paw per riga, colonna e regione, assenza di contatti e arresto alla seconda soluzione. Per fixture piccole, confrontare con l'enumerazione delle permutazioni.
+- Cancellazione prima e durante la ricerca, budget zero e budget esaurito. Verificare un'interruzione dopo la prima soluzione e prima del completamento della ricerca per escludere false certificazioni. A parità di input e budget, confrontare esiti e contatori senza usare il clock.
+- In `tests/unit/game.test.ts` mantenere il certificatore indipendente del catalogo. Confrontare entrambi i risultati con la soluzione dichiarata di ciascuno dei dieci puzzle.
+- Benchmark CLI separato dalla suite ordinaria, senza soglie temporali nei test. Registrare sistema operativo, CPU, versione Node, dimensione e fixture, riscaldamento, esecuzioni misurate, media, mediana, massimo, nodi esplorati e ricerche interrotte. A campione adeguato (almeno 100 misure per caso) riportare P95 e P99 e dichiarare il metodo di calcolo.
+- Eseguire lint, verifica formattazione, typecheck, gate audit, unit, build PWA e regressione Chromium e WebKit. La chiusura F4 è registrata nella roadmap.
+
+### Baseline F5.1
+
+Misura locale del 4 dicembre 2026 su Windows x64, build 10.0.26300, Intel Core i7-1255U di 12ª generazione e Node 24.13.0. Comando `node scripts/benchmark-solver.js 100`. Ogni caso ha 20 chiamate di riscaldamento escluse dalle misure. Il tempo in millisecondi comprende l’intera chiamata, inclusa la validazione. P95 e P99 usano il rango `ceil(p × n)` sul campione ordinato.
+
+Le regioni per riga sono casi ambigui e si fermano alla seconda soluzione. Nei casi impossibili, le ultime due righe contengono ciascuna una regione di una sola cella nella stessa colonna. La ricerca procede per righe e visita molti rami prima di esaurirli.
+
+| Caso | Griglia | Esecuzioni | Media (ms) | Mediana | P95 | P99 | Massimo | Nodi per esecuzione | Interrotte |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| LEVEL_001 | 6×6 | 100 | 0.02964 | 0.01930 | 0.05240 | 0.38760 | 0.79410 | 33 | 0 |
+| regioni per riga | 6×6 | 100 | 0.00569 | 0.00340 | 0.00540 | 0.08590 | 0.12500 | 9 | 0 |
+| singoletti in conflitto | 6×6 | 100 | 0.00962 | 0.00805 | 0.01130 | 0.06830 | 0.07070 | 182 | 0 |
+| regioni per riga | 7×7 | 100 | 0.00540 | 0.00390 | 0.00650 | 0.06490 | 0.06750 | 14 | 0 |
+| singoletti in conflitto | 7×7 | 100 | 0.03335 | 0.03140 | 0.03500 | 0.10300 | 0.10890 | 1099 | 0 |
+| regioni per riga | 8×8 | 100 | 0.00619 | 0.00500 | 0.00630 | 0.05590 | 0.06250 | 22 | 0 |
+| singoletti in conflitto | 8×8 | 100 | 0.24099 | 0.23265 | 0.29410 | 0.35170 | 0.43850 | 7948 | 0 |
+| regioni per riga | 9×9 | 100 | 0.00243 | 0.00240 | 0.00290 | 0.00300 | 0.00330 | 18 | 0 |
+| singoletti in conflitto | 9×9 | 100 | 2.46895 | 2.45300 | 2.69240 | 2.72250 | 2.81100 | 66275 | 0 |
+| regioni per riga | 10×10 | 100 | 0.00469 | 0.00260 | 0.00340 | 0.00880 | 0.19330 | 15 | 0 |
+| singoletti in conflitto | 10×10 | 100 | 30.18641 | 24.44850 | 68.36650 | 73.52270 | 74.10450 | 623742 | 0 |
+| regioni per riga | 11×11 | 100 | 0.01275 | 0.00860 | 0.01000 | 0.01770 | 0.38760 | 14 | 0 |
+| singoletti in conflitto | 11×11 | 100 | 774.54171 | 767.32280 | 843.20300 | 861.78150 | 992.06000 | 6528999 | 0 |
+
+Il caso impossibile 11×11 ha richiesto oltre 6,5 milioni di nodi per esecuzione. La misura evidenzia il costo delle ricerche esaustive e serve a dimensionare i budget nelle fasi successive. La baseline riguarda questi layout su Node e non include misure di Safari, iPhone o consumo energetico.
 
 ## E2E
 | ID | Scenario |
