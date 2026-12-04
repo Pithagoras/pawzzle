@@ -103,9 +103,19 @@ Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati 
 Passati in locale lint, Prettier, typecheck, gate audit, 60 test unitari, build PWA e 73 E2E su Chromium e WebKit. Un caso touch via CDP è escluso su WebKit.
 
 ## F4 — Aiuti
-Fase autorizzata. Rivela impronta corretta con conferma, saldo globale iniziale configurabile (10), impronte dorate immutabili conservate anche nei nuovi tentativi, statistiche di vittoria e persistenza atomica di rivelazione, consumo e progressione. Revisione dei comandi di gioco per l’uso mobile. Nessun rifornimento. DoD: RF14,33–41,43–44, E2E07/13 e collaudo su iPhone reale.
+Fase autorizzata. Rivela impronta corretta con conferma, saldo globale iniziale configurabile (10), impronte dorate immutabili durante il tentativo, inclusa la sospensione, statistiche di vittoria e persistenza atomica di rivelazione, consumo e progressione. Revisione dei comandi di gioco per l’uso mobile. Nessun rifornimento. DoD: RF14,33–41,43–44, E2E07/13 e collaudo su iPhone reale.
 
-**Implementata e verificata in locale.** Passati lint, Prettier, typecheck, gate audit, 65 test unitari, build PWA e 79 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. A 320×568 la griglia 10×10 conserva 296 px di larghezza; per raggiungere la seconda riga dei comandi può servire uno scorrimento verticale. La F4 resta aperta per il collaudo su iPhone reale, in particolare dialogo, leggibilità delle impronte dorate, accessibilità dei comandi, persistenza e utilizzo offline.
+**Implementata e verificata in locale.** Passati lint, Prettier, typecheck, gate audit, 65 test unitari, build PWA e 79 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. A 320×568 la griglia 10×10 conserva 296 px di larghezza; per raggiungere la seconda riga dei comandi può servire uno scorrimento verticale.
+
+### Collaudo F4 su iPhone reale
+
+L’utente ha riportato **24 PASS su 26**. Sono approvati deployment remoto, layout, dimensioni dei pulsanti, dialogo di conferma, riconoscibilità delle impronte dorate, consumo degli aiuti, persistenza, funzionamento offline e regressione delle gesture. I due criteri residui riguardano le impronte dorate dopo reset e dopo sconfitta. Il comportamento osservato era conforme alla specifica precedente.
+
+La revisione approvata richiede un tabellone completamente vuoto e statistiche di tentativo a zero quando si avvia un nuovo tentativo dello stesso puzzle dopo Ricomincia o sconfitta. Il saldo globale resta invariato e gli aiuti già consumati non vengono rimborsati. Alla sconfitta la sessione conclusa resta salvata fino alla ripartenza. La vittoria mostra gli aiuti del tentativo concluso.
+
+La revisione ha superato lint, formattazione, typecheck, gate audit, 65 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit.
+
+**F4 aperta in attesa del collaudo conclusivo su iPhone reale.** Verificare entrambi i percorsi di ripartenza, saldo, ripresa offline e statistiche di vittoria dopo più tentativi.
 
 ## F5 — Puzzle Engine
 Solver completo, generatore CLI deterministico per dimensioni intere da 6 a 10, validazione del catalogo tramite solver e benchmark per tutte le dimensioni ammesse. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; dimensioni fuori intervallo e limite tentativi gestiti; nessun generator runtime. Revisionare manualmente la difficoltà dei nuovi candidati.

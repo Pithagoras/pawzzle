@@ -11,7 +11,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
 | RF06 | Validazione immediata dei tentativi di impronta in Normale sulla soluzione certificata. Le croci normali non attivano la validazione | O |
 | RF07 | Completamento automatico con tutte le N impronte corrette. Vittoria e sconfitta bloccano il tabellone | O |
-| RF08 | Reset ripristina le vite e azzera gli errori, con conferma in corso di partita. Conserva soltanto le future impronte rivelate | O |
+| RF08 | Ricomincia con conferma in partita attiva e ogni nuovo tentativo dopo sconfitta mantengono puzzle e livello, svuotano il tabellone, scartano ipotesi e Undo e tornano in Normale con tre vite, errori e timer a zero | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
 | RF11 | Home all’avvio, con livello corrente, numero di puzzle completati e Continua per riprendere o avviare il tentativo appropriato. Il ritorno alla Home conserva la sessione e Undo | O |
@@ -40,11 +40,11 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF34 | Gestione saldo aiuti | O |
 | RF35 | Visualizzazione saldo | O |
 | RF36 | Persistenza saldo | O |
-| RF37 | Immutabilità paw rivelati | O |
+| RF37 | Immutabilità dei paw rivelati durante il tentativo in Normale e Prova, anche con Undo | O |
 | RF38 | Distinzione paw rivelati | O |
 | RF39 | Aiuti disabilitati in Prova | O |
-| RF40 | Statistica degli aiuti usati nel livello nella schermata di vittoria, compresi quelli usati nei tentativi precedenti | O |
-| RF41 | Conservazione paw rivelati e contatore aiuti del livello al reset e nei nuovi tentativi dopo sconfitta | O |
+| RF40 | Statistica degli aiuti usati nel solo tentativo concluso nella schermata di vittoria | O |
+| RF41 | Conservazione di paw rivelati e contatore durante la sospensione, la riapertura, gli aggiornamenti PWA e l’uso offline. Alla sconfitta il tabellone concluso resta salvato fino al nuovo tentativo, che azzera anche i paw rivelati e il contatore senza rimborsi o ripristino del saldo globale | O |
 | RF42 | Acquisizione nuovi aiuti | F |
 | RF43 | Riserva globale aiuti | O |
 | RF44 | Nessun limite di aiuti per partita oltre al saldo | O |
@@ -85,4 +85,4 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RNF17 | Installazione di aggiornamenti PWA senza ricaricamento involontario durante l’uso e con salvataggi preservati. Comando di aggiornamento su richiesta facoltativo |
 
 ## Invarianti
-Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; nessuna modifica alle croci di errore prima del reset o ai paw rivelati; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.
+Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

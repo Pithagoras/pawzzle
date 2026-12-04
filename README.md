@@ -30,8 +30,9 @@ Le impronte bloccano l’avvio e restano intatte durante tap e trascinamento.
 Ogni livello parte con tre vite. Un tentativo di impronta errato lascia una
 croce rossa permanente e costa una vita. Le croci normali restano modificabili.
 L’ultima impronta corretta determina la vittoria. A zero vite la partita è persa.
-**Ricomincia** ripristina tutte le vite e svuota la griglia, con conferma durante
-una partita in corso.
+**Ricomincia** avvia un nuovo tentativo dello stesso puzzle, con conferma
+durante una partita in corso. Svuota la griglia, torna in Normale,
+ripristina le tre vite e azzera tempo, errori e aiuti utilizzati.
 Invio e Spazio attivano la cella con le stesse regole.
 **Prova** crea una copia modificabile del tabellone. Il viola indica le celle
 che differiscono dalla partita effettiva, comprese quelle svuotate.
@@ -41,8 +42,10 @@ rossa e costa una vita fino a zero.
 
 **Aiuto** mostra il saldo globale e chiede conferma prima di rivelare
 un’impronta corretta. La riserva iniziale è 10. Le impronte dorate restano
-anche dopo reset o sconfitta, e il totale degli aiuti utilizzati compare
-tra le statistiche di vittoria.
+quando si sospende o riapre la partita, anche offline. Alla sconfitta il
+tabellone resta salvato fino al nuovo tentativo, che rimuove anche le impronte
+dorate senza rimborsare gli aiuti. La vittoria mostra gli aiuti usati nel
+tentativo appena concluso.
 
 Il comando **Home** salva il tabellone, le vite, gli errori, il tempo e l’eventuale Prova con la
 cronologia Undo. Il tempo conta solo a partita aperta e visibile e compare nelle statistiche finali.

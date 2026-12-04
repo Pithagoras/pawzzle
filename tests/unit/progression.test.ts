@@ -33,22 +33,37 @@ it('salva la vittoria una sola volta e rifiuta salti e replay', () => {
   expect(saveSession(next, catalog, session)).toBe(next);
 });
 
-it('preserva le future impronte rivelate e azzera il tentativo', () => {
+it('salva un nuovo tentativo dello stesso puzzle con stato iniziale e saldo invariato', () => {
   const puzzle = catalog[0];
   const attempt = newSession(puzzle);
   attempt.game.board[puzzle.solution[0]] = 'revealed-paw';
+  attempt.game.board[puzzle.solution[1]] = 'paw';
   attempt.game.board[1] = 'error-cross';
-  attempt.game.errors = 3;
-  attempt.game.lives = 0;
-  attempt.game.status = 'lost';
+  attempt.game.board[2] = 'cross';
+  attempt.game.errors = 1;
+  attempt.game.lives = 2;
+  attempt.trial = tapTrial(startTrial(attempt.game)!, 3, 'single');
   attempt.elapsedMs = 1200;
   attempt.hasUnknownPriorTime = true;
-  const restarted = newSession(puzzle, attempt);
-  expect(restarted.game).toMatchObject({ status: 'playing', errors: 0, lives: 3 });
-  expect(restarted.game.board[puzzle.solution[0]]).toBe('revealed-paw');
-  expect(restarted.game.board[1]).toBe('empty');
-  expect(restarted.elapsedMs).toBe(0);
-  expect(restarted.hasUnknownPriorTime).toBe(false);
+  attempt.hintsUsed = 1;
+  const profile: Profile = { completedLevelIds: [], session: attempt, availableHints: 0 };
+  expect(saveSession(profile, catalog, newSession(puzzle))).toEqual({
+    completedLevelIds: [],
+    availableHints: 0,
+    session: {
+      puzzleId: puzzle.id,
+      game: {
+        board: Array(puzzle.size ** 2).fill('empty'),
+        status: 'playing',
+        errors: 0,
+        lives: 3,
+      },
+      trial: null,
+      elapsedMs: 0,
+      hasUnknownPriorTime: false,
+      hintsUsed: 0,
+    },
+  });
 });
 
 it('il clock non riconta intervalli e ignora checkpoint ripetuti in pausa', () => {

@@ -94,9 +94,7 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
     if (!puzzle) return;
     const prior = current.session;
     const session =
-      prior?.puzzleId === puzzle.id && prior.game.status === 'playing'
-        ? prior
-        : newSession(puzzle, prior ?? undefined);
+      prior?.puzzleId === puzzle.id && prior.game.status === 'playing' ? prior : newSession(puzzle);
     publish(saveSession(current, catalog, session));
     inGame.current = true;
     if (canCount()) clock.start();
@@ -128,7 +126,7 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
   function reset(puzzle: PuzzleDefinition) {
     clock.checkpoint(false);
     const current = latest.current;
-    const session = newSession(puzzle, current.session ?? undefined);
+    const session = newSession(puzzle);
     readable.current = true;
     setShowMigration(false);
     publish(saveSession(current, catalog, session));

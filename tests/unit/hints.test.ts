@@ -49,7 +49,7 @@ it('ignora uso fuori partita, in Prova, a saldo zero o senza candidati', () => {
   expect(sample).not.toHaveBeenCalled();
 });
 
-it('conserva aiuti e impronte dopo Undo, reset e nuovi tentativi', () => {
+it('protegge le impronte rivelate in Normale, Prova e Undo', () => {
   const revealed = revealHint(fresh(), catalog, () => 0);
   const session = revealed.session!;
   for (const tap of ['single', 'double'] as const) {
@@ -59,12 +59,6 @@ it('conserva aiuti e impronte dopo Undo, reset e nuovi tentativi', () => {
   expect(tapTrial(trial, 0, 'single')).toBe(trial);
   expect(tapTrial(trial, 0, 'double')).toBe(trial);
   expect(undoTrial(tapTrial(trial, 1, 'single')).workingBoard[0]).toBe('revealed-paw');
-  session.game.status = 'lost';
-  const retry = newSession(first, session);
-  expect(retry.game.board[0]).toBe('revealed-paw');
-  expect(retry.hintsUsed).toBe(1);
-  expect(newSession(catalog[1], session).hintsUsed).toBe(0);
-  expect(revealed.availableHints).toBe(9);
 });
 
 it('l’ultima impronta vince in un’unica transizione e non consuma di nuovo', () => {

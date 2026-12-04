@@ -80,29 +80,91 @@ test('annulla, chiude e consuma una sola volta offline anche con doppia conferma
   await cells(page).nth(2).tap();
   await undo.click();
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await continueGame(page);
+  await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
   await page.reload();
   await continueGame(page);
   await expect(page.getByText('MODALITÀ PROVA', { exact: true })).toBeVisible();
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
   await page.getByRole('button', { name: 'Annulla' }).click();
+  expect(await saved(page)).toMatchObject({
+    availableHints: 9,
+    session: { hintsUsed: 1 },
+  });
+});
 
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
-  await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
-  await expect(cells(page).nth(1)).toHaveAccessibleName(/vuota$/);
+test('riparte offline da zero dopo reset e sconfitta e conta solo gli aiuti del tentativo vinto', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
-  for (const index of [1, 2, 3]) {
+  await continueGame(page);
+  const revealed = cells(page).nth(first.solution[0]);
+  const last = first.solution.at(-1)!;
+  async function doubleTap(index: number) {
     await cells(page).nth(index).tap();
     await cells(page).nth(index).tap();
   }
+  async function expectFreshAttempt(balance: number) {
+    await expect(page.getByText('MODALITÀ NORMALE', { exact: true })).toBeVisible();
+    await expect(help(page)).toHaveAccessibleName(`Aiuto ${balance}`);
+    await expect(page.getByRole('button', { name: /vuota$/ })).toHaveCount(first.size ** 2);
+    expect(await saved(page)).toMatchObject({
+      availableHints: balance,
+      completedLevelIds: [],
+      session: newSession(first),
+    });
+  }
+  await useHelp(page);
+  await page.clock.runFor(1200);
+  await doubleTap(last);
+  await doubleTap(1);
+  await cells(page).nth(2).tap();
+  const beforeReset = (await saved(page)).session!;
+  expect(beforeReset.game.board).toEqual(
+    expect.arrayContaining(['paw', 'revealed-paw', 'error-cross', 'cross']),
+  );
+  expect(beforeReset).toMatchObject({ hintsUsed: 1, game: { lives: 2, errors: 1 } });
+  expect(beforeReset.elapsedMs).toBeGreaterThanOrEqual(1200);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await expectFreshAttempt(9);
+
+  await useHelp(page);
+  for (const index of [1, 2, 3]) {
+    await doubleTap(index);
+  }
   await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
   await expect(page.getByText('Aiuti utilizzati', { exact: true })).toHaveCount(0);
+  const finished = await saved(page);
+  expect(finished).toMatchObject({
+    availableHints: 8,
+    session: { hintsUsed: 1, game: { lives: 0, errors: 3, status: 'lost' } },
+  });
+  expect(finished.session?.game.board[first.solution[0]]).toBe('revealed-paw');
   await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await expectFreshAttempt(8);
+
+  await useHelp(page);
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
-  await expect(help(page)).toHaveAccessibleName('Aiuto 9');
-  expect((await saved(page)).session?.hintsUsed).toBe(1);
-  expect((await saved(page)).session?.game.lives).toBe(3);
+  for (const index of first.solution.slice(1)) await doubleTap(index);
+  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await expect(page.getByText('Aiuti utilizzati', { exact: true }).locator('..')).toHaveText(
+    'Aiuti utilizzati1',
+  );
+  expect(await saved(page)).toMatchObject({
+    availableHints: 7,
+    completedLevelIds: [first.id],
+    session: { hintsUsed: 1, game: { lives: 3, errors: 0, status: 'won' } },
+  });
 });
 
 test('vince con l’ultimo aiuto, salva la statistica e conserva il saldo zero al livello successivo', async ({

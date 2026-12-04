@@ -24,20 +24,14 @@ export function currentPuzzle(profile: Profile, catalog: readonly PuzzleDefiniti
   return catalog[profile.completedLevelIds.length];
 }
 
-export function newSession(puzzle: PuzzleDefinition, previous?: Session): Session {
-  const game = newGame(puzzle.size);
-  if (previous?.puzzleId === puzzle.id) {
-    previous.game.board.forEach((cell, index) => {
-      if (cell === 'revealed-paw') game.board[index] = cell;
-    });
-  }
+export function newSession(puzzle: PuzzleDefinition): Session {
   return {
     puzzleId: puzzle.id,
-    game,
+    game: newGame(puzzle.size),
     trial: null,
     elapsedMs: 0,
     hasUnknownPriorTime: false,
-    hintsUsed: previous?.puzzleId === puzzle.id ? previous.hintsUsed : 0,
+    hintsUsed: 0,
   };
 }
 
