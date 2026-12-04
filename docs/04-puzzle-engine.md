@@ -57,6 +57,19 @@ Generazione locale automatica e completamente offline. A parità di layout richi
 4. **Budget e metriche.** Contare un'unità per stato visitato nella costruzione delle impronte, arco estratto durante la crescita e nodo del Solver. Controllare cancellazione e budget prima del lavoro. Limitare ogni certificazione al minore tra il budget per certificazione e il lavoro residuo. Limitare anche i candidati, così un ciclo produce un risultato entro limiti deterministici. Raccogliere nodi, scarti, contatori di lavoro e istogramma delle dimensioni delle regioni. Osservare l’inizio e la fine della certificazione per cronometrare dall’esterno.
 5. **Verifica e benchmark.** Estrarre senza cambiare algoritmo il certificatore indipendente dei test di catalogo e riusarlo su un campione riproducibile dei risultati. La CLI misura 1.000 richieste per dimensione con seed espliciti, distinguendo successi e insuccessi. Contare duplicati normalizzando le etichette delle regioni in ordine di prima occorrenza. I test coprono determinismo, struttura, unicità indipendente, limiti, cancellazione e scarti senza soglie temporali.
 
+### Contratto implementato
+
+`generatePuzzle(options: GeneratorOptions, observeCertification?): GeneratorResult` in `src/domain/puzzle-generator.ts` genera al massimo un candidato certificato. I tre limiti `maxCandidates`, `maxSolverNodes` e `maxWork` sono espliciti. Un limite a zero consente di provare il relativo percorso di arresto senza assegnargli lavoro. La versione 1 identifica insieme la sequenza pseudocasuale, l’ordine delle scelte e la crescita della frontiera.
+
+| Stato | Dati specifici |
+|---|---|
+| `success` | `puzzle` con dimensione, regioni, soluzione, seed e versione. `regionSizes` con minimo, massimo e istogramma delle dimensioni |
+| `invalid` | `reason` è `size`, `seed` o `budget` |
+| `budget-exhausted` | `reason` è `candidates` o `work` |
+| `cancelled` | `reason` è `cancelled` |
+
+Ogni esito include i contatori di generazione e certificazione. Il costo del lavoro è discreto. Ordinare le colonne e visitare i vicini ha un costo limitato dalla dimensione per unità di costruzione. Il Solver conta i nodi visitati e valida una mappa di al massimo 100 celle prima della ricerca. Il limite per singola certificazione scarta il candidato incompleto. Un budget complessivo residuo consente di tentare un altro candidato entro il limite dei candidati. L’osservatore facoltativo riceve `start` e `end` per ogni certificazione. La CLI misura il tempo totale attorno alla chiamata e usa gli eventi per sommare il tempo dedicato al Solver.
+
 ## Deduction Engine
 
 Operare provvisoriamente da 6×6 a 10×10. Applicare tecniche logiche esplicite e motivabili a partire dai vincoli e dallo stato deduttivo. Produrre una sequenza verificabile di deduzioni con le relative motivazioni, senza consultare la soluzione certificata. La sequenza deve poter sostenere futuri suggerimenti che illustrano e motivano una mossa. Scartare i puzzle che richiedono tecniche fuori fascia per essere completati. Ogni puzzle accettato è completabile senza tentativi casuali.

@@ -1,0 +1,212 @@
+import type { PuzzleLayout } from './puzzle';
+import { solvePuzzle } from './puzzle-solver';
+
+export const GENERATOR_VERSION = 1;
+
+export interface GeneratorOptions {
+  size: number;
+  seed: number;
+  maxCandidates: number;
+  maxSolverNodes: number;
+  maxWork: number;
+  isCancelled?: () => boolean;
+}
+
+export interface GeneratorMetrics {
+  candidatesProduced: number;
+  accepted: number;
+  ambiguous: number;
+  interrupted: number;
+  invalid: number;
+  impossible: number;
+  solutionMismatch: number;
+  solverNodes: number;
+  work: number;
+}
+
+export interface GeneratedPuzzle extends PuzzleLayout {
+  seed: number;
+  generatorVersion: number;
+  solution: number[];
+}
+
+export type GeneratorResult = { metrics: GeneratorMetrics } & (
+  | {
+      status: 'success';
+      puzzle: GeneratedPuzzle;
+      regionSizes: { min: number; max: number; distribution: Record<number, number> };
+    }
+  | { status: 'invalid'; reason: 'size' | 'seed' | 'budget' }
+  | { status: 'budget-exhausted'; reason: 'candidates' | 'work' }
+  | { status: 'cancelled'; reason: 'cancelled' }
+);
+
+function mulberry32(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 0x100000000;
+  };
+}
+
+function placePaws(size: number, random: () => number, spend: () => boolean) {
+  const solution = Array<number>(size);
+  let stopped = false;
+  function search(row: number, occupied: number, previous: number): boolean {
+    if (!spend()) {
+      stopped = true;
+      return false;
+    }
+    if (row === size) return true;
+    const order = Array.from({ length: size }, (_, column) => column);
+    for (let index = size - 1; index > 0; index--) {
+      const other = Math.floor(random() * (index + 1));
+      [order[index], order[other]] = [order[other], order[index]];
+    }
+    for (const column of order) {
+      const bit = 1 << column;
+      if (occupied & bit || (row > 0 && Math.abs(column - previous) <= 1)) continue;
+      solution[row] = row * size + column;
+      if (search(row + 1, occupied | bit, column)) return true;
+      if (stopped) return false;
+    }
+    return false;
+  }
+  return search(0, 0, -1) ? solution : undefined;
+}
+
+function growRegions(size: number, solution: number[], random: () => number, spend: () => boolean) {
+  const regions = Array<number>(size ** 2).fill(-1);
+  const sizes = Array<number>(size).fill(1);
+  const frontier: { cell: number; region: number }[] = [];
+  function addNeighbors(cell: number, region: number) {
+    const column = cell % size;
+    for (const neighbor of [
+      cell - size,
+      cell + size,
+      column > 0 ? cell - 1 : -1,
+      column + 1 < size ? cell + 1 : -1,
+    ]) {
+      if (regions[neighbor] === -1) frontier.push({ cell: neighbor, region });
+    }
+  }
+  solution.forEach((cell, region) => (regions[cell] = region));
+  solution.forEach((cell, region) => addNeighbors(cell, region));
+  for (let unassigned = regions.length - size; unassigned > 0;) {
+    if (!spend()) return;
+    const index = Math.floor(random() * frontier.length);
+    const { cell, region } = frontier[index];
+    frontier[index] = frontier[frontier.length - 1];
+    frontier.pop();
+    if (regions[cell] !== -1) continue;
+    regions[cell] = region;
+    sizes[region]++;
+    unassigned--;
+    addNeighbors(cell, region);
+  }
+  return { regions, sizes };
+}
+
+export function generatePuzzle(
+  { size, seed, maxCandidates, maxSolverNodes, maxWork, isCancelled }: GeneratorOptions,
+  observeCertification?: (phase: 'start' | 'end') => void,
+): GeneratorResult {
+  const metrics: GeneratorMetrics = {
+    candidatesProduced: 0,
+    accepted: 0,
+    ambiguous: 0,
+    interrupted: 0,
+    invalid: 0,
+    impossible: 0,
+    solutionMismatch: 0,
+    solverNodes: 0,
+    work: 0,
+  };
+  if (!Number.isInteger(size) || size < 6 || size > 10) {
+    return { status: 'invalid', reason: 'size', metrics };
+  }
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    return { status: 'invalid', reason: 'seed', metrics };
+  }
+  if (
+    ![maxCandidates, maxSolverNodes, maxWork].every(
+      (limit) => Number.isSafeInteger(limit) && limit >= 0,
+    )
+  ) {
+    return { status: 'invalid', reason: 'budget', metrics };
+  }
+  const random = mulberry32(seed);
+  let cancelled = false;
+  function checkCancellation() {
+    cancelled ||= isCancelled?.() ?? false;
+    return cancelled;
+  }
+  function spend() {
+    if (checkCancellation() || metrics.work >= maxWork) return false;
+    metrics.work++;
+    return true;
+  }
+  function stop(): GeneratorResult {
+    if (cancelled) return { status: 'cancelled', reason: 'cancelled', metrics };
+    return {
+      status: 'budget-exhausted',
+      reason: metrics.work >= maxWork ? 'work' : 'candidates',
+      metrics,
+    };
+  }
+
+  for (let attempt = 0; attempt < maxCandidates; attempt++) {
+    const solution = placePaws(size, random, spend);
+    if (!solution) return stop();
+    const grown = growRegions(size, solution, random, spend);
+    if (!grown) return stop();
+    const { regions, sizes } = grown;
+    metrics.candidatesProduced++;
+
+    observeCertification?.('start');
+    const result = solvePuzzle(
+      { size, regions },
+      {
+        maxNodes: Math.min(maxSolverNodes, maxWork - metrics.work),
+        isCancelled: checkCancellation,
+      },
+    );
+    observeCertification?.('end');
+    metrics.solverNodes += result.metrics.exploredNodes;
+    metrics.work += result.metrics.exploredNodes;
+    switch (result.status) {
+      case 'multiple':
+        metrics.ambiguous++;
+        break;
+      case 'interrupted':
+        metrics.interrupted++;
+        if (cancelled || metrics.work === maxWork) return stop();
+        break;
+      case 'invalid':
+        metrics.invalid++;
+        break;
+      case 'unsatisfiable':
+        metrics.impossible++;
+        break;
+      case 'unique': {
+        if (!result.solution.every((cell, row) => cell === solution[row])) {
+          metrics.solutionMismatch++;
+          break;
+        }
+        const distribution: Record<number, number> = {};
+        for (const count of sizes) distribution[count] = (distribution[count] ?? 0) + 1;
+        metrics.accepted++;
+        return {
+          status: 'success',
+          puzzle: { size, regions, solution, seed, generatorVersion: GENERATOR_VERSION },
+          regionSizes: { min: Math.min(...sizes), max: Math.max(...sizes), distribution },
+          metrics,
+        };
+      }
+    }
+  }
+  checkCancellation();
+  return stop();
+}

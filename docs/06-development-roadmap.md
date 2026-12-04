@@ -154,6 +154,8 @@ Il Solver e il certificatore indipendente hanno trovato la medesima soluzione un
 
 L’autorizzazione riguarda il [Generator e il suo piano tecnico](04-puzzle-engine.md#piano-tecnico-f52). I risultati sono candidati matematicamente certificati. La certificazione deduttiva richiede F5.3, soggetta ad approvazione separata.
 
+**F5.2 implementata e verificata in locale, in attesa di approvazione.** Passati lint, formattazione, typecheck, gate audit, 115 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Misurate 5.000 richieste nella [baseline F5.2](05-test-strategy.md#baseline-f52). F5.3 richiede approvazione esplicita.
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

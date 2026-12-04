@@ -22,7 +22,7 @@ Nel run GitHub [47164168971](https://github.com/Pithagoras/pawzzle/actions/runs/
 | Reset demo SPK | Annullamento preserva le celle; conferma azzera croci e impronte, anche dopo reload |
 | Validator | soluzione valida; cardinalità; righe/colonne/regioni duplicate; contatto diagonale; indici/length invalidi; croci irrilevanti; paw rivelato valido |
 | Solver | Vedi [verifiche F5.1](#verifiche-f51) |
-| Generator | Da F5.2: limiti dimensionali della sottofase, struttura, contiguità, unicità indipendente, determinismo per seed e versione, budget esaurito e benchmark separato |
+| Generator | [Verifiche F5.2](#verifiche-f52) |
 | Catalogo statico iniziale | Esattamente 10 livelli, distribuzione 4/2/2/1/1 sulle dimensioni da 6×6 a 10×10, esclusione delle fixture 4×4, verifica automatica di struttura, unicità di ogni puzzle e coincidenza con la soluzione dichiarata. Revisione manuale della semplicità dei livelli iniziali e della difficoltà |
 | Prova | isolamento board, undo multiplo, commit, rollback, nessuna modifica rivelati; blocco aiuti; nessuna validazione, penalità o vittoria durante le ipotesi; conferma atomica, conversione di tutte le impronte errate, vite a minimo zero, sconfitta prioritaria; no-op non registrato; ripristino history |
 | Aiuti | candidato vuoto/croce, saldo zero, no candidati, nessun limite per partita, paw errati non rimossi, aggiornamento atomico, reset, no consumo in prova |
@@ -63,6 +63,68 @@ Le regioni per riga sono casi ambigui e si fermano alla seconda soluzione. Nei c
 | singoletti in conflitto | 11×11 | 100 | 774.54171 | 767.32280 | 843.20300 | 861.78150 | 992.06000 | 6528999 | 0 |
 
 Il caso impossibile 11×11 ha richiesto oltre 6,5 milioni di nodi per esecuzione. La misura evidenzia il costo delle ricerche esaustive e serve a dimensionare i budget nelle fasi successive. La baseline riguarda questi layout su Node e non include misure di Safari, iPhone o consumo energetico.
+
+## Verifiche F5.2
+
+I test in `tests/unit/puzzle-generator.test.ts` verificano dimensioni ammesse, struttura, connettività, regole di piazzamento, unicità, determinismo, diagnostica della geometria, ambiguità, cancellazione e limiti. L’enumeratore con Set e la verifica indipendente della connettività del catalogo sono riusati da `tests/fixtures/puzzle-reference.ts`. I test ordinari usano seed fissi e budget deterministici, senza soglie temporali.
+
+La CLI `node scripts/benchmark-generator.js [richieste] [size] [maxCandidates] [maxSolverNodes] [maxWork]` usa Node 24 e carica il modulo TypeScript tramite Vite in modalità middleware. Il valore `0` nel secondo argomento seleziona tutte le dimensioni ammesse. I valori predefiniti sono 1.000 richieste per dimensione, 1.024 candidati, 50.000 nodi per certificazione e 5.000.000 unità complessive per richiesta. Certifica con l’enumeratore di riferimento i primi dieci successi di ogni dimensione, o quelli disponibili, fuori dal tempo misurato. I duplicati sono layout accettati ripetuti dopo normalizzazione delle etichette, per dimensione e senza identificare rotazioni o riflessioni. Le distribuzioni separano richieste riuscite e fallite e riportano i percentili a rango `ceil(p × n)` quando il gruppo ha almeno 100 misure.
+
+### Baseline F5.2
+
+Eseguita il 4 dicembre 2026 con `node scripts/benchmark-generator.js 1000` su Windows x64, build 10.0.26300, Intel Core i7-1255U di 12ª generazione e Node 24.13.0. Versione 1 del Generator. Seed da 0 a 999 per ciascuna dimensione, senza riscaldamento separato. Limiti per richiesta di 1.024 candidati, 50.000 nodi per certificazione e 5.000.000 unità complessive. I tempi sono misure locali e includono l’osservazione delle chiamate al Solver.
+
+| Griglia | Richieste | Riuscite | Successo | Candidati | Accettati | Scartati | Ambigui | Certificazioni interrotte | Limite candidati | Limite lavoro | Duplicati |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 1000 | 1000 | 100.00% | 23592 | 4.2387% | 95.7613% | 22592 | 0 | 0 | 0 | 0 |
+| 7×7 | 1000 | 999 | 99.90% | 155704 | 0.6416% | 99.3584% | 154705 | 0 | 1 | 0 | 0 |
+| 8×8 | 1000 | 584 | 58.40% | 679886 | 0.0859% | 99.9141% | 679302 | 0 | 416 | 0 | 0 |
+| 9×9 | 1000 | 70 | 7.00% | 990914 | 0.0071% | 99.9929% | 990844 | 0 | 930 | 0 | 0 |
+| 10×10 | 1000 | 8 | 0.80% | 1019773 | 0.0008% | 99.9992% | 1019729 | 36 | 992 | 0 | 0 |
+
+Gli scarti derivano dall’ambiguità e, a 10×10, da 36 certificazioni interrotte dal limite di nodi per candidato. Zero candidati invalidi, impossibili o con soluzione divergente. L’accettazione è calcolata sui candidati costruiti in tutte le richieste.
+
+#### Tempi e tentativi per richiesta
+
+Tempi in millisecondi. La certificazione per richiesta somma tutte le chiamate al Solver, incluse quelle sui candidati scartati. La colonna per candidato divide quel totale per le certificazioni del gruppo. Il simbolo — indica un percentile omesso per campione inferiore a 100 misure.
+
+| Griglia | Esito | Richieste | Tentativi medi | Media | Mediana | P95 | P99 | Max | Certificazione media per richiesta | Certificazione media per candidato |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | riuscite | 1000 | 23.59 | 0.28 | 0.19 | 0.82 | 1.36 | 2.48 | 0.08 | 0.0033 |
+| 7×7 | riuscite | 999 | 154.83 | 2.36 | 1.59 | 7.16 | 11.45 | 15.32 | 0.79 | 0.0051 |
+| 7×7 | fallite | 1 | 1024.00 | 17.34 | 17.34 | — | — | 17.34 | 6.15 | 0.0060 |
+| 8×8 | riuscite | 584 | 434.76 | 26.18 | 23.61 | 56.92 | 74.03 | 80.74 | 11.34 | 0.0261 |
+| 8×8 | fallite | 416 | 1024.00 | 62.80 | 59.83 | 80.97 | 98.99 | 255.76 | 27.15 | 0.0265 |
+| 9×9 | riuscite | 70 | 551.34 | 60.26 | 60.22 | — | — | 179.36 | 35.91 | 0.0651 |
+| 9×9 | fallite | 930 | 1024.00 | 107.19 | 105.47 | 130.06 | 147.87 | 222.75 | 63.81 | 0.0623 |
+| 10×10 | riuscite | 8 | 495.62 | 116.13 | 117.23 | — | — | 241.33 | 89.81 | 0.1812 |
+| 10×10 | fallite | 992 | 1024.00 | 237.82 | 233.45 | 285.37 | 359.90 | 527.34 | 183.89 | 0.1796 |
+
+#### Nodi del Solver per richiesta
+
+| Griglia | Esito | Min | Media | Mediana | P95 | P99 | Max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | riuscite | 22 | 854.59 | 599.0 | 2369 | 3659 | 5588 |
+| 7×7 | riuscite | 75 | 9822.87 | 6753.0 | 30827 | 46828 | 62115 |
+| 7×7 | fallite | 67651 | 67651.00 | 67651.0 | — | — | 67651 |
+| 8×8 | riuscite | 656 | 59097.29 | 54194.0 | 126158 | 138800 | 150156 |
+| 8×8 | fallite | 122983 | 138660.01 | 138590.0 | 148581 | 152449 | 157292 |
+| 9×9 | riuscite | 21507 | 199766.04 | 203505.0 | — | — | 379838 |
+| 9×9 | fallite | 303759 | 369246.00 | 368920.0 | 404832 | 421785 | 447820 |
+| 10×10 | riuscite | 64170 | 573436.62 | 646319.0 | — | — | 1075946 |
+| 10×10 | fallite | 938952 | 1176685.02 | 1169263.0 | 1320711 | 1380525 | 1449150 |
+
+#### Certificazione indipendente
+
+L’enumeratore con Set ha trovato la stessa soluzione unica per tutti i 48 candidati del campione. Seed ricertificati, per dimensione.
+
+- 6×6 · 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+- 7×7 · 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+- 8×8 · 0, 1, 2, 3, 4, 5, 6, 7, 8, 10
+- 9×9 · 1, 2, 75, 86, 94, 125, 140, 141, 143, 149
+- 10×10 · 275, 288, 313, 464, 519, 561, 642, 927
+
+Il calo di resa a 9×9 e 10×10 è il limite principale della crescita casuale in versione 1 con i limiti misurati. Il test indipendente per il seed 15 a 10×10 certifica anche un risultato ottenuto con un tetto più alto di 8.192 candidati. La baseline misura unicità matematica e lavoro su Windows. La risolvibilità deduttiva richiede la fase dedicata, e le prestazioni sul dispositivo richiedono misure successive.
 
 ## E2E
 | ID | Scenario |
