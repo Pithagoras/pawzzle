@@ -335,6 +335,147 @@ Le colonne T1–T7 contano gli effetti applicati sull’analisi effettiva. I pas
 
 T1–T6 risolvono tutti i dieci puzzle del catalogo. Nel campione 10×10 generato, l’aggiunta di T3–T5 porta i risolti da 15 a 370, poi T6 a 766 e T7 a 1.000. Con T7 sono state valutate 2260 ipotesi e applicate 748 prove a un solo livello. Il tempo deduttivo medio 10×10 con T7 è 1.227 ms. Il benchmark misura la risolvibilità con le tecniche abilitate. La classificazione della difficoltà umana e le misure su smartphone richiedono le fasi dedicate.
 
+## Verifiche F5.4
+
+I test in `tests/unit/puzzle-difficulty.test.ts` verificano riproducibilità, invarianti del modello, separazione della dimensione dalla logica, tracce incomplete e contraddittorie, incompatibilità matematiche e deduttive e limiti delle prove. Esercitano anche Generator e Deduction Engine col gate di candidatura e simulano 10.000 profili, con verifica delle quote e delle distanze tra i defaticanti.
+
+### Benchmark di classificazione F5.4
+
+Misure del 4 dicembre 2026 su Windows x64, build 10.0.26300, Intel Core i7-1255U di 12ª generazione e Node 24.13.0. Generator versione 2 e classificazione versione 1. Comandi riproducibili dalla root.
+
+```powershell
+node scripts/benchmark-difficulty.js classify 1000
+node scripts/benchmark-difficulty.js select 12 24
+node scripts/benchmark-difficulty.js profiles 10000
+```
+
+Per la classificazione sono stati generati 1.000 puzzle per dimensione con seed 0–999. Tutti sono stati classificati. 43 layout MASTER sono fuori dai limiti di candidatura; la colonna fuori limite li riporta a parte. I tempi di classificazione includono le analisi progressive e l’aggregazione della traccia, mentre la generazione è misurata nella selezione. Tutti i percentili usano il rango `ceil(p × n)`.
+
+| Griglia | EASY | NORMAL | HARD | EXPERT | MASTER | Fuori limite | Non classificabili |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 90 | 379 | 415 | 110 | 6 | 0 | 0 |
+| 7×7 | 58 | 359 | 381 | 177 | 21 | 4 | 0 |
+| 8×8 | 39 | 397 | 310 | 211 | 38 | 5 | 0 |
+| 9×9 | 24 | 331 | 324 | 259 | 49 | 13 | 0 |
+| 10×10 | 15 | 249 | 335 | 309 | 71 | 21 | 0 |
+
+#### Distribuzione delle metriche deduttive
+
+I valori di ogni cella corrispondono a mediana, P95 e massimo su tutti i layout classificati. La sequenza avanzata conta effetti consecutivi T6–T7. La complessità delle prove conta le celle determinate da T2–T6 nella prova più lunga.
+
+| Griglia | Passi | Conferme iniziali | Quota T3–T5 | Quota T6 | Quota T6–T7 | Sequenza avanzata | Contraddizioni | Effetti per prova |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 15.00 / 20.00 / 27.00 | 1.00 / 6.00 / 6.00 | 27.8% / 55.6% / 66.7% | 0.0% / 11.1% / 30.6% | 0.0% / 13.9% / 30.6% | 0.00 / 4.00 / 10.00 | 0.00 / 1.00 / 4.00 | 0.00 / 2.00 / 10.00 |
+| 7×7 | 18.00 / 24.00 / 34.00 | 0.00 / 7.00 / 7.00 | 26.5% / 51.0% / 65.3% | 0.0% / 14.3% / 30.6% | 0.0% / 16.3% / 32.7% | 0.00 / 6.00 / 12.00 | 0.00 / 2.00 / 9.00 | 0.00 / 3.00 / 22.00 |
+| 8×8 | 21.00 / 27.00 / 40.00 | 1.00 / 4.00 / 8.00 | 25.0% / 50.0% / 73.4% | 0.0% / 18.8% / 40.6% | 0.0% / 20.3% / 40.6% | 0.00 / 9.00 / 26.00 | 0.00 / 3.00 / 11.00 | 0.00 / 4.00 / 13.00 |
+| 9×9 | 23.00 / 29.00 / 40.00 | 1.00 / 4.00 / 9.00 | 23.5% / 46.9% / 67.9% | 0.0% / 21.0% / 39.5% | 1.2% / 23.5% / 40.7% | 1.00 / 14.00 / 28.00 | 0.00 / 4.00 / 13.00 | 0.00 / 6.00 / 33.00 |
+| 10×10 | 26.00 / 33.00 / 46.00 | 1.00 / 4.00 / 10.00 | 23.0% / 44.0% / 65.0% | 4.0% / 24.0% / 49.0% | 5.0% / 26.0% / 51.0% | 5.00 / 18.00 / 42.00 | 0.00 / 4.00 / 16.00 | 0.00 / 7.00 / 37.00 |
+
+Frequenza per tecnica e gruppo minimo. Le colonne T1–T7 contano i puzzle la cui traccia usa la tecnica, anche dentro una prova T7. Le colonne finali indicano il primo gruppo progressivo riuscito.
+
+| Griglia | T1 | T2 | T3 | T4 | T5 | T6 | T7 | Fino a T2 | Fino a T5 | Fino a T6 | Fino a T7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 1000 | 1000 | 869 | 371 | 697 | 184 | 83 | 90 | 697 | 130 | 83 |
+| 7×7 | 1000 | 1000 | 911 | 438 | 758 | 297 | 130 | 58 | 596 | 216 | 130 |
+| 8×8 | 1000 | 1000 | 927 | 466 | 785 | 348 | 151 | 39 | 569 | 241 | 151 |
+| 9×9 | 1000 | 1000 | 960 | 460 | 804 | 453 | 191 | 24 | 474 | 311 | 191 |
+| 10×10 | 1000 | 1000 | 962 | 450 | 861 | 579 | 234 | 15 | 355 | 396 | 234 |
+
+#### Tempi ed esempi
+
+| Griglia | Media ms | Mediana | P95 | P99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 0.162 | 0.104 | 0.439 | 0.823 | 2.379 |
+| 7×7 | 0.201 | 0.133 | 0.484 | 1.194 | 2.721 |
+| 8×8 | 0.289 | 0.186 | 0.693 | 1.940 | 7.544 |
+| 9×9 | 1.002 | 0.683 | 2.734 | 5.874 | 22.169 |
+| 10×10 | 1.686 | 1.098 | 4.058 | 9.983 | 29.862 |
+
+Primo seed candidabile rilevato per categoria a 10×10. L’output JSON della CLI include gli esempi anche per le altre dimensioni.
+
+| Categoria | Seed | Gruppo minimo | Passi | Quota T3–T5 | Quota T6 | Contraddizioni | Effetti max per prova |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| EASY | 4 | T2 | 19 | 0.0% | 0.0% | 0 | 0 |
+| NORMAL | 2 | T5 | 25 | 29.0% | 0.0% | 0 | 0 |
+| HARD | 10 | T6 | 25 | 12.0% | 11.0% | 0 | 0 |
+| EXPERT | 1 | T6 | 31 | 37.0% | 13.0% | 0 | 0 |
+| MASTER | 0 | T7 | 28 | 16.0% | 4.0% | 5 | 5 |
+
+Classificazione dei puzzle statici secondo la versione 1, con metadati storici del catalogo preservati.
+
+| Puzzle | Dimensione | Categoria | Gruppo minimo |
+| --- | --- | --- | --- |
+| LEVEL_001 | 6×6 | NORMAL | T5 |
+| LEVEL_002 | 6×6 | EASY | T2 |
+| LEVEL_003 | 6×6 | EASY | T2 |
+| LEVEL_004 | 6×6 | HARD | T6 |
+| LEVEL_005 | 7×7 | EASY | T2 |
+| LEVEL_006 | 7×7 | EASY | T2 |
+| LEVEL_007 | 8×8 | NORMAL | T5 |
+| LEVEL_008 | 8×8 | EASY | T2 |
+| LEVEL_009 | 9×9 | HARD | T5 |
+| LEVEL_010 | 10×10 | NORMAL | T5 |
+
+### Selezione a budget per categoria
+
+12 richieste per ogni combinazione griglia–categoria, massimo 24 puzzle generati da valutare per richiesta. Per ogni combinazione i seed partono da 100.000 più un offset di un milione per coppia griglia–categoria. I limiti interni del Generator sono 1.024 candidati, 50.000 nodi per certificazione e 5.000.000 unità complessive. Il gate ricontrolla l’unicità e la compatibilità deduttiva. La media dei tentativi comprende i fallimenti. L’ultima colonna divide il tempo totale delle richieste per i risultati ottenuti. Mediana, P95, P99 e massimo misurano il tempo per richiesta in ms. Con 12 richieste P95 e P99 coincidono col massimo e sono indicativi.
+
+| Griglia | Categoria | Successi | Compatibili | Tentativi medi | Fallite | Mediana | P95 | P99 | Max | ms per ottenuto |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | EASY | 11/12 | 12.2% | 7.50 | 8.3% | 2.59 | 20.27 | 20.27 | 20.27 | 4.82 |
+| 6×6 | NORMAL | 12/12 | 38.7% | 2.58 | 0.0% | 0.50 | 2.29 | 2.29 | 2.29 | 0.81 |
+| 6×6 | HARD | 12/12 | 63.2% | 1.58 | 0.0% | 0.27 | 1.41 | 1.41 | 1.41 | 0.42 |
+| 6×6 | EXPERT | 11/12 | 10.0% | 9.17 | 8.3% | 1.51 | 8.77 | 8.77 | 8.77 | 2.66 |
+| 6×6 | MASTER | 2/12 | 0.7% | 22.25 | 83.3% | 5.56 | 9.23 | 9.23 | 9.23 | 34.25 |
+| 7×7 | EASY | 8/12 | 5.1% | 13.00 | 33.3% | 5.47 | 10.11 | 10.11 | 10.11 | 8.29 |
+| 7×7 | NORMAL | 12/12 | 34.3% | 2.92 | 0.0% | 1.22 | 4.83 | 4.83 | 4.83 | 1.55 |
+| 7×7 | HARD | 12/12 | 32.4% | 3.08 | 0.0% | 0.81 | 5.34 | 5.34 | 5.34 | 1.28 |
+| 7×7 | EXPERT | 12/12 | 25.5% | 3.92 | 0.0% | 0.86 | 5.59 | 5.59 | 5.59 | 1.75 |
+| 7×7 | MASTER | 3/12 | 1.2% | 20.67 | 75.0% | 9.57 | 11.78 | 11.78 | 11.78 | 35.37 |
+| 8×8 | EASY | 7/12 | 3.1% | 18.67 | 41.7% | 21.05 | 26.76 | 26.76 | 26.76 | 32.89 |
+| 8×8 | NORMAL | 12/12 | 44.4% | 2.25 | 0.0% | 1.75 | 6.37 | 6.37 | 6.37 | 2.49 |
+| 8×8 | HARD | 12/12 | 33.3% | 3.00 | 0.0% | 3.42 | 15.64 | 15.64 | 15.64 | 4.44 |
+| 8×8 | EXPERT | 12/12 | 22.6% | 4.42 | 0.0% | 5.65 | 22.88 | 22.88 | 22.88 | 7.65 |
+| 8×8 | MASTER | 5/12 | 2.1% | 19.42 | 58.3% | 24.66 | 37.37 | 37.37 | 37.37 | 55.64 |
+| 9×9 | EASY | 4/12 | 1.7% | 19.58 | 66.7% | 106.08 | 154.45 | 154.45 | 154.45 | 276.84 |
+| 9×9 | NORMAL | 12/12 | 48.0% | 2.08 | 0.0% | 4.08 | 31.54 | 31.54 | 31.54 | 9.52 |
+| 9×9 | HARD | 12/12 | 25.5% | 3.92 | 0.0% | 13.59 | 50.56 | 50.56 | 50.56 | 15.89 |
+| 9×9 | EXPERT | 12/12 | 21.4% | 4.67 | 0.0% | 13.71 | 100.46 | 100.46 | 100.46 | 23.89 |
+| 9×9 | MASTER | 7/12 | 3.7% | 15.67 | 41.7% | 202.92 | 398.35 | 398.35 | 398.35 | 339.57 |
+| 10×10 | EASY | 0/12 | 0.0% | 24.00 | 100.0% | 2103.97 | 3163.11 | 3163.11 | 3163.11 | — |
+| 10×10 | NORMAL | 12/12 | 30.8% | 3.25 | 0.0% | 244.27 | 754.33 | 754.33 | 754.33 | 276.75 |
+| 10×10 | HARD | 12/12 | 34.3% | 2.92 | 0.0% | 177.59 | 576.71 | 576.71 | 576.71 | 229.33 |
+| 10×10 | EXPERT | 12/12 | 31.6% | 3.17 | 0.0% | 243.28 | 670.11 | 670.11 | 670.11 | 263.99 |
+| 10×10 | MASTER | 10/12 | 6.9% | 12.08 | 16.7% | 924.20 | 2214.81 | 2214.81 | 2214.81 | 1310.49 |
+
+Risultati ottenuti **236 su 300**. Le prime cinque colonne di categoria contano le classificazioni osservate tra tutti i tentativi, inclusi quelli respinti. Le ultime cinque contano i risultati effettivamente ottenuti. Le dimensioni sono esattamente quelle richieste, con esiti accettati sempre nella categoria indicata.
+
+| Griglia | EASY osservati | NORMAL osservati | HARD osservati | EXPERT osservati | MASTER osservati | EASY ottenuti | NORMAL ottenuti | HARD ottenuti | EXPERT ottenuti | MASTER ottenuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | 45 | 205 | 206 | 56 | 5 | 11 | 12 | 12 | 11 | 2 |
+| 7×7 | 25 | 219 | 168 | 101 | 10 | 8 | 12 | 12 | 12 | 3 |
+| 8×8 | 18 | 209 | 199 | 132 | 15 | 7 | 12 | 12 | 12 | 5 |
+| 9×9 | 19 | 166 | 180 | 153 | 33 | 4 | 12 | 12 | 12 | 7 |
+| 10×10 | 4 | 151 | 180 | 160 | 50 | 0 | 12 | 12 | 12 | 10 |
+
+EASY 10×10 ha chiuso 0 richieste su 12 dopo 288 candidati. EASY 8×8 ne ha chiuse 7 a 32,90 ms per risultato e EASY 9×9 ne ha chiuse 4 a circa 277 ms. Per NORMAL, tutti i campioni 8×8, 9×9 e 10×10 hanno chiuso 12 richieste su 12, con circa 2,5, 9,5 e 277 ms per risultato. Queste misure motivano i defaticanti piccoli. MASTER è raro soprattutto a 6×6 e 7×7. A 10×10 MASTER ha chiuso 10 richieste su 12 con un costo di circa 1,31 s per risultato. La CLI conserva tempi distinti per richieste riuscite e fallite e ragioni di scarto.
+
+### Progressione simulata
+
+10.000 profili con seed 20261204, riprodotti in un secondo calcolo. L’ultima colonna è la media dell’ordine delle categorie da 0 a 4, utilizzata soltanto per riassumere l’evoluzione delle quote nei diversi intervalli.
+
+| Livelli | 6×6 | 7×7 | 8×8 | 9×9 | 10×10 | EASY | NORMAL | HARD | EXPERT | MASTER | Defaticanti | Ordine medio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1–10 | 4 | 2 | 2 | 2 | 0 | 6 | 3 | 1 | 0 | 0 | 2 | 0.50 |
+| 11–25 | 0 | 2 | 9 | 4 | 0 | 3 | 9 | 2 | 1 | 0 | 3 | 1.07 |
+| 26–50 | 0 | 0 | 3 | 12 | 10 | 4 | 10 | 5 | 4 | 2 | 5 | 1.60 |
+| 51–100 | 0 | 0 | 2 | 22 | 26 | 3 | 22 | 18 | 4 | 3 | 10 | 1.64 |
+| 101–10000 | 0 | 0 | 1405 | 575 | 7920 | 990 | 1485 | 3861 | 2574 | 990 | 1980 | 2.11 |
+
+I 2.000 defaticanti rappresentano il 20%. Distanza minima 3, mediana 5, P95 7 e massima 7. La sequenza più lunga di EXPERT o MASTER è di 2 livelli. Dopo il 100, l’80% delle griglie è 10×10 e le quote di categoria sono 10/15/39/26/10. Nessun profilo fuori dalle dimensioni ammesse o con categoria incompatibile per un defaticante.
+
+Il modello misura proprietà di un percorso deduttivo deterministico. Le quote e le soglie restano sperimentali fino al confronto con giocatori reali e i tempi sono relativi al PC di riferimento.
+
 ## E2E
 | ID | Scenario |
 |---|---|

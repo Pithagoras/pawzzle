@@ -165,6 +165,8 @@ Analizzati 5.000 puzzle generati. Nel campione, T1–T7 hanno risolto il 100% de
 
 L’autorizzazione riguarda il solo Difficulty Engine. F5.5 richiede approvazione separata.
 
+**F5.4 implementata e verificata in locale, in attesa di approvazione.** Classificate 5.000 griglie generate e i dieci puzzle statici, misurate 300 richieste per fascia e simulati 10.000 profili. Passati lint, formattazione, typecheck, gate audit, 173 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. [Baseline F5.4](05-test-strategy.md#benchmark-di-classificazione-f54)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 
