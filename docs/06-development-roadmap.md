@@ -151,17 +151,15 @@ Il [disegno del motore e il piano tecnico F5.1](04-puzzle-engine.md#piano-tecnic
 
 Il Solver e il certificatore indipendente hanno trovato la medesima soluzione unica dichiarata per tutti i livelli da LEVEL_001 a LEVEL_010. Passati lint, formattazione, typecheck, gate audit, 94 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. I risultati prestazionali sono nella [baseline F5.1](05-test-strategy.md#baseline-f51). **F5.1 formalmente conclusa e approvata** sulla base della certificazione incrociata, dei benchmark e della regressione automatica completa.
 
-### F5.2 autorizzata
+### F5.2 e F5.2b formalmente concluse e approvate
 
-L’autorizzazione riguarda il [Generator e il suo piano tecnico](04-puzzle-engine.md#piano-tecnico-f52). I risultati sono candidati matematicamente certificati. La certificazione deduttiva richiede F5.3, soggetta ad approvazione separata.
+La F5.2 ha superato le verifiche di correttezza matematica, validità, determinismo, budget e certificazione indipendente. La [baseline F5.2](05-test-strategy.md#baseline-f52) ha identificato il limite di resa della crescita casuale a 10×10, risolto sperimentalmente in F5.2b.
 
-**F5.2 approvata per correttezza matematica, validità, determinismo, budget e certificazione indipendente. La fase resta aperta per la resa.** Passati lint, formattazione, typecheck, gate audit, 115 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Misurate 5.000 richieste nella [baseline F5.2](05-test-strategy.md#baseline-f52). F5.3 richiede approvazione esplicita.
+L’utente ha approvato integralmente F5.2b e la riparazione guidata dal Solver come strategia predefinita. A 10×10 sono riuscite 1.000 richieste su 1.000, più 100 su 100 con seed separati, a 77,85 ms per puzzle ottenuto nel campione principale. Le 198 certificazioni indipendenti concordano. Zero anomalie e nessun duplicato esatto o per simmetria nel campione della riparazione. [Benchmark comparativo](05-test-strategy.md#benchmark-comparativo-f52b)
 
-### F5.2b autorizzata
+### F5.3 autorizzata
 
-La baseline 10×10 ha prodotto 8 risultati su 1.000 richieste, con il 99,9992% dei candidati scartati. La [F5.2b](04-puzzle-engine.md#piano-tecnico-f52b) valuta strategie alternative con seed, dimensioni e budget confrontabili. Resta in vigore il limite 6×6–10×10 per il Generator. F5.3 richiede approvazione separata.
-
-**F5.2b implementata e verificata in locale, in attesa di approvazione. F5.2 resta aperta.** Riparazione selezionata dopo il confronto. A 10×10, 1000 successi su 1.000 e 77.85 ms per risultato. Passati lint, formattazione, typecheck, gate audit, 121 test unitari, build PWA e 81 E2E su Chromium e WebKit, con esclusione del caso CDP su WebKit. [Benchmark comparativo](05-test-strategy.md#benchmark-comparativo-f52b)
+Il [piano tecnico F5.3](04-puzzle-engine.md#piano-tecnico-f53) definisce stato, tecniche, traccia, verifica indipendente e benchmark. L’autorizzazione riguarda il solo Deduction Engine. F5.4 richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
