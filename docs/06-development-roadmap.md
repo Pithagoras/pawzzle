@@ -157,11 +157,13 @@ La F5.2 ha superato le verifiche di correttezza matematica, validità, determini
 
 L’utente ha approvato integralmente F5.2b e la riparazione guidata dal Solver come strategia predefinita. A 10×10 sono riuscite 1.000 richieste su 1.000, più 100 su 100 con seed separati, a 77,85 ms per puzzle ottenuto nel campione principale. Le 198 certificazioni indipendenti concordano. Zero anomalie e nessun duplicato esatto o per simmetria nel campione della riparazione. [Benchmark comparativo](05-test-strategy.md#benchmark-comparativo-f52b)
 
-### F5.3 autorizzata
+### F5.3 formalmente conclusa e approvata
 
-Il [piano tecnico F5.3](04-puzzle-engine.md#piano-tecnico-f53) definisce stato, tecniche, traccia, verifica indipendente e benchmark. L’autorizzazione riguarda il solo Deduction Engine. F5.4 richiede approvazione separata.
+Analizzati 5.000 puzzle generati. Nel campione, T1–T7 hanno risolto il 100% dei puzzle; a 10×10 T1–T6 hanno risolto il 76,6%. Tutti i dieci puzzle del catalogo sono risolvibili con T1–T6. Sul PC di riferimento, per i 10×10 con T1–T7, l’analisi deduttiva ha richiesto 1,23 ms in media e il costo medio complessivo per puzzle generato e analizzato è stato 79,48 ms. Zero interruzioni o contraddizioni inattese nel benchmark. Tecniche e tracce sono state verificate indipendentemente. Il 100% descrive il campione misurato. [Baseline F5.3](05-test-strategy.md#baseline-f53)
 
-**F5.3 implementata e verificata in locale, in attesa di approvazione.** Passati lint, formattazione, typecheck, gate audit, 157 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Analizzati i dieci puzzle del catalogo e 5.000 puzzle generati con quattro gruppi di tecniche. [Baseline F5.3](05-test-strategy.md#baseline-f53)
+### F5.4 autorizzata
+
+L’autorizzazione riguarda il solo Difficulty Engine. F5.5 richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
