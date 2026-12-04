@@ -73,34 +73,34 @@ p {
   outline-offset: -4px;
 }
 .region-0 {
-  --region-color: #edbe9e;
+  --region-color: #f0b078;
 }
 .region-1 {
-  --region-color: #b7cfbd;
+  --region-color: #85ba8c;
 }
 .region-2 {
-  --region-color: #e7d488;
+  --region-color: #f2d769;
 }
 .region-3 {
-  --region-color: #cbc3e4;
+  --region-color: #b69adf;
 }
 .region-4 {
-  --region-color: #c1d9e8;
+  --region-color: #88c4ed;
 }
 .region-5 {
-  --region-color: #e7bfd0;
+  --region-color: #e7a0d4;
 }
 .region-6 {
-  --region-color: #d3dd9f;
+  --region-color: #b8df83;
 }
 .region-7 {
-  --region-color: #d8c4ad;
+  --region-color: #c5afa3;
 }
 .region-8 {
-  --region-color: #a9d8d1;
+  --region-color: #6dcfc0;
 }
 .region-9 {
-  --region-color: #dac2ed;
+  --region-color: #ec9198;
 }
 
 .board[data-game-grid] {

@@ -523,6 +523,12 @@ I primi 30 lavori derivano dagli avvii su sei seed consecutivi a partire da 2026
 
 Nel primo campione si sono osservati 5/30 fallback, tutti verso EASY 6×6 a partire da EASY 8×8 o 9×9. Nel secondo sono riusciti tutti i 20 lavori, con 2 fallback, media 96.98 ms e massimo 455.40 ms. Fallback tardivi osservati: livello 106 da 10×10 MASTER a 10×10 EXPERT; livello 108 da 10×10 EXPERT a 9×9 EXPERT. Il campione tardivo conserva dimensione e categoria richieste nella maggioranza dei casi. Servono campioni più ampi e il collaudo di giocabilità per valutare la curva effettiva.
 
+### Segnalazione cromatica durante il collaudo F5.5
+
+Il collaudo su iPhone reale si è interrotto al LEVEL_010. Le coordinate a partire da 1 (4, 3) e (10, 1) corrispondono agli indici 32 e 90 e alle regioni logiche 3 e 9. Entrambe sono nella soluzione dichiarata `[7,19,24,32,45,58,66,71,83,90]`. L’enumeratore indipendente e il Solver confermano connettività, validità e unicità. A nove impronte, il tentativo errato sulla cella 33 lascia la partita attiva e costa una vita. La cella 32 completa invece una soluzione valida e determina la vittoria.
+
+Le regole CSS associavano alle regioni 3 e 9 i colori `#cbc3e4` e `#dac2ed`, corrispondenti agli RGB segnalati. La loro distanza euclidea OKLab era 0,0259. La palette pastello rivista porta la distanza della coppia a 0,1268 e la distanza minima tra tutte le 45 coppie a 0,0750. Il contrasto minimo calcolato sul fondo delle regioni è 5,51:1 per le croci normali e 3,09:1 per quelle rosse. Il simbolo dorato mantiene il tratto scuro sul proprio fondo chiaro con 5,26:1. L’OKLab è un controllo preliminare della separazione percettiva. Rimane il collaudo visivo della palette su iPhone reale.
+
 ## E2E
 | ID | Scenario |
 |---|---|

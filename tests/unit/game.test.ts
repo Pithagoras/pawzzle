@@ -62,6 +62,20 @@ describe('puzzle giocabile', () => {
     expect(validateSolution(firstPuzzle, boardWith(size, solution)).valid).toBe(true);
   });
 
+  it('LEVEL_010 accetta l’ultima impronta r4c3 in una regione diversa da r10c1', () => {
+    const puzzle = catalog[9];
+    expect(puzzle.regions[32]).toBe(3);
+    expect(puzzle.regions[90]).toBe(9);
+    const partial = puzzle.solution
+      .filter((cell) => cell !== 32)
+      .reduce((game, cell) => playTap(puzzle, game, cell, 'double'), newGame(puzzle.size));
+    expect(partial.status).toBe('playing');
+    expect(playTap(puzzle, partial, 33, 'double')).toMatchObject({ status: 'playing', errors: 1 });
+    const won = playTap(puzzle, partial, 32, 'double');
+    expect(won.status).toBe('won');
+    expect(validateSolution(puzzle, won.board).valid).toBe(true);
+  });
+
   it.each(layouts)('valida una fixture $size per $size, senza richiedere croci', (layout) => {
     expect(connectedRegions(layout.size, layout.regions)).toBe(true);
     expect(validateSolution(layout, boardWith(layout.size, layout.solution)).valid).toBe(true);

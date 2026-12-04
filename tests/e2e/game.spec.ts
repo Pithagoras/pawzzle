@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { firstPuzzle } from '../../src/data/first-puzzle';
 import { layouts } from '../fixtures/layouts';
+import { expectRegionColors } from './region-colors';
 
 test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({ page }) => {
   await page.clock.install();
@@ -28,8 +29,8 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(cells.nth(2)).toHaveCSS('border-left-width', '0px');
   const regionColor = (index: number) =>
     cells.nth(index).evaluate((cell) => getComputedStyle(cell, '::before').backgroundColor);
-  expect(await regionColor(0)).toBe('rgb(237, 190, 158)');
-  expect(await regionColor(1)).toBe('rgb(183, 207, 189)');
+  expect(await regionColor(0)).toBe('rgb(240, 176, 120)');
+  expect(await regionColor(1)).toBe('rgb(133, 186, 140)');
   await expect(page.getByRole('button', { name: 'Verifica' })).toHaveCount(0);
   await cells.nth(1).tap();
   await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
@@ -195,8 +196,10 @@ for (const { size } of layouts) {
       ).toEqual({ radius: '3px', squareHitArea: true });
     }
     await checkCellAppearance();
+    const normalColors = await expectRegionColors(grid, size);
     await page.getByRole('button', { name: 'Prova' }).click();
     await checkCellAppearance();
+    expect(await expectRegionColors(grid, size)).toEqual(normalColors);
     await page.getByRole('button', { name: 'Annulla' }).click();
     if (size !== 10) return;
     expect(
