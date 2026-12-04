@@ -115,12 +115,36 @@ La revisione approvata richiede un tabellone completamente vuoto e statistiche d
 
 La revisione ha superato lint, formattazione, typecheck, gate audit, 65 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit.
 
-**F4 aperta in attesa del collaudo conclusivo su iPhone reale.** Verificare entrambi i percorsi di ripartenza, saldo, ripresa offline e statistiche di vittoria dopo più tentativi.
+L’utente ha riportato **8 PASS su 8 nel collaudo conclusivo su iPhone reale**.
+
+| Verifica | Esito |
+|---|---|
+| Build e deployment remoti | PASS |
+| Ricomincia rimuove tutte le impronte, comprese quelle dorate | PASS |
+| Nuovo tentativo dopo sconfitta con tabellone vuoto | PASS |
+| Ripristino delle tre vite | PASS |
+| Aiuti consumati senza rimborso | PASS |
+| Contatore degli aiuti azzerato nel nuovo tentativo | PASS |
+| Impronte dorate conservate tornando alla Home e riprendendo la partita | PASS |
+| Impronte dorate conservate chiudendo e riaprendo l’app | PASS |
+
+**F4 formalmente conclusa e approvata.** Modello, versione iOS e identificativo della build non sono stati comunicati.
 
 ## F5 — Puzzle Engine
-Solver completo, generatore CLI deterministico per dimensioni intere da 6 a 10, validazione del catalogo tramite solver e benchmark per tutte le dimensioni ammesse. DoD: RF13/RNF10; ogni puzzle unico e connesso; seed riproducibili; dimensioni fuori intervallo e limite tentativi gestiti; nessun generator runtime. Revisionare manualmente la difficoltà dei nuovi candidati.
 
-Per il futuro catalogo esteso, valutare una progressione dimensionale più rapida, introducendo 7×7 e 8×8 entro i primi dieci livelli e stabilizzandosi gradualmente sulle griglie 10×10. Inserire occasionalmente puzzle più semplici e defaticanti e classificare la difficoltà anche in base alle deduzioni richieste. L’eventuale 11×11 è da valutare e collaudare in F5. I limiti attuali 6×6–10×10 e il catalogo F3 approvato restano in vigore.
+La progettazione complessiva è approvata. Dopo la chiusura formale della F4, l’utente ha approvato integralmente il piano F5.1 e autorizzato la sua implementazione, preceduta dalla revisione grafica degli angoli delle celle. Ogni sottofase richiede approvazione specifica prima del passaggio alla successiva.
+
+| Sottofase | Perimetro |
+|---|---|
+| F5.1 – Solver | Certificazione indipendente dell'unicità, test incrociati sui dieci puzzle del catalogo, CLI locale di benchmark e baseline. Piano tecnico approvato. |
+| F5.2 – Generator | Generazione procedurale deterministica per seed e versione e scarto dei candidati privi di certificazione. |
+| F5.3 – Deduction Engine | Tecniche logiche esplicite e sequenza verificabile di deduzioni, indipendenti dalla soluzione certificata. |
+| F5.4 – Difficulty Engine | Classificazione per carico dimensionale e complessità deduttiva. Definizione della progressione e delle tecniche ammesse per fascia. |
+| F5.5 – Integrazione e generazione locale in background | Generazione offline in Web Worker, riserva configurabile e persistenza dei puzzle generati. |
+| F5.6 – Aiuto deduttivo | Suggerimenti che illustrano una mossa e ne motivano la validità. |
+| F5.7 – Performance, stress test e bilanciamento | Misurare risorse, fluidità, tassi di scarto e progressione. Subordinare l'estensione giocabile a 11×11 al collaudo di usabilità e performance su iPhone reale. |
+
+Il [disegno del motore e il piano tecnico F5.1](04-puzzle-engine.md#piano-tecnico-f51) e la [strategia di verifica](05-test-strategy.md#verifiche-f51) definiscono i deliverable. Il Solver copre 6×6–11×11 a livello algoritmico e ammette fixture più piccole. Il catalogo giocabile F3 resta da 6×6 a 10×10.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
