@@ -233,6 +233,108 @@ La riparazione è selezionata come strategia predefinita dell’API. A 10×10 ha
 
 A 10×10 la riparazione soddisfa entrambi gli obiettivi sperimentali sul PC. Il massimo resta distinto dalla media, e le ricerche interrotte al limite di nodi vengono scartate. Le prove misurano unicità e geometria. La verifica della complessità deduttiva richiede F5.3, mentre costi e fluidità sullo smartphone richiedono i benchmark dell’integrazione.
 
+## Verifiche F5.3
+
+Le fixture indipendenti in `tests/unit/puzzle-deduction.test.ts` filtrano tutte le configurazioni prodotte dall’enumeratore con Set secondo le premesse. Per ogni tecnica verificano che tutte le configurazioni residue impongano le conseguenze proposte. Coprono stati ambigui e parziali, trasposizione, assenza di premesse, contraddizioni, gruppi di due e tre unità, riproduzione di una prova T7 e interruzione prima del conflitto. Il replay di una traccia su uno stato ambiguo mantiene l’insieme delle soluzioni. Sul catalogo i test verificano anche la corrispondenza con la soluzione dichiarata. Il motore e la CLI di benchmark ragionano sui soli layout.
+
+### Baseline F5.3
+
+Comando `node scripts/benchmark-deduction.js 1000` eseguito il 4 dicembre 2026 su Windows x64, build 10.0.26300, Intel Core i7-1255U di 12ª generazione e Node 24.13.0. Il Generator F5.2b in versione 2 ha prodotto 1.000 layout certificati per dimensione, con seed 0–999 e i limiti F5.2b di 1.024 candidati, 50.000 nodi per certificazione matematica e 5.000.000 unità complessive. Ciascun gruppo ha analizzato gli stessi layout a partire da griglia vuota, con 250.000 unità di lavoro per analisi. Le misure includono la creazione dello stato e della traccia, senza riscaldamento separato.
+
+| Griglia | Tecniche | Risolti | Stallo | Interrotti | Contraddizioni |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 6×6 | T1–T2 | 90 (9.0%) | 910 (91.0%) | 0 (0.0%) | 0 (0.0%) |
+| 6×6 | T1–T5 | 787 (78.7%) | 213 (21.3%) | 0 (0.0%) | 0 (0.0%) |
+| 6×6 | T1–T6 | 917 (91.7%) | 83 (8.3%) | 0 (0.0%) | 0 (0.0%) |
+| 6×6 | T1–T7 | 1000 (100.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| 7×7 | T1–T2 | 58 (5.8%) | 942 (94.2%) | 0 (0.0%) | 0 (0.0%) |
+| 7×7 | T1–T5 | 654 (65.4%) | 346 (34.6%) | 0 (0.0%) | 0 (0.0%) |
+| 7×7 | T1–T6 | 870 (87.0%) | 130 (13.0%) | 0 (0.0%) | 0 (0.0%) |
+| 7×7 | T1–T7 | 1000 (100.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| 8×8 | T1–T2 | 39 (3.9%) | 961 (96.1%) | 0 (0.0%) | 0 (0.0%) |
+| 8×8 | T1–T5 | 608 (60.8%) | 392 (39.2%) | 0 (0.0%) | 0 (0.0%) |
+| 8×8 | T1–T6 | 849 (84.9%) | 151 (15.1%) | 0 (0.0%) | 0 (0.0%) |
+| 8×8 | T1–T7 | 1000 (100.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| 9×9 | T1–T2 | 24 (2.4%) | 976 (97.6%) | 0 (0.0%) | 0 (0.0%) |
+| 9×9 | T1–T5 | 498 (49.8%) | 502 (50.2%) | 0 (0.0%) | 0 (0.0%) |
+| 9×9 | T1–T6 | 809 (80.9%) | 191 (19.1%) | 0 (0.0%) | 0 (0.0%) |
+| 9×9 | T1–T7 | 1000 (100.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| 10×10 | T1–T2 | 15 (1.5%) | 985 (98.5%) | 0 (0.0%) | 0 (0.0%) |
+| 10×10 | T1–T5 | 370 (37.0%) | 630 (63.0%) | 0 (0.0%) | 0 (0.0%) |
+| 10×10 | T1–T6 | 766 (76.6%) | 234 (23.4%) | 0 (0.0%) | 0 (0.0%) |
+| 10×10 | T1–T7 | 1000 (100.0%) | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+
+#### Tempi e costo per risultato
+
+Tempi in millisecondi. Media, mediana, P95, P99 e massimo misurano il Deduction Engine; i percentili usano il rango `ceil(p × n)`. Il costo combinato divide il tempo totale delle richieste al Generator e delle analisi per i puzzle risolti da quel gruppo, contando anche il lavoro sugli stalli.
+
+| Griglia | Tecniche | Media | Mediana | P95 | P99 | Max | Generazione + deduzione per accettato |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | T1–T2 | 0.029 | 0.021 | 0.071 | 0.140 | 0.378 | 1.10 |
+| 6×6 | T1–T5 | 0.072 | 0.068 | 0.120 | 0.207 | 0.332 | 0.18 |
+| 6×6 | T1–T6 | 0.084 | 0.072 | 0.157 | 0.247 | 0.588 | 0.17 |
+| 6×6 | T1–T7 | 0.107 | 0.079 | 0.249 | 0.482 | 1.854 | 0.18 |
+| 7×7 | T1–T2 | 0.024 | 0.018 | 0.074 | 0.093 | 0.266 | 3.31 |
+| 7×7 | T1–T5 | 0.083 | 0.084 | 0.125 | 0.267 | 0.422 | 0.38 |
+| 7×7 | T1–T6 | 0.114 | 0.103 | 0.193 | 0.343 | 0.893 | 0.32 |
+| 7×7 | T1–T7 | 0.145 | 0.105 | 0.324 | 0.923 | 2.549 | 0.31 |
+| 8×8 | T1–T2 | 0.031 | 0.023 | 0.082 | 0.160 | 0.360 | 17.54 |
+| 8×8 | T1–T5 | 0.105 | 0.111 | 0.160 | 0.284 | 0.426 | 1.25 |
+| 8×8 | T1–T6 | 0.139 | 0.132 | 0.201 | 0.319 | 0.415 | 0.93 |
+| 8×8 | T1–T7 | 0.216 | 0.140 | 0.465 | 1.642 | 7.901 | 0.87 |
+| 9×9 | T1–T2 | 0.088 | 0.069 | 0.207 | 0.435 | 0.698 | 418.81 |
+| 9×9 | T1–T5 | 0.397 | 0.373 | 0.741 | 1.032 | 1.396 | 20.80 |
+| 9×9 | T1–T6 | 0.515 | 0.494 | 0.855 | 1.169 | 1.522 | 12.95 |
+| 9×9 | T1–T7 | 0.855 | 0.545 | 2.074 | 7.224 | 21.192 | 10.82 |
+| 10×10 | T1–T2 | 0.105 | 0.082 | 0.240 | 0.484 | 1.031 | 5223.64 |
+| 10×10 | T1–T5 | 0.396 | 0.323 | 0.831 | 1.082 | 2.945 | 212.56 |
+| 10×10 | T1–T6 | 0.633 | 0.607 | 1.061 | 1.393 | 2.429 | 102.98 |
+| 10×10 | T1–T7 | 1.227 | 0.767 | 3.011 | 8.489 | 30.106 | 79.48 |
+
+#### Passi e ipotesi
+
+Le colonne T1–T7 contano gli effetti applicati sull’analisi effettiva. I passi medi complessivi includono gli stalli. Le prove ipotetiche riportano il lavoro totale, incluso quello che non porta a conflitto, e il sottoinsieme del lavoro che giustifica le deduzioni T7.
+
+| Griglia | Tecniche | T1 | T2 | T3 | T4 | T5 | T6 | T7 | Passi medi | Passi medi risolti | Passi max risolti | Ipotesi | Lavoro ipotesi | Lavoro prove |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6×6 | T1–T2 | 1027 | 1128 | 0 | 0 | 0 | 0 | 0 | 2.15 | 10.88 | 11 | 0 | 0 | 0 |
+| 6×6 | T1–T5 | 3813 | 4806 | 1943 | 465 | 1543 | 0 | 0 | 12.57 | 14.49 | 22 | 0 | 0 | 0 |
+| 6×6 | T1–T6 | 4361 | 5558 | 2014 | 510 | 1716 | 221 | 0 | 14.38 | 15.00 | 23 | 0 | 0 | 0 |
+| 6×6 | T1–T7 | 4682 | 5956 | 2032 | 524 | 1773 | 226 | 141 | 15.33 | 15.33 | 27 | 253 | 17076 | 3740 |
+| 7×7 | T1–T2 | 1053 | 1123 | 0 | 0 | 0 | 0 | 0 | 2.18 | 12.79 | 13 | 0 | 0 | 0 |
+| 7×7 | T1–T5 | 3990 | 4836 | 2171 | 449 | 1661 | 0 | 0 | 13.11 | 16.90 | 26 | 0 | 0 | 0 |
+| 7×7 | T1–T6 | 5063 | 6257 | 2324 | 557 | 1937 | 368 | 0 | 16.51 | 17.68 | 27 | 0 | 0 | 0 |
+| 7×7 | T1–T7 | 5623 | 6909 | 2381 | 583 | 2046 | 387 | 289 | 18.22 | 18.22 | 34 | 698 | 81621 | 13512 |
+| 8×8 | T1–T2 | 1245 | 1287 | 0 | 0 | 0 | 0 | 0 | 2.53 | 14.92 | 15 | 0 | 0 | 0 |
+| 8×8 | T1–T5 | 4522 | 5340 | 2444 | 486 | 1717 | 0 | 0 | 14.51 | 19.25 | 27 | 0 | 0 | 0 |
+| 8×8 | T1–T6 | 5906 | 7124 | 2600 | 596 | 2070 | 495 | 0 | 18.79 | 20.14 | 29 | 0 | 0 | 0 |
+| 8×8 | T1–T7 | 6546 | 7907 | 2659 | 627 | 2182 | 531 | 402 | 20.85 | 20.85 | 40 | 1395 | 200849 | 18242 |
+| 9×9 | T1–T2 | 1301 | 1328 | 0 | 0 | 0 | 0 | 0 | 2.63 | 16.88 | 17 | 0 | 0 | 0 |
+| 9×9 | T1–T5 | 4595 | 5250 | 2551 | 396 | 1781 | 0 | 0 | 14.57 | 21.58 | 28 | 0 | 0 | 0 |
+| 9×9 | T1–T6 | 6625 | 7798 | 2823 | 580 | 2214 | 654 | 0 | 20.69 | 22.69 | 32 | 0 | 0 | 0 |
+| 9×9 | T1–T7 | 7544 | 8858 | 2899 | 624 | 2348 | 697 | 547 | 23.52 | 23.52 | 40 | 1743 | 254422 | 36209 |
+| 10×10 | T1–T2 | 1315 | 1330 | 0 | 0 | 0 | 0 | 0 | 2.65 | 19.00 | 19 | 0 | 0 | 0 |
+| 10×10 | T1–T5 | 4374 | 4845 | 2561 | 337 | 2010 | 0 | 0 | 14.13 | 23.97 | 32 | 0 | 0 | 0 |
+| 10×10 | T1–T6 | 7285 | 8417 | 2971 | 548 | 2610 | 923 | 0 | 22.75 | 25.50 | 36 | 0 | 0 | 0 |
+| 10×10 | T1–T7 | 8505 | 9808 | 3075 | 622 | 2771 | 990 | 748 | 26.52 | 26.52 | 46 | 2260 | 355940 | 56701 |
+
+#### Catalogo esistente
+
+| Puzzle | Dimensione | T1–T2 | T1–T5 | T1–T6 | T1–T7 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| LEVEL_001 | 6 | STALLED | SOLVED | SOLVED | SOLVED |
+| LEVEL_002 | 6 | SOLVED | SOLVED | SOLVED | SOLVED |
+| LEVEL_003 | 6 | SOLVED | SOLVED | SOLVED | SOLVED |
+| LEVEL_004 | 6 | STALLED | STALLED | SOLVED | SOLVED |
+| LEVEL_005 | 7 | SOLVED | SOLVED | SOLVED | SOLVED |
+| LEVEL_006 | 7 | SOLVED | SOLVED | SOLVED | SOLVED |
+| LEVEL_007 | 8 | STALLED | SOLVED | SOLVED | SOLVED |
+| LEVEL_008 | 8 | SOLVED | SOLVED | SOLVED | SOLVED |
+| LEVEL_009 | 9 | STALLED | SOLVED | SOLVED | SOLVED |
+| LEVEL_010 | 10 | STALLED | SOLVED | SOLVED | SOLVED |
+
+T1–T6 risolvono tutti i dieci puzzle del catalogo. Nel campione 10×10 generato, l’aggiunta di T3–T5 porta i risolti da 15 a 370, poi T6 a 766 e T7 a 1.000. Con T7 sono state valutate 2260 ipotesi e applicate 748 prove a un solo livello. Il tempo deduttivo medio 10×10 con T7 è 1.227 ms. Il benchmark misura la risolvibilità con le tecniche abilitate. La classificazione della difficoltà umana e le misure su smartphone richiedono le fasi dedicate.
+
 ## E2E
 | ID | Scenario |
 |---|---|

@@ -161,6 +161,8 @@ L’utente ha approvato integralmente F5.2b e la riparazione guidata dal Solver 
 
 Il [piano tecnico F5.3](04-puzzle-engine.md#piano-tecnico-f53) definisce stato, tecniche, traccia, verifica indipendente e benchmark. L’autorizzazione riguarda il solo Deduction Engine. F5.4 richiede approvazione separata.
 
+**F5.3 implementata e verificata in locale, in attesa di approvazione.** Passati lint, formattazione, typecheck, gate audit, 157 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. Analizzati i dieci puzzle del catalogo e 5.000 puzzle generati con quattro gruppi di tecniche. [Baseline F5.3](05-test-strategy.md#baseline-f53)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

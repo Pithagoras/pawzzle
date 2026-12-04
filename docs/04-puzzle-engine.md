@@ -101,6 +101,26 @@ Operare provvisoriamente da 6×6 a 10×10. Applicare tecniche logiche esplicite 
 5. **Traccia e metriche.** Ogni passo conserva codice stabile della tecnica, indici delle premesse, unità coinvolte, conferme ed esclusioni. I conflitti distinguono unità vuote, impronte duplicate e contatti vietati. Contare passi per tecnica, conferme, esclusioni, tecnica più alta utilizzata, ipotesi e lavoro ipotetico. La sequenza ordinata è sufficiente per analizzare inizialmente la concatenazione senza un grafo di dipendenze.
 6. **Verifica e benchmark.** Usare l’enumeratore di riferimento per filtrare tutte le configurazioni compatibili con le premesse di fixture piccole, uniche o ambigue. Verificare che ogni conseguenza valga in tutte le configurazioni residue e che ogni prova T7 sia riproducibile fino al conflitto. Analizzare il catalogo esistente e gli stessi candidati generati con T1–T2, T1–T5, T1–T6 e T1–T7. Misurare esiti, tempi, tecniche e costo per risultato deduttivamente accettato, senza collegare la certificazione all’app.
 
+### Contratto implementato
+
+L’API è esposta da `src/domain/puzzle-deduction.ts`. `createDeductionState` valida e copia la topologia, accetta premesse per le impronte confermate e le esclusioni certificate e restituisce lo stato oppure `null`. `nextDeduction` restituisce `DEDUCTION` con un passo applicabile, oppure uno degli esiti di arresto. `applyDeduction` applica un passo prodotto per quello stato, a una copia delle celle. Rifiuta effetti vuoti, ripetuti o rivolti a celle già determinate. `analyzeDeduction` restituisce l’esito di arresto, l’ultimo stato disponibile, la traccia ordinata e le metriche.
+
+| Esito | Significato |
+|---|---|
+| `SOLVED` | Confermate N impronte senza conflitti |
+| `STALLED` | Esaurite le deduzioni consentite sullo stato corrente |
+| `CONTRADICTION` | Conflitto dimostrato e restituito con celle e unità pertinenti |
+| `INDETERMINATE` | Budget esaurito o cancellazione, con motivo esplicito |
+| `INVALID` | Layout, premesse o configurazione non validi |
+
+`techniques` abilita un sottoinsieme, valutato sempre in ordine T1–T7. `maxWork` ha valore predefinito 250.000. Una unità di lavoro corrisponde a un controllo di stato, a una verifica di regola su una premessa o combinazione, oppure all’apertura di un’ipotesi. La cancellazione è interrogata a ogni unità. Ogni ipotesi usa lo stesso budget dell’analisi e le sole T1–T6 abilitate. Il lavoro delle ipotesi e il sottoinsieme che produce prove sono riportati separatamente. Le conferme e le esclusioni nelle metriche contano gli effetti applicati, esclusi i valori iniziali delle premesse. `nextDeduction` propone il passo senza applicarlo.
+
+### Esempi di traccia
+
+Gli indici sono zero-based, con celle in ordine di riga. Nella fixture 5×5 parziale, T3 rileva che i candidati `[21,22,23,24]` della regione 4 appartengono tutti alla riga 4. Il passo registra le due unità ed esclude la cella 20, che appartiene alla riga ma è fuori dalla regione. Per T6 la traccia separa le unità di origine dalle unità di destinazione con `sourceUnitCount`. Le esclusioni già usate come premessa sono in `premiseExclusions`.
+
+Con T1, T2 e T7 abilitate, la stessa fixture consente di provare l’ipotesi `{cell: 18, value: 'confirmed'}`. Il sottopasso T1 esclude, tra le altre, le celle 14, 19 e 24. La colonna 4 resta vuota perché 4 e 9 erano già escluse dalle premesse. La traccia T7 registra l’ipotesi, il sottopasso e il conflitto `empty-unit`, quindi esclude 18 nello stato effettivo.
+
 ## Difficulty Engine
 
 Operare provvisoriamente da 6×6 a 10×10. Distinguere il carico di lavoro associato alla dimensione dalla complessità delle deduzioni. Introdurre 7×7 e 8×8 già nei primi livelli e stabilizzarsi gradualmente su 10×10 entro circa cento livelli. Rivalutare 11×11 dopo i benchmark dell’intero Puzzle Engine. L’estensione giocabile richiede anche il collaudo su iPhone reale. Prevedere livelli occasionalmente più semplici e una crescita di lungo periodo senza monotonia rigida. La progressione dell'MVP è indipendente dalle prestazioni del giocatore.
