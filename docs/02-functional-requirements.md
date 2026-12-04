@@ -15,8 +15,8 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
 | RF11 | Home all’avvio, con livello corrente, numero di puzzle completati e Continua per riprendere o avviare il tentativo appropriato. Il ritorno alla Home conserva la sessione e Undo | O |
-| RF12 | Progressione sequenziale senza salti o rigiocabilità. La vittoria registra il completamento in modo atomico; la sconfitta permette un nuovo tentativo illimitato. A fine catalogo il profilo consente di riprendere quando vengono aggiunti livelli | O |
-| RF13 | Generazione automatica locale e offline, deterministica per seed e versione, con persistenza e riutilizzo del puzzle dopo reset o sconfitta. Integrazione prevista in F5.5 | O |
+| RF12 | Progressione sequenziale senza salti o rigiocabilità. La vittoria registra il completamento in modo atomico; la sconfitta permette un nuovo tentativo illimitato. Dal livello 11 il profilo prosegue in ordine con i puzzle procedurali salvati | O |
+| RF13 | Generazione automatica locale e offline, deterministica per seed e versione, con persistenza e riutilizzo del puzzle dopo reset o sconfitta. Dal livello 11, certificazione indipendente dell’unicità e del profilo deduttivo, riserva sequenziale in Worker e sospensione a pagina nascosta | O |
 | RF14 | Sistema aiuti | O |
 | RF15 | Tre vite a inizio livello, indicatori a cuore, una vita persa per impronta errata, sconfitta a zero e contatore errori interno | O |
 | RF16 | Timer persistente del solo gioco visibile, incluse le ipotesi, sospeso in background e in Home. Azzerato al nuovo tentativo, fermato all’esito e mostrato solo nelle statistiche finali | O |

@@ -11,6 +11,8 @@ interface ScreenProps {
   onContinue: () => void;
   updateButton: ReactNode;
   message: string;
+  preparing?: 'working' | 'failed';
+  onRetry?: () => void;
 }
 
 export function Home({
@@ -19,6 +21,8 @@ export function Home({
   onContinue,
   updateButton,
   message,
+  preparing,
+  onRetry,
 }: ScreenProps & { completed: number }) {
   return (
     <main className="flow-screen">
@@ -30,6 +34,12 @@ export function Home({
           Continua
           <span>Livello {puzzle.level}</span>
         </button>
+      ) : preparing === 'failed' ? (
+        <button className="flow-primary" type="button" onClick={onRetry}>
+          Riprova
+        </button>
+      ) : preparing === 'working' ? (
+        <p role="status">Preparazione del prossimo puzzle</p>
       ) : (
         <p>Hai completato tutti i livelli disponibili!</p>
       )}
@@ -62,6 +72,8 @@ export function Result({
   onHome,
   updateButton,
   message,
+  preparing,
+  onRetry,
 }: Omit<ScreenProps, 'puzzle'> & {
   puzzle: PuzzleDefinition;
   session: Session;
@@ -133,6 +145,19 @@ export function Result({
         >
           {won ? 'Prossimo livello' : 'Ricomincia'}
         </button>
+      ) : preparing === 'failed' ? (
+        <button
+          className="flow-primary"
+          type="button"
+          onPointerDown={(event) => {
+            pressedButton.current = event.currentTarget;
+          }}
+          onClick={(event) => onRetry && activate(event, onRetry)}
+        >
+          Riprova
+        </button>
+      ) : preparing === 'working' ? (
+        <p role="status">Preparazione del prossimo puzzle</p>
       ) : (
         <p>Hai completato tutti i livelli disponibili!</p>
       )}

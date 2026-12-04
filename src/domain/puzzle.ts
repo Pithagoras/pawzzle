@@ -9,7 +9,7 @@ export interface PuzzleLayout {
 export interface PuzzleDefinition extends PuzzleLayout {
   id: string;
   level: number;
-  difficulty: 'BEGINNER' | 'EASY' | 'MEDIUM' | 'HARD';
+  difficulty: 'BEGINNER' | 'EASY' | 'MEDIUM' | 'NORMAL' | 'HARD' | 'EXPERT' | 'MASTER';
   solution: readonly number[];
 }
 

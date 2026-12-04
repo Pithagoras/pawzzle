@@ -1,0 +1,166 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import {
+  selectProceduralPuzzle,
+  fallbackTargets,
+} from '../../src/application/procedural-selection';
+import type { PuzzleJob, PuzzleOutcome } from '../../src/application/procedural-selection';
+import {
+  completedCount,
+  currentPuzzle,
+  newSession,
+  saveSession,
+} from '../../src/application/progression';
+import type { Profile } from '../../src/application/progression';
+import { catalog } from '../../src/data/catalog';
+import { difficultyTarget } from '../../src/domain/puzzle-difficulty';
+import { layoutFingerprint, nextGenerationLevel } from '../../src/domain/procedural-puzzle';
+import { createPuzzleQueue } from '../../src/infrastructure/puzzle-queue';
+import { readProfile, writeProfile } from '../../src/infrastructure/profile-storage';
+import { enumerateSolutions } from '../fixtures/puzzle-reference';
+
+const request: PuzzleJob = { id: 1, level: 11, seed: 20261204, round: 0, excluded: [] };
+function generated(job = request) {
+  const result = selectProceduralPuzzle(job);
+  if (result.kind !== 'ready') throw new Error('Puzzle certificato atteso');
+  return result.puzzle;
+}
+
+afterEach(() => vi.useRealTimers());
+
+it('genera un livello riproducibile, ricertificato indipendentemente, ed evita i duplicati', () => {
+  const first = generated();
+  expect(generated()).toEqual(first);
+  expect(first).toMatchObject({ id: 'PROC_11', generatorVersion: 2, difficultyVersion: 1 });
+  expect(enumerateSolutions(first.size, first.regions)).toEqual([first.solution]);
+  const reflected = first.regions.map((_, cell) => {
+    const row = Math.floor(cell / first.size);
+    return first.regions[row * first.size + first.size - 1 - (cell % first.size)] + 100;
+  });
+  expect(layoutFingerprint({ size: first.size, regions: reflected })).toBe(first.fingerprint);
+  expect(generated({ ...request, excluded: [first.fingerprint] }).fingerprint).not.toBe(
+    first.fingerprint,
+  );
+  expect(selectProceduralPuzzle(request, 0)).toEqual({ kind: 'exhausted', id: 1, attempts: 0 });
+});
+
+it('applica fallback solo verso dimensioni o categorie inferiori e conserva i defaticanti', () => {
+  expect(
+    fallbackTargets(difficultyTarget(10, 'MASTER')!).map(({ size, category }) => [size, category]),
+  ).toEqual([
+    [10, 'MASTER'],
+    [9, 'MASTER'],
+    [10, 'EXPERT'],
+    [9, 'EXPERT'],
+  ]);
+  const easy = fallbackTargets(difficultyTarget(10, 'EASY', true)!);
+  expect(easy.map(({ size }) => size)).toEqual([8, 6]);
+  expect(easy.every(({ recovery, category }) => recovery && category === 'EASY')).toBe(true);
+  expect(selectProceduralPuzzle({ ...request, seed: 20261207 })).toMatchObject({
+    kind: 'ready',
+    attempts: 15,
+    puzzle: {
+      requested: { size: 8, category: 'EASY' },
+      effective: { size: 6, category: 'EASY' },
+    },
+  });
+  expect(selectProceduralPuzzle({ ...request, level: 13, seed: 20261207 })).toMatchObject({
+    kind: 'ready',
+    attempts: 62,
+    puzzle: { effective: { size: 6, category: 'EASY' } },
+  });
+});
+
+it('assegna e consuma atomicamente la riserva, salva lo stesso puzzle e avanza una volta', () => {
+  const first = generated();
+  const second = generated({ ...request, level: 12, excluded: [first.fingerprint] });
+  const profile: Profile = {
+    completedLevelIds: catalog.map(({ id }) => id),
+    availableHints: 4,
+    session: null,
+    procedural: {
+      seed: request.seed,
+      completed: 0,
+      active: null,
+      reserve: [first, second],
+      recent: [],
+      search: null,
+    },
+  };
+  expect(nextGenerationLevel(profile.procedural!, catalog.length)).toBe(13);
+  const assigned = saveSession(profile, catalog, newSession(first));
+  expect(assigned.procedural).toMatchObject({
+    active: first,
+    reserve: [second],
+    recent: [first.fingerprint],
+  });
+  expect(currentPuzzle(assigned, catalog)).toEqual(first);
+  const storage = {
+    raw: null as string | null,
+    getItem() {
+      return this.raw;
+    },
+    setItem(_key: string, value: string) {
+      this.raw = value;
+    },
+  };
+  writeProfile(assigned, storage);
+  expect(readProfile(catalog, storage)).toEqual({ kind: 'ready', profile: assigned });
+  const won = newSession(first);
+  won.game.status = 'won';
+  first.solution.forEach((cell) => (won.game.board[cell] = 'paw'));
+  const completed = saveSession(assigned, catalog, won);
+  expect(completedCount(completed)).toBe(11);
+  expect(saveSession(completed, catalog, won)).toBe(completed);
+  expect(currentPuzzle(completed, catalog)).toEqual(second);
+  expect(completed.availableHints).toBe(4);
+  writeProfile(completed, storage);
+  expect(readProfile(catalog, storage).profile).toEqual(completed);
+  const damaged = JSON.parse(storage.raw!);
+  damaged.procedural.reserve[0].fingerprint = first.fingerprint;
+  storage.raw = JSON.stringify(damaged);
+  expect(readProfile(catalog, storage).kind).toBe('unreadable');
+});
+
+it('termina le ricerche sospese, ignora risposte obsolete e segnala il timeout', () => {
+  vi.useFakeTimers();
+  const ports: Pick<
+    Worker,
+    'onmessage' | 'onerror' | 'onmessageerror' | 'postMessage' | 'terminate'
+  >[] = [];
+  const accept = vi.fn();
+  const queue = createPuzzleQueue(
+    () => request,
+    accept,
+    () => {
+      const port = {
+        onmessage: null,
+        onerror: null,
+        onmessageerror: null,
+        postMessage: vi.fn(),
+        terminate: vi.fn(),
+      };
+      ports.push(port);
+      return port;
+    },
+    20,
+  );
+  queue.update(true);
+  queue.update(true);
+  vi.advanceTimersByTime(1);
+  expect(ports).toHaveLength(1);
+  expect(ports[0].postMessage).toHaveBeenCalledTimes(1);
+  queue.update(false);
+  expect(ports[0].terminate).toHaveBeenCalledOnce();
+  const signal = (id: number) =>
+    ({ data: { kind: 'exhausted', id, attempts: 1 } satisfies PuzzleOutcome }) as MessageEvent;
+  ports[0].onmessage?.call({} as Worker, signal(1));
+  expect(accept).not.toHaveBeenCalled();
+  queue.update(true);
+  vi.advanceTimersByTime(1);
+  ports[1].onmessage?.call({} as Worker, signal(1));
+  expect(accept).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(20);
+  expect(accept).toHaveBeenCalledWith({ ...request, id: 2 }, { kind: 'error', id: 2, attempts: 0 });
+  expect(ports[1].terminate).toHaveBeenCalledOnce();
+  queue.update(false);
+});

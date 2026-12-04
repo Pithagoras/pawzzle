@@ -476,6 +476,53 @@ I 2.000 defaticanti rappresentano il 20%. Distanza minima 3, mediana 5, P95 7 e 
 
 Il modello misura proprietà di un percorso deduttivo deterministico. Le quote e le soglie restano sperimentali fino al confronto con giocatori reali e i tempi sono relativi al PC di riferimento.
 
+## Verifiche F5.5
+
+Le prove unitarie esercitano determinismo, certificazione indipendente, impronta digitale invariante per simmetria e rinomina, scarto dei duplicati, fallback, esaurimento, ritardo massimo del Worker, cancellazione e risposte obsolete. I test browser coprono la vittoria al livello 10, la migrazione da catalogo completato, la creazione della riserva offline dopo installazione, lo stop a riserva piena, il consumo e il riempimento, il riavvio a puzzle invariato, il saldo aiuti e l’avanzamento a 12. Il caso di errore quota verifica che l’assegnazione conservi la riserva finché la scrittura non riesce. Il caso di budget esaurito usa un Worker controllato, verifica il blocco dopo ricarica e infine Riprova. Il ciclo PWA è verificato sia con partita statica sia con puzzle procedurale, conservando aiuti e marcature offline.
+
+Il precache della build di produzione include il bundle `puzzle.worker-*.js`. La prova offline parte con riserva vuota e Worker sospeso; attiva la generazione soltanto dopo avere disattivato la rete e ripristinato la visibilità. Questo verifica la disponibilità offline del codice del Worker, oltre a quella dei salvataggi.
+
+### Baseline di integrazione F5.5
+
+Eseguita il 4 dicembre 2026 con `npm run build` e `node scripts/benchmark-integration.js 6` su Windows x64, Intel Core i7-1255U, Node 24.13.0 e Chromium headless 159.0.8154.6. Il confronto usa la stessa partita statica, alternando 6 prove con Worker attivo e 6 prove con le richieste al Worker trattenute dallo strumento. Ogni prova esegue 60 clic alternati. Il calcolo della riserva parte durante la stessa partita. Si misura da `pointerup` alla mutazione dell’etichetta della cella, non fino alla presentazione video. Lo stato del Worker è registrato al momento dell’interazione.
+
+| Condizione | Campioni | Media ms | Mediana | P95 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Worker attivo o riserva piena | 360 | 0.40 | 0.40 | 0.70 | 2.00 |
+| Solo durante un lavoro attivo | 30 | 0.49 | 0.40 | 0.90 | 1.20 |
+| Worker senza esecuzione | 360 | 0.34 | 0.30 | 0.60 | 1.40 |
+
+Il campione con Worker effettivamente impegnato comprende 30 interazioni. Il browser espone le long task e lo strumento non ne ha osservate nelle due condizioni. CDP ha riportato un tempo medio di task del processo pagina di 208.30 ms con generazione attiva e 199.68 ms senza esecuzione, nel tratto che comprende avvio e 60 clic. L’heap JS medio a fine tratto era 4.73 MB e 4.65 MB rispettivamente. Queste misure non isolano la memoria del Worker. Il test non misura batteria, termica o consumo su smartphone.
+
+La riserva si è riempita in 6/6 avvii. Dal primo invio al salvataggio del quinto puzzle, media 109.75 ms, mediana 109.00 ms, massimo 161.90 ms. Con riserva piena all’avvio della prova di avanzamento, 0 vittorie su 10 hanno trovato la riserva vuota. La riserva fredda si osserva invece nella prova offline prima della ripresa del Worker.
+
+Le scritture sincrone `setItem` hanno avuto P95 di 0.10 ms con generazione e 0.10 ms senza, escluso il costo di serializzazione. Il record ha raggiunto 4106 byte durante il gioco statico con riserva e 5720 byte durante la progressione procedurale. In quest’ultima prova il P95 della scrittura è stato 0.20 ms.
+
+#### Durata dei lavori per profilo richiesto
+
+I primi 30 lavori derivano dagli avvii su sei seed consecutivi a partire da 20261204. Il secondo campione invia al bundle di produzione 20 lavori in ordine per i livelli 101–120, con seed 20261204. Le misure includono andata, elaborazione e risposta del Worker.
+
+| Livelli | Profilo | Lavori | Media ms | Max ms |
+| --- | --- | ---: | ---: | ---: |
+| 11–15 | 8×8 NORMAL | 7 | 15.94 | 37.10 |
+| 11–15 | 7×7 EASY | 1 | 14.00 | 14.00 |
+| 11–15 | 9×9 NORMAL | 2 | 34.55 | 38.00 |
+| 11–15 | 9×9 HARD | 4 | 40.55 | 73.90 |
+| 11–15 | 8×8 HARD | 4 | 9.82 | 18.80 |
+| 11–15 | 7×7 NORMAL | 4 | 5.30 | 15.80 |
+| 11–15 | 9×9 EASY | 2 | 38.15 | 55.70 |
+| 11–15 | 8×8 EASY | 5 | 28.52 | 60.30 |
+| 11–15 | 8×8 EXPERT | 1 | 12.20 | 12.20 |
+| 101–120 | 8×8 EASY | 2 | 4.60 | 5.80 |
+| 101–120 | 8×8 NORMAL | 1 | 16.10 | 16.10 |
+| 101–120 | 9×9 NORMAL | 1 | 11.00 | 11.00 |
+| 101–120 | 10×10 EXPERT | 7 | 112.90 | 305.50 |
+| 101–120 | 10×10 HARD | 6 | 57.27 | 121.70 |
+| 101–120 | 10×10 MASTER | 2 | 340.45 | 455.40 |
+| 101–120 | 10×10 NORMAL | 1 | 88.50 | 88.50 |
+
+Nel primo campione si sono osservati 5/30 fallback, tutti verso EASY 6×6 a partire da EASY 8×8 o 9×9. Nel secondo sono riusciti tutti i 20 lavori, con 2 fallback, media 96.98 ms e massimo 455.40 ms. Fallback tardivi osservati: livello 106 da 10×10 MASTER a 10×10 EXPERT; livello 108 da 10×10 EXPERT a 9×9 EXPERT. Il campione tardivo conserva dimensione e categoria richieste nella maggioranza dei casi. Servono campioni più ampi e il collaudo di giocabilità per valutare la curva effettiva.
+
 ## E2E
 | ID | Scenario |
 |---|---|

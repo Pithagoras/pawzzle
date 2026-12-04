@@ -2,15 +2,16 @@ import { INITIAL_HINTS, saveSession } from '../application/progression';
 import type { Profile, Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { hasLegacyGame, parseGame, readGame } from './game-storage';
+import { nonnegativeInteger, object, parseProcedural } from './procedural-storage';
 
 export const profileKey = 'pawzzle.savegame';
 
-function object(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Profile | null {
-  if (!object(value) || (value.schemaVersion !== 1 && value.schemaVersion !== 2)) return null;
+  if (
+    !object(value) ||
+    (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3)
+  )
+    return null;
   const legacy = value.schemaVersion === 1;
   const availableHints = legacy ? INITIAL_HINTS : value.availableHints;
   if (!nonnegativeInteger(availableHints)) return null;
@@ -20,11 +21,17 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
     !completedLevelIds.every((id, index) => id === catalog[index]?.id)
   )
     return null;
-  if (session === null) return { completedLevelIds, session, availableHints };
+  const procedural =
+    value.schemaVersion === 3
+      ? parseProcedural(value.procedural, catalog.length, completedLevelIds.length, session)
+      : null;
+  if (value.schemaVersion === 3 && !procedural) return null;
+  const base = { completedLevelIds, availableHints, ...(procedural ? { procedural } : {}) };
+  if (session === null) return { ...base, session };
   if (!object(session) || !object(session.game)) return null;
   const { puzzleId, game, trial, elapsedMs, hasUnknownPriorTime } = session;
   const expectedIndex = completedLevelIds.length - Number(game.status === 'won');
-  const puzzle = catalog[expectedIndex];
+  const puzzle = procedural?.active ?? catalog[expectedIndex];
   if (
     !puzzle ||
     puzzle.id !== puzzleId ||
@@ -38,8 +45,7 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
   const hintsUsed = legacy ? revealed : session.hintsUsed;
   if (hintsUsed !== revealed) return null;
   return {
-    completedLevelIds,
-    availableHints,
+    ...base,
     session: {
       puzzleId: puzzle.id,
       game: parsed.state,
@@ -49,10 +55,6 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
       hintsUsed,
     },
   };
-}
-
-function nonnegativeInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function readProfile(
@@ -98,5 +100,8 @@ export function readProfile(
 }
 
 export function writeProfile(profile: Profile, storage?: Pick<Storage, 'setItem'>) {
-  (storage ?? localStorage).setItem(profileKey, JSON.stringify({ schemaVersion: 2, ...profile }));
+  (storage ?? localStorage).setItem(
+    profileKey,
+    JSON.stringify({ schemaVersion: profile.procedural ? 3 : 2, ...profile }),
+  );
 }

@@ -208,6 +208,16 @@ export function checkDifficultyCompatibility(
     isCancelled: options.isCancelled,
   });
   if (mathematical.status !== 'unique') return { compatible: false, reason: 'UNCERTIFIED' };
+  return assessCertifiedDifficulty(layout, target, options);
+}
+
+/** Call only with a layout certified by the Solver or a successful Generator result. */
+export function assessCertifiedDifficulty(
+  layout: PuzzleLayout,
+  target: DifficultyTarget,
+  options: ClassificationOptions = {},
+): Compatibility {
+  if (layout.size !== target.size) return { compatible: false, reason: 'SIZE' };
   const assessment = classifyDifficulty(layout, options);
   if (assessment.status !== 'CLASSIFIED')
     return { compatible: false, reason: 'DEDUCTION', assessment };

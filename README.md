@@ -3,7 +3,7 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-Pawzzle offre dieci puzzle certificati da 6×6 a 10×10 e la modalità Prova. La Home
+Pawzzle offre dieci puzzle statici certificati da 6×6 a 10×10, la modalità Prova e la prosecuzione procedurale offline dal livello 11. La Home
 mostra il livello corrente e il numero di puzzle completati. **Continua** riprende la
 partita salvata o avvia il primo livello incompleto. La vittoria sblocca il livello
 successivo. Dopo una sconfitta si può riprovare subito. La demo 4×4 dello SPK e le fixture sono disponibili nella build di
@@ -50,7 +50,7 @@ tentativo appena concluso.
 Il comando **Home** salva il tabellone, le vite, gli errori, il tempo e l’eventuale Prova con la
 cronologia Undo. Il tempo conta solo a partita aperta e visibile e compare nelle statistiche finali.
 Il record locale `pawzzle.savegame` conserva una sola partita e registra il completamento insieme
-alla vittoria. Dopo l’ultimo puzzle la Home mostra il catalogo completato. I salvataggi F2 v3 e
+alla vittoria. Dal livello 11, un Worker prepara fino a cinque puzzle certificati mentre l’app è visibile. Home e vittoria mostrano lo stato di preparazione solo quando il prossimo puzzle manca. Dopo un insuccesso, **Riprova** avvia un nuovo tentativo limitato. I salvataggi F4 passano allo schema 3, con puzzle corrente e riserva conservati integralmente. I salvataggi F2 v3 e
 F1 compatibili vengono migrati conservando l’originale. Le partite precedenti al timer mostrano il
 tempo complessivo come non disponibile.
 La build di regressione conserva la migrazione della demo da

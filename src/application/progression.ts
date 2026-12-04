@@ -2,6 +2,8 @@ import { newGame } from './game';
 import type { GameState } from './game';
 import type { TrialState } from './trial';
 import type { PuzzleDefinition } from '../domain/puzzle';
+import { RECENT_CAPACITY } from '../domain/procedural-puzzle';
+import type { ProceduralProgress } from '../domain/procedural-puzzle';
 
 export interface Session {
   puzzleId: string;
@@ -16,12 +18,29 @@ export interface Profile {
   completedLevelIds: string[];
   session: Session | null;
   availableHints: number;
+  procedural?: ProceduralProgress;
 }
 
 export const INITIAL_HINTS = 10;
 
+export function completedCount(profile: Profile) {
+  return profile.completedLevelIds.length + (profile.procedural?.completed ?? 0);
+}
+
 export function currentPuzzle(profile: Profile, catalog: readonly PuzzleDefinition[]) {
-  return catalog[profile.completedLevelIds.length];
+  const index = profile.completedLevelIds.length;
+  if (index < catalog.length) return catalog[index];
+  const progress = profile.procedural;
+  const level = completedCount(profile) + 1;
+  if (progress?.active?.level === level) return progress.active;
+  return progress?.reserve[0]?.level === level ? progress.reserve[0] : undefined;
+}
+
+export function sessionPuzzle(profile: Profile, catalog: readonly PuzzleDefinition[]) {
+  const id = profile.session?.puzzleId;
+  return profile.procedural?.active?.id === id
+    ? (profile.procedural?.active ?? undefined)
+    : catalog.find((puzzle) => puzzle.id === id);
 }
 
 export function newSession(puzzle: PuzzleDefinition): Session {
@@ -40,7 +59,25 @@ export function saveSession(
   catalog: readonly PuzzleDefinition[],
   session: Session,
 ): Profile {
-  if (currentPuzzle(profile, catalog)?.id !== session.puzzleId) return profile;
+  const puzzle = currentPuzzle(profile, catalog);
+  if (puzzle?.id !== session.puzzleId) return profile;
+  const progress = profile.procedural;
+  if (progress && (progress.active === puzzle || progress.reserve[0] === puzzle)) {
+    const assigned = progress.active === puzzle ? null : progress.reserve[0];
+    return {
+      ...profile,
+      session,
+      procedural: {
+        ...progress,
+        completed: progress.completed + Number(session.game.status === 'won'),
+        active: assigned ?? progress.active,
+        reserve: assigned ? progress.reserve.slice(1) : progress.reserve,
+        recent: assigned
+          ? [...progress.recent, assigned.fingerprint].slice(-RECENT_CAPACITY)
+          : progress.recent,
+      },
+    };
+  }
   return {
     ...profile,
     session,

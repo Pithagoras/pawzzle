@@ -169,6 +169,8 @@ Classificati 5.000 puzzle generati. 43 sono stati esclusi per superamento dei li
 
 L’autorizzazione riguarda l’integrazione procedurale offline dal livello 11, secondo il [piano tecnico F5.5](04-puzzle-engine.md#piano-tecnico-f55). Il collaudo definitivo richiede deployment remoto e iPhone reale. F5.6 richiede approvazione separata.
 
+**F5.5 implementata e verificata in locale.** Avanzamento procedurale offline dal livello 11, Worker dedicato, riserva e profilo schema 3. Passati lint, formattazione, typecheck, gate audit, 177 test unitari, build PWA e 87 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. **La fase resta aperta per deployment remoto e collaudo su iPhone reale.** [Baseline F5.5](05-test-strategy.md#baseline-di-integrazione-f55)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

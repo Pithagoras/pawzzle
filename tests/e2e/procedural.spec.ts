@@ -1,0 +1,189 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { newSession } from '../../src/application/progression';
+import type { Profile } from '../../src/application/progression';
+import { catalog } from '../../src/data/catalog';
+import { profileKey } from '../../src/infrastructure/profile-storage';
+import { enumerateSolutions } from '../fixtures/puzzle-reference';
+
+async function seedCompletedCatalog(page: Page) {
+  const last = catalog.at(-1)!;
+  const session = newSession(last);
+  last.solution.forEach((cell) => (session.game.board[cell] = 'paw'));
+  session.game.status = 'won';
+  await page.addInitScript(
+    ({ key, session, ids }) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            schemaVersion: 2,
+            completedLevelIds: ids,
+            availableHints: 7,
+            session,
+          }),
+        );
+      }
+      const fill = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = (buffer) => {
+        if (buffer instanceof Uint32Array && buffer.length === 1) {
+          buffer[0] = 20261204;
+          return buffer;
+        }
+        return fill(buffer);
+      };
+    },
+    { key: profileKey, session, ids: catalog.map(({ id }) => id) },
+  );
+}
+
+function saved(page: Page): Promise<Profile & { schemaVersion: number }> {
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
+}
+
+test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei nuovi tentativi', async ({
+  page,
+  context,
+}) => {
+  await seedCompletedCatalog(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (sessionStorage.getItem('test-visible') ? 'visible' : 'hidden'),
+    });
+    const RealWorker = Worker;
+    window.Worker = class extends RealWorker {
+      postMessage(message: unknown) {
+        sessionStorage.setItem(
+          'test-posted',
+          String(Number(sessionStorage.getItem('test-posted')) + 1),
+        );
+        super.postMessage(message);
+      }
+
+      terminate() {
+        sessionStorage.setItem(
+          'test-terminated',
+          String(Number(sessionStorage.getItem('test-terminated')) + 1),
+        );
+        super.terminate();
+      }
+    };
+  });
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await expect(page.getByText('Preparazione del prossimo puzzle')).toBeVisible();
+  expect(await saved(page)).toMatchObject({
+    schemaVersion: 3,
+    availableHints: 7,
+    procedural: { completed: 0, reserve: [] },
+  });
+  expect(await page.evaluate(() => sessionStorage.getItem('test-posted'))).toBeNull();
+  await page.evaluate(() => {
+    sessionStorage.setItem('test-visible', '1');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect
+    .poll(async () => (await saved(page)).procedural?.reserve.length, {
+      timeout: 20000,
+    })
+    .toBe(5);
+  const before = (await saved(page)).procedural!;
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('test-terminated'))).toBe('1');
+  expect(await page.evaluate(() => sessionStorage.getItem('test-posted'))).toBe('5');
+  expect(before.reserve.map(({ level }) => level)).toEqual([11, 12, 13, 14, 15]);
+  expect(new Set(before.reserve.map(({ fingerprint }) => fingerprint)).size).toBe(5);
+  const first = before.reserve[0];
+  expect(enumerateSolutions(first.size, first.regions)).toEqual([first.solution]);
+  const start = page.getByRole('button', { name: 'Continua Livello 11' });
+  await page.evaluate((key) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && JSON.parse(value).session?.puzzleId === 'PROC_11') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Quota', 'QuotaExceededError');
+      }
+      write.call(this, name, value);
+    };
+  }, profileKey);
+  await start.click();
+  await expect(page.getByText('Salvataggio non riuscito.', { exact: false })).toBeVisible();
+  expect((await saved(page)).procedural).toEqual(before);
+  await start.click();
+  const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
+  await expect(cells).toHaveCount(first.size ** 2);
+  await expect
+    .poll(async () => (await saved(page)).procedural?.reserve.at(-1)?.level, {
+      timeout: 15000,
+    })
+    .toBe(16);
+  expect((await saved(page)).procedural?.active).toEqual(first);
+  await page.getByRole('button', { name: 'Aiuto 7' }).click();
+  await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+  await expect(page.getByRole('button', { name: 'Aiuto 6' })).toBeVisible();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Continua Livello 11' }).click();
+  await expect(page.getByRole('button', { name: /impronta rivelata$/ })).toHaveCount(1);
+  const wrong = Array.from({ length: first.size ** 2 }, (_, cell) => cell)
+    .filter((cell) => !first.solution.includes(cell))
+    .slice(0, 3);
+  for (const cell of wrong) await cells.nth(cell).dblclick();
+  await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await expect(page.getByRole('button', { name: 'Aiuto 6' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(first.size ** 2);
+  expect((await saved(page)).procedural?.active).toEqual(first);
+  await cells.nth(wrong[0]).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  expect((await saved(page)).procedural?.active).toEqual(first);
+  for (const cell of first.solution) await cells.nth(cell).dblclick();
+  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await expect(page.getByText('Livello 12', { exact: true })).toBeVisible();
+  expect(await saved(page)).toMatchObject({
+    availableHints: 6,
+    completedLevelIds: catalog.map(({ id }) => id),
+    procedural: { completed: 1, active: before.reserve[1] },
+  });
+});
+
+test('mostra Riprova dopo un esaurimento e riparte solo su richiesta, anche dopo reload', async ({
+  page,
+}) => {
+  await seedCompletedCatalog(page);
+  await page.addInitScript(() => {
+    const RealWorker = Worker;
+    window.Worker = class extends RealWorker {
+      postMessage(message: { id: number }) {
+        if (sessionStorage.getItem('test-exhausted')) {
+          super.postMessage(message);
+          return;
+        }
+        sessionStorage.setItem('test-exhausted', '1');
+        setTimeout(
+          () =>
+            this.dispatchEvent(
+              new MessageEvent('message', {
+                data: { kind: 'exhausted', id: message.id, attempts: 48 },
+              }),
+            ),
+          0,
+        );
+      }
+    };
+  });
+  await page.goto('./');
+  const retry = page.getByRole('button', { name: 'Riprova' });
+  await expect(retry).toBeVisible();
+  await page.reload();
+  await expect(retry).toBeVisible();
+  expect((await saved(page)).procedural?.search).toEqual({ level: 11, round: 0, blocked: true });
+  await retry.click();
+  await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible({
+    timeout: 16000,
+  });
+  expect((await saved(page)).procedural?.reserve[0].level).toBe(11);
+});

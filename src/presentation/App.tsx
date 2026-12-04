@@ -1,17 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
-import { createClock, currentPuzzle, newSession, saveSession } from '../application/progression';
+import {
+  completedCount,
+  createClock,
+  currentPuzzle,
+  newSession,
+  saveSession,
+  sessionPuzzle,
+} from '../application/progression';
 import type { Profile } from '../application/progression';
 import type { GameState } from '../application/game';
 import type { TrialState } from '../application/trial';
 import { revealHint } from '../application/hints';
 import type { PuzzleDefinition } from '../domain/puzzle';
+import {
+  layoutFingerprint,
+  nextGenerationLevel,
+  reservedFingerprints,
+  RESERVE_CAPACITY,
+} from '../domain/procedural-puzzle';
 import { readProfile, writeProfile } from '../infrastructure/profile-storage';
 import { registerUpdate } from '../infrastructure/pwa';
+import { createPuzzleQueue } from '../infrastructure/puzzle-queue';
 import { Game } from './Game';
 import { Home, Result } from './Screens';
 
-export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
-  const [initial] = useState(() => readProfile(catalog));
+export function App({
+  catalog,
+  reserveCapacity = 0,
+}: {
+  catalog: readonly PuzzleDefinition[];
+  reserveCapacity?: number;
+}) {
+  const [initial] = useState(() => {
+    const loaded = readProfile(catalog);
+    if (reserveCapacity <= 0 || loaded.profile.procedural) return loaded;
+    return {
+      ...loaded,
+      profile: {
+        ...loaded.profile,
+        procedural: {
+          seed: crypto.getRandomValues(new Uint32Array(1))[0],
+          completed: 0,
+          active: null,
+          reserve: [],
+          recent: [],
+          search: null,
+        },
+      } satisfies Profile,
+    };
+  });
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
   const [screen, setScreen] = useState<'home' | 'game' | 'result'>('home');
@@ -19,6 +56,8 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
   const pagePresent = useRef(true);
   const [clock] = useState(() => createClock(() => performance.now()));
   const readable = useRef(initial.kind !== 'unreadable');
+  const storageBlocked = useRef(false);
+  const queue = useRef<ReturnType<typeof createPuzzleQueue> | null>(null);
   const [error, setError] = useState(
     readable.current ? '' : 'Salvataggio illeggibile. Le modifiche restano in memoria.',
   );
@@ -33,9 +72,14 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
     if (!readable.current) return false;
     try {
       writeProfile(next);
+      const resumed = storageBlocked.current;
+      storageBlocked.current = false;
+      if (resumed) syncQueue();
       setError('');
       return true;
     } catch {
+      storageBlocked.current = true;
+      queue.current?.update(false);
       setError('Salvataggio non riuscito. Le modifiche restano in memoria.');
       return false;
     }
@@ -43,6 +87,15 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
 
   function canCount() {
     return inGame.current && pagePresent.current && document.visibilityState === 'visible';
+  }
+
+  function syncQueue() {
+    queue.current?.update(
+      pagePresent.current &&
+        document.visibilityState === 'visible' &&
+        readable.current &&
+        !storageBlocked.current,
+    );
   }
 
   function checkpoint(keepRunning: boolean) {
@@ -56,28 +109,83 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
   }
 
   useEffect(() => {
-    if (initial.kind === 'migrated') persist(latest.current);
+    if (initial.kind === 'migrated' || initial.profile.procedural) persist(latest.current);
+    if (reserveCapacity > 0) {
+      const staticFingerprints = new Set(catalog.map(layoutFingerprint));
+      queue.current = createPuzzleQueue(
+        () => {
+          const progress = latest.current.procedural;
+          if (
+            !progress ||
+            storageBlocked.current ||
+            !pagePresent.current ||
+            document.visibilityState !== 'visible' ||
+            progress.reserve.length >= Math.min(reserveCapacity, RESERVE_CAPACITY)
+          )
+            return null;
+          const level = nextGenerationLevel(progress, catalog.length);
+          if (progress.search?.level === level && progress.search.blocked) return null;
+          return {
+            level,
+            seed: progress.seed,
+            round: progress.search?.level === level ? progress.search.round : 0,
+            excluded: [...staticFingerprints, ...reservedFingerprints(progress)],
+          };
+        },
+        (job, outcome) => {
+          const current = latest.current;
+          const progress = current.procedural;
+          if (
+            !progress ||
+            !pagePresent.current ||
+            document.visibilityState !== 'visible' ||
+            nextGenerationLevel(progress, catalog.length) !== job.level
+          )
+            return;
+          const ready =
+            outcome.kind === 'ready' &&
+            outcome.puzzle?.level === job.level &&
+            !staticFingerprints.has(outcome.puzzle.fingerprint) &&
+            !reservedFingerprints(progress).includes(outcome.puzzle.fingerprint);
+          const next = {
+            ...current,
+            procedural: ready
+              ? { ...progress, reserve: [...progress.reserve, outcome.puzzle], search: null }
+              : { ...progress, search: { level: job.level, round: job.round, blocked: true } },
+          };
+          persist(next);
+          if (!inGame.current) setProfile(next);
+        },
+      );
+      syncQueue();
+    }
     update.current = registerUpdate(() => setUpdateReady(true));
     function saveTime() {
       const current = checkpoint(canCount());
       if (current !== latest.current) persist(current);
       if (canCount()) clock.start();
     }
+    function onVisibilityChange() {
+      saveTime();
+      syncQueue();
+    }
     function onPageHide() {
       pagePresent.current = false;
-      saveTime();
+      onVisibilityChange();
     }
     function onPageShow() {
       pagePresent.current = true;
-      saveTime();
+      onVisibilityChange();
     }
     const timer = window.setInterval(saveTime, 5000);
-    document.addEventListener('visibilitychange', saveTime);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', saveTime);
+      queue.current?.update(false);
+      queue.current = null;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('pageshow', onPageShow);
     };
@@ -86,6 +194,7 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
   function publish(next: Profile) {
     persist(next);
     setProfile(next);
+    syncQueue();
   }
 
   function continueGame() {
@@ -95,10 +204,29 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
     const prior = current.session;
     const session =
       prior?.puzzleId === puzzle.id && prior.game.status === 'playing' ? prior : newSession(puzzle);
-    publish(saveSession(current, catalog, session));
+    const next = saveSession(current, catalog, session);
+    if (next.procedural?.active !== current.procedural?.active && !persist(next)) {
+      latest.current = current;
+      syncQueue();
+      return;
+    }
     inGame.current = true;
+    if (next.procedural?.active === current.procedural?.active) publish(next);
+    else {
+      setProfile(next);
+      syncQueue();
+    }
     if (canCount()) clock.start();
     setScreen('game');
+  }
+
+  function retryPuzzle() {
+    const current = latest.current;
+    const progress = current.procedural;
+    if (!progress) return;
+    const level = nextGenerationLevel(progress, catalog.length);
+    const round = progress.search?.level === level ? (progress.search.round + 1) >>> 0 : 0;
+    publish({ ...current, procedural: { ...progress, search: { level, round, blocked: false } } });
   }
 
   function home() {
@@ -172,8 +300,14 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
     </button>
   );
   const session = profile.session;
-  const puzzle = catalog.find(({ id }) => id === session?.puzzleId);
+  const puzzle = sessionPuzzle(profile, catalog);
   const nextPuzzle = currentPuzzle(profile, catalog);
+  const preparing =
+    !nextPuzzle && profile.procedural
+      ? profile.procedural.search?.blocked || storageBlocked.current
+        ? 'failed'
+        : 'working'
+      : undefined;
   const message =
     error || (showMigration ? 'Le impronte errate sono diventate croci di errore permanenti.' : '');
   if (screen === 'game' && session && puzzle) {
@@ -198,6 +332,8 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
         puzzle={puzzle}
         session={session}
         nextPuzzle={nextPuzzle}
+        preparing={preparing}
+        onRetry={retryPuzzle}
         onContinue={continueGame}
         onHome={home}
         updateButton={updateButton}
@@ -208,8 +344,10 @@ export function App({ catalog }: { catalog: readonly PuzzleDefinition[] }) {
   return (
     <Home
       puzzle={nextPuzzle}
-      completed={profile.completedLevelIds.length}
+      completed={completedCount(profile)}
       onContinue={continueGame}
+      preparing={preparing}
+      onRetry={retryPuzzle}
       updateButton={updateButton}
       message={error}
     />

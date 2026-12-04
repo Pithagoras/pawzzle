@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './presentation/App';
 import { catalog } from './data/catalog';
+import { RESERVE_CAPACITY } from './domain/procedural-puzzle';
 
 const root = createRoot(document.getElementById('root')!);
 if (import.meta.env.MODE === 'regression') {
@@ -8,5 +9,5 @@ if (import.meta.env.MODE === 'regression') {
     renderRegression(root),
   );
 } else {
-  root.render(<App catalog={catalog} />);
+  root.render(<App catalog={catalog} reserveCapacity={RESERVE_CAPACITY} />);
 }

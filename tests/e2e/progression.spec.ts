@@ -108,11 +108,21 @@ test('il timer sospende Home e background, conserva il tempo al reload e si ferm
   expect((await saved(page)).session!.elapsedMs).toBe(9000);
 });
 
-test('su mobile conclude il catalogo dopo il 10×10 e conserva il completamento al reload', async ({
+test('su mobile conclude il catalogo statico e rende disponibile il livello 11 al reload', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const last = catalog.at(-1)!;
+  await page.addInitScript(() => {
+    const fill = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = (buffer) => {
+      if (buffer instanceof Uint32Array && buffer.length === 1) {
+        buffer[0] = 20261204;
+        return buffer;
+      }
+      return fill(buffer);
+    };
+  });
   await page.addInitScript(
     ({ key, completedLevelIds, session }) => {
       if (!localStorage.getItem(key)) {
@@ -143,13 +153,15 @@ test('su mobile conclude il catalogo dopo il 10×10 e conserva il completamento 
     height: secondCard.height,
   });
   expect(Math.abs(firstCard.width - secondCard.width)).toBeLessThan(0.1);
-  await expect(page.getByText('Hai completato tutti i livelli disponibili!')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Prossimo livello' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeInViewport();
+  await page.clock.runFor(1);
+  await expect(page.getByRole('button', { name: 'Prossimo livello' })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeVisible();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await page.reload();
   await expect(page.getByText('10 puzzle completati')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Continua/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
   expect((await saved(page)).completedLevelIds).toEqual(catalog.map(({ id }) => id));
 });
 
