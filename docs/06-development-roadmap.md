@@ -161,11 +161,13 @@ L’utente ha approvato integralmente F5.2b e la riparazione guidata dal Solver 
 
 Analizzati 5.000 puzzle generati. Nel campione, T1–T7 hanno risolto il 100% dei puzzle; a 10×10 T1–T6 hanno risolto il 76,6%. Tutti i dieci puzzle del catalogo sono risolvibili con T1–T6. Sul PC di riferimento, per i 10×10 con T1–T7, l’analisi deduttiva ha richiesto 1,23 ms in media e il costo medio complessivo per puzzle generato e analizzato è stato 79,48 ms. Zero interruzioni o contraddizioni inattese nel benchmark. Tecniche e tracce sono state verificate indipendentemente. Il 100% descrive il campione misurato. [Baseline F5.3](05-test-strategy.md#baseline-f53)
 
-### F5.4 autorizzata
+### F5.4 formalmente conclusa e approvata
 
-L’autorizzazione riguarda il solo Difficulty Engine. F5.5 richiede approvazione separata.
+Classificati 5.000 puzzle generati. 43 sono stati esclusi per superamento dei limiti sulle contraddizioni. La classificazione 10×10 ha richiesto 1,69 ms in media sul PC di riferimento. La selezione ha chiuso 236 richieste su 300. Simulati 10.000 profili, con il 20% di livelli defaticanti distanziati da 3 a 7 livelli e al massimo due livelli EXPERT o MASTER consecutivi. Oltre il livello 100, l’80% delle griglie è 10×10 e le categorie seguono le quote 10/15/39/26/10. Il modello versione 1 e le soglie sperimentali sono approvati come baseline iniziale, subordinata al collaudo di giocabilità. [Baseline F5.4](05-test-strategy.md#benchmark-di-classificazione-f54)
 
-**F5.4 implementata e verificata in locale, in attesa di approvazione.** Classificate 5.000 griglie generate e i dieci puzzle statici, misurate 300 richieste per fascia e simulati 10.000 profili. Passati lint, formattazione, typecheck, gate audit, 173 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. [Baseline F5.4](05-test-strategy.md#benchmark-di-classificazione-f54)
+### F5.5 autorizzata
+
+L’autorizzazione riguarda l’integrazione procedurale offline dal livello 11, secondo il [piano tecnico F5.5](04-puzzle-engine.md#piano-tecnico-f55). Il collaudo definitivo richiede deployment remoto e iPhone reale. F5.6 richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
