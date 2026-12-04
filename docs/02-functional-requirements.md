@@ -86,7 +86,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 
 ## Requisiti approvati per F5
 
-La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. L'estensione a 11×11 richiede collaudo di usabilità e performance su iPhone reale.
+La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. Il Solver mantiene il supporto 11×11. Generator, Deduction Engine, Difficulty Engine e gioco operano provvisoriamente da 6×6 a 10×10. Rivalutare l’opzione 11×11 dopo i benchmark dell’intero motore. L’abilitazione nel gioco richiede anche il collaudo di usabilità e performance su iPhone reale.
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

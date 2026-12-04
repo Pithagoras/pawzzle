@@ -142,13 +142,17 @@ La progettazione complessiva è approvata. Dopo la chiusura formale della F4, l�
 | F5.4 – Difficulty Engine | Classificazione per carico dimensionale e complessità deduttiva. Definizione della progressione e delle tecniche ammesse per fascia. |
 | F5.5 – Integrazione e generazione locale in background | Generazione offline in Web Worker, riserva configurabile e persistenza dei puzzle generati. |
 | F5.6 – Aiuto deduttivo | Suggerimenti che illustrano una mossa e ne motivano la validità. |
-| F5.7 – Performance, stress test e bilanciamento | Misurare risorse, fluidità, tassi di scarto e progressione. Subordinare l'estensione giocabile a 11×11 al collaudo di usabilità e performance su iPhone reale. |
+| F5.7 – Performance, stress test e bilanciamento | Misurare risorse, fluidità, tassi di scarto e progressione. Rivalutare l'opzione 11×11 dopo i benchmark dell'intero Puzzle Engine. Per abilitarla come giocabile, collaudare usabilità e performance su iPhone reale. |
 
-Il [disegno del motore e il piano tecnico F5.1](04-puzzle-engine.md#piano-tecnico-f51) e la [strategia di verifica](05-test-strategy.md#verifiche-f51) definiscono i deliverable. Il Solver copre 6×6–11×11 a livello algoritmico e ammette fixture più piccole. Il catalogo giocabile F3 resta da 6×6 a 10×10.
+Il [disegno del motore e il piano tecnico F5.1](04-puzzle-engine.md#piano-tecnico-f51) e la [strategia di verifica](05-test-strategy.md#verifiche-f51) definiscono i deliverable. Il Solver copre 6×6–11×11 a livello algoritmico e ammette fixture più piccole. Il supporto 11×11 resta nel Solver. Generator, Deduction Engine, Difficulty Engine e dimensioni giocabili sono provvisoriamente limitati a 6×6–10×10.
 
 ### Verifica locale F5.1
 
-Il Solver e il certificatore indipendente hanno trovato la medesima soluzione unica dichiarata per tutti i livelli da LEVEL_001 a LEVEL_010. Passati lint, formattazione, typecheck, gate audit, 94 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. I risultati prestazionali sono nella [baseline F5.1](05-test-strategy.md#baseline-f51). F5.2 richiede approvazione esplicita.
+Il Solver e il certificatore indipendente hanno trovato la medesima soluzione unica dichiarata per tutti i livelli da LEVEL_001 a LEVEL_010. Passati lint, formattazione, typecheck, gate audit, 94 test unitari, build PWA e 81 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. I risultati prestazionali sono nella [baseline F5.1](05-test-strategy.md#baseline-f51). **F5.1 formalmente conclusa e approvata** sulla base della certificazione incrociata, dei benchmark e della regressione automatica completa.
+
+### F5.2 autorizzata
+
+L’autorizzazione riguarda il [Generator e il suo piano tecnico](04-puzzle-engine.md#piano-tecnico-f52). I risultati sono candidati matematicamente certificati. La certificazione deduttiva richiede F5.3, soggetta ad approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
