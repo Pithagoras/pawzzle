@@ -169,5 +169,26 @@ Un lavoro seleziona un solo puzzle. Il Generator può costruire al massimo 256 c
 
 Il controller termina un lavoro che non risponde entro 12 secondi e conserva l’esito di blocco per quel livello. Riprova avvia un singolo round con seed deterministico distinto. La pausa per visibilità annulla solo il lavoro in corso. Alla ripresa, un risultato già persistito non viene richiesto nuovamente. Il Worker esclude i layout equivalenti ai dieci puzzle statici, ai puzzle assegnati o in riserva e agli ultimi dodici assegnati. La memoria limitata permette ripetizioni dopo un intervallo più lungo.
 
+### Analisi preliminare della difficoltà dopo il collaudo F5.5
+
+Riproduzione con `node scripts/benchmark-early-progression.js`. Quattro seed da 20261204 a 20261207, livelli 11–30, round iniziale, 80 richieste per strategia. La CLI confronta il selettore e i budget distribuiti con una variante caricata soltanto nel benchmark. Esclude i duplicati già ottenuti per ciascun seed. I tempi includono generazione e certificazioni in Node 24.13.0 su Windows, Intel Core i7-1255U. Il totale dei primi cinque livelli stima il lavoro di selezione per una riserva vuota. La misura esclude scheduling del Worker, scritture e interazioni sul dispositivo.
+
+| Misura | Curva distribuita | Variante accelerata |
+|---|---:|---:|
+| Categorie ottenute EASY / NORMAL / HARD / EXPERT / MASTER | 15 / 36 / 22 / 6 / 1 | 0 / 43 / 30 / 7 / 0 |
+| Dimensioni ottenute 6 / 7 / 8 / 9 / 10 | 8 / 9 / 35 / 22 / 6 | 0 / 7 / 28 / 30 / 15 |
+| Gruppo minimo T2 / T5 / T6 / T7 | 15 / 51 / 10 / 4 | 0 / 57 / 18 / 5 |
+| Passi T6 / T7 | 21 / 8 | 28 / 10 |
+| Fallback di dimensione / categoria | 10 / 0 | 1 / 0 |
+| Richieste fallite entro budget | 0/80 | 0/80 |
+| Media / mediana / P95 / P99 e massimo, ms | 29,0 / 8,5 / 82,4 / 869,3 | 38,7 / 9,1 / 159,5 / 777,2 |
+| Selezione primi cinque livelli per seed, intervallo ms | 36–109 | 20–47 |
+
+La curva distribuita ha prodotto 51 EASY o NORMAL su 80. Nei NORMAL le tecniche T1–T2 determinano in media l’83% delle celle. Tra i 22 HARD, 15 terminano con T1–T5 e sette richiedono T6. Le tecniche elementari determinano mediamente il 59% delle celle HARD, con una sequenza massima misurata di 18 passi T1–T2. Nei sei EXPERT le tecniche elementari determinano il 55% delle celle e si contano in media 2,17 passi T6–T7. I fallback del campione riducono la dimensione mantenendo la categoria. La componente più evidente è la prevalenza dei profili iniziali leggeri. La varietà dentro HARD e la frequenza dei passaggi meccanici motivano una verifica percettiva più ampia nella F5.7.
+
+La variante prova NORMAL/HARD ai livelli 11–20, più HARD/EXPERT ai 21–35, poi introduce MASTER e anticipa la distribuzione avanzata al livello 51. I 10.000 profili simulati per seed 20261204 mantengono 2.000 livelli defaticanti distanziati 3–7 livelli e al massimo due EXPERT o MASTER consecutivi. Dal livello 51 risultano 7.960 griglie 10×10 su 9.950 con quote vicine a 10/15/39/26/10. Ai livelli 36–50, 8 profili su 15 sono 10×10 e due sono MASTER. La simulazione di quel tratto descrive profili richiesti. Il campione di puzzle effettivamente generati termina al 30.
+
+Proposta da approvare. Provare la curva accelerata mantenendo soglie di classificazione, tecniche, budget e limiti sulle contraddizioni. La quota di puzzle che richiedono T6 o T7 sale da 14/80 a 23/80, mentre il P95 della selezione sale da 82 a 159 ms sul PC. Verificare su più seed le fasce dal livello 31, le categorie rare, il riempimento reale della riserva e la fluidità su iPhone prima di consolidare il bilanciamento. Versionare separatamente la curva e, al cambio, scartare atomicamente soltanto la riserva non assegnata e la ricerca futura associata. Conservare puzzle assegnato, stato del tentativo, progressione, aiuti, marcature, statistiche e Prova.
+
 ## Aiuti
 `findRevealableCells(puzzle, board): number[]`: indici soluzione il cui stato è EMPTY/CROSS. Scelta casuale in applicazione con input RNG controllabile nei test. Rivelazione immutabile e consumo atomico dello stato; non correggere altri paw. Nessun limite per livello oltre al saldo e ai candidati. Nessun aiuto durante Prova. Una rivelazione è corretta e non costa vite. Se completa le N impronte, determina la vittoria automatica. Le impronte rivelate persistono durante sospensione e ripresa del tentativo. Un nuovo tentativo azzera tabellone e contatore degli aiuti utilizzati senza rimborsi al saldo globale.
