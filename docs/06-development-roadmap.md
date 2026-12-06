@@ -207,6 +207,8 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7d.1 autorizzata.** Confrontare strategie, catalogo e curve sperimentali e predisporre il collaudo in cieco. F5.7d.2 richiede risultati qualitativi e approvazione esplicita prima dell’integrazione. F5.7e resta da autorizzare.
 
+Il checkpoint F5.7d.1 consegna la calibrazione automatica, una proposta di catalogo e progression v3, la pagina autonoma con dodici puzzle e il piano di migrazione. La pipeline completa sperimentale chiude 96 richieste su 96 nel campione indipendente. Restano da raccogliere le valutazioni in cieco. [Proposta e collaudo](f57d-balance-proposal.md)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

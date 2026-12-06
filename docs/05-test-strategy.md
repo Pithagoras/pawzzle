@@ -41,6 +41,10 @@ F5.7c approvata. Il campione indipendente di 1.600 richieste produce 1.580 certi
 
 Il confronto v1/v2 separa calibrazione e verifica per seed. I test coprono chiusura elementare, sequenza sostenuta senza T7, ambiguità residua, cascata sbloccata, accettabilità, interruzione e raggruppamento di effetti equivalenti. Il benchmark confronta riflessione, rotazione e rinominazione su cento layout ciascuna e rivaluta catalogo e riferimento. [Report e riproduzione](f57c-difficulty-model.md)
 
+### Bilanciamento F5.7d.1
+
+I test verificano che simmetrie e rinominazioni producano la stessa forma canonica e che progression v3 rispetti dimensioni, frequenza di recupero e serie avanzate. La suite Chromium e WebKit apre la pagina autonoma offline e verifica tap, doppio tap, trascinamento, reset, rinuncia, completamento ed export. Il [report F5.7d.1](f57d-balance-proposal.md) conserva i benchmark e le istruzioni per la valutazione in cieco, che resta da eseguire con giocatori.
+
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separata in `dist-regression/site` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, spazi chiari uniformi da 2 px, tap, doppio tap e trascinamento in entrambe le direzioni di modifica. Il test di sconfitta controlla zero vite al terzo errore, tutti e tre i cuori esauriti, tutte le celle bloccate, esito persistito al reload e ripresa dell’input dopo il riavvio.
