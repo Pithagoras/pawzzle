@@ -201,9 +201,9 @@ Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non ver
 
 Solver ed enumeratore indipendente concordano sull’unicità del riferimento, classificato EXPERT v1 e risolto interamente con le tecniche esistenti, con una sola prova T7 entro i limiti anti-frustrazione. Compattezza 0,487 contro 0,611 di mediana Pawzzle 10×10, più articolazioni e segmenti, meno blocchi 2×2. Un caso vicino su 978 diretti e zero su 345 selezionati. Un solo stallo elementare contro due di mediana e dieci passi avanzati consecutivi contro cinque. La quota elementare, 65%, coincide con la mediana HARD. Il confronto riguarda un singolo riferimento e campioni sperimentali. [Report comparativo](f57a-comparative-analysis.md)
 
-**F5.7b autorizzata.** Confrontare crescita con penalità di compattezza, crescita su più fronti e combinazione, mantenendo la strategia di gioco. Misurare anche le cascate di impronte elementari nel catalogo originale e nei campioni. F5.7c richiede approvazione separata.
+**F5.7b formalmente conclusa e approvata.** La verifica ha misurato 4.080 richieste appaiate, 4.000 certificazioni matematiche, 3.935 puzzle accettabili e 60 verifiche indipendenti concordanti. Sul 10×10 A+B2 riduce la compattezza mediana da 0,613 a 0,566. I certificati con almeno dieci passi consecutivi oltre T2 salgono da 29 a 51, mentre gli accettabili scendono da 287 a 246 su 300 richieste per strategia. Il costo per accettabile passa da 73,8 a 140,8 ms. Le prove T7 sono più frequenti e la riparazione attenua parte del vantaggio geometrico. A+B è la priorità sperimentale. Baseline, A e B restano riproducibili. La strategia distribuita resta invariata. [Report ed esempi](f57b-growth-experiments.md)
 
-La verifica F5.7b ha misurato 4.080 richieste appaiate dopo un pilota di 504. A+B2 amplia la varietà geometrica e le serie avanzate nel 10×10, con un costo maggiore e resa inferiore. La strategia distribuita resta invariata. [Report ed esempi](f57b-growth-experiments.md)
+**F5.7c autorizzata.** Sviluppare e valutare il classificatore v2 fuori dalla produzione. Il classificatore v1 resta operativo. F5.7d richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

@@ -31,6 +31,8 @@ Le fixture geometriche coprono singoletta, rettangolo, linea, L, ramificazione, 
 
 ### Strategie sperimentali F5.7b
 
+F5.7b approvata. La verifica conta 4.080 richieste, 4.000 certificati matematicamente, 3.935 accettabili e 60 controlli indipendenti concordanti. A+B è la priorità sperimentale e mantiene separati beneficio geometrico, resa, costo e limiti T7. Nessun cambio nella strategia distribuita.
+
 I test verificano riproducibilità, ancore e connettività prima e dopo riparazione, cancellazione e budget. L’enumeratore indipendente ha confermato 60 puzzle della verifica con seed separati. Le metriche aggiuntive distinguono singolette strutturali e derivate, cascate di impronte e passi avanzati fra due conferme. Il [report F5.7b](f57b-growth-experiments.md) copre anche il catalogo statico.
 
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.

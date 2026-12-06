@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a è conclusa. È autorizzata soltanto F5.7b, dedicata alle strategie sperimentali del Generator. Preservare la strategia distribuita, la curva v2 e il comportamento approvato su iPhone. Ogni sottofase successiva richiede approvazione esplicita.
+F5.7a e F5.7b sono concluse. È autorizzata soltanto F5.7c, dedicata al Difficulty Engine v2 sperimentale. Preservare il classificatore v1, la strategia distribuita, la curva v2 e il comportamento approvato su iPhone. Ogni sottofase successiva richiede approvazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation
