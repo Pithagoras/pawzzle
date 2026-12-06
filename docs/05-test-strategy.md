@@ -23,6 +23,10 @@ I test esercitano tutte le tecniche T1–T7 su stati parziali, le cinque dimensi
 
 Il collaudo iPhone ha dato 37 PASS, 1 FAIL di leggibilità e 1 criterio non verificato per gli aiuti in Prova. Offline procedurale con curva v2 superato. La regressione della revisione verifica indizio, spiegazione breve, prova navigabile, contorni coerenti con il passo, griglia bloccata a geometria invariata, scorrimento di pagina e ritorno al gioco. Ripetere su iPhone le prove di leggibilità e di indisponibilità dei due aiuti in Prova. La complessità percepita resta separata in F5.7.
 
+### Analisi comparativa F5.7a
+
+Le fixture geometriche coprono singoletta, rettangolo, linea, L, ramificazione, articolazioni e anello con cavità. Rotazione e riflessione preservano gli indicatori, salvo lo scambio esplicito tra righe e colonne. La traccia analitica verifica ripetibilità, raggruppamento di passi avanzati in episodi e conteggio dei candidati per famiglia di unità. Solver e enumeratore indipendente certificano il riferimento. Comandi, definizioni, seed e misure sono nel [report comparativo](f57a-comparative-analysis.md).
+
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separata in `dist-regression/site` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, spazi chiari uniformi da 2 px, tap, doppio tap e trascinamento in entrambe le direzioni di modifica. Il test di sconfitta controlla zero vite al terzo errore, tutti e tre i cuori esauriti, tutte le celle bloccate, esito persistito al reload e ripresa dell’input dopo il riavvio.

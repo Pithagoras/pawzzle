@@ -199,6 +199,8 @@ Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non ver
 | F5.7d | Bilanciamento e progressione |
 | F5.7e | Performance e collaudo complessivo, con giocatori principianti ed esperti |
 
+Il rapporto F5.7a documenta una forte differenza geometrica rispetto al singolo riferimento e distingue il numero di stalli dal tempo logico necessario a superarli. Sono state misurate 5.000 richieste dirette e 560 selezioni con curva v2. Le proposte sulla geometria attendono approvazione F5.7b. [Report comparativo](f57a-comparative-analysis.md)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 
