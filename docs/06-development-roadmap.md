@@ -203,9 +203,9 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7b formalmente conclusa e approvata.** La verifica ha misurato 4.080 richieste appaiate, 4.000 certificazioni matematiche, 3.935 puzzle accettabili e 60 verifiche indipendenti concordanti. Sul 10×10 A+B2 riduce la compattezza mediana da 0,613 a 0,566. I certificati con almeno dieci passi consecutivi oltre T2 salgono da 29 a 51, mentre gli accettabili scendono da 287 a 246 su 300 richieste per strategia. Il costo per accettabile passa da 73,8 a 140,8 ms. Le prove T7 sono più frequenti e la riparazione attenua parte del vantaggio geometrico. A+B è la priorità sperimentale. Baseline, A e B restano riproducibili. La strategia distribuita resta invariata. [Report ed esempi](f57b-growth-experiments.md)
 
-**F5.7c autorizzata.** Sviluppare e valutare il classificatore v2 fuori dalla produzione. Il classificatore v1 resta operativo. F5.7d richiede approvazione separata.
+**F5.7c formalmente conclusa e approvata.** Su 1.600 richieste, 1.580 certificati matematici e 1.566 ammissibili. Il v2 lascia 1.407 categorie invariate, con 141 promozioni e 18 retrocessioni. Sono 219 gli EXPERT senza T7. Il riferimento resta EXPERT. Nel catalogo statico, cinque EASY e tre promozioni. Costo medio v2 0,587 ms. La rotazione ha prodotto 10 variazioni su 100 per v2 contro 5 per v1, tutte di una categoria al massimo. Le simmetrie restano un limite noto e la difficoltà umana richiede collaudi qualitativi. [Modello, benchmark ed esempi](f57c-difficulty-model.md)
 
-Il classificatore sperimentale v2 è implementato. La verifica con seed separati ha prodotto 1.580 certificati matematici su 1.600 richieste, con 14 esclusioni coincidenti con il gate v1. Il riferimento resta EXPERT. Geometria e carico di lavoro restano profili separati dalla categoria. [Modello, benchmark ed esempi](f57c-difficulty-model.md)
+**F5.7d.1 autorizzata.** Confrontare strategie, catalogo e curve sperimentali e predisporre il collaudo in cieco. F5.7d.2 richiede risultati qualitativi e approvazione esplicita prima dell’integrazione. F5.7e resta da autorizzare.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

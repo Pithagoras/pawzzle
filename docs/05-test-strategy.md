@@ -37,6 +37,8 @@ I test verificano riproducibilità, ancore e connettività prima e dopo riparazi
 
 ### Difficulty Engine sperimentale F5.7c
 
+F5.7c approvata. Il campione indipendente di 1.600 richieste produce 1.580 certificati, 1.566 ammissibili, 1.407 categorie invariate, 141 promozioni e 18 retrocessioni. Sono 219 gli EXPERT T6. Il riferimento rimane EXPERT, con cinque EASY e tre promozioni nel catalogo statico. Tempo medio v2 0,587 ms. La sensibilità alla rotazione, 10 casi su 100 contro 5 per v1 e al massimo un salto di categoria, resta un limite. La validazione rispetto alla percezione umana è rimandata al collaudo qualitativo.
+
 Il confronto v1/v2 separa calibrazione e verifica per seed. I test coprono chiusura elementare, sequenza sostenuta senza T7, ambiguità residua, cascata sbloccata, accettabilità, interruzione e raggruppamento di effetti equivalenti. Il benchmark confronta riflessione, rotazione e rinominazione su cento layout ciascuna e rivaluta catalogo e riferimento. [Report e riproduzione](f57c-difficulty-model.md)
 
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
