@@ -233,7 +233,6 @@ export function App({
   }
 
   function resetProfile() {
-    if (!window.confirm('Vuoi cancellare tutti i progressi e ricominciare dal livello 1?')) return;
     queue.current?.update(false);
     const previous = latest.current;
     const wasReadable = readable.current;

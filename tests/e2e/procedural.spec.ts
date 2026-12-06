@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
 import { newSession } from '../../src/application/progression';
 import type { Profile } from '../../src/application/progression';
 import { catalog } from '../../src/data/catalog';
@@ -232,14 +233,15 @@ test('resetta il profilo offline, ignora risposte precedenti e conserva le chiav
   await context.setOffline(true);
   const tools = page.getByRole('region', { name: 'Strumenti di collaudo' });
   const reset = tools.getByRole('button', { name: 'Reset profilo' });
-  page.once('dialog', (dialog) => dialog.dismiss());
+  const confirmation = page.getByRole('dialog', { name: 'Reset profilo' });
+  const before = await saved(page);
   await reset.click();
+  await confirmation.getByRole('button', { name: 'Annulla' }).click();
+  expect(await saved(page)).toEqual(before);
   await expect(page.getByText('10 puzzle completati')).toBeVisible();
-  page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toMatch(/cancellare tutti i progressi/i);
-    await dialog.accept();
-  });
   await reset.click();
+  await expect(confirmation.getByText(/irreversibile/)).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Reset profilo' }).click();
   await expect(page.getByText('0 puzzle completati')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('stale-test-outcome')));
   const start = page.getByRole('button', { name: 'Continua Livello 1' });
@@ -262,3 +264,72 @@ test('resetta il profilo offline, ignora risposte precedenti e conserva le chiav
   expect(await page.evaluate((key) => localStorage.getItem(key) !== null, legacyKey)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('test-unrelated'))).toBe('preservato');
 });
+
+for (const procedural of [false, true]) {
+  test(`reset da un profilo ${procedural ? 'procedurale' : 'statico parziale'} con scrittura atomica`, async ({
+    page,
+  }) => {
+    const seed = 20261204;
+    const outcome = selectProceduralPuzzle({ id: 1, level: 11, seed, round: 0, excluded: [] });
+    if (outcome.kind !== 'ready') throw new Error('Fixture certificata attesa');
+    const active = procedural ? outcome.puzzle : null;
+    const session = newSession(active ?? catalog[1]);
+    session.trial = {
+      workingBoard: [...session.game.board],
+      undoHistory: [[...session.game.board]],
+    };
+    const profile: Profile = {
+      completedLevelIds: catalog.slice(0, procedural ? 10 : 1).map(({ id }) => id),
+      availableHints: 3,
+      session,
+      procedural: {
+        seed,
+        completed: 0,
+        active,
+        reserve: [],
+        recent: active ? [active.fingerprint] : [],
+        search: { level: procedural ? 12 : 11, round: 0, blocked: true },
+      },
+    };
+    await page.addInitScript(
+      ({ key, profile }) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(key, JSON.stringify({ schemaVersion: 3, ...profile }));
+      },
+      { key: profileKey, profile },
+    );
+    await page.goto('./');
+    await expect(
+      page.getByRole('button', { name: `Continua Livello ${procedural ? 11 : 2}` }),
+    ).toBeVisible();
+    const reset = page
+      .getByRole('region', { name: 'Strumenti di collaudo' })
+      .getByRole('button', { name: 'Reset profilo' });
+    const confirm = page
+      .getByRole('dialog', { name: 'Reset profilo' })
+      .getByRole('button', { name: 'Reset profilo' });
+    await page.evaluate((key) => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key && JSON.parse(value).completedLevelIds.length === 0) {
+          Storage.prototype.setItem = set;
+          throw new DOMException('Quota', 'QuotaExceededError');
+        }
+        set.call(this, name, value);
+      };
+    }, profileKey);
+    await reset.click();
+    await confirm.click();
+    await expect(page.getByText(/Salvataggio non riuscito/)).toBeVisible();
+    expect(await saved(page)).toMatchObject(profile);
+    await reset.click();
+    await confirm.click();
+    await expect(page.getByRole('button', { name: 'Continua Livello 1' })).toBeVisible();
+    expect(await saved(page)).toMatchObject({
+      completedLevelIds: [],
+      session: null,
+      availableHints: 10,
+      procedural: { active: null, recent: [], completed: 0 },
+    });
+  });
+}

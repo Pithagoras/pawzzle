@@ -25,6 +25,7 @@ export function Home({
   onRetry,
   onResetProfile,
 }: ScreenProps & { completed: number; onResetProfile?: () => void }) {
+  const resetDialog = useRef<HTMLDialogElement>(null);
   return (
     <main className="flow-screen">
       <img className="flow-icon" src={paw} alt="" />
@@ -57,9 +58,39 @@ export function Home({
       {onResetProfile && (
         <section className="testing-tools" aria-labelledby="testing-tools-title">
           <h2 id="testing-tools-title">Strumenti di collaudo</h2>
-          <button type="button" className="flow-secondary" onClick={onResetProfile}>
+          <button
+            type="button"
+            className="flow-secondary"
+            onClick={() => resetDialog.current?.showModal()}
+          >
             Reset profilo
           </button>
+          <dialog
+            ref={resetDialog}
+            className="hint-dialog"
+            aria-labelledby="reset-title"
+            aria-describedby="reset-description"
+          >
+            <h2 id="reset-title">Reset profilo</h2>
+            <p id="reset-description">
+              Tutti i progressi verranno cancellati. L’operazione è irreversibile.
+            </p>
+            <form method="dialog">
+              <button type="submit" className="flow-secondary" autoFocus>
+                Annulla
+              </button>
+            </form>
+            <button
+              type="button"
+              className="flow-primary"
+              onClick={() => {
+                resetDialog.current?.close();
+                onResetProfile();
+              }}
+            >
+              Reset profilo
+            </button>
+          </dialog>
         </section>
       )}
       {message && <p role="status">{message}</p>}
