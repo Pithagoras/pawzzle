@@ -15,7 +15,7 @@ import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
 import { GameActions } from './GameActions';
-import { VictoryDetails } from './Screens';
+import { OutcomeStats, VictoryDetails } from './Screens';
 import type { VictoryDetailsProps } from './Screens';
 import heart from '../assets/heart.svg';
 import './style.css';
@@ -170,26 +170,29 @@ export function Game({
           </span>
         )}
       </div>
-      <p className="game-instructions" aria-hidden={won || undefined}>
-        Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
-        diagonale. Un tap per una croce, due tap per un’impronta.
-      </p>
-      <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
-        <span>
-          Impronte{' '}
-          <strong>
-            {paws}/{puzzle.size}
-          </strong>
-        </span>
-        <span
-          className="game-lives"
-          role="img"
-          aria-label={`Vite residue: ${game.lives} su ${INITIAL_LIVES}`}
-        >
-          {Array.from({ length: INITIAL_LIVES }, (_, index) => (
-            <img key={index} src={heart} alt="" data-spent={index >= game.lives || undefined} />
-          ))}
-        </span>
+      <div className="game-board-context">
+        <p className="game-instructions" aria-hidden={won || undefined}>
+          Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
+          diagonale. Un tap per una croce, due tap per un’impronta.
+        </p>
+        <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
+          <span>
+            Impronte{' '}
+            <strong>
+              {paws}/{puzzle.size}
+            </strong>
+          </span>
+          <span
+            className="game-lives"
+            role="img"
+            aria-label={`Vite residue: ${game.lives} su ${INITIAL_LIVES}`}
+          >
+            {Array.from({ length: INITIAL_LIVES }, (_, index) => (
+              <img key={index} src={heart} alt="" data-spent={index >= game.lives || undefined} />
+            ))}
+          </span>
+        </div>
+        {won && victory && <OutcomeStats session={victory.session} />}
       </div>
       <Board
         key={boardVersion}

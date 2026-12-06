@@ -163,6 +163,8 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
     height: secondCard.height,
   });
   expect(Math.abs(firstCard.width - secondCard.width)).toBeLessThan(0.1);
+  expect(firstCard.y + firstCard.height).toBeLessThanOrEqual(bounds!.y);
+  await expect(page.locator('.victory-details .flow-stats')).toHaveCount(0);
   await expect(page.getByText('Preparazione del prossimo puzzle')).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem('resume-after-win', '1');
@@ -180,6 +182,52 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
   await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
   expect((await saved(page)).completedLevelIds).toEqual(catalog.map(({ id }) => id));
 });
+
+for (const [size, width, height] of [
+  [6, 320, 568],
+  [7, 375, 667],
+  [8, 390, 844],
+  [9, 414, 896],
+  [10, 390, 844],
+]) {
+  test(`vittoria compatta su griglia ${size}×${size} a ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const puzzle = catalog.find((entry) => entry.size === size)!;
+    const session = newSession(puzzle);
+    for (const index of puzzle.solution.slice(0, -1)) session.game.board[index] = 'paw';
+    await page.addInitScript(
+      ({ key, profile }) => localStorage.setItem(key, JSON.stringify(profile)),
+      {
+        key: profileKey,
+        profile: {
+          schemaVersion: 1,
+          completedLevelIds: catalog.slice(0, puzzle.level - 1).map(({ id }) => id),
+          session,
+        },
+      },
+    );
+    await open(page);
+    await page.getByRole('button', { name: /Continua/ }).click();
+    const grid = page.getByRole('group', { name: /Tabellone/ });
+    const instructions = (await page.locator('.game-board-context').boundingBox())!;
+    const before = await grid.boundingBox();
+    const screen = page.locator('main.game');
+    const normal = (await screen.boundingBox())!.height;
+    await pair(board(page).nth(puzzle.solution.at(-1)!));
+    await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+    expect(await grid.boundingBox()).toEqual(before);
+    const stats = (await page.locator('.flow-stats').boundingBox())!;
+    expect(stats.y).toBeGreaterThanOrEqual(instructions.y);
+    expect(stats.y + stats.height).toBeLessThanOrEqual(instructions.y + instructions.height);
+    expect((await screen.boundingBox())!.height).toBeLessThanOrEqual(normal);
+    await expect(grid.locator('button:disabled')).toHaveCount(size ** 2);
+    const home = page.getByRole('button', { name: 'Torna alla Home' });
+    expect((await home.boundingBox())!.y).toBeGreaterThanOrEqual(before!.y + before!.height);
+    if (puzzle.level < catalog.length) {
+      await expect(page.getByRole('button', { name: 'Prossimo livello' })).toBeVisible();
+    }
+  });
+}
 
 test('una partita migrata mostra il tempo complessivo come non disponibile', async ({ page }) => {
   const first = catalog[0];

@@ -10,7 +10,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
 | RF06 | Validazione immediata dei tentativi di impronta in Normale sulla soluzione certificata. Le croci normali non attivano la validazione | O |
-| RF07 | Completamento automatico con tutte le N impronte corrette. La vittoria arresta il timer e salva il completamento, mantenendo il tabellone bloccato, con geometria e marcature intatte. La sconfitta blocca la partita e conserva la propria schermata | O |
+| RF07 | Completamento automatico con tutte le N impronte corrette. La vittoria arresta il timer e salva il completamento, mantenendo il tabellone bloccato, con geometria e marcature intatte. Il banner compatto e le tre statistiche sono sopra il tabellone. I comandi sono sotto il tabellone e l’altezza complessiva non supera quella del gioco in Normale. La sconfitta blocca la partita e conserva la propria schermata | O |
 | RF08 | Ricomincia con conferma in partita attiva e ogni nuovo tentativo dopo sconfitta mantengono puzzle e livello, svuotano il tabellone, scartano ipotesi e Undo e tornano in Normale con tre vite, errori e timer a zero | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |

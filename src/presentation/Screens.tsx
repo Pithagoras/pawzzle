@@ -111,7 +111,7 @@ type ResultProps = Omit<ScreenProps, 'puzzle'> & {
   onHome: () => void;
 };
 
-function OutcomeStats({ session, size }: { session: Session; size?: number }) {
+export function OutcomeStats({ session, size }: { session: Session; size?: number }) {
   const won = session.game.status === 'won';
   return (
     <dl className="flow-stats" data-hints={won || undefined}>
@@ -205,10 +205,9 @@ function OutcomeActions({
 
 export type VictoryDetailsProps = Omit<ResultProps, 'puzzle' | 'message'>;
 
-export function VictoryDetails({ session, updateButton, ...actions }: VictoryDetailsProps) {
+export function VictoryDetails({ updateButton, ...actions }: Omit<VictoryDetailsProps, 'session'>) {
   return (
     <section className="victory-details" aria-label="Risultato del livello">
-      <OutcomeStats session={session} />
       <OutcomeActions won {...actions} />
       {updateButton}
     </section>

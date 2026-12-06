@@ -177,7 +177,11 @@ Il collaudo su iPhone reale è stato interrotto per due regioni del LEVEL_010 tr
 
 Il gate audit della revisione segnala l’advisory moderato GHSA-c6wh-w8c3-cv3g su `glob`, fuori dalle eccezioni approvate. La pubblicazione resta bloccata in attesa di valutazione. Dipendenze e gate restano quelli della baseline. [Advisory segnalato](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
 
-La revisione ha superato lint, formattazione, typecheck, 179 test unitari, build PWA e 93 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. F5.5 resta aperta per il nuovo deployment e il collaudo su iPhone reale.
+La revisione ha superato lint, formattazione, typecheck, 179 test unitari, build PWA e 93 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit.
+
+Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e aggiornamento PWA 3/3, reset del profilo 5/5, grafica 6/6, vittoria integrata 9/11, generazione procedurale 8/8, offline 3/3 e fluidità 4/4. Palette e raggio visivo di 6 px sono definitivamente approvati. La somiglianza cromatica del LEVEL_010 è risolta. Generazione, persistenza e operatività offline hanno superato le prove. Il giocatore non ha percepito rallentamenti, scatti o surriscaldamenti anomali.
+
+**F5.5 resta aperta.** Lo stato di vittoria richiede statistiche compatte nello spazio sopra il tabellone e comandi di navigazione sotto, entro l’altezza del gioco normale. La revisione preliminare della difficoltà confronta la curva distribuita e una variante accelerata. L’adozione di una nuova curva o di nuove soglie richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
