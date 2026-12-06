@@ -84,9 +84,10 @@ test('migra offline una vittoria salvata, riprova dopo un errore e riempie la nu
   await page.addInitScript(
     ({ key, curveVersion }) => {
       const Original = Worker;
+      const migrationPage = sessionStorage.getItem('curva-test') !== null;
       window.Worker = class extends Original {
         postMessage(message: { level: number }) {
-          if (sessionStorage.getItem('curva-test')) {
+          if (migrationPage) {
             const profile = JSON.parse(localStorage.getItem(key)!);
             if (profile.procedural.curveVersion !== curveVersion) {
               sessionStorage.setItem('curva-prima-del-salvataggio', '1');

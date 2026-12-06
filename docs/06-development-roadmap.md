@@ -205,6 +205,8 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7c autorizzata.** Sviluppare e valutare il classificatore v2 fuori dalla produzione. Il classificatore v1 resta operativo. F5.7d richiede approvazione separata.
 
+Il classificatore sperimentale v2 è implementato. La verifica con seed separati ha prodotto 1.580 certificati matematici su 1.600 richieste, con 14 esclusioni coincidenti con il gate v1. Il riferimento resta EXPERT. Geometria e carico di lavoro restano profili separati dalla categoria. [Modello, benchmark ed esempi](f57c-difficulty-model.md)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 

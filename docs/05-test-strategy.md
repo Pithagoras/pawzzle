@@ -35,6 +35,10 @@ F5.7b approvata. La verifica conta 4.080 richieste, 4.000 certificati matematica
 
 I test verificano riproducibilità, ancore e connettività prima e dopo riparazione, cancellazione e budget. L’enumeratore indipendente ha confermato 60 puzzle della verifica con seed separati. Le metriche aggiuntive distinguono singolette strutturali e derivate, cascate di impronte e passi avanzati fra due conferme. Il [report F5.7b](f57b-growth-experiments.md) copre anche il catalogo statico.
 
+### Difficulty Engine sperimentale F5.7c
+
+Il confronto v1/v2 separa calibrazione e verifica per seed. I test coprono chiusura elementare, sequenza sostenuta senza T7, ambiguità residua, cascata sbloccata, accettabilità, interruzione e raggruppamento di effetti equivalenti. Il benchmark confronta riflessione, rotazione e rinominazione su cento layout ciascuna e rivaluta catalogo e riferimento. [Report e riproduzione](f57c-difficulty-model.md)
+
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separata in `dist-regression/site` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, spazi chiari uniformi da 2 px, tap, doppio tap e trascinamento in entrambe le direzioni di modifica. Il test di sconfitta controlla zero vite al terzo errore, tutti e tre i cuori esauriti, tutte le celle bloccate, esito persistito al reload e ripresa dell’input dopo il riavvio.

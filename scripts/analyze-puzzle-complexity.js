@@ -99,6 +99,9 @@ try {
   }
 
   if (mode === 'reference') {
+    const { classifyDifficultyV2 } = await server.ssrLoadModule(
+      '/src/domain/experimental-difficulty.ts',
+    );
     const { size, regions, confirmed = [], manual = [] } = JSON.parse(readFileSync(0, 'utf8'));
     const layout = { size, regions };
     const solver = solvePuzzle(layout);
@@ -122,6 +125,7 @@ try {
           JSON.stringify(solver.solution) === JSON.stringify(independent[0]),
         geometry: boardGeometry(layout),
         classification: classifyDifficulty(layout),
+        experimentalClassification: classifyDifficultyV2(layout),
         full,
         partial: partialSummary,
         marked: {
