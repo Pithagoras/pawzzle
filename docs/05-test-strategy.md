@@ -8,6 +8,8 @@ Per la verifica dell’eccezione eseguire `npm run audit` e `npm audit --omit=de
 
 ## Migrazione della curva F5.5
 
+Collaudo finale su iPhone reale, **15 PASS, 2 FAIL e 1 criterio non verificato**. Approvati deployment, migrazione, conservazione della partita, vittoria compatta, generazione procedurale e fluidità. Offline superato in precedenza e non ripetuto dopo la curva v2. Complessità e varietà percepite insufficienti restano due FAIL e passano al collaudo F5.7 con principianti e giocatori esperti. Nel collaudo finale il giocatore, con oltre 500 livelli di Meowdoku, ha raggiunto il livello 19.
+
 La simulazione unitaria verifica 10.000 profili e controlla quote avanzate, intervalli defaticanti e lunghezza delle sequenze EXPERT o MASTER. Le fixture di profilo coprono sia una partita in Prova con Undo sia una vittoria persistita. La regressione browser imposta un profilo precedente offline, provoca un errore di scrittura, verifica che il record precedente resti intatto e controlla che il primo lavoro parta soltanto dopo il salvataggio della migrazione. Dopo la riapertura la riserva riempita resta disponibile. Il test della coda copre l’annullamento e le risposte obsolete. Il reset del profilo avvia la curva corrente.
 
 ## Principi

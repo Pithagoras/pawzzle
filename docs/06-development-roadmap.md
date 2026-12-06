@@ -181,10 +181,16 @@ La revisione ha superato lint, formattazione, typecheck, 179 test unitari, build
 
 Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e aggiornamento PWA 3/3, reset del profilo 5/5, grafica 6/6, vittoria integrata 9/11, generazione procedurale 8/8, offline 3/3 e fluidità 4/4. Palette e raggio visivo di 6 px sono definitivamente approvati. La somiglianza cromatica del LEVEL_010 è risolta. Generazione, persistenza e operatività offline hanno superato le prove. Il giocatore non ha percepito rallentamenti, scatti o surriscaldamenti anomali.
 
-**F5.5 resta aperta.** Il layout compatto di vittoria è tecnicamente approvato. La curva accelerata è approvata in via sperimentale e applicata ai puzzle procedurali da assegnare. La versione 2 migra solo la riserva e la ricerca futura, preservando la partita e la progressione. Il modello di classificazione resta alla versione 1 e la revisione delle soglie è prevista in F5.7. Il layout e la curva richiedono un nuovo collaudo su iPhone reale. [Migrazione e benchmark](04-puzzle-engine.md#curva-accelerata-approvata-in-via-sperimentale)
+**F5.5 formalmente conclusa.** Il collaudo finale su iPhone reale registra **15 PASS, 2 FAIL e 1 criterio non verificato**. Sono approvati deployment, migrazione, conservazione della partita, vittoria compatta, generazione procedurale e fluidità. Offline superato nel precedente collaudo e non ripetuto dopo la curva v2. Complessità e varietà percepite insufficienti restano FAIL. Il giocatore ha raggiunto il livello 19 e ha esperienza di oltre 500 livelli di Meowdoku. [Migrazione e benchmark](04-puzzle-engine.md#curva-accelerata-approvata-in-via-sperimentale)
+
+**F5.6 autorizzata.** Integrare rivelazione e suggerimenti logici progressivi nel saldo condiviso. La chiusura richiede il collaudo su iPhone reale.
+
+**F5.7 da autorizzare.** Presa in carico dei due FAIL di bilanciamento F5.5. Valutare complessità e varietà con principianti e giocatori esperti. La curva accelerata v2 resta la configurazione in uso.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
+
+Migliorare la risposta alle azioni con suoni di inserimento e rimozione e suoni distinti per croci, impronte, errori e vittoria. Valutare microanimazioni delle marcature, feedback grafico e feedback aptico dove supportato, verificando i limiti delle PWA su iPhone. Consentire la disattivazione separata dei feedback supportati. Verificare in particolare le interazioni rapide e il trascinamento.
 
 ## F7 — Release candidate PWA
 Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.
