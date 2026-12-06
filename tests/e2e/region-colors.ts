@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 
 function oklab(color: string) {
-  const [r, g, b] = color.match(/d+/g)!.map((component) => {
+  const [r, g, b] = color.match(/[0-9]+/g)!.map((component) => {
     const channel = Number(component) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
