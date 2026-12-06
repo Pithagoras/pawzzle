@@ -193,7 +193,7 @@ for (const { size } of layouts) {
             ),
           };
         }),
-      ).toEqual({ radius: '3px', squareHitArea: true });
+      ).toEqual({ radius: '6px', squareHitArea: true });
     }
     await checkCellAppearance();
     const normalColors = await expectRegionColors(grid, size);
