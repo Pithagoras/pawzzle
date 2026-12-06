@@ -161,6 +161,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   await cells.nth(1).tap();
   await cells.nth(2).tap();
   await page.getByRole('button', { name: 'Aiuto 10' }).click();
+  await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
   for (const index of firstPuzzle.solution.slice(1, -1)) {
     await cells.nth(index).tap();

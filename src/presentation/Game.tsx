@@ -10,11 +10,13 @@ import {
 } from '../application/trial';
 import type { TrialState } from '../application/trial';
 import { findRevealableCells } from '../application/hints';
+import type { LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
 import { GameActions } from './GameActions';
+import { LogicalHintPanel } from './LogicalHintPanel';
 import { OutcomeStats, VictoryDetails } from './Screens';
 import type { VictoryDetailsProps } from './Screens';
 import heart from '../assets/heart.svg';
@@ -28,6 +30,8 @@ interface GameProps {
   onReset: () => GameState;
   onHome: () => void;
   onHint: () => GameState | null;
+  onLogicalHint: () => LogicalHint | null;
+  initialPaidLogicalHint: boolean;
   availableHints: number;
   updateButton: React.ReactNode;
   message: string;
@@ -42,6 +46,8 @@ export function Game({
   onReset,
   onHome,
   onHint,
+  onLogicalHint,
+  initialPaidLogicalHint,
   availableHints,
   updateButton,
   message,
@@ -54,6 +60,16 @@ export function Game({
   const board = useRef(trial?.workingBoard ?? game.board);
   const changedSingle = useRef(false);
   const [boardVersion, setBoardVersion] = useState(0);
+  const [paidHint, setPaidHint] = useState(initialPaidLogicalHint);
+  const [logicalHint, setLogicalHint] = useState<LogicalHint | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [hintMessage, setHintMessage] = useState('');
+
+  function invalidateHint() {
+    setPaidHint(false);
+    setLogicalHint(null);
+    setHintMessage('');
+  }
 
   function show(state: GameState, hypothesis: TrialState | null) {
     latest.current = state;
@@ -64,6 +80,7 @@ export function Game({
   }
 
   function commit(state: GameState, hypothesis: TrialState | null = null) {
+    invalidateHint();
     show(state, hypothesis);
     onChange(state, hypothesis);
   }
@@ -139,6 +156,7 @@ export function Game({
     )
       return;
     clearInput();
+    invalidateHint();
     show(onReset(), null);
   }
 
@@ -171,11 +189,15 @@ export function Game({
         )}
       </div>
       <div className="game-board-context">
-        <p className="game-instructions" aria-hidden={won || undefined}>
+        <p className="game-instructions" aria-hidden={won || Boolean(logicalHint) || undefined}>
           Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
           diagonale. Un tap per una croce, due tap per un’impronta.
         </p>
-        <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
+        <div
+          className="game-stats"
+          aria-label="Contatori"
+          aria-hidden={won || Boolean(logicalHint) || undefined}
+        >
           <span>
             Impronte{' '}
             <strong>
@@ -193,6 +215,15 @@ export function Game({
           </span>
         </div>
         {won && victory && <OutcomeStats session={victory.session} />}
+        {logicalHint && !won && (
+          <LogicalHintPanel
+            hint={logicalHint}
+            size={puzzle.size}
+            expanded={expanded}
+            onExplain={() => setExpanded(true)}
+            onClose={() => setLogicalHint(null)}
+          />
+        )}
       </div>
       <Board
         key={boardVersion}
@@ -206,6 +237,19 @@ export function Game({
         onTap={tapCell}
         gameGrid
         locked={game.status !== 'playing'}
+        hintPremises={
+          (logicalHint &&
+            new Set([
+              ...logicalHint.step.premises,
+              ...(expanded ? logicalHint.step.premiseExclusions : []),
+            ])) ||
+          undefined
+        }
+        hintEffects={
+          logicalHint && expanded
+            ? new Set([...logicalHint.step.confirmed, ...logicalHint.step.excluded])
+            : undefined
+        }
       />
       {won ? (
         victory && <VictoryDetails {...victory} />
@@ -215,6 +259,20 @@ export function Game({
           canUndo={Boolean(trial?.undoHistory.length)}
           availableHints={availableHints}
           canReveal={canReveal}
+          paidHint={paidHint}
+          onLogicalHint={() => {
+            const hint = onLogicalHint();
+            if (!hint) {
+              setHintMessage(
+                'Suggerimento logico non disponibile. Il saldo degli aiuti è intatto.',
+              );
+              return;
+            }
+            setHintMessage('');
+            setPaidHint(true);
+            setExpanded(false);
+            setLogicalHint(hint);
+          }}
           onTrial={enterTrial}
           onCancel={cancelTrial}
           onUndo={undo}
@@ -224,6 +282,7 @@ export function Game({
           onReveal={() => {
             const revealed = onHint();
             if (!revealed) return;
+            invalidateHint();
             if (revealed.status !== 'won') clearInput();
             show(revealed, null);
           }}
@@ -231,6 +290,7 @@ export function Game({
         />
       )}
       {message && <p role="status">{message}</p>}
+      {hintMessage && <p role="status">{hintMessage}</p>}
     </main>
   );
 }

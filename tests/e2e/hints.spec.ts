@@ -20,8 +20,91 @@ async function saved(page: Page): Promise<Profile> {
 }
 async function useHelp(page: Page) {
   await help(page).click();
+  await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
 }
+
+test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo stesso saldo per rivelare', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await continueGame(page);
+  await cells(page).nth(first.solution[0]).dblclick();
+  const before = (await saved(page)).session!.game;
+  const grid = page.getByRole('group', { name: /Tabellone/ });
+  const bounds = await grid.boundingBox();
+  async function choose() {
+    await help(page).click();
+    await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+  }
+  await choose();
+  await page.getByRole('button', { name: 'Annulla' }).click();
+  expect((await saved(page)).availableHints).toBe(10);
+  await choose();
+  await page.getByRole('button', { name: 'Utilizza aiuto' }).evaluate((node: HTMLButtonElement) => {
+    node.click();
+    node.click();
+  });
+  await expect(grid.locator('[data-hint-role="premise"]')).not.toHaveCount(0);
+  expect(await grid.boundingBox()).toEqual(bounds);
+  await page.getByRole('button', { name: 'Spiegazione completa' }).click();
+  await expect(grid.locator('[data-hint-role="effect"]')).not.toHaveCount(0);
+  expect(await grid.boundingBox()).toEqual(bounds);
+  expect(await saved(page)).toMatchObject({
+    availableHints: 9,
+    session: { game: before, hintsUsed: 1, logicalHintsUsed: 1, logicalHint: 1 },
+  });
+  await page.reload();
+  await continueGame(page);
+  await choose();
+  await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
+  await page.getByRole('button', { name: 'Spiegazione completa' }).click();
+  await expect(page.getByText(/L’impronta in/)).toBeVisible();
+  expect((await saved(page)).availableHints).toBe(9);
+  await page.getByRole('button', { name: 'Prova' }).click();
+  await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
+  expect((await saved(page)).session?.logicalHint).toBeUndefined();
+  await page.getByRole('button', { name: 'Annulla' }).click();
+  await useHelp(page);
+  expect(await saved(page)).toMatchObject({
+    availableHints: 8,
+    session: { hintsUsed: 2, logicalHintsUsed: 1 },
+  });
+  const marks = (await saved(page)).session!.game.board;
+  for (const cell of first.solution) {
+    if (marks[cell] === 'empty') await cells(page).nth(cell).dblclick();
+  }
+  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await expect(
+    page.locator('.flow-stats > div').filter({ hasText: 'Aiuti utilizzati' }).locator('strong'),
+  ).toHaveText('2');
+  await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
+});
+
+test('una scrittura fallita non addebita il suggerimento logico', async ({ page }) => {
+  await page.goto('./');
+  await continueGame(page);
+  await cells(page).nth(first.solution[0]).dblclick();
+  await page.evaluate((key) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && JSON.parse(value).session?.logicalHint) {
+        throw new DOMException('Quota', 'QuotaExceededError');
+      }
+      write.call(this, name, value);
+    };
+  }, profileKey);
+  await help(page).click();
+  await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+  await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+  await expect(page.getByText(/Salvataggio non riuscito/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Suggerimento logico' })).toHaveCount(0);
+  expect(await saved(page)).toMatchObject({ availableHints: 10, session: { hintsUsed: 0 } });
+});
 
 test('annulla, chiude e consuma una sola volta offline anche con doppia conferma', async ({
   page,
@@ -38,7 +121,7 @@ test('annulla, chiude e consuma una sola volta offline anche con doppia conferma
   await expect(cells(page).nth(0)).toHaveAccessibleName(/croce$/);
   expect((await saved(page)).availableHints).toBe(10);
   await help(page).click();
-  const dialog = page.getByRole('dialog', { name: 'Rivela impronta' });
+  const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Aiuti disponibili: 10')).toBeVisible();
   await dialog.getByRole('button', { name: 'Annulla' }).click();
   await help(page).click();
@@ -46,6 +129,7 @@ test('annulla, chiude e consuma una sola volta offline anche con doppia conferma
   await expect(dialog).toHaveCount(0);
   expect((await saved(page)).availableHints).toBe(10);
   await help(page).click();
+  await dialog.getByRole('button', { name: /^Rivela impronta/ }).click();
   await dialog
     .getByRole('button', { name: 'Utilizza aiuto' })
     .evaluate((button: HTMLButtonElement) => {

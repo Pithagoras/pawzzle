@@ -299,8 +299,46 @@ p {
   position: relative;
 }
 
-.game[data-mode='won'] :is(.game-instructions, .game-stats) {
+.game[data-mode='won'] :is(.game-instructions, .game-stats),
+.game-board-context:has(.logical-hint) :is(.game-instructions, .game-stats) {
   visibility: hidden;
+}
+
+.logical-hint {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  text-align: start;
+  font-size: 0.875rem;
+  padding-inline: 0.25rem;
+}
+
+.logical-hint p {
+  margin: 0.125rem 0;
+}
+
+.logical-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.logical-hint-actions button {
+  min-height: 44px;
+  background: #fffdf8;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.board .cell[data-hint-role='premise'] {
+  outline: 2px dashed #382d29;
+  outline-offset: -3px;
+}
+
+.board .cell[data-hint-role='effect'] {
+  outline: 4px double #382d29;
+  outline-offset: -4px;
 }
 
 .game-board-context > .flow-stats {

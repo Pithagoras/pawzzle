@@ -13,6 +13,8 @@ export interface Session {
   elapsedMs: number;
   hasUnknownPriorTime: boolean;
   hintsUsed: number;
+  logicalHintsUsed?: number;
+  logicalHint?: 1;
 }
 
 export interface Profile {

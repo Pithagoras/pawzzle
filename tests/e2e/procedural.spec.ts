@@ -226,6 +226,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
     .toBe(16);
   expect((await saved(page)).procedural?.active).toEqual(first);
   await page.getByRole('button', { name: 'Aiuto 7' }).click();
+  await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
   await expect(page.getByRole('button', { name: 'Aiuto 6' })).toBeVisible();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
@@ -258,6 +259,13 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
     completedLevelIds: catalog.map(({ id }) => id),
     procedural: { completed: 1, active: before.reserve[1] },
   });
+  const second = before.reserve[1];
+  await cells.nth(second.solution[0]).dblclick();
+  await page.getByRole('button', { name: 'Aiuto 6' }).click();
+  await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+  await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+  await expect(page.getByRole('region', { name: 'Suggerimento logico' })).toBeVisible();
+  expect((await saved(page)).session?.logicalHintsUsed).toBe(1);
 });
 
 test('mostra Riprova dopo un esaurimento e riparte solo su richiesta, anche dopo reload', async ({

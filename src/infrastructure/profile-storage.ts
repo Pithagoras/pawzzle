@@ -43,8 +43,17 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
   const parsed = parseGame({ ...game, trial }, puzzle);
   if (!parsed) return null;
   const revealed = parsed.state.board.filter((cell) => cell === 'revealed-paw').length;
+  const logicalHintsUsed = legacy ? 0 : (session.logicalHintsUsed ?? 0);
   const hintsUsed = legacy ? revealed : session.hintsUsed;
-  if (hintsUsed !== revealed) return null;
+  const logicalHint = legacy ? undefined : session.logicalHint;
+  if (
+    !nonnegativeInteger(logicalHintsUsed) ||
+    !nonnegativeInteger(hintsUsed) ||
+    hintsUsed !== revealed + logicalHintsUsed ||
+    (logicalHint !== undefined &&
+      (logicalHint !== 1 || !logicalHintsUsed || parsed.state.status !== 'playing' || parsed.trial))
+  )
+    return null;
   return {
     ...base,
     session: {
@@ -54,6 +63,8 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
       elapsedMs,
       hasUnknownPriorTime,
       hintsUsed,
+      ...(logicalHintsUsed ? { logicalHintsUsed } : {}),
+      ...(logicalHint ? { logicalHint } : {}),
     },
   };
 }

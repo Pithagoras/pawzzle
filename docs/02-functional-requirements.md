@@ -63,6 +63,9 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
 | RF59 | Regioni distinte con dieci colori pastello, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi e area interattiva quadrata | O |
+| RF60 | In Normale la scelta tra rivelazione e suggerimento logico mostra saldo e costo. Entrambi usano lo stesso saldo globale e richiedono conferma. Un suggerimento valido costa un aiuto e include una spiegazione gratuita | O |
+| RF61 | Il suggerimento usa solo premesse certificate, evidenzia premesse e conseguenze con contorni distinti e lascia al giocatore ogni modifica del tabellone. Analisi incomplete e salvataggi non riusciti lasciano il saldo intatto | O |
+| RF62 | Il suggerimento acquistato resta consultabile offline sul medesimo stato. Un cambio di marcature, Prova o la fine del tentativo lo invalida. La statistica di vittoria somma rivelazioni e suggerimenti del tentativo | O |
 
 | ID | Requisito non funzionale |
 |---|---|

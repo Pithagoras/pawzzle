@@ -106,6 +106,7 @@ for (const procedural of [false, true]) {
       await cells.nth(correct).dblclick();
       await expect(cells.nth(correct)).toHaveAccessibleName(/impronta$/);
       await page.getByRole('button', { name: 'Aiuto 10' }).click();
+      await page.getByRole('button', { name: /^Rivela impronta/ }).click();
       await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
       const revealed = page.getByRole('button', { name: /impronta rivelata$/ });
       await expect(revealed).toHaveCount(1);

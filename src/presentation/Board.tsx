@@ -46,6 +46,8 @@ interface BoardProps {
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
   baseBoard?: readonly CellState[];
+  hintPremises?: ReadonlySet<number>;
+  hintEffects?: ReadonlySet<number>;
 }
 
 export function Board({
@@ -59,6 +61,8 @@ export function Board({
   onTap,
   locked,
   baseBoard,
+  hintPremises,
+  hintEffects,
 }: BoardProps) {
   const pointer = useRef<ActivePointer | null>(null);
   const [pressedCell, setPressedCell] = useState<number | null>(null);
@@ -230,6 +234,9 @@ export function Board({
         <button
           className={`cell region-${regions[index]}`}
           data-region={regions[index]}
+          data-hint-role={
+            hintEffects?.has(index) ? 'effect' : hintPremises?.has(index) ? 'premise' : undefined
+          }
           disabled={locked}
           data-pressed={pressedCell === index || undefined}
           data-hypothesis={baseBoard && baseBoard[index] !== cell ? true : undefined}

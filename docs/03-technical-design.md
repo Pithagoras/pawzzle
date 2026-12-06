@@ -32,6 +32,8 @@ Il difetto può rendere inefficace un’esclusione assoluta se il percorso `root
 Il registro npm non offre una correzione compatibile. La versione corretta `14.0.6` è fuori da `^11.0.1`, dichiarato dall’ultima versione disponibile di Workbox, già usata dall’ultima versione del plugin. L’eccezione accetta temporaneamente il rischio residuo e la vulnerabilità rimane aperta. Rivalutarla alla disponibilità di aggiornamenti compatibili, a ogni modifica delle dipendenze interessate, della configurazione PWA, delle directory o dei pattern di scansione e prima della Release Candidate F7.
 
 ## Moduli
+
+Il selettore F5.6 in `application/logical-hint.ts` accetta solo layout e marcature e riusa il motore deduttivo puro. `presentation/LogicalHintPanel.tsx` traduce le tracce in spiegazioni italiane. L’acquisto logico aggiorna nello stesso record saldo, contatori e marcatore di disponibilità. Il profilo con i soli aiuti di rivelazione mantiene il formato precedente. La modifica delle marcature e l’ingresso in Prova invalidano il marcatore senza cambiare il totale del tentativo. [Modello e benchmark](04-puzzle-engine.md#f56--aiuti-deduttivi)
 ```text
 src/
   domain/models/

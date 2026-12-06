@@ -42,5 +42,6 @@ export function revealHint(
     ...session,
     game,
     hintsUsed: session.hintsUsed + 1,
+    logicalHint: undefined,
   });
 }

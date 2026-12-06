@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import bulb from '../assets/bulb.svg';
 
@@ -7,6 +7,8 @@ interface GameActionsProps {
   canUndo: boolean;
   availableHints: number;
   canReveal: boolean;
+  paidHint: boolean;
+  onLogicalHint: () => void;
   onTrial: () => void;
   onCancel: () => void;
   onUndo: () => void;
@@ -22,6 +24,8 @@ export function GameActions({
   canUndo,
   availableHints,
   canReveal,
+  paidHint,
+  onLogicalHint,
   onTrial,
   onCancel,
   onUndo,
@@ -34,12 +38,14 @@ export function GameActions({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const [selected, setSelected] = useState<'reveal' | 'logical' | null>(null);
 
-  function reveal() {
+  function confirmHint() {
     const current = dialog.current;
-    if (!current?.open) return;
+    if (!current?.open || !selected) return;
     current.close();
-    if (canReveal) onReveal();
+    if (selected === 'reveal' && canReveal) onReveal();
+    if (selected === 'logical' && (paidHint || availableHints > 0)) onLogicalHint();
   }
 
   return (
@@ -67,8 +73,11 @@ export function GameActions({
             <button
               type="button"
               className="action-main action-hint"
-              disabled={!canReveal}
-              onClick={() => dialog.current?.showModal()}
+              disabled={!paidHint && availableHints <= 0}
+              onClick={() => {
+                setSelected(null);
+                dialog.current?.showModal();
+              }}
             >
               <img src={bulb} alt="" /> Aiuto <span className="hint-balance">{availableHints}</span>
             </button>
@@ -95,12 +104,40 @@ export function GameActions({
         aria-describedby={descriptionId}
       >
         <img src={bulb} alt="" />
-        <h2 id={titleId}>Rivela impronta</h2>
-        <p id={descriptionId}>Vuoi utilizzare un aiuto per rivelare la posizione di un’impronta?</p>
-        <p>Aiuti disponibili: {availableHints}</p>
-        <button type="button" className="flow-primary" onClick={reveal}>
-          Utilizza aiuto
-        </button>
+        <h2 id={titleId}>
+          {selected === 'reveal'
+            ? 'Rivela impronta'
+            : selected === 'logical'
+              ? 'Suggerimento logico'
+              : 'Scegli un aiuto'}
+        </h2>
+        <p id={descriptionId}>Aiuti disponibili: {availableHints}</p>
+        {selected ? (
+          <>
+            <p>
+              {selected === 'reveal'
+                ? 'Rivela la posizione di un’impronta.'
+                : 'Ottieni un indizio e la sua spiegazione.'}{' '}
+              {selected === 'logical' && paidHint ? 'Già acquistato.' : 'Costo: 1 aiuto.'}
+            </p>
+            <button type="button" className="flow-primary" onClick={confirmHint}>
+              {selected === 'logical' && paidHint ? 'Riapri suggerimento' : 'Utilizza aiuto'}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" disabled={!canReveal} onClick={() => setSelected('reveal')}>
+              Rivela impronta <small>1 aiuto</small>
+            </button>
+            <button
+              type="button"
+              disabled={!paidHint && availableHints <= 0}
+              onClick={() => setSelected('logical')}
+            >
+              Suggerimento logico <small>{paidHint ? 'Già acquistato' : '1 aiuto'}</small>
+            </button>
+          </>
+        )}
         <button type="button" className="flow-secondary" onClick={() => dialog.current?.close()}>
           Annulla
         </button>

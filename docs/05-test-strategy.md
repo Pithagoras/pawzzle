@@ -15,6 +15,10 @@ La simulazione unitaria verifica 10.000 profili e controlla quote avanzate, inte
 ## Principi
 Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
 
+### Aiuti deduttivi F5.6
+
+I test esercitano tutte le tecniche T1–T7 su stati parziali, le cinque dimensioni giocabili, il recupero di esclusioni giustificate, le croci manuali errate, il budget e la cancellazione. Il riferimento indipendente dei test del Deduction Engine verifica la necessità logica delle conseguenze anche in stati con più configurazioni. In E2E verificare saldo condiviso, annullamento, doppia conferma, spiegazione gratuita alla riapertura offline, rifiuto della scrittura, invalidazione dopo Prova e statistiche di vittoria. Eseguire la stessa scelta su un puzzle procedurale già assegnato offline. Su iPhone rilevare eventuali pause e controllare che le spiegazioni lunghe siano leggibili con la griglia visibile.
+
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separata in `dist-regression/site` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, spazi chiari uniformi da 2 px, tap, doppio tap e trascinamento in entrambe le direzioni di modifica. Il test di sconfitta controlla zero vite al terzo errore, tutti e tre i cuori esauriti, tutte le celle bloccate, esito persistito al reload e ripresa dell’input dopo il riavvio.

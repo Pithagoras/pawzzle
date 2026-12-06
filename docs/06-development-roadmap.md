@@ -183,7 +183,7 @@ Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e 
 
 **F5.5 formalmente conclusa.** Il collaudo finale su iPhone reale registra **15 PASS, 2 FAIL e 1 criterio non verificato**. Sono approvati deployment, migrazione, conservazione della partita, vittoria compatta, generazione procedurale e fluidità. Offline superato nel precedente collaudo e non ripetuto dopo la curva v2. Complessità e varietà percepite insufficienti restano FAIL. Il giocatore ha raggiunto il livello 19 e ha esperienza di oltre 500 livelli di Meowdoku. [Migrazione e benchmark](04-puzzle-engine.md#curva-accelerata-approvata-in-via-sperimentale)
 
-**F5.6 autorizzata.** Integrare rivelazione e suggerimenti logici progressivi nel saldo condiviso. La chiusura richiede il collaudo su iPhone reale.
+**F5.6 autorizzata e implementata.** Rivelazione e suggerimenti logici progressivi usano lo stesso saldo. Superati i controlli Foundation, 202 test unitari e 109 E2E su Chromium e WebKit. Il caso touch CDP è escluso su WebKit. La fase resta aperta per il collaudo su iPhone reale. [Aiuti deduttivi e benchmark](04-puzzle-engine.md#f56--aiuti-deduttivi)
 
 **F5.7 da autorizzare.** Presa in carico dei due FAIL di bilanciamento F5.5. Valutare complessità e varietà con principianti e giocatori esperti. La curva accelerata v2 resta la configurazione in uso.
 

@@ -12,6 +12,7 @@ import type { Profile } from '../application/progression';
 import type { GameState } from '../application/game';
 import type { TrialState } from '../application/trial';
 import { revealHint } from '../application/hints';
+import { findLogicalHint } from '../application/logical-hint';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import {
   layoutFingerprint,
@@ -258,7 +259,12 @@ export function App({
     if (terminal) inGame.current = false;
     const current = checkpoint(canCount());
     if (!current.session) return;
-    const next = saveSession(current, catalog, { ...current.session, game, trial });
+    const next = saveSession(current, catalog, {
+      ...current.session,
+      game,
+      trial,
+      logicalHint: undefined,
+    });
     if (terminal) {
       publish(next);
       setShowMigration(false);
@@ -301,6 +307,41 @@ export function App({
     return next.session.game;
   }
 
+  function useLogicalHint() {
+    const current = latest.current;
+    const session = current.session;
+    const puzzle = sessionPuzzle(current, catalog);
+    if (
+      !inGame.current ||
+      !puzzle ||
+      !session ||
+      session.trial ||
+      session.game.status !== 'playing' ||
+      (!session.logicalHint && current.availableHints <= 0)
+    )
+      return null;
+    const { size, regions } = puzzle;
+    const hint = findLogicalHint({ size, regions }, session.game.board);
+    if (!hint || session.logicalHint) return hint;
+    const timed = checkpoint(canCount());
+    const next = {
+      ...timed,
+      availableHints: timed.availableHints - 1,
+      session: {
+        ...timed.session!,
+        hintsUsed: session.hintsUsed + 1,
+        logicalHintsUsed: (session.logicalHintsUsed ?? 0) + 1,
+        logicalHint: 1 as const,
+      },
+    };
+    if (!persist(next)) {
+      latest.current = timed;
+      return null;
+    }
+    setProfile(next);
+    return hint;
+  }
+
   async function applyUpdate() {
     if (!persist(checkpoint(canCount()))) return;
     try {
@@ -338,6 +379,8 @@ export function App({
         onHome={home}
         availableHints={profile.availableHints}
         onHint={useHint}
+        onLogicalHint={useLogicalHint}
+        initialPaidLogicalHint={Boolean(session.logicalHint)}
         updateButton={updateButton}
         message={message}
         victory={
