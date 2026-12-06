@@ -1,4 +1,5 @@
 import { profileForLevel } from '../domain/difficulty-progression';
+import type { ProgressionConfig } from '../domain/difficulty-progression';
 import {
   assessCertifiedDifficulty,
   DIFFICULTIES,
@@ -60,8 +61,9 @@ function candidateSeed(job: PuzzleJob, attempt: number) {
 export function selectProceduralPuzzle(
   job: PuzzleJob,
   candidateLimit = MAX_EASY_SELECTION_CANDIDATES,
+  progression?: ProgressionConfig,
 ): PuzzleOutcome {
-  const requested = profileForLevel(job.level, job.seed);
+  const requested = profileForLevel(job.level, job.seed, progression);
   let attempts = 0;
   if (!requested) return { kind: 'error', id: job.id, attempts };
   const targets = fallbackTargets(requested);

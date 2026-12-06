@@ -1,4 +1,5 @@
 import { createDeductionState } from '../domain/deduction-state';
+import { CURVE_VERSION, LEGACY_CURVE_VERSION } from '../domain/difficulty-progression';
 import { validateSolution } from '../domain/puzzle';
 import { DIFFICULTIES } from '../domain/puzzle-difficulty';
 import type { DifficultyTarget } from '../domain/puzzle-difficulty';
@@ -99,8 +100,9 @@ export function parseProcedural(
   session: unknown,
 ): ProceduralProgress | null {
   if (!object(value)) return null;
-  const { seed, completed, recent } = value;
+  const { seed, completed, recent, curveVersion = LEGACY_CURVE_VERSION } = value;
   if (
+    (curveVersion !== LEGACY_CURVE_VERSION && curveVersion !== CURVE_VERSION) ||
     !seedValue(seed) ||
     !nonnegativeInteger(completed) ||
     !Number.isSafeInteger(staticCount + completed + 1) ||
@@ -126,6 +128,7 @@ export function parseProcedural(
   )
     return null;
   const progress: ProceduralProgress = {
+    curveVersion,
     seed,
     completed,
     recent,

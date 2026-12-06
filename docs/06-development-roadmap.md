@@ -181,7 +181,7 @@ La revisione ha superato lint, formattazione, typecheck, 179 test unitari, build
 
 Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e aggiornamento PWA 3/3, reset del profilo 5/5, grafica 6/6, vittoria integrata 9/11, generazione procedurale 8/8, offline 3/3 e fluidità 4/4. Palette e raggio visivo di 6 px sono definitivamente approvati. La somiglianza cromatica del LEVEL_010 è risolta. Generazione, persistenza e operatività offline hanno superato le prove. Il giocatore non ha percepito rallentamenti, scatti o surriscaldamenti anomali.
 
-**F5.5 resta aperta.** Lo stato di vittoria richiede statistiche compatte nello spazio sopra il tabellone e comandi di navigazione sotto, entro l’altezza del gioco normale. La revisione preliminare della difficoltà confronta la curva distribuita e una variante accelerata. L’adozione di una nuova curva o di nuove soglie richiede approvazione separata.
+**F5.5 resta aperta.** Il layout compatto di vittoria è tecnicamente approvato. La curva accelerata è approvata in via sperimentale e applicata ai puzzle procedurali da assegnare. La versione 2 migra solo la riserva e la ricerca futura, preservando la partita e la progressione. Il modello di classificazione resta alla versione 1 e la revisione delle soglie è prevista in F5.7. Il layout e la curva richiedono un nuovo collaudo su iPhone reale. [Migrazione e benchmark](04-puzzle-engine.md#curva-accelerata-approvata-in-via-sperimentale)
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

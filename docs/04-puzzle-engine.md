@@ -171,7 +171,7 @@ Il controller termina un lavoro che non risponde entro 12 secondi e conserva l�
 
 ### Analisi preliminare della difficoltà dopo il collaudo F5.5
 
-Riproduzione con `node scripts/benchmark-early-progression.js`. Quattro seed da 20261204 a 20261207, livelli 11–30, round iniziale, 80 richieste per strategia. La CLI confronta il selettore e i budget distribuiti con una variante caricata soltanto nel benchmark. Esclude i duplicati già ottenuti per ciascun seed. I tempi includono generazione e certificazioni in Node 24.13.0 su Windows, Intel Core i7-1255U. Il totale dei primi cinque livelli stima il lavoro di selezione per una riserva vuota. La misura esclude scheduling del Worker, scritture e interazioni sul dispositivo.
+Riproduzione con `node scripts/benchmark-early-progression.js`. Quattro seed da 20261204 a 20261207, livelli 11–30, round iniziale, 80 richieste per strategia. All’epoca della misura la variante era caricata soltanto nel benchmark. La CLI ora confronta le due configurazioni esplicite usando gli stessi budget. Esclude i duplicati già ottenuti per ciascun seed. I tempi includono generazione e certificazioni in Node 24.13.0 su Windows, Intel Core i7-1255U. Il totale dei primi cinque livelli stima il lavoro di selezione per una riserva vuota. La misura esclude scheduling del Worker, scritture e interazioni sul dispositivo.
 
 | Misura | Curva distribuita | Variante accelerata |
 |---|---:|---:|
@@ -188,7 +188,35 @@ La curva distribuita ha prodotto 51 EASY o NORMAL su 80. Nei NORMAL le tecniche 
 
 La variante prova NORMAL/HARD ai livelli 11–20, più HARD/EXPERT ai 21–35, poi introduce MASTER e anticipa la distribuzione avanzata al livello 51. I 10.000 profili simulati per seed 20261204 mantengono 2.000 livelli defaticanti distanziati 3–7 livelli e al massimo due EXPERT o MASTER consecutivi. Dal livello 51 risultano 7.960 griglie 10×10 su 9.950 con quote vicine a 10/15/39/26/10. Ai livelli 36–50, 8 profili su 15 sono 10×10 e due sono MASTER. La simulazione di quel tratto descrive profili richiesti. Il campione di puzzle effettivamente generati termina al 30.
 
-Proposta da approvare. Provare la curva accelerata mantenendo soglie di classificazione, tecniche, budget e limiti sulle contraddizioni. La quota di puzzle che richiedono T6 o T7 sale da 14/80 a 23/80, mentre il P95 della selezione sale da 82 a 159 ms sul PC. Verificare su più seed le fasce dal livello 31, le categorie rare, il riempimento reale della riserva e la fluidità su iPhone prima di consolidare il bilanciamento. Versionare separatamente la curva e, al cambio, scartare atomicamente soltanto la riserva non assegnata e la ricerca futura associata. Conservare puzzle assegnato, stato del tentativo, progressione, aiuti, marcature, statistiche e Prova.
+### Curva accelerata approvata in via sperimentale
+
+La curva 1 usava le fasce 11–25, 26–50 e 51–100, con quote avanzate dal livello 101. La curva 2 usa 11–20, 21–35 e 36–50, con quote avanzate dal livello 51. I pesi delle tre fasce iniziali, nell’ordine EASY/NORMAL/HARD/EXPERT/MASTER, passano da 18/38/38/6/0, 10/26/45/16/3, 7/18/42/26/7 a 0/42/58/0/0, 0/24/52/24/0, 0/20/48/26/6. Quote avanzate 10/15/39/26/10, catalogo statico, modello di classificazione v1, tecniche, fallback e budget restano quelli approvati. Le differenze di distribuzione iniziale si applicano dal livello 11. Il 20% defaticante mantiene distanze di 3–7 livelli. La sequenza avanzata è limitata a due EXPERT o MASTER consecutive.
+
+Lo schema profilo 3 salva ora `procedural.curveVersion`, separato dalla versione del classificatore. Il campo mancante identifica la curva 1. La lettura valida il record, conserva seed, puzzle assegnato, sessione anche conclusa, progressione, saldo, vite, marcature, timer, statistiche, Prova, Undo e memoria recente. La migrazione salva atomicamente la versione 2 con riserva e ricerca futura azzerate. Il nuovo Worker parte solo dopo una scrittura riuscita. L’uscita dal documento termina il Worker precedente e la coda scarta le risposte per richieste annullate. Se la scrittura fallisce, il record precedente resta disponibile e il riempimento è sospeso. Dopo una scrittura riuscita, la riapertura legge direttamente la versione 2. Il reset di collaudo crea già un profilo sulla curva 2.
+
+#### Benchmark di integrazione della curva 2
+
+`node scripts/benchmark-early-progression.js --bands` usa i quattro seed già documentati. Per fascia esegue quattro sequenze consecutive di cinque richieste, con due seed all’inizio della fascia e due negli ultimi cinque livelli. Consulta le esclusioni del catalogo e dei layout già ottenuti nella stessa sequenza. Sono 100 tentativi per curva. Entrambe completano 100/100. I fallback dimensionali scendono da 13 a 7 e quelli di categoria da 1 a 0. I gruppi minimi T6 o T7 salgono da 27 a 44.
+
+| Fascia | Categorie richieste e ottenute E/N/H/EX/M | Griglie richieste 6/7/8/9/10 → ottenute | Gruppo minimo T2/T5/T6/T7 | Puzzle con T6 / T7 | Fallback dimensione / categoria | Falliti |
+|---|---|---|---|---|---|---|
+| 11–20 | 0/11/9/0/0 | 0/4/10/6/0 → uguale | 0/16/4/0 | 4 / 0 | 0 / 0 | 0/20 |
+| 21–35 | 0/8/10/2/0 | 0/0/2/11/7 → uguale | 0/11/8/1 | 9 / 1 | 0 / 0 | 0/20 |
+| 36–50 | 0/10/9/1/0 | 0/0/1/8/11 → uguale | 0/13/7/0 | 7 / 0 | 0 / 0 | 0/20 |
+| 51–100 | 2/2/12/3/1 | 0/0/3/1/16 → 1/0/2/2/15 | 2/7/8/3 | 10 / 3 | 2 / 0 | 0/20 |
+| 101–140 | 3/2/5/6/4 | 0/0/3/1/16 → 3/0/0/3/14 | 3/4/6/7 | 11 / 7 | 5 / 0 | 0/20 |
+
+| Fascia | Selezione curva 2 in ms, media / mediana / P95 / P99 / max | Lavoro per cinque puzzle, min–max ms |
+|---|---|---|
+| 11–20 | 4,9 / 1,9 / 16,7 / 16,8 / 16,8 | 14–33 |
+| 21–35 | 64,4 / 16,7 / 239,4 / 354,5 / 354,5 | 128–552 |
+| 36–50 | 144,8 / 60,2 / 386,9 / 470,7 / 470,7 | 524–869 |
+| 51–100 | 119,0 / 53,0 / 456,6 / 551,7 / 551,7 | 346–746 |
+| 101–140 | 104,2 / 44,4 / 321,7 / 541,8 / 541,8 | 225–859 |
+
+La curva 2 ha richiesto rispettivamente 7/0, 11/3, 10/0, 13/7 e 23/29 passi T6/T7 nelle cinque fasce. Le quattro finestre della fascia 36–50 non hanno estratto MASTER. Il campione ridotto descrive la resa dei seed misurati. Con 20 richieste per fascia il P99 coincide con il massimo.
+
+La build PWA provata con `node scripts/benchmark-integration.js 2` su Chromium 159 ha riempito due riserve iniziali su due, in 99–129 ms, e la simulazione di dieci vittorie consecutive dal livello 11 non ha trovato una riserva vuota. La latenza P95 delle interazioni è risultata 1,1 ms sia con generazione attiva sia con generazione disattivata, con una sola interazione osservata mentre il Worker era effettivamente occupato. Nei 20 lavori del Worker dal livello 101 al 120, 20/20 riusciti, un fallback dimensionale e nessun downgrade. Media 195 ms, mediana 79 ms, P95 578 ms, massimo 1.159 ms. Queste misure desktop non quantificano l’impatto su batteria o fluidità su iPhone. Il prossimo collaudo dovrà verificare soprattutto la coda dei tempi, i profili rari e la complessità percepita. Le soglie restano materia della F5.7.
 
 ## Aiuti
 `findRevealableCells(puzzle, board): number[]`: indici soluzione il cui stato è EMPTY/CROSS. Scelta casuale in applicazione con input RNG controllabile nei test. Rivelazione immutabile e consumo atomico dello stato; non correggere altri paw. Nessun limite per livello oltre al saldo e ai candidati. Nessun aiuto durante Prova. Una rivelazione è corretta e non costa vite. Se completa le N impronte, determina la vittoria automatica. Le impronte rivelate persistono durante sospensione e ripresa del tentativo. Un nuovo tentativo azzera tabellone e contatore degli aiuti utilizzati senza rimborsi al saldo globale.

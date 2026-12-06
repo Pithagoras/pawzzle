@@ -6,6 +6,10 @@ I test unitari del gate verificano l’accettazione dei quattro advisory esplici
 
 Per la verifica dell’eccezione eseguire `npm run audit` e `npm audit --omit=dev`, quindi inventariare `dist` dopo la build PWA e confrontare gli URL del precache con gli asset effettivi. La CI pubblica l’intera directory `dist`.
 
+## Migrazione della curva F5.5
+
+La simulazione unitaria verifica 10.000 profili e controlla quote avanzate, intervalli defaticanti e lunghezza delle sequenze EXPERT o MASTER. Le fixture di profilo coprono sia una partita in Prova con Undo sia una vittoria persistita. La regressione browser imposta un profilo precedente offline, provoca un errore di scrittura, verifica che il record precedente resti intatto e controlla che il primo lavoro parta soltanto dopo il salvataggio della migrazione. Dopo la riapertura la riserva riempita resta disponibile. Il test della coda copre l’annullamento e le risposte obsolete. Il reset del profilo avvia la curva corrente.
+
 ## Principi
 Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
 

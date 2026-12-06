@@ -2,6 +2,7 @@ import { newGame } from './game';
 import type { GameState } from './game';
 import type { TrialState } from './trial';
 import type { PuzzleDefinition } from '../domain/puzzle';
+import { CURVE_VERSION } from '../domain/difficulty-progression';
 import { RECENT_CAPACITY } from '../domain/procedural-puzzle';
 import type { ProceduralProgress } from '../domain/procedural-puzzle';
 
@@ -27,6 +28,7 @@ export function freshProfile(seed?: number): Profile {
   const profile: Profile = { completedLevelIds: [], session: null, availableHints: INITIAL_HINTS };
   if (seed !== undefined) {
     profile.procedural = {
+      curveVersion: CURVE_VERSION,
       seed,
       completed: 0,
       active: null,

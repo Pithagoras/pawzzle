@@ -3,8 +3,12 @@ import type { DifficultyCategory, DifficultyTarget } from './puzzle-difficulty';
 
 type Weights = Readonly<Record<DifficultyCategory, number>>;
 
+export const LEGACY_CURVE_VERSION = 1;
+export const CURVE_VERSION = 2;
+
 export interface ProgressionConfig {
   lateWeights?: Weights;
+  curveVersion?: typeof LEGACY_CURVE_VERSION | typeof CURVE_VERSION;
 }
 
 export interface LevelProfile extends DifficultyTarget {
@@ -20,11 +24,18 @@ export const DEFAULT_LATE_WEIGHTS: Weights = {
   MASTER: 10,
 };
 
-const EARLY_WEIGHTS: readonly Weights[] = [
-  { EASY: 45, NORMAL: 43, HARD: 12, EXPERT: 0, MASTER: 0 },
+const INTRO_WEIGHTS = { EASY: 45, NORMAL: 43, HARD: 12, EXPERT: 0, MASTER: 0 };
+const LEGACY_WEIGHTS: readonly Weights[] = [
+  INTRO_WEIGHTS,
   { EASY: 18, NORMAL: 38, HARD: 38, EXPERT: 6, MASTER: 0 },
   { EASY: 10, NORMAL: 26, HARD: 45, EXPERT: 16, MASTER: 3 },
   { EASY: 7, NORMAL: 18, HARD: 42, EXPERT: 26, MASTER: 7 },
+];
+const EARLY_WEIGHTS: readonly Weights[] = [
+  INTRO_WEIGHTS,
+  { EASY: 0, NORMAL: 42, HARD: 58, EXPERT: 0, MASTER: 0 },
+  { EASY: 0, NORMAL: 24, HARD: 52, EXPERT: 24, MASTER: 0 },
+  { EASY: 0, NORMAL: 20, HARD: 48, EXPERT: 26, MASTER: 6 },
 ];
 
 function randomFor(seed: number, index: number, stream: number) {
@@ -53,14 +64,14 @@ function recoveryOffset(seed: number, group: number) {
   return 1 + Math.floor(randomFor(seed, group, 1)() * 3);
 }
 
-function lateCategory(level: number, seed: number, weights: Weights) {
-  const index = level - 101;
+function lateCategory(level: number, seed: number, weights: Weights, earlyLevels: number) {
+  const index = level - earlyLevels - 1;
   const block = Math.floor(index / 100);
   const position = index % 100;
   const random = randomFor(seed, block, 2);
   const recovery = Array.from(
     { length: 20 },
-    (_, group) => 5 * group + recoveryOffset(seed, 20 * (block + 1) + group),
+    (_, group) => 5 * group + recoveryOffset(seed, earlyLevels / 5 + 20 * block + group),
   );
   const quotas = (categories: readonly DifficultyCategory[]) =>
     categories.flatMap((category) => Array<DifficultyCategory>(weights[category]).fill(category));
@@ -116,7 +127,7 @@ function earlyCategory(
 export function profileForLevel(
   level: number,
   seed: number,
-  { lateWeights = DEFAULT_LATE_WEIGHTS }: ProgressionConfig = {},
+  { lateWeights = DEFAULT_LATE_WEIGHTS, curveVersion = CURVE_VERSION }: ProgressionConfig = {},
 ): LevelProfile | null {
   if (
     !Number.isSafeInteger(level) ||
@@ -130,14 +141,23 @@ export function profileForLevel(
   }
   const random = randomFor(seed, level, 3);
   const recovery = (level - 1) % 5 === recoveryOffset(seed, Math.floor((level - 1) / 5));
-  const phase = level <= 10 ? 0 : level <= 25 ? 1 : level <= 50 ? 2 : 3;
+  const legacy = curveVersion === LEGACY_CURVE_VERSION;
+  const earlyLevels = legacy ? 100 : 50;
+  const phase =
+    level <= 10 ? 0 : level <= (legacy ? 25 : 20) ? 1 : level <= (legacy ? 50 : 35) ? 2 : 3;
   const category =
-    level > 100
-      ? lateCategory(level, seed, lateWeights)
-      : earlyCategory(EARLY_WEIGHTS[phase], random(), recovery, level % 3 === 1);
+    level > earlyLevels
+      ? lateCategory(level, seed, lateWeights, earlyLevels)
+      : earlyCategory(
+          (legacy ? LEGACY_WEIGHTS : EARLY_WEIGHTS)[phase],
+          random(),
+          recovery,
+          level % 3 === 1,
+        );
   const dimensionDraw = random();
   let size: number;
-  if (level > 100) size = recovery ? (category === 'EASY' || dimensionDraw < 0.5 ? 8 : 9) : 10;
+  if (level > earlyLevels)
+    size = recovery ? (category === 'EASY' || dimensionDraw < 0.5 ? 8 : 9) : 10;
   else {
     if (phase === 0) size = [6, 6, 6, 7, 7, 8, 8, 8, 9, 9][level - 1];
     else if (phase === 1) size = dimensionDraw < 0.6 ? 8 : 9;

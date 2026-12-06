@@ -39,6 +39,7 @@ export function App({
     if (reserveCapacity <= 0 || loaded.profile.procedural) return loaded;
     return {
       ...loaded,
+      needsInitialWrite: true,
       profile: {
         ...loaded.profile,
         procedural: freshProfile(crypto.getRandomValues(new Uint32Array(1))[0]).procedural,
@@ -105,7 +106,7 @@ export function App({
   }
 
   useEffect(() => {
-    if (initial.kind === 'migrated' || initial.profile.procedural) persist(latest.current);
+    if (initial.kind === 'migrated' || 'needsInitialWrite' in initial) persist(latest.current);
     if (reserveCapacity > 0) {
       const staticFingerprints = new Set(catalog.map(layoutFingerprint));
       queue.current = createPuzzleQueue(

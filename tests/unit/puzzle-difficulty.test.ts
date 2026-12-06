@@ -152,7 +152,7 @@ it('riproduce 10.000 profili e distribuisce categorie, dimensioni e pause', () =
     expect(profileForLevel(profile.level, seed)).toEqual(profile);
     expect(profile.size).toBeGreaterThanOrEqual(6);
     expect(profile.size).toBeLessThanOrEqual(10);
-    if (profile.level > 100) {
+    if (profile.level > 50) {
       categories[profile.category]++;
       if (profile.size === 10) lateTen++;
     }
@@ -163,8 +163,8 @@ it('riproduce 10.000 profili e distribuisce categorie, dimensioni e pause', () =
     highRun = ['MASTER', 'EXPERT'].includes(profile.category) ? highRun + 1 : 0;
     expect(highRun).toBeLessThanOrEqual(2);
   }
-  expect(categories).toEqual({ EASY: 990, NORMAL: 1485, HARD: 3861, EXPERT: 2574, MASTER: 990 });
-  expect(lateTen).toBe(7920);
+  expect(categories).toEqual({ EASY: 992, NORMAL: 1495, HARD: 3882, EXPERT: 2587, MASTER: 994 });
+  expect(lateTen).toBe(7960);
   expect(recovery).toHaveLength(2000);
   const gaps = recovery.slice(1).map((level, index) => level - recovery[index]);
   expect(Math.min(...gaps)).toBe(3);
@@ -177,7 +177,7 @@ it('riproduce 10.000 profili e distribuisce categorie, dimensioni e pause', () =
 
 it('valida una configurazione delle quote e rende i profili direttamente indirizzabili', () => {
   const config = { lateWeights: { EASY: 25, NORMAL: 0, HARD: 75, EXPERT: 0, MASTER: 0 } };
-  const block = Array.from({ length: 100 }, (_, index) => profileForLevel(101 + index, 7, config));
+  const block = Array.from({ length: 100 }, (_, index) => profileForLevel(51 + index, 7, config));
   expect(block.filter((p) => p?.category === 'EASY')).toHaveLength(25);
   expect(block.filter((p) => p?.category === 'HARD')).toHaveLength(75);
   expect(

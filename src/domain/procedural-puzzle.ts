@@ -20,6 +20,7 @@ export interface ProceduralSearch {
 }
 
 export interface ProceduralProgress {
+  curveVersion: number;
   seed: number;
   completed: number;
   active: ProceduralPuzzle | null;

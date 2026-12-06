@@ -4,6 +4,7 @@ import { newSession } from '../../src/application/progression';
 import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
 import type { Profile } from '../../src/application/progression';
 import { catalog } from '../../src/data/catalog';
+import { CURVE_VERSION, LEGACY_CURVE_VERSION } from '../../src/domain/difficulty-progression';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { enumerateSolutions } from '../fixtures/puzzle-reference';
 import { expectRegionColors } from './region-colors';
@@ -42,6 +43,106 @@ async function seedCompletedCatalog(page: Page) {
 function saved(page: Page): Promise<Profile & { schemaVersion: number }> {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
 }
+
+test('migra offline una vittoria salvata, riprova dopo un errore e riempie la nuova riserva', async ({
+  page,
+  context,
+}) => {
+  const seed = 20261204;
+  const legacy = { curveVersion: LEGACY_CURVE_VERSION } as const;
+  const first = selectProceduralPuzzle(
+    { id: 1, level: 11, seed, round: 0, excluded: [] },
+    undefined,
+    legacy,
+  );
+  if (first.kind !== 'ready') throw new Error('Partita conclusa della curva 1 attesa');
+  const active = first.puzzle;
+  const second = selectProceduralPuzzle(
+    { id: 2, level: 12, seed, round: 0, excluded: [active.fingerprint] },
+    undefined,
+    legacy,
+  );
+  if (second.kind !== 'ready') throw new Error('Riserva della curva 1 attesa');
+  const session = newSession(active);
+  active.solution.forEach((cell) => (session.game.board[cell] = 'paw'));
+  session.game.status = 'won';
+  session.elapsedMs = 12345;
+  const old = {
+    schemaVersion: 3,
+    completedLevelIds: catalog.map(({ id }) => id),
+    availableHints: 6,
+    session,
+    procedural: {
+      seed,
+      completed: 1,
+      active,
+      reserve: [second.puzzle],
+      recent: [active.fingerprint],
+      search: { level: 13, round: 2, blocked: true },
+    },
+  };
+  await page.addInitScript(
+    ({ key, curveVersion }) => {
+      const Original = Worker;
+      window.Worker = class extends Original {
+        postMessage(message: { level: number }) {
+          if (sessionStorage.getItem('curva-test')) {
+            const profile = JSON.parse(localStorage.getItem(key)!);
+            if (profile.procedural.curveVersion !== curveVersion) {
+              sessionStorage.setItem('curva-prima-del-salvataggio', '1');
+            }
+            sessionStorage.setItem(
+              'curva-primo-job',
+              sessionStorage.getItem('curva-primo-job') ?? String(message.level),
+            );
+          }
+          super.postMessage(message);
+        }
+      };
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key && sessionStorage.getItem('curva-test') === 'blocca') {
+          throw new DOMException('Quota', 'QuotaExceededError');
+        }
+        set.call(this, name, value);
+      };
+    },
+    { key: profileKey, curveVersion: CURVE_VERSION },
+  );
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.evaluate(
+    ({ key, old }) => {
+      localStorage.setItem(key, JSON.stringify(old));
+      sessionStorage.setItem('curva-test', 'blocca');
+    },
+    { key: profileKey, old },
+  );
+  await page.reload();
+  await expect(page.getByText(/Salvataggio non riuscito/)).toBeVisible();
+  expect(await saved(page)).toEqual(old);
+  expect(await page.evaluate(() => sessionStorage.getItem('curva-primo-job'))).toBeNull();
+  await page.evaluate(() => sessionStorage.setItem('curva-test', 'consenti'));
+  await page.reload();
+  await expect
+    .poll(async () => (await saved(page)).procedural?.reserve.length, { timeout: 20000 })
+    .toBe(5);
+  const updated = await saved(page);
+  expect(updated).toMatchObject({
+    session,
+    availableHints: 6,
+    procedural: { curveVersion: CURVE_VERSION, completed: 1, active, recent: [active.fingerprint] },
+  });
+  expect(updated.procedural?.reserve.map(({ level }) => level)).toEqual([12, 13, 14, 15, 16]);
+  expect(await page.evaluate(() => sessionStorage.getItem('curva-primo-job'))).toBe('12');
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('curva-prima-del-salvataggio')),
+  ).toBeNull();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continua Livello 12' })).toBeVisible();
+  expect(await saved(page)).toEqual(updated);
+});
 
 test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei nuovi tentativi', async ({
   page,
@@ -297,6 +398,7 @@ for (const procedural of [false, true]) {
       availableHints: 3,
       session,
       procedural: {
+        curveVersion: CURVE_VERSION,
         seed,
         completed: Number(procedural),
         active,
@@ -343,7 +445,7 @@ for (const procedural of [false, true]) {
       completedLevelIds: [],
       session: null,
       availableHints: 10,
-      procedural: { active: null, recent: [], completed: 0 },
+      procedural: { curveVersion: CURVE_VERSION, active: null, recent: [], completed: 0 },
     });
   });
 }

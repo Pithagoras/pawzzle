@@ -1,6 +1,7 @@
 import { INITIAL_HINTS, saveSession } from '../application/progression';
 import type { Profile, Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
+import { CURVE_VERSION } from '../domain/difficulty-progression';
 import { hasLegacyGame, parseGame, readGame } from './game-storage';
 import { nonnegativeInteger, object, parseProcedural } from './procedural-storage';
 
@@ -70,6 +71,17 @@ export function readProfile(
       const data: unknown = JSON.parse(raw);
       const profile = parseProfile(data, catalog);
       if (!profile || !object(data)) return unreadable;
+      const progress = profile.procedural;
+      if (progress && progress.curveVersion !== CURVE_VERSION) {
+        return {
+          profile: {
+            ...profile,
+            procedural: { ...progress, curveVersion: CURVE_VERSION, reserve: [], search: null },
+          },
+          kind: 'migrated' as const,
+          converted: 0,
+        };
+      }
       return data.schemaVersion === 1
         ? { profile, kind: 'migrated' as const, converted: 0 }
         : { profile, kind: 'ready' as const };

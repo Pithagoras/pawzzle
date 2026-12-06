@@ -13,6 +13,7 @@ import {
 } from '../../src/application/progression';
 import type { Profile } from '../../src/application/progression';
 import { catalog } from '../../src/data/catalog';
+import { CURVE_VERSION, LEGACY_CURVE_VERSION } from '../../src/domain/difficulty-progression';
 import { difficultyTarget } from '../../src/domain/puzzle-difficulty';
 import { layoutFingerprint, nextGenerationLevel } from '../../src/domain/procedural-puzzle';
 import { createPuzzleQueue } from '../../src/infrastructure/puzzle-queue';
@@ -81,7 +82,8 @@ it('applica fallback solo verso dimensioni o categorie inferiori e conserva i de
   const easy = fallbackTargets(difficultyTarget(10, 'EASY', true)!);
   expect(easy.map(({ size }) => size)).toEqual([8, 6]);
   expect(easy.every(({ recovery, category }) => recovery && category === 'EASY')).toBe(true);
-  expect(selectProceduralPuzzle({ ...request, seed: 20261207 })).toMatchObject({
+  const legacy = { curveVersion: LEGACY_CURVE_VERSION } as const;
+  expect(selectProceduralPuzzle({ ...request, seed: 20261207 }, undefined, legacy)).toMatchObject({
     kind: 'ready',
     attempts: 15,
     puzzle: {
@@ -89,7 +91,9 @@ it('applica fallback solo verso dimensioni o categorie inferiori e conserva i de
       effective: { size: 6, category: 'EASY' },
     },
   });
-  expect(selectProceduralPuzzle({ ...request, level: 13, seed: 20261207 })).toMatchObject({
+  expect(
+    selectProceduralPuzzle({ ...request, level: 13, seed: 20261207 }, undefined, legacy),
+  ).toMatchObject({
     kind: 'ready',
     attempts: 62,
     puzzle: { effective: { size: 6, category: 'EASY' } },
@@ -104,6 +108,7 @@ it('assegna e consuma atomicamente la riserva, salva lo stesso puzzle e avanza u
     availableHints: 4,
     session: null,
     procedural: {
+      curveVersion: CURVE_VERSION,
       seed: request.seed,
       completed: 0,
       active: null,
@@ -146,6 +151,75 @@ it('assegna e consuma atomicamente la riserva, salva lo stesso puzzle e avanza u
   storage.raw = JSON.stringify(damaged);
   expect(readProfile(catalog, storage).kind).toBe('unreadable');
 });
+
+it.each(['playing', 'won'] as const)(
+  'migra la riserva con sessione %s senza toccare la partita',
+  (status) => {
+    const legacy = { curveVersion: LEGACY_CURVE_VERSION } as const;
+    const previous = selectProceduralPuzzle(request, undefined, legacy);
+    if (previous.kind !== 'ready') throw new Error('Fixture della curva 1 attesa');
+    const active = previous.puzzle;
+    const next = selectProceduralPuzzle(
+      { ...request, level: 12, excluded: [active.fingerprint] },
+      undefined,
+      legacy,
+    );
+    if (next.kind !== 'ready') throw new Error('Riserva della curva 1 attesa');
+    const session = newSession(active);
+    session.game.status = status;
+    session.elapsedMs = 7654;
+    session.hintsUsed = 1;
+    const mark = active.regions.findIndex((_, cell) => !active.solution.includes(cell));
+    session.game.board[mark] = 'error-cross';
+    session.game.errors = 1;
+    session.game.lives = 2;
+    session.game.board[active.solution[0]] = 'revealed-paw';
+    if (status === 'won') {
+      for (const cell of active.solution.slice(1)) session.game.board[cell] = 'paw';
+    } else {
+      session.trial = {
+        workingBoard: [...session.game.board],
+        undoHistory: [[...session.game.board]],
+      };
+    }
+    const previousProfile = {
+      completedLevelIds: catalog.map(({ id }) => id),
+      availableHints: 4,
+      session,
+      procedural: {
+        seed: request.seed,
+        completed: Number(status === 'won'),
+        active,
+        reserve: [next.puzzle],
+        recent: [active.fingerprint],
+        search: { level: 13, round: 1, blocked: true },
+      },
+    };
+    const legacyProfile = { schemaVersion: 3, ...previousProfile };
+    let raw = JSON.stringify(legacyProfile);
+    const migrated = readProfile(catalog, { getItem: () => raw });
+    expect(migrated).toEqual({
+      kind: 'migrated',
+      converted: 0,
+      profile: {
+        ...previousProfile,
+        procedural: {
+          ...previousProfile.procedural,
+          curveVersion: CURVE_VERSION,
+          reserve: [],
+          search: null,
+        },
+      },
+    });
+    expect(JSON.parse(raw)).toEqual(legacyProfile);
+    expect(nextGenerationLevel(migrated.profile.procedural!, catalog.length)).toBe(12);
+    writeProfile(migrated.profile, { setItem: (_, value) => (raw = value) });
+    expect(readProfile(catalog, { getItem: () => raw })).toEqual({
+      kind: 'ready',
+      profile: migrated.profile,
+    });
+  },
+);
 
 it('termina le ricerche sospese, ignora risposte obsolete e segnala il timeout', () => {
   vi.useFakeTimers();
