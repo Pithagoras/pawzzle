@@ -129,6 +129,7 @@ export function Board({
 
   function begin(event: PointerEvent<HTMLButtonElement>, index: number) {
     if (
+      locked ||
       !event.isPrimary ||
       event.button !== 0 ||
       overlappingPointers.current ||
@@ -253,6 +254,7 @@ export function Board({
             }
           }}
           onClick={(event) => {
+            if (locked) return;
             const native = event.nativeEvent;
             if (event.detail === 0 && !('pointerType' in native && native.pointerType)) {
               gesture.tap(index);

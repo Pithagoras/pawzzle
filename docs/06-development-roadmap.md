@@ -185,6 +185,8 @@ Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e 
 
 **F5.6 autorizzata e implementata.** Rivelazione e suggerimenti logici progressivi usano lo stesso saldo. Superati i controlli Foundation, 202 test unitari e 109 E2E su Chromium e WebKit. Il caso touch CDP è escluso su WebKit. La fase resta aperta per il collaudo su iPhone reale. [Aiuti deduttivi e benchmark](04-puzzle-engine.md#f56--aiuti-deduttivi)
 
+Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non verificato**. Offline procedurale con curva v2 superato. Confermati correttezza deduttiva, progressività, pool condiviso, evidenziazioni, persistenza e prestazioni percepite. Il FAIL riguarda la leggibilità delle spiegazioni lunghe. L’indisponibilità degli aiuti in Prova resta da verificare su iPhone. La revisione introduce uno stato di consultazione integrato con scorrimento della pagina e passaggi legati alla prova. F5.6 resta aperta per il nuovo collaudo. La difficoltà percepita resta assegnata alla F5.7.
+
 **F5.7 da autorizzare.** Presa in carico dei due FAIL di bilanciamento F5.5. Valutare complessità e varietà con principianti e giocatori esperti. La curva accelerata v2 resta la configurazione in uso.
 
 ## F6 — Direzione artistica

@@ -66,6 +66,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF60 | In Normale la scelta tra rivelazione e suggerimento logico mostra saldo e costo. Entrambi usano lo stesso saldo globale e richiedono conferma. Un suggerimento valido costa un aiuto e include una spiegazione gratuita | O |
 | RF61 | Il suggerimento usa solo premesse certificate, evidenzia premesse e conseguenze con contorni distinti e lascia al giocatore ogni modifica del tabellone. Analisi incomplete e salvataggi non riusciti lasciano il saldo intatto | O |
 | RF62 | Il suggerimento acquistato resta consultabile offline sul medesimo stato. Un cambio di marcature, Prova o la fine del tentativo lo invalida. La statistica di vittoria somma rivelazioni e suggerimenti del tentativo | O |
+| RF63 | La consultazione integrata mostra testo, griglia bloccata e legenda. Una prova articolata si può percorrere avanti e indietro, gratuitamente, con evidenziazioni relative al passaggio. La pagina consente scorrimento naturale su schermi piccoli e il ritorno ripristina il layout ordinario | O |
 
 | ID | Requisito non funzionale |
 |---|---|

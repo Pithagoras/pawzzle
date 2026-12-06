@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { countPaws, playTap } from '../application/game';
 import type { GameState } from '../application/game';
 import {
@@ -62,8 +62,16 @@ export function Game({
   const [boardVersion, setBoardVersion] = useState(0);
   const [paidHint, setPaidHint] = useState(initialPaidLogicalHint);
   const [logicalHint, setLogicalHint] = useState<LogicalHint | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const gameScroll = useRef<number | null>(null);
   const [hintMessage, setHintMessage] = useState('');
+
+  useLayoutEffect(() => {
+    if (logicalHint) window.scrollTo(0, 0);
+    else if (gameScroll.current !== null) {
+      window.scrollTo(0, gameScroll.current);
+      gameScroll.current = null;
+    }
+  }, [logicalHint]);
 
   function invalidateHint() {
     setPaidHint(false);
@@ -168,6 +176,37 @@ export function Game({
     game.status === 'playing' &&
     availableHints > 0 &&
     findRevealableCells(puzzle, game).length > 0;
+  function renderBoard(highlights?: { premises: readonly number[]; effects: readonly number[] }) {
+    return (
+      <Board
+        key={boardVersion}
+        board={visibleBoard}
+        baseBoard={trial ? game.board : undefined}
+        savedBoard={board}
+        size={puzzle.size}
+        regions={puzzle.regions}
+        label={`Tabellone ${puzzle.size} per ${puzzle.size}`}
+        onChange={changeBoard}
+        onTap={tapCell}
+        gameGrid
+        locked={Boolean(highlights) || game.status !== 'playing'}
+        hintPremises={highlights && new Set(highlights.premises)}
+        hintEffects={highlights && new Set(highlights.effects)}
+      />
+    );
+  }
+  if (logicalHint) {
+    return (
+      <main className="game">
+        <LogicalHintPanel
+          hint={logicalHint}
+          size={puzzle.size}
+          renderBoard={renderBoard}
+          onClose={() => setLogicalHint(null)}
+        />
+      </main>
+    );
+  }
   return (
     <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
       <h1>Pawzzle</h1>
@@ -189,15 +228,11 @@ export function Game({
         )}
       </div>
       <div className="game-board-context">
-        <p className="game-instructions" aria-hidden={won || Boolean(logicalHint) || undefined}>
+        <p className="game-instructions" aria-hidden={won || undefined}>
           Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
           diagonale. Un tap per una croce, due tap per un’impronta.
         </p>
-        <div
-          className="game-stats"
-          aria-label="Contatori"
-          aria-hidden={won || Boolean(logicalHint) || undefined}
-        >
+        <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
           <span>
             Impronte{' '}
             <strong>
@@ -215,42 +250,8 @@ export function Game({
           </span>
         </div>
         {won && victory && <OutcomeStats session={victory.session} />}
-        {logicalHint && !won && (
-          <LogicalHintPanel
-            hint={logicalHint}
-            size={puzzle.size}
-            expanded={expanded}
-            onExplain={() => setExpanded(true)}
-            onClose={() => setLogicalHint(null)}
-          />
-        )}
       </div>
-      <Board
-        key={boardVersion}
-        board={visibleBoard}
-        baseBoard={trial ? game.board : undefined}
-        savedBoard={board}
-        size={puzzle.size}
-        regions={puzzle.regions}
-        label={`Tabellone ${puzzle.size} per ${puzzle.size}`}
-        onChange={changeBoard}
-        onTap={tapCell}
-        gameGrid
-        locked={game.status !== 'playing'}
-        hintPremises={
-          (logicalHint &&
-            new Set([
-              ...logicalHint.step.premises,
-              ...(expanded ? logicalHint.step.premiseExclusions : []),
-            ])) ||
-          undefined
-        }
-        hintEffects={
-          logicalHint && expanded
-            ? new Set([...logicalHint.step.confirmed, ...logicalHint.step.excluded])
-            : undefined
-        }
-      />
+      {renderBoard()}
       {won ? (
         victory && <VictoryDetails {...victory} />
       ) : (
@@ -270,7 +271,7 @@ export function Game({
             }
             setHintMessage('');
             setPaidHint(true);
-            setExpanded(false);
+            gameScroll.current = window.scrollY;
             setLogicalHint(hint);
           }}
           onTrial={enterTrial}

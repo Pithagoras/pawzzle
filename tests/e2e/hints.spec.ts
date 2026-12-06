@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
-import { newSession } from '../../src/application/progression';
+import { freshProfile, newSession } from '../../src/application/progression';
+import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
+import { analyzeDeduction } from '../../src/domain/puzzle-deduction';
+import { findLogicalHint } from '../../src/application/logical-hint';
 import type { Profile } from '../../src/application/progression';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 
@@ -50,10 +53,16 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
     node.click();
   });
   await expect(grid.locator('[data-hint-role="premise"]')).not.toHaveCount(0);
-  expect(await grid.boundingBox()).toEqual(bounds);
+  expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
+  await expect(page.getByRole('heading', { name: 'Pawzzle' })).toHaveCount(0);
+  await expect(help(page)).toHaveCount(0);
+  await expect(grid.locator('button:disabled')).toHaveCount(first.size ** 2);
+  const cell = (await cells(page).nth(1).boundingBox())!;
+  await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
   await page.getByRole('button', { name: 'Spiegazione completa' }).click();
   await expect(grid.locator('[data-hint-role="effect"]')).not.toHaveCount(0);
-  expect(await grid.boundingBox()).toEqual(bounds);
+  expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
+  await expect(page.getByRole('navigation', { name: 'Passaggi della spiegazione' })).toHaveCount(0);
   expect(await saved(page)).toMatchObject({
     availableHints: 9,
     session: { game: before, hintsUsed: 1, logicalHintsUsed: 1, logicalHint: 1 },
@@ -65,8 +74,15 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await page.getByRole('button', { name: 'Spiegazione completa' }).click();
   await expect(page.getByText(/L’impronta in/)).toBeVisible();
   expect((await saved(page)).availableHints).toBe(9);
+  await page.getByRole('button', { name: 'Ho capito, continua' }).click();
+  await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();
+  await expect(grid.locator('button:disabled')).toHaveCount(0);
   await page.getByRole('button', { name: 'Prova' }).click();
   await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
+  await expect(help(page)).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: /^Suggerimento logico|^Rivela impronta/ }),
+  ).toHaveCount(0);
   expect((await saved(page)).session?.logicalHint).toBeUndefined();
   await page.getByRole('button', { name: 'Annulla' }).click();
   await useHelp(page);
@@ -84,6 +100,95 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   ).toHaveText('2');
   await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  test(`consulta una prova T7 a ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    const seed = 20261204;
+    const generated = selectProceduralPuzzle({ id: 1, level: 103, seed, round: 0, excluded: [] });
+    if (generated.kind !== 'ready') throw new Error('Fixture procedurale attesa');
+    const { puzzle } = generated;
+    const session = newSession(puzzle);
+    const layout = { size: puzzle.size, regions: puzzle.regions };
+    for (const step of analyzeDeduction(layout).trace) {
+      if (findLogicalHint(layout, session.game.board)?.step.technique === 'T7') break;
+      for (const cell of step.confirmed) session.game.board[cell] = 'paw';
+      for (const cell of step.excluded) session.game.board[cell] = 'cross';
+    }
+    const hint = findLogicalHint(layout, session.game.board);
+    if (hint?.step.technique !== 'T7') throw new Error('Suggerimento T7 atteso');
+    const profile = freshProfile(seed);
+    profile.completedLevelIds = catalog.map(({ id }) => id);
+    profile.session = session;
+    Object.assign(profile.procedural!, {
+      active: puzzle,
+      completed: 92,
+      recent: [puzzle.fingerprint],
+    });
+    await page.setViewportSize(viewport);
+    await page.addInitScript(
+      ({ key, profile }) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(key, JSON.stringify({ schemaVersion: 3, ...profile }));
+      },
+      { key: profileKey, profile },
+    );
+    await page.goto('./');
+    await continueGame(page);
+    const grid = page.getByRole('group', { name: /Tabellone/ });
+    const bounds = await grid.boundingBox();
+    const boardTop = await grid.evaluate((board) => board.getBoundingClientRect().top + scrollY);
+    await help(page).click();
+    await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+    await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+    await page.getByRole('button', { name: 'Spiegazione completa' }).click();
+    const panel = page.getByRole('region', { name: 'Suggerimento logico' });
+    await expect(panel).toHaveCSS('overflow-y', 'visible');
+    expect(await panel.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
+      viewport.width,
+    );
+    await expect(panel.getByRole('list', { name: 'Legenda' })).toBeVisible();
+    const back = page.getByRole('button', { name: 'Indietro' });
+    const next = page.getByRole('button', { name: 'Avanti' });
+    await expect(back).toBeDisabled();
+    const firstHeading = await panel.getByRole('heading', { level: 2 }).textContent();
+    await next.click();
+    await back.click();
+    await expect(panel.getByRole('heading', { level: 2 })).toHaveText(firstHeading!);
+    for (let count = 0; (await next.isEnabled()) && count < 100; count++) {
+      if ((await panel.getByRole('heading', { level: 2 }).textContent()) === 'Ipotesi') {
+        await expect(cells(page).nth(hint.step.proof.assumption.cell)).toHaveAttribute(
+          'data-hint-role',
+          'premise',
+        );
+      }
+      await next.click();
+    }
+    await expect(panel.getByRole('heading', { name: 'Deduzione conclusiva' })).toBeVisible();
+    const effect = [...hint.step.confirmed, ...hint.step.excluded][0];
+    await expect(cells(page).nth(effect)).toHaveAttribute('data-hint-role', 'effect');
+    await expect(next).toBeDisabled();
+    expect(await grid.boundingBox()).toMatchObject({
+      width: bounds!.width,
+      height: bounds!.height,
+    });
+    await page.getByRole('button', { name: 'Ho capito, continua' }).click();
+    expect(await grid.evaluate((board) => board.getBoundingClientRect().top + scrollY)).toBe(
+      boardTop,
+    );
+    expect(await grid.boundingBox()).toMatchObject({
+      width: bounds!.width,
+      height: bounds!.height,
+    });
+    expect(await saved(page)).toMatchObject({
+      availableHints: 9,
+      session: { game: session.game, logicalHint: 1 },
+    });
+  });
+}
 
 test('una scrittura fallita non addebita il suggerimento logico', async ({ page }) => {
   await page.goto('./');
