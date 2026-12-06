@@ -29,6 +29,10 @@ F5.7a approvata. Il riferimento unico secondo due certificatori è EXPERT v1 e s
 
 Le fixture geometriche coprono singoletta, rettangolo, linea, L, ramificazione, articolazioni e anello con cavità. Rotazione e riflessione preservano gli indicatori, salvo lo scambio esplicito tra righe e colonne. La traccia analitica verifica ripetibilità, raggruppamento di passi avanzati in episodi e conteggio dei candidati per famiglia di unità. Solver e enumeratore indipendente certificano il riferimento. Comandi, definizioni, seed e misure sono nel [report comparativo](f57a-comparative-analysis.md).
 
+### Strategie sperimentali F5.7b
+
+I test verificano riproducibilità, ancore e connettività prima e dopo riparazione, cancellazione e budget. L’enumeratore indipendente ha confermato 60 puzzle della verifica con seed separati. Le metriche aggiuntive distinguono singolette strutturali e derivate, cascate di impronte e passi avanzati fra due conferme. Il [report F5.7b](f57b-growth-experiments.md) copre anche il catalogo statico.
+
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
 
 In F1 Playwright prova il gioco e gli aggiornamenti su `dist`. Una build separata in `dist-regression/site` conserva la demo SPK e ospita le fixture per tutte le dimensioni. Il pacchetto Pages contiene solo `dist`. La verifica mobile 10×10 copre assenza di scroll alla viewport di test, spazi chiari uniformi da 2 px, tap, doppio tap e trascinamento in entrambe le direzioni di modifica. Il test di sconfitta controlla zero vite al terzo errore, tutti e tre i cuori esauriti, tutte le celle bloccate, esito persistito al reload e ripresa dell’input dopo il riavvio.

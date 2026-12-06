@@ -109,6 +109,42 @@ it('mantiene la crescita pesata riproducibile e indipendentemente certificabile'
   expect(enumerateSolutions(size, regions)).toEqual([solution]);
 });
 
+it.each([
+  ['less-compact', 4],
+  ['multi-front', 5],
+  ['less-compact-multi-front', 6],
+] as const)('certifica e osserva la riparazione della crescita %s', (strategy, version) => {
+  const config = { ...options, strategy, size: 8, maxWork: 2000000, maxCandidates: 256 };
+  const observed: number[][] = [];
+  const result = generatePuzzle({
+    ...config,
+    observeAcceptedGrowth: (layout) => observed.push([...layout.regions]),
+  });
+  expect(result).toEqual(generatePuzzle(config));
+  if (result.status !== 'success') throw new Error('Certificazione attesa');
+  const { size, regions, solution } = result.puzzle;
+  expect(result.puzzle.generatorVersion).toBe(version);
+  expect(observed).toHaveLength(1);
+  expect(connectedRegions(size, observed[0])).toBe(true);
+  expect(new Set(solution.map((cell) => observed[0][cell])).size).toBe(size);
+  expect(solution.map((cell) => regions[cell])).toEqual(solution.map((cell) => observed[0][cell]));
+  expect(enumerateSolutions(size, regions)).toEqual([solution]);
+  expect(result.metrics.solverCalls).toBe(
+    result.metrics.candidatesProduced + result.metrics.repairsAttempted,
+  );
+  expect(result.metrics.work).toBeLessThanOrEqual(config.maxWork);
+  expect(generatePuzzle({ ...config, maxWork: 1 })).toMatchObject({
+    status: 'budget-exhausted',
+    reason: 'work',
+    metrics: { work: 1 },
+  });
+  let checks = 0;
+  expect(generatePuzzle({ ...config, isCancelled: () => ++checks > 45 })).toMatchObject({
+    status: 'cancelled',
+    metrics: { accepted: 0 },
+  });
+});
+
 it('propaga il budget e la cancellazione mentre tenta una riparazione', () => {
   const first = generatePuzzle({ ...options, maxRepairs: 0, maxCandidates: 1 });
   const maxWork = first.metrics.work;

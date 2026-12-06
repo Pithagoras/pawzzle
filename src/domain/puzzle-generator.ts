@@ -1,12 +1,17 @@
 import type { PuzzleLayout } from './puzzle';
 import { orthogonalNeighbors, repairRegions } from './puzzle-repair';
 import { solvePuzzle } from './puzzle-solver';
+import { experimentalGrowth } from './experimental-growth';
+import type { GeometryStrength } from './experimental-growth';
 
 export const GENERATOR_VERSION = 2;
 export const GENERATOR_VERSIONS = {
   baseline: 1,
   repair: GENERATOR_VERSION,
   'weighted-growth': 3,
+  'less-compact': 4,
+  'multi-front': 5,
+  'less-compact-multi-front': 6,
 } as const;
 export type GeneratorStrategy = keyof typeof GENERATOR_VERSIONS;
 
@@ -18,6 +23,8 @@ export interface GeneratorOptions {
   maxWork: number;
   strategy?: GeneratorStrategy;
   maxRepairs?: number;
+  geometryStrength?: GeometryStrength;
+  observeAcceptedGrowth?: (layout: PuzzleLayout) => void;
   isCancelled?: () => boolean;
 }
 
@@ -95,11 +102,19 @@ function growRegions(
   random: () => number,
   spend: () => boolean,
   weighted: boolean,
+  strategy: GeneratorStrategy,
+  strength: GeometryStrength,
 ) {
   const regions = Array<number>(size ** 2).fill(-1);
   const sizes = Array<number>(size).fill(1);
   const frontier: { cell: number; region: number }[] = [];
   const rates = weighted ? solution.map(() => (1 + Math.floor(random() * 4)) / 4) : undefined;
+  const suppressBlocks = strategy === 'less-compact' || strategy === 'less-compact-multi-front';
+  const multipleFronts = strategy === 'multi-front' || strategy === 'less-compact-multi-front';
+  const geometry =
+    suppressBlocks || multipleFronts
+      ? experimentalGrowth(size, regions, solution, suppressBlocks, multipleFronts, strength)
+      : undefined;
   function addNeighbors(cell: number, region: number) {
     const column = cell % size;
     for (const neighbor of [
@@ -118,10 +133,13 @@ function growRegions(
     const index = Math.floor(random() * frontier.length);
     const { cell, region } = frontier[index];
     if (rates && regions[cell] === -1 && random() >= rates[region]) continue;
+    if (geometry && regions[cell] === -1 && random() >= geometry.probability(cell, region))
+      continue;
     frontier[index] = frontier[frontier.length - 1];
     frontier.pop();
     if (regions[cell] !== -1) continue;
     regions[cell] = region;
+    geometry?.placed(cell, region);
     sizes[region]++;
     unassigned--;
     addNeighbors(cell, region);
@@ -138,6 +156,8 @@ export function generatePuzzle(
     maxWork,
     strategy = 'repair',
     maxRepairs = 64,
+    geometryStrength = 1,
+    observeAcceptedGrowth,
     isCancelled,
   }: GeneratorOptions,
   observeCertification?: (phase: 'start' | 'end') => void,
@@ -169,10 +189,16 @@ export function generatePuzzle(
   ) {
     return { status: 'invalid', reason: 'budget', metrics };
   }
-  if (!Object.hasOwn(GENERATOR_VERSIONS, strategy)) {
+  if (
+    !Object.hasOwn(GENERATOR_VERSIONS, strategy) ||
+    (geometryStrength !== 1 && geometryStrength !== 2)
+  ) {
     return { status: 'invalid', reason: 'strategy', metrics };
   }
-  const neighbors = strategy === 'repair' && maxRepairs > 0 ? orthogonalNeighbors(size) : undefined;
+  const neighbors =
+    strategy !== 'baseline' && strategy !== 'weighted-growth' && maxRepairs > 0
+      ? orthogonalNeighbors(size)
+      : undefined;
   const random = mulberry32(seed);
   let cancelled = false;
   function checkCancellation() {
@@ -196,9 +222,18 @@ export function generatePuzzle(
   for (let attempt = 0; attempt < maxCandidates; attempt++) {
     const solution = placePaws(size, random, spend);
     if (!solution) return stop();
-    const grown = growRegions(size, solution, random, spend, strategy === 'weighted-growth');
+    const grown = growRegions(
+      size,
+      solution,
+      random,
+      spend,
+      strategy === 'weighted-growth',
+      strategy,
+      geometryStrength,
+    );
     if (!grown) return stop();
     const { regions, sizes } = grown;
+    const beforeRepair = observeAcceptedGrowth && [...regions];
     metrics.candidatesProduced++;
     const seen = neighbors ? new Set([regions.join(',')]) : undefined;
 
@@ -259,6 +294,7 @@ export function generatePuzzle(
           for (const count of sizes) distribution[count] = (distribution[count] ?? 0) + 1;
           metrics.accepted++;
           if (repairs > 0) metrics.repairsSucceeded++;
+          if (beforeRepair) observeAcceptedGrowth?.({ size, regions: beforeRepair });
           return {
             status: 'success',
             puzzle: {

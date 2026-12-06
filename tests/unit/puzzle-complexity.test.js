@@ -86,6 +86,12 @@ it('misura ogni interfaccia una volta e traccia gli stalli senza contare i singo
   const rhythm = traceRhythm(engine, layout, analysis);
   expect(traceRhythm(engine, layout, engine.analyzeDeduction(layout))).toEqual(rhythm);
   expect(Object.values(rhythm.effects).reduce((a, b) => a + b, 0)).toBe(layout.size ** 2);
+  expect(rhythm.openingSingletons).toBe(
+    boardGeometry(layout).perRegion.filter((region) => region.area === 1).length,
+  );
+  const elementaryPaws = rhythm.elementaryCascades.reduce((sum, episode) => sum + episode.paws, 0);
+  expect(elementaryPaws).toBe(rhythm.stages.reduce((sum, stage) => sum + stage.elementaryPaws, 0));
+  expect(rhythm.stages.flatMap((stage) => stage.advancedBeforePaw)).toHaveLength(layout.size);
   for (const [limit, episodes] of Object.entries(rhythm.episodes)) {
     for (const episode of episodes) {
       expect(analysis.trace[episode.index].technique > limit).toBe(true);
@@ -94,6 +100,9 @@ it('misura ogni interfaccia una volta e traccia gli stalli senza contare i singo
       );
       expect(episode.units.map((group) => group.reduce((a, b) => a + b, 0))).toEqual(
         Array(3).fill(episode.candidates),
+      );
+      expect(episode.multiCandidateRegions).toBe(
+        episode.units[2].filter((candidates) => candidates > 1).length,
       );
     }
   }

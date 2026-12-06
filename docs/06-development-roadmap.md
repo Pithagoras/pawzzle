@@ -203,6 +203,8 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7b autorizzata.** Confrontare crescita con penalità di compattezza, crescita su più fronti e combinazione, mantenendo la strategia di gioco. Misurare anche le cascate di impronte elementari nel catalogo originale e nei campioni. F5.7c richiede approvazione separata.
 
+La verifica F5.7b ha misurato 4.080 richieste appaiate dopo un pilota di 504. A+B2 amplia la varietà geometrica e le serie avanzate nel 10×10, con un costo maggiore e resa inferiore. La strategia distribuita resta invariata. [Report ed esempi](f57b-growth-experiments.md)
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 
