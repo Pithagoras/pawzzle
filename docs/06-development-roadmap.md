@@ -189,7 +189,7 @@ Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non ver
 
 **F5.6 formalmente conclusa.** Collaudo finale della revisione su iPhone reale con 12 PASS su 12, zero FAIL e zero criteri non verificati. Approvati aiuti progressivi, pool condiviso da 10, consultazione e navigazione, evidenziazioni, blocco temporaneo del tabellone, riapertura gratuita, indisponibilità in Prova, offline, persistenza e compatibilità con il gameplay.
 
-**F5.7a autorizzata.** La F5.7 prende in carico complessità e varietà percepite. La curva v2 resta in uso. Ogni passaggio successivo richiede approvazione.
+**F5.7a formalmente conclusa e approvata.** La F5.7 prende in carico complessità e varietà percepite. La curva v2 resta in uso.
 
 | Sottofase | Perimetro |
 |---|---|
@@ -199,7 +199,9 @@ Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non ver
 | F5.7d | Bilanciamento e progressione |
 | F5.7e | Performance e collaudo complessivo, con giocatori principianti ed esperti |
 
-Il rapporto F5.7a documenta una forte differenza geometrica rispetto al singolo riferimento e distingue il numero di stalli dal tempo logico necessario a superarli. Sono state misurate 5.000 richieste dirette e 560 selezioni con curva v2. Le proposte sulla geometria attendono approvazione F5.7b. [Report comparativo](f57a-comparative-analysis.md)
+Solver ed enumeratore indipendente concordano sull’unicità del riferimento, classificato EXPERT v1 e risolto interamente con le tecniche esistenti, con una sola prova T7 entro i limiti anti-frustrazione. Compattezza 0,487 contro 0,611 di mediana Pawzzle 10×10, più articolazioni e segmenti, meno blocchi 2×2. Un caso vicino su 978 diretti e zero su 345 selezionati. Un solo stallo elementare contro due di mediana e dieci passi avanzati consecutivi contro cinque. La quota elementare, 65%, coincide con la mediana HARD. Il confronto riguarda un singolo riferimento e campioni sperimentali. [Report comparativo](f57a-comparative-analysis.md)
+
+**F5.7b autorizzata.** Confrontare crescita con penalità di compattezza, crescita su più fronti e combinazione, mantenendo la strategia di gioco. Misurare anche le cascate di impronte elementari nel catalogo originale e nei campioni. F5.7c richiede approvazione separata.
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.

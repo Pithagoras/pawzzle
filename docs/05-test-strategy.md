@@ -25,6 +25,8 @@ Il collaudo iPhone ha dato 37 PASS, 1 FAIL di leggibilità e 1 criterio non veri
 
 ### Analisi comparativa F5.7a
 
+F5.7a approvata. Il riferimento unico secondo due certificatori è EXPERT v1 e si risolve con una prova T7 entro i limiti. I confronti geometrici e deduttivi si riferiscono a un solo livello esterno e a campioni Pawzzle. Il [report approvato](f57a-comparative-analysis.md) conserva frequenze, distribuzioni e risultati di confronto.
+
 Le fixture geometriche coprono singoletta, rettangolo, linea, L, ramificazione, articolazioni e anello con cavità. Rotazione e riflessione preservano gli indicatori, salvo lo scambio esplicito tra righe e colonne. La traccia analitica verifica ripetibilità, raggruppamento di passi avanzati in episodi e conteggio dei candidati per famiglia di unità. Solver e enumeratore indipendente certificano il riferimento. Comandi, definizioni, seed e misure sono nel [report comparativo](f57a-comparative-analysis.md).
 
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
