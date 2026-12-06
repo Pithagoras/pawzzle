@@ -10,7 +10,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
 | RF06 | Validazione immediata dei tentativi di impronta in Normale sulla soluzione certificata. Le croci normali non attivano la validazione | O |
-| RF07 | Completamento automatico con tutte le N impronte corrette. Vittoria e sconfitta bloccano il tabellone | O |
+| RF07 | Completamento automatico con tutte le N impronte corrette. La vittoria arresta il timer e salva il completamento, mantenendo il tabellone bloccato, con geometria e marcature intatte. La sconfitta blocca la partita e conserva la propria schermata | O |
 | RF08 | Ricomincia con conferma in partita attiva e ogni nuovo tentativo dopo sconfitta mantengono puzzle e livello, svuotano il tabellone, scartano ipotesi e Undo e tornano in Normale con tre vite, errori e timer a zero | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
@@ -43,7 +43,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF37 | Immutabilità dei paw rivelati durante il tentativo in Normale e Prova, anche con Undo | O |
 | RF38 | Distinzione paw rivelati | O |
 | RF39 | Aiuti disabilitati in Prova | O |
-| RF40 | Statistica degli aiuti usati nel solo tentativo concluso nella schermata di vittoria | O |
+| RF40 | Statistica degli aiuti usati nel solo tentativo concluso nello stato celebrativo integrato | O |
 | RF41 | Conservazione di paw rivelati e contatore durante la sospensione, la riapertura, gli aggiornamenti PWA e l’uso offline. Alla sconfitta il tabellone concluso resta salvato fino al nuovo tentativo, che azzera anche i paw rivelati e il contatore senza rimborsi o ripristino del saldo globale | O |
 | RF42 | Acquisizione nuovi aiuti | F |
 | RF43 | Riserva globale aiuti | O |
@@ -62,7 +62,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF56 | Catalogo statico iniziale di 10 puzzle. Quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Primi livelli semplici e difficoltà classificata manualmente anche in base alle deduzioni richieste | O |
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
-| RF59 | Regioni distinte per colore, con separatori chiari e uniformi tra celle | O |
+| RF59 | Regioni distinte con dieci colori pastello, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi e area interattiva quadrata | O |
 
 | ID | Requisito non funzionale |
 |---|---|

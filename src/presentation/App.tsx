@@ -261,7 +261,7 @@ export function App({
     if (terminal) {
       publish(next);
       setShowMigration(false);
-      setScreen('result');
+      if (game.status === 'lost') setScreen('result');
     } else {
       persist(next);
     }
@@ -296,7 +296,6 @@ export function App({
       inGame.current = false;
       clock.checkpoint(false);
       setShowMigration(false);
-      setScreen('result');
     }
     return next.session.game;
   }
@@ -329,6 +328,7 @@ export function App({
   if (screen === 'game' && session && puzzle) {
     return (
       <Game
+        key={puzzle.id}
         puzzle={puzzle}
         initialGame={session.game}
         initialTrial={session.trial}
@@ -339,6 +339,19 @@ export function App({
         onHint={useHint}
         updateButton={updateButton}
         message={message}
+        victory={
+          session.game.status === 'won'
+            ? {
+                session,
+                nextPuzzle,
+                preparing,
+                onRetry: retryPuzzle,
+                onContinue: continueGame,
+                onHome: home,
+                updateButton,
+              }
+            : undefined
+        }
       />
     );
   }

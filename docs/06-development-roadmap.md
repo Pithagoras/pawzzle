@@ -96,7 +96,7 @@ Il numero del livello è visibile sotto il titolo in entrambe le modalità e a p
 **F2 formalmente conclusa e approvata.** L’utente ha riportato 8 PASS su 8 nel collaudo conclusivo su iPhone reale per i criteri residui e di regressione. Sono approvati riconoscibilità grafica della modalità, marcature ipotetiche, assenza di vittoria automatica in Prova, Undo, Conferma, Annulla, persistenza e funzionamento offline. Modello, versione iOS e identificativo della build non sono stati comunicati.
 
 ## F3 — Catalogo, persistenza e progressione
-Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una partita conservata durante la navigazione e sblocco sequenziale senza selezione o replay. La vittoria avanza la progressione atomicamente; la sconfitta permette tentativi immediati e illimitati sullo stesso livello. Schermate dedicate per vittoria, sconfitta e fine catalogo. Timer del solo gioco visibile, statistiche finali, migrazione v3 e ripristino offline anche di Prova e Undo. DoD: RF09–12,16,29–30,56 e RNF10, E2E08–10, pipeline remota e collaudo su iPhone reale.
+Fase autorizzata. Home con Continua, catalogo statico di 10 livelli certificati (quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10), una partita conservata durante la navigazione e sblocco sequenziale senza selezione o replay. La vittoria avanza la progressione atomicamente; la sconfitta permette tentativi immediati e illimitati sullo stesso livello. Esiti di vittoria, sconfitta e fine catalogo. Il flusso di vittoria è stato rivisto durante il collaudo F5.5. Timer del solo gioco visibile, statistiche finali, migrazione v3 e ripristino offline anche di Prova e Undo. DoD: RF09–12,16,29–30,56 e RNF10, E2E08–10, pipeline remota e collaudo su iPhone reale.
 
 **F3 formalmente conclusa e approvata.** L’utente ha riportato 28 PASS su 28 nel collaudo su iPhone reale. Approvati Home, navigazione, progressione, schermate di vittoria e sconfitta, timer, persistenza, funzionamento offline e catalogo. Modello, versione iOS e identificativo della build non sono stati comunicati.
 
@@ -171,11 +171,19 @@ L’autorizzazione riguarda l’integrazione procedurale offline dal livello 11,
 
 **F5.5 implementata e verificata in locale.** Avanzamento procedurale offline dal livello 11, Worker dedicato, riserva e profilo schema 3. Passati lint, formattazione, typecheck, gate audit, 177 test unitari, build PWA e 87 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. **La fase resta aperta per deployment remoto e collaudo su iPhone reale.** [Baseline F5.5](05-test-strategy.md#baseline-di-integrazione-f55)
 
+### Revisione richiesta durante il collaudo F5.5
+
+Il collaudo su iPhone reale è stato interrotto per due regioni del LEVEL_010 troppo simili a video. Le regioni 3 e 9 e la soluzione unica sono corrette. Il piano di correzione prevede palette pastello più distinguibile, raggio visivo di 6 px con hit area quadrata, reset di collaudo atomico con conferma esplicita e vittoria nella stessa schermata. La vittoria conserva tutte le marcature e la geometria del tabellone. I comandi per la prosecuzione e la Home rimangono espliciti. La sconfitta conserva il suo flusso. [Diagnosi e verifiche](05-test-strategy.md#segnalazione-cromatica-durante-il-collaudo-f55)
+
+Il gate audit della revisione segnala l’advisory moderato GHSA-c6wh-w8c3-cv3g su `glob`, fuori dalle eccezioni approvate. La pubblicazione resta bloccata in attesa di valutazione. Dipendenze e gate restano quelli della baseline. [Advisory segnalato](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+
+La revisione ha superato lint, formattazione, typecheck, 179 test unitari, build PWA e 93 E2E su Chromium e WebKit. Il caso touch via CDP è escluso su WebKit. F5.5 resta aperta per il nuovo deployment e il collaudo su iPhone reale.
+
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 
 ## F7 — Release candidate PWA
-Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. App Store escluso.
+Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.
 
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.

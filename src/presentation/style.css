@@ -114,6 +114,10 @@ p {
   background: transparent;
   color: inherit;
 }
+.board[data-game-grid] .cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
 .board[data-game-grid] .cell::before,
 .board[data-game-grid] .cell[data-hypothesis]::after {
   content: '';
@@ -254,10 +258,41 @@ p {
   color: #382d29;
   font-size: 0.875rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 .game[data-mode='trial'] .game-mode {
   background: #61278b;
   color: #fff;
+}
+
+.game[data-mode='won'] .game-mode {
+  position: relative;
+  background: #e4eedf;
+  color: #35523d;
+}
+
+.game[data-mode='won'] .game-mode-label {
+  visibility: hidden;
+}
+
+.victory-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.victory-banner svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+/* Preserve the pre-victory board position at every viewport. */
+.game[data-mode='won'] :is(.game-instructions, .game-stats) {
+  visibility: hidden;
 }
 
 @media (max-height: 600px) {
@@ -300,7 +335,8 @@ body:has(.flow-screen) #root {
   width: min(100%, 26rem);
 }
 
-.flow-screen {
+.flow-screen,
+.victory-details {
   display: grid;
   justify-items: center;
   row-gap: 0.75rem;
@@ -308,17 +344,14 @@ body:has(.flow-screen) #root {
   padding-block: 0.75rem;
 }
 
-.flow-screen p {
+.flow-screen p,
+.victory-details p {
   margin: 0;
 }
 
 .flow-icon {
   width: 4.5rem;
   height: 4.5rem;
-}
-
-.flow-trophy {
-  fill: #bd9746;
 }
 
 .flow-broken-heart {
@@ -329,7 +362,8 @@ body:has(.flow-screen) #root {
   color: #786756;
 }
 
-.flow-screen button {
+.flow-screen button,
+.victory-details button {
   font: inherit;
   font-weight: 650;
   width: min(100%, 20rem);

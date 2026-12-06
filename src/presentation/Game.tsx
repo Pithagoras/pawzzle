@@ -15,6 +15,8 @@ import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
 import { GameActions } from './GameActions';
+import { VictoryDetails } from './Screens';
+import type { VictoryDetailsProps } from './Screens';
 import heart from '../assets/heart.svg';
 import './style.css';
 
@@ -29,6 +31,7 @@ interface GameProps {
   availableHints: number;
   updateButton: React.ReactNode;
   message: string;
+  victory?: VictoryDetailsProps;
 }
 
 export function Game({
@@ -42,6 +45,7 @@ export function Game({
   availableHints,
   updateButton,
   message,
+  victory,
 }: GameProps) {
   const [game, setGame] = useState(initialGame);
   const [trial, setTrial] = useState(initialTrial);
@@ -77,6 +81,7 @@ export function Game({
 
   function tapCell(index: number, tap: Tap) {
     const current = latest.current;
+    if (current.status !== 'playing') return;
     const hypothesis = latestTrial.current;
     if (hypothesis) {
       const next = tapTrial(hypothesis, index, tap, tap === 'double' && changedSingle.current);
@@ -119,8 +124,9 @@ export function Game({
   function confirm() {
     const hypothesis = latestTrial.current;
     if (!hypothesis) return;
-    clearInput();
-    commit(confirmTrial(puzzle, latest.current, hypothesis));
+    const confirmed = confirmTrial(puzzle, latest.current, hypothesis);
+    if (confirmed.status !== 'won') clearInput();
+    commit(confirmed);
   }
 
   function reset() {
@@ -137,6 +143,7 @@ export function Game({
   }
 
   const visibleBoard = trial?.workingBoard ?? game.board;
+  const won = game.status === 'won';
   const paws = countPaws(visibleBoard);
   const canReveal =
     !trial &&
@@ -144,17 +151,30 @@ export function Game({
     availableHints > 0 &&
     findRevealableCells(puzzle, game).length > 0;
   return (
-    <main className="game" data-mode={trial ? 'trial' : 'normal'}>
+    <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
       <h1>Pawzzle</h1>
       <p className="game-level">Livello {puzzle.level}</p>
-      <p className="game-mode" aria-live="polite">
-        {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
-      </p>
-      <p className="game-instructions">
+      <div className="game-mode" aria-live="polite">
+        <span className="game-mode-label" aria-hidden={won || undefined}>
+          {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
+        </span>
+        {won && (
+          <span className="victory-banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
+            </svg>
+            <strong role="heading" aria-level={2}>
+              Ben fatto!
+            </strong>
+            <span>Livello completato</span>
+          </span>
+        )}
+      </div>
+      <p className="game-instructions" aria-hidden={won || undefined}>
         Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
         diagonale. Un tap per una croce, due tap per un’impronta.
       </p>
-      <div className="game-stats" aria-label="Contatori">
+      <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
         <span>
           Impronte{' '}
           <strong>
@@ -184,25 +204,29 @@ export function Game({
         gameGrid
         locked={game.status !== 'playing'}
       />
-      <GameActions
-        trial={trial !== null}
-        canUndo={Boolean(trial?.undoHistory.length)}
-        availableHints={availableHints}
-        canReveal={canReveal}
-        onTrial={enterTrial}
-        onCancel={cancelTrial}
-        onUndo={undo}
-        onConfirm={confirm}
-        onHome={onHome}
-        onReset={reset}
-        onReveal={() => {
-          const revealed = onHint();
-          if (!revealed) return;
-          clearInput();
-          show(revealed, null);
-        }}
-        updateButton={updateButton}
-      />
+      {won ? (
+        victory && <VictoryDetails {...victory} />
+      ) : (
+        <GameActions
+          trial={trial !== null}
+          canUndo={Boolean(trial?.undoHistory.length)}
+          availableHints={availableHints}
+          canReveal={canReveal}
+          onTrial={enterTrial}
+          onCancel={cancelTrial}
+          onUndo={undo}
+          onConfirm={confirm}
+          onHome={onHome}
+          onReset={reset}
+          onReveal={() => {
+            const revealed = onHint();
+            if (!revealed) return;
+            if (revealed.status !== 'won') clearInput();
+            show(revealed, null);
+          }}
+          updateButton={updateButton}
+        />
+      )}
       {message && <p role="status">{message}</p>}
     </main>
   );

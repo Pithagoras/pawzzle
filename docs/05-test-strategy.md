@@ -533,6 +533,10 @@ Le regole CSS associavano alle regioni 3 e 9 i colori `#cbc3e4` e `#dac2ed`, cor
 
 La Home della build pubblicabile espone temporaneamente **Strumenti di collaudo**. Verificare annullamento, conferma, sostituzione atomica del record corrente, ripristino di livello 1 e 10 aiuti, ripresa della riserva offline e scarto delle risposte del Worker precedente. I test conservano una chiave legacy valida e una chiave estranea e verificano che nessuna venga cancellata e che il profilo appena scritto impedisca la reimportazione legacy. La Release Candidate deve disabilitare il comando con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo.
 
+### Accettazione della revisione F5.5
+
+Verificare palette e raggio visivo di 6 px in Normale e Prova su griglie 6×6–10×10, conservando geometria, gap e hit testing quadrato. In vittoria confrontare colori, posizione, dimensioni e marcature prima e dopo l’ultima mossa. Il tabellone resta visibile e disabilitato, con tutte le impronte, croci e celle vuote. Esercitare vittoria al tap, con aiuto e con conferma Prova, statistiche, assenza di avanzamento automatico e click residuo ignorato. Verificare anche la riserva mancante al livello 10, la navigazione esplicita e il puzzle procedurale. Su 320×568 le schede e i comandi restano raggiungibili anche tramite scorrimento. Su iPhone reale ripetere queste prove, verificando soprattutto la distinguibilità della palette e la stabilità del tabellone.
+
 ## E2E
 | ID | Scenario |
 |---|---|
@@ -551,7 +555,7 @@ La Home della build pubblicabile espone temporaneamente **Strumenti di collaudo*
 | E2E13 | Reset e nuovo tentativo dopo sconfitta svuotano il tabellone e azzerano le statistiche del tentativo. Saldo globale conservato senza rimborsi e vittoria con statistica del solo tentativo concluso |
 | E2E14 | Sconfitta a vite esaurite e blocco dell’input dopo entrambi gli esiti |
 
-Per F4, `tests/unit/hints.test.ts` usa una sorgente casuale controllata per verificare le candidate, i no-op, la vittoria e la migrazione F3 con Prova attiva. `tests/e2e/hints.spec.ts` copre dialogo, doppia conferma, immutabilità in Normale e Prova, Undo, Home, riapertura offline e layout a 320×568. Verifica inoltre la sessione conclusa alla sconfitta, il tabellone vuoto e le statistiche azzerate all’avvio del nuovo tentativo, il mancato rimborso e le statistiche di vittoria dopo più tentativi. La regressione di aggiornamento PWA verifica anche la conservazione di un’impronta rivelata e del saldo. Il test di fine catalogo a 320×568 verifica che il tap che completa il tabellone non attivi un comando della schermata successiva.
+Per F4, `tests/unit/hints.test.ts` usa una sorgente casuale controllata per verificare le candidate, i no-op, la vittoria e la migrazione F3 con Prova attiva. `tests/e2e/hints.spec.ts` copre dialogo, doppia conferma, immutabilità in Normale e Prova, Undo, Home, riapertura offline e layout a 320×568. Verifica inoltre la sessione conclusa alla sconfitta, il tabellone vuoto e le statistiche azzerate all’avvio del nuovo tentativo, il mancato rimborso e le statistiche di vittoria dopo più tentativi. La regressione di aggiornamento PWA verifica anche la conservazione di un’impronta rivelata e del saldo. Il test di vittoria a 320×568 verifica che il tap che completa il tabellone non attivi un comando celebrativo.
 
 Per F3, `tests/unit/progression.test.ts` verifica idempotenza, salvataggi v3, tempo sconosciuto, inizializzazione della sessione con saldo globale conservato e profilo con catalogo esteso. `tests/e2e/progression.spec.ts` percorre Home, partita Prova ed esiti offline. Il clock controllato verifica la pausa in Home, la sequenza visibilitychange/pagehide, il checkpoint periodico, il reload e l’arresto all’esito. La verifica del decimo livello esercita una griglia 10×10 e la schermata finale a 320×568.
 

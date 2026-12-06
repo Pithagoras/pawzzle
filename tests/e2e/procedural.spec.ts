@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
 import { newSession } from '../../src/application/progression';
+import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
 import type { Profile } from '../../src/application/progression';
 import { catalog } from '../../src/data/catalog';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { enumerateSolutions } from '../fixtures/puzzle-reference';
+import { expectRegionColors } from './region-colors';
 
 async function seedCompletedCatalog(page: Page) {
   const last = catalog.at(-1)!;
@@ -47,6 +48,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   context,
 }) => {
   await seedCompletedCatalog(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
@@ -113,7 +115,9 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   expect((await saved(page)).procedural).toEqual(before);
   await start.click();
   const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
+  const grid = page.getByRole('group', { name: /Tabellone/ });
   await expect(cells).toHaveCount(first.size ** 2);
+  await expectRegionColors(grid, first.size);
   await expect
     .poll(async () => (await saved(page)).procedural?.reserve.at(-1)?.level, {
       timeout: 15000,
@@ -140,8 +144,12 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Ricomincia' }).click();
   expect((await saved(page)).procedural?.active).toEqual(first);
+  await grid.scrollIntoViewIfNeeded();
+  const placement = await grid.boundingBox();
   for (const cell of first.solution) await cells.nth(cell).dblclick();
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  expect(await grid.boundingBox()).toEqual(placement);
+  await expect(grid.locator('button:disabled')).toHaveCount(first.size ** 2);
   await page.getByRole('button', { name: 'Prossimo livello' }).click();
   await expect(page.getByText('Livello 12', { exact: true })).toBeVisible();
   expect(await saved(page)).toMatchObject({
@@ -270,9 +278,15 @@ for (const procedural of [false, true]) {
     page,
   }) => {
     const seed = 20261204;
-    const outcome = selectProceduralPuzzle({ id: 1, level: 11, seed, round: 0, excluded: [] });
-    if (outcome.kind !== 'ready') throw new Error('Fixture certificata attesa');
-    const active = procedural ? outcome.puzzle : null;
+    function fixture(level: number, excluded: string[] = []) {
+      const outcome = selectProceduralPuzzle({ id: 1, level, seed, round: 0, excluded });
+      if (outcome.kind !== 'ready') throw new Error('Fixture certificata attesa');
+      return outcome.puzzle;
+    }
+    const recent = procedural ? [fixture(11).fingerprint] : [];
+    const active = procedural ? fixture(12, recent) : null;
+    if (active) recent.push(active.fingerprint);
+    const reserve = procedural ? [fixture(13, recent)] : [];
     const session = newSession(active ?? catalog[1]);
     session.trial = {
       workingBoard: [...session.game.board],
@@ -284,11 +298,11 @@ for (const procedural of [false, true]) {
       session,
       procedural: {
         seed,
-        completed: 0,
+        completed: Number(procedural),
         active,
-        reserve: [],
-        recent: active ? [active.fingerprint] : [],
-        search: { level: procedural ? 12 : 11, round: 0, blocked: true },
+        reserve,
+        recent,
+        search: { level: procedural ? 14 : 11, round: 0, blocked: true },
       },
     };
     await page.addInitScript(
@@ -300,7 +314,7 @@ for (const procedural of [false, true]) {
     );
     await page.goto('./');
     await expect(
-      page.getByRole('button', { name: `Continua Livello ${procedural ? 11 : 2}` }),
+      page.getByRole('button', { name: `Continua Livello ${procedural ? 12 : 2}` }),
     ).toBeVisible();
     const reset = page
       .getByRole('region', { name: 'Strumenti di collaudo' })
@@ -321,7 +335,7 @@ for (const procedural of [false, true]) {
     await reset.click();
     await confirm.click();
     await expect(page.getByText(/Salvataggio non riuscito/)).toBeVisible();
-    expect(await saved(page)).toMatchObject(profile);
+    expect(await saved(page)).toEqual({ schemaVersion: 3, ...profile });
     await reset.click();
     await confirm.click();
     await expect(page.getByRole('button', { name: 'Continua Livello 1' })).toBeVisible();

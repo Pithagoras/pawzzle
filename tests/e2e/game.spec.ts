@@ -144,19 +144,63 @@ test('migra croci di errore immutabili senza penalità e conserva la copia origi
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(raw);
 });
 
-test('vince al posizionamento dell’ultima impronta e blocca il tabellone', async ({ page }) => {
+test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo su richiesta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
   await page.clock.install();
   await page.goto('./');
   await page.getByRole('button', { name: /Continua/ }).click();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
-  const cells = page.getByRole('group').getByRole('button');
-  for (const [step, index] of firstPuzzle.solution.entries()) {
+  const grid = page.getByRole('group');
+  const cells = grid.getByRole('button');
+  await cells.nth(1).tap();
+  await cells.nth(1).tap();
+  await cells.nth(2).tap();
+  await page.getByRole('button', { name: 'Aiuto 10' }).click();
+  await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+  for (const index of firstPuzzle.solution.slice(1, -1)) {
     await cells.nth(index).tap();
     await cells.nth(index).tap();
-    if (step < firstPuzzle.size - 1) await expect(page.getByRole('status')).toHaveCount(0);
   }
+  const last = cells.nth(firstPuzzle.solution.at(-1)!);
+  await last.scrollIntoViewIfNeeded();
+  const placement = await grid.boundingBox();
+  const regionColors = await expectRegionColors(grid, 6);
+  const before = await cells.evaluateAll((elements) =>
+    elements.map((cell) => cell.getAttribute('aria-label')),
+  );
+  const boardHandle = await grid.elementHandle();
+  await last.tap();
+  await last.tap();
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
-  await expect(cells).toHaveCount(0);
+  await expect(page.getByText('Livello completato', { exact: true })).toBeVisible();
+  expect(await grid.boundingBox()).toEqual(placement);
+  expect(await expectRegionColors(grid, 6)).toEqual(regionColors);
+  expect(await grid.evaluate((element, old) => element === old, boardHandle)).toBe(true);
+  await expect(grid.locator('button:disabled')).toHaveCount(36);
+  const after = await cells.evaluateAll((elements) =>
+    elements.map((cell) => cell.getAttribute('aria-label')),
+  );
+  before[firstPuzzle.solution.at(-1)!] = after[firstPuzzle.solution.at(-1)!];
+  expect(after).toEqual(before);
+  await expect(cells.nth(0)).toHaveAccessibleName(/impronta rivelata$/);
+  await expect(cells.nth(1)).toHaveAccessibleName(/croce di errore$/);
+  await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);
+  for (const index of [0, 1, 2, firstPuzzle.solution.at(-1)!]) {
+    await expect(cells.nth(index).locator('img')).toBeVisible();
+  }
+  await expect(page.getByLabel('Contatori')).toBeHidden();
+  await expect(page.locator('.game-instructions')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Ricomincia' })).toHaveCount(0);
+  const next = page.getByRole('button', { name: 'Prossimo livello' });
+  await next.dispatchEvent('click', { detail: 1 });
+  await page.clock.runFor(60000);
+  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await expect(page.getByRole('group', { name: /Tabellone 6 per 6/ })).toHaveCount(1);
   await page.reload();
   await expect(page.getByText('1 puzzle completato')).toBeVisible();
   await page.getByRole('button', { name: /Continua/ }).click();
@@ -201,6 +245,13 @@ for (const { size } of layouts) {
     await checkCellAppearance();
     expect(await expectRegionColors(grid, size)).toEqual(normalColors);
     await page.getByRole('button', { name: 'Annulla' }).click();
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await firstCell.tap({ position: { x: 1, y: 1 } });
+    await expect(firstCell).toHaveAccessibleName(/croce$/);
+    await page.clock.runFor(251);
+    await firstCell.tap({ position: { x: 1, y: 1 } });
+    await expect(firstCell).toHaveAccessibleName(/vuota$/);
     if (size !== 10) return;
     expect(
       await page.evaluate(() => ({
@@ -211,8 +262,6 @@ for (const { size } of layouts) {
     ).toEqual({ width: 320, viewportWidth: 320, viewportHeight: 568 });
     await expect(grid).toBeInViewport({ ratio: 1 });
     expect((await grid.boundingBox())?.width).toBe(296);
-    await page.clock.install();
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
     const last = cells.nth(99);
     await last.tap();
     await expect(last).toHaveAccessibleName(/croce$/);

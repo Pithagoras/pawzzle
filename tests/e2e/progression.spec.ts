@@ -114,6 +114,10 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
   await page.setViewportSize({ width: 320, height: 568 });
   const last = catalog.at(-1)!;
   await page.addInitScript(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (sessionStorage.getItem('resume-after-win') ? 'visible' : 'hidden'),
+    });
     const fill = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = (buffer) => {
       if (buffer instanceof Uint32Array && buffer.length === 1) {
@@ -142,8 +146,14 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
   const home = page.getByRole('button', { name: 'Home', exact: true });
   await home.scrollIntoViewIfNeeded();
   await expect(home).toBeInViewport();
+  const grid = page.getByRole('group', { name: /Tabellone/ });
+  await grid.scrollIntoViewIfNeeded();
+  const bounds = await grid.boundingBox();
   for (const index of last.solution) await pair(board(page).nth(index));
-  await expect(page.getByText('Livello 10 completato')).toBeVisible();
+  await expect(page.getByText('Livello 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Livello completato', { exact: true })).toBeVisible();
+  expect(await grid.boundingBox()).toEqual(bounds);
+  await expect(grid.locator('button:disabled')).toHaveCount(100);
   const cards = page.locator('.flow-stats > div');
   await expect(cards).toHaveCount(3);
   const firstCard = (await cards.nth(0).boundingBox())!;
@@ -153,10 +163,16 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
     height: secondCard.height,
   });
   expect(Math.abs(firstCard.width - secondCard.width)).toBeLessThan(0.1);
+  await expect(page.getByText('Preparazione del prossimo puzzle')).toBeVisible();
+  await page.evaluate(() => {
+    sessionStorage.setItem('resume-after-win', '1');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
   await page.clock.runFor(1);
   await expect(page.getByRole('button', { name: 'Prossimo livello' })).toBeVisible({
     timeout: 15000,
   });
+  expect(await grid.boundingBox()).toEqual(bounds);
   await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeVisible();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await page.reload();

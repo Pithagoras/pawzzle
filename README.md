@@ -61,6 +61,8 @@ Per collaudare le gesture su iPhone dalla stessa rete Wi-Fi, eseguire
 Vite in Safari. Il collaudo dalla rete locale copre l’input. Installazione,
 offline e aggiornamento richiedono la build PWA servita in HTTPS.
 
+Alla vittoria il puzzle resta visibile e bloccato con tutte le marcature. Le tre statistiche e i comandi **Prossimo livello** e **Torna alla Home** sono sotto il tabellone. Il completamento è salvato immediatamente.
+
 ## Strumenti di collaudo F5.5
 
 In Home, **Reset profilo** chiede conferma prima di cancellare progressi, partita e riserva procedurale. Riparte dal livello 1 con 10 aiuti anche offline. Il comando è abilitato nella build pubblicabile di collaudo. Impostare `VITE_ENABLE_PROFILE_RESET=false` nella build della Release Candidate per disabilitarlo.
