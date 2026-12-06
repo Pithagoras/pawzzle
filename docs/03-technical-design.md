@@ -23,6 +23,14 @@ La demo F0 ha un entry point `src/main.tsx` e quattro moduli: `domain` contiene 
 
 In F0 `npm run audit` esamina il JSON di npm e il lockfile. L’eccezione verifica gli advisory, la severità moderata, le versioni, i percorsi installati e la catena approvata, comprese le segnalazioni transitive. Ogni rilievo fuori dall’eccezione, oppure un report non valido, fa fallire il gate. La CI conserva `audit-report.json`.
 
+### Eccezione temporanea F5.5 · approvata il 6 dicembre 2026
+
+GHSA-c6wh-w8c3-cv3g (CVE-2026-144291, moderata) si aggiunge ai tre advisory già approvati. L’accettazione riguarda una sola copia di sviluppo di `glob@11.1.0` in `node_modules/glob`, nella catena `vite-plugin-pwa@2.0.0 → workbox-build@7.4.1 → glob@11.1.0`. [Advisory ufficiale](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+
+Il difetto può rendere inefficace un’esclusione assoluta se il percorso `root` o `cwd` contiene parentesi graffe interpretate dal matcher. Workbox esegue `globSync` in `dist` per il precache con esclusioni relative per `node_modules`, `sw.js` e `workbox-*.js`. La checkout locale verificata è priva di graffe. Il workflow usa la checkout standard e percorsi e pattern di build che i visitatori della PWA non controllano. `npm ls glob --all` e `npm explain glob` confermano l’unica copia di sviluppo. `npm audit --omit=dev` riporta zero vulnerabilità. La revisione ha rilevato 11 asset attesi in `dist`, nove nel precache, e nessun file riservato. Il rischio residuo è basso nella configurazione esaminata.
+
+Il registro npm non offre una correzione compatibile. La versione corretta `14.0.6` è fuori da `^11.0.1`, dichiarato dall’ultima versione disponibile di Workbox, già usata dall’ultima versione del plugin. L’eccezione accetta temporaneamente il rischio residuo e la vulnerabilità rimane aperta. Rivalutarla alla disponibilità di aggiornamenti compatibili, a ogni modifica delle dipendenze interessate, della configurazione PWA, delle directory o dei pattern di scansione e prima della Release Candidate F7.
+
 ## Moduli
 ```text
 src/

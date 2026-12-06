@@ -1,5 +1,11 @@
 # Strategia di testing
 
+## Gate audit
+
+I test unitari del gate verificano l’accettazione dei quattro advisory espliciti e il rifiuto di un identificativo sconosciuto, di un aumento di severità, di una versione o catena diversa, di copie ulteriori di glob, dell’installazione in produzione e dei report incompleti o incoerenti. Per GHSA-c6wh-w8c3-cv3g l’unico perimetro ammesso è la copia di sviluppo di `glob@11.1.0` in `node_modules/glob`, sotto `vite-plugin-pwa@2.0.0 → workbox-build@7.4.1`.
+
+Per la verifica dell’eccezione eseguire `npm run audit` e `npm audit --omit=dev`, quindi inventariare `dist` dopo la build PWA e confrontare gli URL del precache con gli asset effettivi. La CI pubblica l’intera directory `dist`.
+
 ## Principi
 Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library per rendering e guardie; Playwright Chromium/WebKit per flussi e viewport iPhone. WebKit emulato non è Safari iOS reale. Eseguire i test da build di produzione per SW/offline. Nessun test deve dipendere da servizi esterni o RNG non controllato.
 

@@ -8,7 +8,7 @@ const accepted = {
   glob: {
     version: '11.1.0',
     transitive: ['minimatch'],
-    advisories: ['GHSA-3g3m-2fjr-6pw4'],
+    advisories: ['GHSA-3g3m-2fjr-6pw4', 'GHSA-c6wh-w8c3-cv3g'],
   },
   minimatch: {
     version: '10.2.6',
@@ -24,19 +24,21 @@ function dependencyPath(packages, parent, name) {
   return `node_modules/${name}`;
 }
 
-function isAccepted(name, finding, packages, findings) {
-  const approval = Object.hasOwn(accepted, name) ? accepted[name] : undefined;
+function hasApprovedInstallation(name, approval, packages) {
   const path = `node_modules/${name}`;
   const root = packages[''];
-  const isDirect = root?.dependencies?.[name] || root?.optionalDependencies?.[name];
   if (
-    !approval ||
-    finding?.severity !== 'moderate' ||
-    finding.nodes?.length !== 1 ||
-    finding.nodes[0] !== path ||
-    isDirect ||
-    !Array.isArray(finding.via) ||
-    finding.via.length === 0
+    packages[path]?.version !== approval.version ||
+    packages[path]?.dev !== true ||
+    root?.dependencies?.[name] ||
+    root?.optionalDependencies?.[name] ||
+    root?.peerDependencies?.[name] ||
+    Object.entries(packages).some(
+      ([key, entry]) =>
+        key !== path &&
+        key.endsWith(`/node_modules/${name}`) &&
+        (name !== 'minimatch' || entry.version === approval.version),
+    )
   )
     return false;
 
@@ -54,14 +56,25 @@ function isAccepted(name, finding, packages, findings) {
     accepted[parent].transitive?.includes(name),
   );
   if (expectedParent) {
-    if (
-      parents.length !== 1 ||
-      parents[0] !== `node_modules/${expectedParent}` ||
-      root?.devDependencies?.[name] ||
-      root?.peerDependencies?.[name]
-    )
-      return false;
-  } else if (parents.length !== 0 || packages['']?.devDependencies?.[name] !== approval.version)
+    const parent = `node_modules/${expectedParent}`;
+    return (
+      parents.length === 1 &&
+      parents[0] === parent &&
+      Boolean(packages[parent].dependencies?.[name]) &&
+      !root?.devDependencies?.[name]
+    );
+  }
+  return parents.length === 0 && root?.devDependencies?.[name] === approval.version;
+}
+
+function isAccepted(name, finding, findings) {
+  const approval = Object.hasOwn(accepted, name) ? accepted[name] : undefined;
+  if (
+    !approval ||
+    finding.severity !== 'moderate' ||
+    finding.nodes.length !== 1 ||
+    finding.nodes[0] !== `node_modules/${name}`
+  )
     return false;
 
   return finding.via.every((cause) => {
@@ -79,13 +92,35 @@ function isAccepted(name, finding, packages, findings) {
 export function evaluateAudit(report, packages) {
   const findings = report?.vulnerabilities;
   const totals = report?.metadata?.vulnerabilities;
+  const severities = ['info', 'low', 'moderate', 'high', 'critical'];
   if (
     report?.auditReportVersion !== 2 ||
     !findings ||
     typeof findings !== 'object' ||
     Array.isArray(findings) ||
     !totals ||
-    totals.total !== Object.keys(findings).length
+    totals.total !== Object.keys(findings).length ||
+    severities.some(
+      (severity) =>
+        totals[severity] !==
+        Object.values(findings).filter((entry) => entry?.severity === severity).length,
+    ) ||
+    severities.reduce((sum, severity) => sum + totals[severity], 0) !== totals.total ||
+    Object.values(findings).some(
+      (entry) =>
+        !Array.isArray(entry?.nodes) ||
+        !entry.nodes.length ||
+        !entry.nodes.every((node) => typeof node === 'string') ||
+        !Array.isArray(entry.via) ||
+        !entry.via.length ||
+        !entry.via.every(
+          (cause) =>
+            (typeof cause === 'string' && Object.hasOwn(findings, cause)) ||
+            (typeof cause?.url === 'string' &&
+              typeof cause.name === 'string' &&
+              severities.includes(cause.severity)),
+        ),
+    )
   ) {
     throw new Error('npm audit ha restituito un report incompleto o non valido');
   }
@@ -95,12 +130,12 @@ export function evaluateAudit(report, packages) {
   }
   const tolerated = [];
   const blocking = [];
-  const approvedVersions = Object.entries(accepted).every(
-    ([name, approval]) => packages?.[`node_modules/${name}`]?.version === approval.version,
+  const approvedInstallation = Object.entries(accepted).every(([name, approval]) =>
+    hasApprovedInstallation(name, approval, packages),
   );
   for (const [name, finding] of Object.entries(findings)) {
     const result =
-      approvedVersions && isAccepted(name, finding, packages, findings) ? tolerated : blocking;
+      approvedInstallation && isAccepted(name, finding, findings) ? tolerated : blocking;
     result.push(name);
   }
   return { blocking, tolerated };
