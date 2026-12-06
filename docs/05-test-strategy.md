@@ -17,6 +17,8 @@ Vitest per dominio/reducer/gesture con clock iniettabile; React Testing Library 
 
 ### Aiuti deduttivi F5.6
 
+Collaudo finale della revisione F5.6 su iPhone reale concluso con 12 PASS su 12, zero FAIL e zero criteri non verificati. Approvati aiuti progressivi, pool condiviso da 10, consultazione e navigazione, evidenziazioni, blocco del tabellone, riapertura gratuita, indisponibilità in Prova, offline, persistenza e compatibilità con il gameplay.
+
 I test esercitano tutte le tecniche T1–T7 su stati parziali, le cinque dimensioni giocabili, il recupero di esclusioni giustificate, le croci manuali errate, il budget e la cancellazione. Il riferimento indipendente dei test del Deduction Engine verifica la necessità logica delle conseguenze anche in stati con più configurazioni. In E2E verificare saldo condiviso, annullamento, doppia conferma, spiegazione gratuita alla riapertura offline, rifiuto della scrittura, invalidazione dopo Prova e statistiche di vittoria. Eseguire la stessa scelta su un puzzle procedurale già assegnato offline. Su iPhone rilevare eventuali pause e controllare che le spiegazioni lunghe siano leggibili con la griglia visibile.
 
 Il collaudo iPhone ha dato 37 PASS, 1 FAIL di leggibilità e 1 criterio non verificato per gli aiuti in Prova. Offline procedurale con curva v2 superato. La regressione della revisione verifica indizio, spiegazione breve, prova navigabile, contorni coerenti con il passo, griglia bloccata a geometria invariata, scorrimento di pagina e ritorno al gioco. Ripetere su iPhone le prove di leggibilità e di indisponibilità dei due aiuti in Prova. La complessità percepita resta separata in F5.7.

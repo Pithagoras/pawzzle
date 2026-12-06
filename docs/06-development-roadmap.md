@@ -187,12 +187,24 @@ Il nuovo collaudo su iPhone reale ha registrato **38 PASS su 40**. Deployment e 
 
 Il collaudo F5.6 su iPhone reale registra **37 PASS, 1 FAIL e 1 criterio non verificato**. Offline procedurale con curva v2 superato. Confermati correttezza deduttiva, progressività, pool condiviso, evidenziazioni, persistenza e prestazioni percepite. Il FAIL riguarda la leggibilità delle spiegazioni lunghe. L’indisponibilità degli aiuti in Prova resta da verificare su iPhone. La revisione introduce uno stato di consultazione integrato con scorrimento della pagina e passaggi legati alla prova. F5.6 resta aperta per il nuovo collaudo. La difficoltà percepita resta assegnata alla F5.7.
 
-**F5.7 da autorizzare.** Presa in carico dei due FAIL di bilanciamento F5.5. Valutare complessità e varietà con principianti e giocatori esperti. La curva accelerata v2 resta la configurazione in uso.
+**F5.6 formalmente conclusa.** Collaudo finale della revisione su iPhone reale con 12 PASS su 12, zero FAIL e zero criteri non verificati. Approvati aiuti progressivi, pool condiviso da 10, consultazione e navigazione, evidenziazioni, blocco temporaneo del tabellone, riapertura gratuita, indisponibilità in Prova, offline, persistenza e compatibilità con il gameplay.
+
+**F5.7a autorizzata.** La F5.7 prende in carico complessità e varietà percepite. La curva v2 resta in uso. Ogni passaggio successivo richiede approvazione.
+
+| Sottofase | Perimetro |
+|---|---|
+| F5.7a | Analisi comparativa matematica, geometrica e deduttiva |
+| F5.7b | Evoluzione del Generator e complessità geometrica |
+| F5.7c | Revisione del Difficulty Engine |
+| F5.7d | Bilanciamento e progressione |
+| F5.7e | Performance e collaudo complessivo, con giocatori principianti ed esperti |
 
 ## F6 — Direzione artistica
 Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
 
 Migliorare la risposta alle azioni con suoni di inserimento e rimozione e suoni distinti per croci, impronte, errori e vittoria. Valutare microanimazioni delle marcature, feedback grafico e feedback aptico dove supportato, verificando i limiti delle PWA su iPhone. Consentire la disattivazione separata dei feedback supportati. Verificare in particolare le interazioni rapide e il trascinamento.
+
+Prevedere un indicatore cromatico delle regioni completate con silhouette di impronte colorate.
 
 ## F7 — Release candidate PWA
 Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.

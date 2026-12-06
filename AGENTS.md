@@ -18,8 +18,8 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 - A fine fase riportare file modificati, comandi eseguiti, risultati test, problemi aperti e verifiche manuali da svolgere. Non dichiarare verificato un iPhone non realmente testato.
 
 ## Fase autorizzata
-SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4 e F5.5 sono conclusi.
-È autorizzata soltanto F5.6. I due FAIL di bilanciamento F5.5 sono trasferiti a F5.7. Preservare la curva v2 e il comportamento approvato su iPhone. F5.7 richiede approvazione esplicita.
+SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
+È autorizzata soltanto F5.7a, dedicata all’analisi comparativa. Preservare la curva v2 e il comportamento approvato su iPhone. Ogni sottofase successiva richiede approvazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation
