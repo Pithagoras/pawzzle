@@ -2,13 +2,23 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 const url = pathToFileURL(resolve('docs/f57d-blind-trial.html')).href;
+
+async function doubleTap(page: Page, cell: Locator, move: string) {
+  await cell.tap();
+  await expect(cell, `${move}, primo tap`).toHaveAccessibleName(/croce$/);
+  // Keep the tap interval independent of the test runner's scheduling.
+  await page.clock.runFor(100);
+  await cell.tap();
+}
 
 test('il collaudo autonomo funziona offline, consente rinuncia e registra un puzzle risolto', async ({
   page,
   context,
 }) => {
+  await page.clock.install();
   await context.setOffline(true);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(url);
@@ -47,11 +57,18 @@ test('il collaudo autonomo funziona offline, consente rinuncia e registra un puz
   const wrong = Array.from({ length: second.size ** 2 }, (_, i) => i).find(
     (i) => !second.solution.includes(i),
   )!;
-  await board.getByRole('button').nth(wrong).dblclick();
-  await expect(board.getByRole('button').nth(wrong)).toHaveAccessibleName(/croce di errore/);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const wrongCell = board.getByRole('button').nth(wrong);
+  await doubleTap(page, wrongCell, `P02, cella errata ${wrong + 1}`);
+  await expect(wrongCell).toHaveAccessibleName(/croce di errore/);
   await page.getByRole('button', { name: 'Ricomincia puzzle' }).click();
-  await expect(board.getByRole('button').nth(wrong)).toHaveAccessibleName(/vuota$/);
-  for (const i of second.solution) await board.getByRole('button').nth(i).dblclick();
+  await expect(wrongCell).toHaveAccessibleName(/vuota$/);
+  for (const [move, i] of second.solution.entries()) {
+    const cell = board.getByRole('button').nth(i);
+    const description = `P02, mossa ${move + 1}, cella ${i + 1}`;
+    await doubleTap(page, cell, description);
+    await expect(cell, `${description}, secondo tap`).toHaveAccessibleName(/impronta$/);
+  }
   await expect(page.getByText('Puzzle completato', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Valuta il puzzle' }).click();
   for (const box of await form.getByRole('combobox').all()) await box.selectOption('5');

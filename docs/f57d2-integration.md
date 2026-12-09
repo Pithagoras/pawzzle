@@ -66,3 +66,15 @@ Su iPhone ripetere aggiornamento offline con una partita 6×6 assegnata e con un
 ## Risultati automatici
 
 Lint, controllo formattazione, typecheck, audit gate, 227 test unitari, build PWA e 62 test E2E Chromium superati. L'audit delle dipendenze di produzione ha riportato zero vulnerabilità. La suite WebKit è stata avviata, ma Windows Code Integrity ha bloccato il caricamento di ngtcp2.dll da Playwright prima dei test. Il blocco è confermato dal registro CodeIntegrity/Operational e si riproduce avviando WebKit da solo. La regressione WebKit sarà verificata sulla pipeline GitHub Actions esistente. Il relativo esito è pendente.
+
+### Verifica della regressione del collaudo autonomo
+
+Il runner GitHub Actions ha riportato 122 PASS, un FAIL nel collaudo autonomo WebKit e uno skip previsto. Il messaggio disponibile indica l'assenza dello stato di vittoria. Gli artifact del run remoto non erano accessibili durante la diagnosi locale.
+
+La griglia riconosce il doppio tap mediante due rilasci della stessa cella entro 250 ms. Il test precedente usava il doppio clic mouse. Dopo Ricomincia, il tabellone riparte con un nuovo riconoscitore delle gesture. In WebKit locale, ritardando intenzionalmente il primo doppio clic di P02, i rilasci mouse sono arrivati a 565 ms di distanza. La cella riga 1, colonna 4 è rimasta vuota, le cinque successive hanno ricevuto le impronte e la vittoria non è comparsa. Questo riproduce il sintomo e isola un modo in cui l'interazione automatizzata può mancare una mossa. La cella coinvolta nel run CI resta sconosciuta.
+
+Il test usa due tap touch e avanza di 100 ms il clock Playwright tra i rilasci. Verifica la croce al primo tap e l'esito accessibile al secondo, con il numero della mossa e della cella in caso di errore. Restano le asserzioni su offline, rinuncia, reset, vittoria, valutazioni ed export. Il test mirato ha superato dieci ripetizioni su Chromium e dieci su WebKit. Il codice della griglia e la soglia di produzione sono gli stessi.
+
+WebKit si è avviato anche per la regressione completa locale, senza interventi sulla policy Windows. Con quattro worker, il collaudo autonomo è passato su entrambi i browser. Due test preesistenti di aggiornamento PWA hanno fallito su WebKit durante il reload offline, con `FetchEvent.respondWith` e `TypeError: Load failed` (121 PASS, 2 FAIL e uno skip previsto). I due scenari hanno poi superato entrambi due ripetizioni isolate su WebKit.
+
+La seconda regressione completa, con un solo worker, ha riportato 123 PASS e uno skip previsto. Lint, format check, typecheck, audit gate, 227 test unitari e build PWA sono passati. La verifica del gate sul runner GitHub Actions resta pendente.
