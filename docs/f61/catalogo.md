@@ -43,3 +43,7 @@ L’ID è stabile anche se il titolo cambia. Ogni riga definisce ID, titolo, fam
 ## Accettazione di produzione
 
 Per ogni scena controllare originalità e provenienza, composizione verticale, gatto integrato, leggibilità sul mockup con griglia, immagine completa senza ritaglio obbligatorio e miniatura coerente. Consegnare manifesto, asset ottimizzati e master. Dopo il primo lotto di due scene, misurare tempo di decodifica, memoria, leggibilità di marcature e HUD e peso cumulativo ipotetico prima di produrre il resto. Verificare che gli asset caricati siano coerenti con il manifesto, senza riferimenti mancanti o duplicati. La cadenza rimane definita dai livelli completati, con catalogo estensibile senza migrazione per ogni nuova voce.
+
+## Livello di finitura degli asset definitivi
+
+Richiedere illustrazione digitale originale ad alta risoluzione, ricca di dettagli ambientali e con illuminazione atmosferica. Sono ammesse rese pittoriche, fumettistiche o ispirate all’illustrazione ambientale di anime e videogiochi. Evitare flat design, vettoriale elementare, low-poly, schizzi, bozzetti e segnaposto geometrici come resa finale. Conservare il gatto nascosto in ogni scena e verificare che sia distinguibile nell’anteprima completa. I segnaposto HTML servono per composizione e ritaglio. La produzione delle 31 illustrazioni rimane a cura del committente.

@@ -171,7 +171,7 @@
         position: relative;
         isolation: isolate;
         width: min(100%, 440px);
-        margin: auto;
+        margin: 0 auto;
         min-height: min(735px, 100dvh);
         overflow: hidden;
         border-radius: 30px;
@@ -330,24 +330,6 @@
         border-radius: 6px;
         background: var(--r);
         z-index: -1;
-      }
-      .cell .paw {
-        width: 59%;
-        height: 59%;
-      }
-      .cell.cross {
-        font-size: clamp(14px, 5vw, 25px);
-        font-weight: 760;
-      }
-      .cell.error {
-        color: #7b2036;
-      }
-      .cell.golden .paw {
-        color: #40364d;
-        background: #fff9e9;
-        border: 2px solid #654719;
-        border-radius: 50%;
-        padding: 2px;
       }
       .cell.trial::after {
         content: '';
@@ -651,6 +633,255 @@
           min-height: clamp(520px, 100dvh, 735px);
         }
       }
+      .studio-layout {
+        grid-template-columns: 220px minmax(0, 1fr) 248px;
+      }
+      .notes details {
+        background: #f7f2ef;
+        border: 1px solid #e4dae4;
+        padding: 0 11px 8px;
+        border-radius: 12px;
+      }
+      .notes details + details {
+        margin-top: 9px;
+      }
+      .notes summary {
+        padding: 10px 0;
+        min-height: 44px;
+        font-size: 0.88rem;
+        font-weight: 750;
+      }
+      .notes .variants {
+        gap: 5px;
+      }
+      .notes .variants label {
+        font-size: 0.79rem;
+      }
+      .notes .palette-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3px;
+        margin: 8px 0;
+        font-size: 0.75rem;
+      }
+      .palette-row .swatches {
+        gap: 3px;
+        margin: 0;
+        flex-wrap: wrap;
+      }
+      .palette-row .swatches span {
+        width: 18px;
+        height: 18px;
+      }
+      .mark-samples {
+        display: grid;
+        gap: 5px;
+        margin-top: 9px;
+      }
+      .mark-sample {
+        display: grid;
+        grid-template-columns: 66px repeat(2, 35px);
+        gap: 4px;
+        align-items: center;
+        font-size: 0.74rem;
+      }
+      .mark-sample .cell {
+        --r: #f0b078;
+        width: 35px;
+      }
+      .mark-sample .cell:nth-child(3) {
+        --r: #88c4ed;
+      }
+      .screen[data-ui='rich'] {
+        --ivory: #fffaf5;
+        --white: #fffaf5;
+        --ink: #2e2339;
+        --muted: #5c4675;
+        --accent: #643d8f;
+        --lav: #7851ae;
+        --lilac: #eee1f8;
+        --sage: #83b69a;
+        --gold: #efb95f;
+        --error: #99233e;
+      }
+      .frame[data-play] .app-head {
+        justify-self: center;
+        gap: 14px;
+        box-shadow: none;
+      }
+      .frame[data-play] .band {
+        box-shadow: none;
+      }
+      .screen[data-mark-colors='strong'] {
+        --mark: #30243d;
+        --mark-error: #59142b;
+        --mark-trial: #492d62;
+        --mark-gold: #50350e;
+      }
+      .cell {
+        color: var(--mark, #40364d);
+      }
+      .cell .mark-art {
+        width: var(--mark-size, 90%);
+        height: var(--mark-size, 90%);
+        overflow: visible;
+      }
+      .cell.error {
+        color: var(--mark-error, #7b2036);
+      }
+      .cell.error::after {
+        content: '';
+        position: absolute;
+        top: 4%;
+        right: 4%;
+        width: 16%;
+        aspect-ratio: 1;
+        background: #fff3f1;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+      }
+      .cell.golden .mark-art {
+        color: var(--mark-gold, #654719);
+        fill: #f5bb55;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        paint-order: stroke fill;
+      }
+      .cell.trial::after {
+        border-color: var(--mark-trial, #63487d);
+      }
+      .region-hud {
+        gap: 2px;
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(16px, 1fr));
+        max-width: 245px;
+        width: min(100%, 245px);
+      }
+      .region-token {
+        width: 100%;
+        height: 23px;
+      }
+      .region-token .paw {
+        width: min(18px, 100%);
+        height: min(18px, 100%);
+      }
+      .region-token.gift {
+        border-color: var(--mark-gold, #654719);
+      }
+      .region-token.probe .paw {
+        fill: none;
+      }
+      .hud > div {
+        min-width: 0;
+      }
+      .region-count {
+        display: block;
+        text-align: right;
+        color: var(--muted);
+        font-size: 0.69rem;
+        font-weight: 730;
+      }
+      .screen[data-hud='count'] .frame[data-play] .band {
+        gap: 4px;
+      }
+      .screen[data-controls='round'] .actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .screen[data-controls='round'] .actions.vertical {
+        grid-template-columns: 1fr 1fr;
+      }
+      .screen[data-controls='round'] .ui.icon-ui {
+        display: grid;
+        grid-template-rows: 44px auto;
+        place-items: center;
+        gap: 3px;
+        border: 0;
+        padding: 0;
+        background: none;
+        color: var(--accent);
+        min-width: 44px;
+      }
+      .screen[data-controls='round'] .ui.icon-ui .disc {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--white);
+        border: 1px solid #ae99b8;
+        color: var(--accent);
+      }
+      .screen[data-controls='round'] .ui.icon-ui.primary .disc {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .screen[data-controls='round'] .ui.icon-ui svg {
+        width: 21px;
+        height: 21px;
+      }
+      .screen[data-controls='round'] .ui.icon-ui .button-label {
+        background: var(--white);
+        color: var(--ink);
+        padding: 1px 5px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        text-align: center;
+        line-height: 1.25;
+        max-width: 100%;
+      }
+      .screen[data-controls='round'] .ui.icon-ui:disabled .disc {
+        background: #e9e1e9;
+        color: var(--muted);
+      }
+      .screen[data-controls='round'] .ui.icon-ui:active .disc {
+        box-shadow: inset 0 0 0 2px #40364d55;
+      }
+      .screen[data-controls='round'] .home-panel > .ui.icon-ui {
+        grid-template-columns: 48px auto;
+        grid-template-rows: auto;
+        justify-content: start;
+        gap: 7px;
+      }
+      .screen[data-controls='round'] .home-panel > .ui.icon-ui .disc {
+        width: 48px;
+        height: 48px;
+      }
+      .screen[data-controls='round'] .home-panel > .ui.icon-ui .button-label {
+        font-size: 1rem;
+      }
+      .screen[data-controls='round'] .home-panel .links .ui {
+        justify-self: center;
+      }
+      .screen[data-controls='round'] .reward .ui {
+        margin-left: auto;
+      }
+      .screen[data-controls='round'] .preview footer .ui {
+        justify-content: start;
+        grid-template-columns: 44px auto;
+        grid-template-rows: auto;
+        gap: 8px;
+      }
+      @media (max-width: 850px) {
+        .studio-layout {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        }
+      }
+      @media (max-width: 595px) {
+        .notes {
+          order: 2;
+        }
+        .screen {
+          order: 1;
+        }
+        .picker {
+          order: 0;
+        }
+        .studio-layout {
+          display: flex;
+        }
+      }
     </style>
   </head>
   <body>
@@ -719,43 +950,156 @@
           <path d="M170 574h202l-29-24H199zM204 574v83h132v-83" fill="#4b435e" />
           <path d="M304 553q-8-8-2-14l3-6 4 5 5-4 2 9q13 1 11 10z" fill="#342e43" />
         </symbol>
+        <symbol id="mark-paw-soft" viewBox="0 0 40 40">
+          <path d="M7 29c0-5 7-13 13-13s13 8 13 13c0 5-4 8-9 6l-4-1-4 1c-5 2-9-1-9-6Z" />
+          <ellipse cx="6.8" cy="16.5" rx="4.3" ry="5.6" transform="rotate(-27 6.8 16.5)" />
+          <ellipse cx="15" cy="9.8" rx="4.2" ry="5.9" transform="rotate(-12 15 9.8)" />
+          <ellipse cx="25" cy="9.8" rx="4.2" ry="5.9" transform="rotate(12 25 9.8)" />
+          <ellipse cx="33.2" cy="16.5" rx="4.3" ry="5.6" transform="rotate(27 33.2 16.5)" />
+        </symbol>
+        <symbol id="mark-paw-seal" viewBox="0 0 40 40">
+          <path d="M5 29c0-5 8-13 15-13s15 8 15 13c0 5-4 8-9 7l-6-2-6 2c-5 1-9-2-9-7Z" />
+          <path
+            d="M4 20c-5-3-3-12 2-12 4 0 7 6 6 9-1 4-5 5-8 3Zm9-6c-4-3-3-12 1-13 5-1 8 6 7 10-1 4-5 5-8 3Zm11 0c-4-2-2-13 3-13 5 0 6 8 3 12-1 2-4 2-6 1Zm10 6c-6-1-5-11 0-12 6-1 8 8 4 11-1 1-2 2-4 1Z"
+          />
+        </symbol>
+        <symbol id="mark-paw-velvet" viewBox="0 0 40 40">
+          <path
+            d="M6 30c0-4 7-12 10-14 3-2 5-2 8 0 3 2 10 10 10 14 0 5-5 7-9 5-4-2-6-2-10 0-4 2-9 0-9-5Z"
+          />
+          <ellipse cx="7" cy="15.5" rx="4.5" ry="6" transform="rotate(-34 7 15.5)" />
+          <ellipse cx="15.4" cy="8.6" rx="4.2" ry="5.8" transform="rotate(-13 15.4 8.6)" />
+          <ellipse cx="24.6" cy="8.6" rx="4.2" ry="5.8" transform="rotate(13 24.6 8.6)" />
+          <ellipse cx="33" cy="15.5" rx="4.5" ry="6" transform="rotate(34 33 15.5)" />
+        </symbol>
+        <symbol id="mark-cross-soft" viewBox="0 0 40 40">
+          <path
+            d="M5 5 35 35M35 5 5 35"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="mark-cross-seal" viewBox="0 0 40 40">
+          <path
+            d="m6 5 29 30M35 5 5 34"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="9"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="mark-cross-velvet" viewBox="0 0 40 40">
+          <path
+            d="M5 5q14 13 30 30M35 5Q21 20 5 35"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="7.5"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="icon-home" viewBox="0 0 24 24">
+          <path d="m3 11 9-7 9 7M5 10v10h5v-6h4v6h5V10" />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="m10 3-.8 2.8-2 .9-2.7-.7-1.6 2.7 2 2v2.5l-2 2 1.6 2.8 2.7-.7 2 .9.8 2.8h3.2l.8-2.8 2-.9 2.7.7 1.6-2.8-2-2v-2.5l2-2-1.6-2.7-2.7.7-2-.9-.8-2.8Z"
+          />
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" fill="currentColor" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v6h6" /></symbol>
+        <symbol id="icon-hint" viewBox="0 0 24 24">
+          <path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7l-.5 3h-7ZM10 21h4" />
+        </symbol>
+        <symbol id="icon-trial" viewBox="0 0 24 24">
+          <path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8" />
+        </symbol>
+        <symbol id="icon-undo" viewBox="0 0 24 24">
+          <path d="m9 6-5 5 5 5m-5-5h10a6 6 0 0 1 6 6v2" />
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="icon-images" viewBox="0 0 24 24">
+          <rect x="4" y="5" width="16" height="14" rx="3" />
+          <path d="m4 15 5-4 4 4 2-2 5 4" />
+          <circle cx="15" cy="9" r="1" />
+        </symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24">
+          <path d="M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5z" />
+          <circle cx="12" cy="12" r="2" />
+        </symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></symbol>
       </defs>
     </svg>
     <div class="studio">
       <header class="mast">
         <h1>Pawzzle</h1>
-        <span>Proposta F6.1 · Mockup</span>
+        <span>F6.1 · Revisione mockup <a href="#varianti">Varianti</a></span>
       </header>
       <div class="studio-layout">
         <nav class="picker" aria-label="Schermate da confrontare"></nav>
         <main id="screen" class="screen" aria-label="Anteprima schermata"></main>
-        <aside class="notes">
-          <h2>Confronto sfondo</h2>
+        <aside class="notes" id="varianti">
+          <h2>Confronto varianti</h2>
+          <p><a href="#screen">Torna al mockup</a></p>
           <div class="variants">
-            <label for="theme">Ambientazione</label
-            ><select id="theme">
+            <label for="theme">Ambientazione</label>
+            <select id="theme">
               <option value="refuge">Il rifugio</option>
               <option value="hanami">Hanami</option>
               <option value="neutral">Neutro</option>
             </select>
           </div>
-          <p class="palette">Palette proposta</p>
-          <div class="swatches" aria-label="Avorio, lavanda, prugna, salvia, oro">
-            <span style="background: #faf7f2"></span><span style="background: #8b72ac"></span
-            ><span style="background: #40364d"></span><span style="background: #a3b8a0"></span
-            ><span style="background: #e5c28a"></span>
-          </div>
-          <div class="brand-samples" aria-label="Varianti del logo">
-            <div class="brand-chip">
-              <svg class="paw" aria-hidden="true"><use href="#paw" /></svg>Pawzzle
+          <details open>
+            <summary>Palette</summary>
+            <div class="variants">
+              <label for="interface">Interfaccia e stati</label>
+              <select id="interface">
+                <option value="rich">Viola intenso</option>
+                <option value="base">Lavanda attuale</option>
+              </select>
+              <label for="regions">Regioni</label>
+              <select id="regions">
+                <option value="vivid">Vivace</option>
+                <option value="intense">Intensa</option>
+                <option value="base">Attuale</option>
+              </select>
+              <label for="mark-colors">Colori delle marcature</label>
+              <select id="mark-colors">
+                <option value="strong">Prugna profondo e oro</option>
+                <option value="base">Prugna e oro attuali</option>
+              </select>
             </div>
-            <div class="brand-chip dark">
-              <svg class="paw" aria-hidden="true"><use href="#paw" /></svg>Pawzzle
+            <div id="palette-comparison"></div>
+          </details>
+          <details open>
+            <summary>Comandi, simboli e HUD</summary>
+            <div class="variants">
+              <label for="controls">Pulsanti</label>
+              <select id="controls">
+                <option value="round">Circolari con etichetta</option>
+                <option value="classic">Rettangolari di confronto</option>
+              </select>
+              <label for="marks">Impronte e croci</label>
+              <select id="marks">
+                <option value="soft">Morbide</option>
+                <option value="seal">A timbro</option>
+                <option value="velvet">Organiche</option>
+              </select>
+              <label for="hud">Indicatore regioni</label>
+              <select id="hud">
+                <option value="count">Silhouette e riepilogo</option>
+                <option value="plain">Solo silhouette</option>
+              </select>
             </div>
-          </div>
+            <div class="mark-samples" aria-label="Confronto simultaneo delle marcature"></div>
+          </details>
           <p>
-            Logo e ambientazioni sono segnaposto. I tabelloni mostrano stati fissi per il confronto
-            visivo.
+            Logo e scene sono segnaposto. I tabelloni mostrano stati fissi per il confronto visivo.
           </p>
         </aside>
       </div>
@@ -802,6 +1146,107 @@
         '#6dcfc0',
         '#ec9198',
       ];
+      const regionPalettes = {
+        base: regions,
+        vivid: [
+          '#ee9a54',
+          '#66b37b',
+          '#f1cf3c',
+          '#a988e1',
+          '#60b5e5',
+          '#df83c2',
+          '#a7ce4d',
+          '#c9a585',
+          '#4bc6b6',
+          '#e87889',
+        ],
+        intense: [
+          '#e88b42',
+          '#55a970',
+          '#f2c745',
+          '#9977d6',
+          '#51a8df',
+          '#d874bc',
+          '#a0c748',
+          '#c5a483',
+          '#3ebbac',
+          '#e26c7d',
+        ],
+      };
+      const markFamilies = { soft: 'Morbide', seal: 'A timbro', velvet: 'Organiche' };
+      const artwork = (kind, family) =>
+        '<svg class="mark-art" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 40 40"><use href="#mark-' +
+        kind +
+        '-' +
+        family +
+        '"></use></svg>';
+      const icons = {
+        Continua: 'play',
+        'Prossimo livello': 'play',
+        Home: 'home',
+        'Torna alla Home': 'home',
+        Impostazioni: 'settings',
+        'La mia collezione': 'images',
+        Ricomincia: 'reset',
+        'Reset profilo': 'reset',
+        'Aiuto · 9': 'hint',
+        Prova: 'trial',
+        Undo: 'undo',
+        Conferma: 'check',
+        Annulla: 'close',
+        Osserva: 'eye',
+        Anteprima: 'eye',
+        Indietro: 'back',
+        'Usa questo sfondo': 'check',
+        'Sfondo in uso': 'check',
+      };
+      const controls = {
+        ui: document.querySelector('#interface'),
+        regions: document.querySelector('#regions'),
+        markColors: document.querySelector('#mark-colors'),
+        controls: document.querySelector('#controls'),
+        marks: document.querySelector('#marks'),
+        hud: document.querySelector('#hud'),
+      };
+      const paletteRows = {
+        'Interfaccia · attuale': ['#faf7f2', '#8b72ac', '#40364d', '#a3b8a0', '#e5c28a'],
+        'Interfaccia · intensa': ['#fffaf5', '#7851ae', '#2e2339', '#83b69a', '#efb95f'],
+        'Funzionali · attuali': ['#674c8a', '#9d3048', '#63487d', '#efe7f7'],
+        'Funzionali · intensi': ['#643d8f', '#99233e', '#492d62', '#eee1f8'],
+        'Regioni · attuali': regionPalettes.base,
+        'Regioni · vivaci': regionPalettes.vivid,
+        'Regioni · intense': regionPalettes.intense,
+        'Marcature · attuali': ['#40364d', '#7b2036', '#654719', '#63487d'],
+        'Marcature · rinforzate': ['#30243d', '#59142b', '#50350e', '#492d62'],
+      };
+      document.querySelector('#palette-comparison').innerHTML = Object.entries(paletteRows)
+        .map(
+          ([label, colors]) =>
+            '<div class="palette-row"><b>' +
+            label +
+            '</b><div class="swatches" aria-label="' +
+            colors.join(', ') +
+            '">' +
+            colors
+              .map(
+                (color) => '<span style="background:' + color + '" title="' + color + '"></span>',
+              )
+              .join('') +
+            '</div></div>',
+        )
+        .join('');
+      document.querySelector('.mark-samples').innerHTML = Object.entries(markFamilies)
+        .map(
+          ([family, label]) =>
+            '<div class="mark-sample"><span>' +
+            label +
+            '</span><span class="cell">' +
+            artwork('paw', family) +
+            '</span><span class="cell">' +
+            artwork('cross', family) +
+            '</span></div>',
+        )
+        .join('');
       const paw =
         '<svg class="paw" aria-hidden="true" viewBox="0 0 40 40"><use href="#paw"/></svg>';
       const word = '<span class="word">' + paw + 'Pawzzle</span>';
@@ -815,15 +1260,27 @@
       let fromPreview = 'collection';
       const preferences = { sound: true, motion: false, muted: false };
       const title = (theme) => (theme === 'hanami' ? 'Hanami' : 'Il rifugio');
-      const ui = (label, action, primary = false, disabled = false) =>
-        '<button class="ui ' +
-        (primary ? 'primary' : '') +
-        '"' +
-        (action ? ' data-to="' + action + '"' : '') +
-        (disabled ? ' disabled' : '') +
-        '>' +
-        label +
-        '</button>';
+      function ui(label, action, primary = false, disabled = false) {
+        const round = controls.controls.value === 'round' && icons[label];
+        const content = round
+          ? '<span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-' +
+            icons[label] +
+            '"></use></svg></span><span class="button-label">' +
+            label +
+            '</span>'
+          : label;
+        return (
+          '<button class="ui ' +
+          (primary ? 'primary ' : '') +
+          (round ? 'icon-ui' : '') +
+          '"' +
+          (action ? ' data-to="' + action + '"' : '') +
+          (disabled ? ' disabled' : '') +
+          '>' +
+          content +
+          '</button>'
+        );
+      }
       const note = '<span class="asset-note">Illustrazione segnaposto</span>';
       const head = (label) =>
         '<header class="light app-head">' + word + '<b>' + label + '</b></header>';
@@ -841,6 +1298,7 @@
       }
       function fixture(n, state) {
         const { regions: layout, solution } = layouts[n];
+        const colors = regionPalettes[controls.regions.value];
         const pawCount = state === 'won' ? n : n === 7 ? 3 : 4;
         const marks = new Map(
           solution.slice(0, pawCount).map((cell, index) => [cell, index === 1 ? 'golden' : 'paw']),
@@ -863,12 +1321,17 @@
         const board = layout
           .map((r, i) => {
             const mark = marks.get(i) ?? '';
-            const symbol = mark === 'cross' || mark === 'error' ? '×' : mark ? paw : '';
+            const symbol = mark
+              ? artwork(
+                  mark === 'cross' || mark === 'error' ? 'cross' : 'paw',
+                  controls.marks.value,
+                )
+              : '';
             return (
               '<span class="cell ' +
-              mark +
+              (mark === 'paw' ? 'confirmed' : mark) +
               '" style="--r:' +
-              regions[r] +
+              colors[r] +
               '" role="img" aria-label="Riga ' +
               (Math.floor(i / n) + 1) +
               ', colonna ' +
@@ -900,7 +1363,7 @@
               '<span class="region-token ' +
               status +
               '" style="--r:' +
-              regions[r] +
+              colors[r] +
               '" role="img" aria-label="Regione ' +
               (r + 1) +
               ' ' +
@@ -926,10 +1389,11 @@
             board +
             '</div>',
           hud,
+          confirmed: pawCount,
         };
       }
       function game(n, state, reward = false) {
-        const { board, hud } = fixture(n, state);
+        const { board, hud, confirmed } = fixture(n, state);
         const level = n === 7 ? 'Livello 1' : 'Livello 10';
         const won = state === 'won';
         const trial = state === 'trial';
@@ -947,8 +1411,18 @@
               (trial
                 ? 'Le ipotesi restano in sospeso fino alla conferma.'
                 : 'Un’impronta per riga, colonna e regione.') +
-              '</p><div class="hud"><span class="hearts" role="img" aria-label="2 vite su 3">♥ ♥ ♡</span><div class="region-hud" aria-label="Stato delle regioni">' +
+              '</p><div class="hud"><span class="hearts" role="img" aria-label="2 vite su 3">♥ ♥ ♡</span><div><div class="region-hud" style="--n:' +
+              n +
+              '" role="group" aria-label="' +
+              confirmed +
+              ' regioni completate su ' +
+              n +
+              '">' +
               hud +
+              '</div>' +
+              (controls.hud.value === 'count'
+                ? '<span class="region-count">' + confirmed + ' / ' + n + ' regioni</span>'
+                : '') +
               '</div></div>') +
           '</section>';
         const surprise = reward
@@ -969,7 +1443,13 @@
             ui(trial ? 'Annulla' : 'Ricomincia', trial ? 'game10' : null, false, !trial) +
             '</div>';
         return (
-          scene(true) + '<div class="frame">' + head(level) + bar + board + commands + '</div>'
+          scene(true) +
+          '<div class="frame" data-play>' +
+          head(level) +
+          bar +
+          board +
+          commands +
+          '</div>'
         );
       }
       function home() {
@@ -1088,6 +1568,8 @@
         );
       }
       function render() {
+        for (const [attribute, select] of Object.entries(controls))
+          demo.dataset[attribute] = select.value;
         for (const b of nav.querySelectorAll('button'))
           b.setAttribute('aria-current', String(b.dataset.to === current));
         const content = {
@@ -1134,6 +1616,7 @@
         preferences.muted = false;
         render();
       });
+      for (const select of Object.values(controls)) select.addEventListener('change', render);
       demo.addEventListener('change', (event) => {
         if (event.target.id in preferences) preferences[event.target.id] = event.target.checked;
       });

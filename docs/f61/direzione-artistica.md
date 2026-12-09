@@ -1,6 +1,6 @@
 # Pawzzle · Direzione artistica F6.1
 
-Proposta per approvazione dei mockup. [Tavola autonoma](mockups.html) · [Catalogo di produzione](catalogo.md)
+Direzione generale approvata. Revisione dei mockup in attesa di approvazione estetica. [Tavola autonoma](mockups.html) · [Catalogo di produzione](catalogo.md)
 
 ## Piano e baseline
 
@@ -19,7 +19,7 @@ Consegnare wordmark «Pawzzle» con impronta originale a quattro cuscinetti, com
 
 Icone funzionali coerenti a tratto arrotondato, griglia 24×24 indicativa, valori di errore o ricompensa accompagnati da forma o testo. Cuore per vite, lucchetto per blocco, anello e nome per rivelazione, contorno tratteggiato e dicitura per ipotesi. Ogni pulsante iconografico ha nome accessibile, focus visibile e area da almeno 44×44 CSS px.
 
-## Palette e contrasti
+## Palette e contrasti di riferimento
 
 Rapporti su colori sRGB pieni, calcolati con la luminanza relativa lineare e (L maggiore + 0,05)/(L minore + 0,05). Obiettivi WCAG 2.2 AA di 4,5:1 per testo ordinario, 3:1 per testo grande e segnali grafici funzionali pertinenti. Queste misure verificano gli abbinamenti elencati. I compositi finali, gli asset e la messa a fuoco richiedono verifica su schermo. [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
@@ -39,7 +39,7 @@ Rapporti su colori sRGB pieni, calcolati con la luminanza relativa lineare e (L 
 
 Sulle dieci tinte esistenti, i minimi calcolati per la tavola sono 4,68:1 per croci e impronte prugna, 4,13:1 per la croce di errore, 3,15:1 per il tratteggio Prova e 3,51:1 per il bordo scuro della rivelazione. I simboli e le differenze di forma affiancano il colore. La lavanda chiara è un accento decorativo e un riferimento di branding. Per testo piccolo e pulsanti usare il viola funzionale #674C8A. Le dieci tinte di regione attuali non derivano da questo set e rimangono opache. Le marcature della PWA sono la baseline. Nella tavola croci e impronte sono rese in prugna, gli errori hanno croce in rosso più scuro e la rivelazione un anello oro con bordo scuro. Il colore di Prova resta un ruolo dedicato. Per le immagini usare superfici opache sotto testi, HUD e comandi, con attenuazione della sola scena. Il salvia segnala riscontro positivo con testo o simbolo.
 
-## Tipografia e componenti
+## Tipografia e componenti di riferimento
 
 Proposta Nunito Sans, pesi 400/600/700/800, fallback system-ui. Prototipo usa la famiglia se già presente sul sistema e altrimenti il fallback. Per la produzione valutare un solo WOFF2 variable locale per il latino, comprensivo di accenti italiani e segni di interpunzione. Conservare file OFL, attribuzioni, origine e revisione. La famiglia è SIL Open Font License 1.1. Nessuna richiesta a servizi font remoti. Verificare reflow e leggibilità anche con fallback. [Licenza Nunito Sans](https://github.com/google/fonts/blob/main/ofl/nunitosans/OFL.txt)
 
@@ -97,3 +97,45 @@ Per l’approvazione F6.1 esaminare la tavola a 320×568, 390×844, 430×932 e d
 Chromium e WebKit hanno aperto offline tutte le nove viste a 320×568, 390×844, 430×932 e 1280×900. Verificati assenza di overflow orizzontale, comandi del mockup da almeno 44 px, assenza di richieste remote, conteggi delle celle e passaggio da ricompensa ad anteprima e selezione. Le viste 10×10, Prova e vittoria con e senza sblocco mantengono la stessa posizione della griglia. Le larghezze rilevate sono 296, 366, 406 e 416 px, rispettivamente. Il catalogo ha 31 ID distinti e tutte le soglie attese, fino a 590.
 
 Superati lint, format check, typecheck, audit gate, 227 test unitari, build PWA e regressione completa Chromium e WebKit con un worker, 123 PASS e uno skip previsto. Inventariati gli asset di dist e verificata l’assenza del mockup, dei segnaposto e di riferimenti F6.1 dal precache. La verifica su viewport emulate resta una prova del prototipo su desktop. L’approvazione dei mockup, la leggibilità con asset definitivi e il collaudo su iPhone reale restano aperti.
+
+## Revisione estetica della tavola
+
+Restano approvati Nunito Sans, eleganza e carattere felino discreto, composizione Home, prossima ricompensa, collezione, stati bloccati, anteprima completa, regole di sblocco e catalogo di 31 ambientazioni. La tavola consente di confrontare le proposte sulla stessa scena e geometria. Le novità sono sperimentali e rimangono nel mockup.
+
+### Colore
+
+I selettori sono indipendenti per interfaccia e stati, regioni, colori delle marcature, simboli, comandi e HUD. Le righe di campioni rendono visibili le tavolozze insieme. Cambiare l’ambientazione non modifica le regioni.
+
+Per l’interfaccia propongo **Viola intenso** con crema #FFFAF5, accento #7851AE, azione primaria #643D8F, testo #2E2339, salvia #83B69A e oro #EFB95F. Bianco su azione primaria 8,06:1, testo su crema 14,30:1, accento su crema 5,64:1, errore #99233E su crema 7,60:1.
+
+Ho misurato tutte le 45 coppie di regione per tavolozza, convertendo sRGB lineare in CIELAB con bianco D65 e distanza euclidea ΔE76. Gli ID sono 0–9 nell’ordine della tavola. I rapporti con le marcature sono i minimi sulle dieci regioni di ogni gruppo.
+
+| Regioni | Coppia più vicina | ΔE76 minimo | Prugna rinforzato | Errore rinforzato | Prova rinforzata | Bordo oro rinforzato |
+|---|---|---:|---:|---:|---:|---:|
+| Attuali | 3–5, viola/rosa | 19,39 | 6,00:1 | 5,56:1 | 4,73:1 | 4,67:1 |
+| Vivaci | 1–8, verde/turchese | 24,29 | 5,05:1 | 4,68:1 | 3,98:1 | 3,93:1 |
+| Intense | 1–8, verde/turchese | 25,02 | 4,13:1 | 3,82:1 | 3,25:1 | 3,21:1 |
+
+Le versioni rinforzate sono #30243D per impronta e croce normale, #59142B per la croce con badge di errore, #492D62 per il contorno tratteggiato di Prova e #50350E per il bordo dell’oro. L’abbinamento raccomandato è **Vivace con marcature rinforzate**. La variante Intensa separa ulteriormente alcuni colori, con meno margine per le marcature. La combinazione tra regioni intense e marcature di riferimento è utile come confronto diagnostico, con alcuni minimi sotto 3:1. ΔE76 è un confronto riproducibile, non una garanzia per tutte le visioni del colore o per condizioni reali. Confermare a schermo le coppie verde/turchese e viola/rosa a 7×7 e 10×10, incluse celle non adiacenti.
+
+### Comandi, simboli e HUD
+
+Il set proposto affianca etichette leggibili a icone originali in dischi da 44 CSS px. Play sulla Home ha un disco da 48 px. Casetta, ingranaggio, freccia di ripartenza, lampadina, matraccio per Prova, Undo, spunta, croce e immagini mantengono silhouette distinte. La riga unica in gioco lascia più scena visibile. La vittoria offre due azioni affiancate e la ricompensa resta dopo i comandi. I pulsanti rettangolari sono conservati come confronto. Le dimensioni e la posizione della griglia nei tre stati e i bersagli minimi restano invariati. La riga compatta richiede approvazione prima di essere adottata in F6.2.
+
+Le **Morbide** sono la proposta principale, con cuscinetti pieni e croce arrotondata regolare. **A timbro** ha un’impronta più piena e tratti più pesanti. **Organiche** arrotonda ulteriormente i cuscinetti e usa diagonali curve. Le sagome SVG occupano circa quattro quinti della larghezza utile, con piccoli margini attorno al disegno. La rivelazione riusa la stessa sagoma e misura con riempimento oro e contorno. L’errore combina una croce rosso scuro con badge separato. L’ipotesi conserva un contorno tratteggiato. Le tre coppie sono visibili insieme e applicabili a entrambe le taglie di griglia nel mockup.
+
+Nell’HUD, la regione irrisolta ha una silhouette vuota, la confermata una silhouette piena, la rivelata un anello pieno e l’ipotesi una silhouette vuota con contorno tratteggiato. L’opzione raccomandata aggiunge «4 / 10 regioni» per orientare il primo utilizzo. Una regione ipotetica non incrementa il conteggio. Le silhouette sono accompagnate da nomi accessibili con regione e stato. La tavola consente anche il confronto senza riepilogo.
+
+La scena è visibile nei margini, tra l’intestazione e la griglia e attorno ai comandi compatti. Intestazione, testi e dati conservano superfici a contrasto controllato. In Home e nell’anteprima la scena è il contenuto principale. Le celle restano opache.
+
+### Resa richiesta agli illustratori
+
+Il minimalismo riguarda l’interfaccia. Le scene definitive sono illustrazioni digitali originali ad alta risoluzione, con illuminazione atmosferica e dettagli ambientali. La resa può essere pittorica, fumettistica o affine all’illustrazione ambientale di anime e videogiochi. Cozy, giapponese, fantasy e fantascientifica conservano personalità distinte e coerenza di luce, composizione e dettaglio. Evitare flat design come resa finale, vettoriale elementare, low-poly, schizzi, bozzetti e fondi geometrici astratti. Ogni scena integra un gatto nascosto riconoscibile nell’anteprima completa. Le 31 illustrazioni definitive sono a cura del committente. [Catalogo di produzione](catalogo.md)
+
+Restano da approvare palette, icone, densità dei comandi e stile delle marcature prima della chiusura F6.1. La prova su iPhone con asset definitivi rimane da svolgere.
+
+### Verifiche della revisione
+
+La tavola aggiornata ha superato la verifica offline delle nove viste su Chromium e WebKit a 320×568, 390×844, 430×932 e 1280×900. Verificati cambi di variante, assenza di overflow orizzontale o richieste remote, dimensioni minime dei pulsanti, uguale misura di impronta normale e rivelata e griglia ferma tra Normale, Prova e vittoria. L’ipotesi conserva il proprio stato e non altera il riepilogo delle regioni completate. Questi controlli su viewport desktop emulate non sostituiscono il collaudo su iPhone.
+
+Superati lint, format check, typecheck, audit gate, 227 test unitari, build PWA e regressione Chromium e WebKit con 123 PASS e uno skip previsto. Gli asset della build PWA e il precache escludono la tavola e le varianti.
