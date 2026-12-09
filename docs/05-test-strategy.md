@@ -630,3 +630,11 @@ La verifica di unicità copre il puzzle giocabile in F1 e si estende all’inter
 ### Verifica F5.7d.2
 
 La suite unit certifica i dieci nuovi livelli e verifica il campione di 10.000 profili e le migrazioni statiche e procedurali. La regressione esercita le coordinate storiche sulla build dedicata e il catalogo v2 sulla build di produzione, con assegnazione offline, mancata scrittura atomica, aggiornamento PWA e conservazione della sessione legacy. Il benchmark e i criteri manuali per iPhone sono nel [report di integrazione](f57d2-integration.md).
+
+### Collaudo finale F5.7d.2 su iPhone reale
+
+Il collaudo ha prodotto 25 PASS, un FAIL e nessun criterio non verificato. Sono approvati pipeline remota e WebKit, deployment e aggiornamento PWA, migrazione, catalogo v2, nuove assegnazioni da 7×7, accessibilità iniziale per chi ha provato il gioco, varietà geometrica, progressione procedurale, maggiore frequenza di 9×9 e 10×10, momenti di riflessione, divertimento superiore, assenza di frustrazione eccessiva, fluidità delle gesture, reattività degli aiuti, assenza di riscaldamento anomalo percepito, offline e persistenza. Il livello massimo raggiunto non è indicato.
+
+Il solo FAIL, difficoltà percepita ancora insufficiente, è trasferito a F5.7e. Accessibilità e giudizi qualitativi si riferiscono al singolo giocatore esperto. Il collaudo con principianti resta da effettuare.
+
+> Tutto migliorato, tranne un comportamento: sono ancora troppe le mosse che a cascata lasciano il singolo quadrato per colore. Succede che magari 5 o 6 mosse ti permettono di cancellare tutti i quadrati di un colore tranne 1. Questo comportamento è accettato, ma il singolo quadrato non implica nessun ragionamento, quindi metà del puzzle viene risolto automaticamente. Questo comportamento tende a diminuire dal livello 10, ma rimane troppo frequente.

@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a, F5.7b, F5.7c e F5.7d.1 sono concluse. È autorizzata soltanto F5.7d.2. Preservare le partite già assegnate e le regole del gioco. La chiusura richiede deployment e collaudo su iPhone reale. F5.7e richiede approvazione esplicita.
+F5.7a, F5.7b, F5.7c e F5.7d.1 sono concluse. F5.7d.2 è conclusa funzionalmente con 25 PASS e un FAIL qualitativo trasferito a F5.7e. È autorizzata la sperimentazione F5.7e. La sua attivazione richiede approvazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

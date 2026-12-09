@@ -211,7 +211,7 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 ### F5.7d.2 — Integrazione applicativa
 
-Configurazione implementata con catalogo v2, assegnazioni 7×7–10×10, Difficulty Engine v2 canonico con verifica sul layout giocato, miscela di tre strategie e progression v3. F5.7d.2 rimane aperta fino a deployment e collaudo su iPhone reale. Il collaudo con principianti è previsto in F5.7e, ancora da autorizzare. [Configurazione e benchmark](f57d2-integration.md)
+Configurazione implementata con catalogo v2, assegnazioni 7×7–10×10, Difficulty Engine v2 canonico con verifica sul layout giocato, miscela di tre strategie e progression v3. F5.7d.2 è conclusa funzionalmente dopo deployment e collaudo su iPhone reale con 25 PASS su 26. Il FAIL sulla difficoltà percepita passa a F5.7e. La sperimentazione F5.7e è autorizzata. La sua attivazione richiede approvazione esplicita. Il collaudo con principianti resta da svolgere. [Configurazione e benchmark](f57d2-integration.md)
 
 Il checkpoint F5.7d.1 consegna la calibrazione automatica, una proposta di catalogo e progression v3, la pagina autonoma con dodici puzzle e il piano di migrazione. La pipeline completa sperimentale chiude 96 richieste su 96 nel campione indipendente. Restano da raccogliere le valutazioni in cieco. [Proposta e collaudo](f57d-balance-proposal.md)
 
