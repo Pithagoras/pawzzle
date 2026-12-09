@@ -655,4 +655,10 @@ Verificare i due stati dei medaglioni per la regione corretta, anche su profili 
 
 Verificare il prototipo separato, navigazione tra nove viste, viewport 320×568, 390×844, 430×932 e desktop, contrasto dei token, geometria invariata nelle viste di confronto e comandi da almeno 44 px. La build distribuita deve escludere la tavola e i placeholder. Il collaudo su iPhone reale e la verifica di contrasti su asset definitivi restano da svolgere.
 
+### Collaudo F6.2 su dispositivo reale
+
+Usare la [checklist F6.2](f62/consegna.md#checklist-su-iphone-reale). Registrare gli esiti visivi per avorio sulle regioni (minimo 1,46:1 sul giallo) e cuori vuoti (1,93:1) nel [backlog di accessibilità](backlog-accessibilita.md). I rapporti restano rilievi oggettivi aperti. Il collaudo estetico autonomo F6.1 ha ricevuto 25/25 PASS dal committente. [Verbale](f61/verbale-chiusura.md)
+
+### Verifiche F6.3 e F6.6
+
 Per F6.3 verificare sblocco esatto a livello completato, retroattività, Il rifugio disponibile da subito e Orizzonte orbitale al completamento del livello 10. Verificare catalogo completo e progressione oltre il livello 10 senza soglie di contenuti futuri. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)

@@ -228,7 +228,7 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 
 ## F6 — Direzione artistica, collezione e feedback
 
-**F6.1 chiusa con 25/25 PASS. F6.2 autorizzata.** La chiusura F6.2 richiede review e collaudo del committente. F6.3 e le fasi successive richiedono autorizzazione esplicita. Per F6.3 è approvato il precache completo delle due ambientazioni e miniature (1,19 MB), con verifica in quella fase. [Verbale F6.1](f61/verbale-chiusura.md) · [Backlog di accessibilità](backlog-accessibilita.md) [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
+**F6.1 chiusa con 25/25 PASS. F6.2 autorizzata.** La chiusura F6.2 richiede review e collaudo del committente. [Consegna F6.2](f62/consegna.md) F6.3 e le fasi successive richiedono autorizzazione esplicita. Per F6.3 è approvato il precache completo delle due ambientazioni e miniature (1,19 MB), con verifica in quella fase. [Verbale F6.1](f61/verbale-chiusura.md) · [Backlog di accessibilità](backlog-accessibilita.md) [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
 
 | Sottofase | Ambito |
 |---|---|
