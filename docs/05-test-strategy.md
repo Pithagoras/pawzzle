@@ -638,3 +638,7 @@ Il collaudo ha prodotto 25 PASS, un FAIL e nessun criterio non verificato. Sono 
 Il solo FAIL, difficoltà percepita ancora insufficiente, è trasferito a F5.7e. Accessibilità e giudizi qualitativi si riferiscono al singolo giocatore esperto. Il collaudo con principianti resta da effettuare.
 
 > Tutto migliorato, tranne un comportamento: sono ancora troppe le mosse che a cascata lasciano il singolo quadrato per colore. Succede che magari 5 o 6 mosse ti permettono di cancellare tutti i quadrati di un colore tranne 1. Questo comportamento è accettato, ma il singolo quadrato non implica nessun ragionamento, quindi metà del puzzle viene risolto automaticamente. Questo comportamento tende a diminuire dal livello 10, ma rimane troppo frequente.
+
+### Verifica sperimentale F5.7e
+
+Confronto A/B/C su 100 richieste per configurazione, divise in campione esplorativo e conferma con seed distinti. Verifica browser su build sperimentali, comprese assegnazioni offline, con un Worker e cinque puzzle in riserva. Foundation superata. Regressione Chromium e WebKit con un worker, 123 PASS e uno skip previsto. Il collaudo qualitativo con principianti resta da effettuare. [Formule, misure e limiti](f57e-experiment.md)

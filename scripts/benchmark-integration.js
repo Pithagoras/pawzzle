@@ -1,4 +1,4 @@
-/* global localStorage, window, Worker, performance, Storage, TextEncoder, document, Element, MutationObserver, PerformanceObserver, setTimeout, clearTimeout */
+/* global navigator, localStorage, window, Worker, performance, Storage, TextEncoder, document, Element, MutationObserver, PerformanceObserver, setTimeout, clearTimeout */
 import { arch, cpus, platform, release } from 'node:os';
 import { readdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -117,7 +117,9 @@ async function setup(page, seed, disabled, staticCompleted) {
   );
 }
 
+const dist = process.env.PAWZZLE_BENCHMARK_DIST ?? 'dist';
 const server = await preview({
+  build: { outDir: dist },
   configFile: false,
   base: '/pawzzle/',
   preview: { host: '127.0.0.1', port: 4187, strictPort: true },
@@ -232,6 +234,9 @@ try {
   await full();
   await page.getByRole('button', { name: 'Continua Livello 11' }).click();
   let emptyAtWin = 0;
+  const assignmentMs = [];
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.context().setOffline(true);
   const transitions = 10;
   for (let index = 0; index < transitions; index++) {
     const solution = await page.evaluate(
@@ -242,13 +247,17 @@ try {
     await page.getByRole('heading', { name: 'Ben fatto!' }).waitFor();
     const next = page.getByRole('button', { name: 'Prossimo livello' });
     if (!(await next.isVisible())) emptyAtWin++;
+    const start = performance.now();
     await next.click({ timeout: 15000 });
+    await page.getByRole('group', { name: /Tabellone/ }).waitFor();
+    assignmentMs.push(performance.now() - start);
   }
   const progression = await page.evaluate(() => structuredClone(window.pawzzleMeasurements));
   console.log(
     JSON.stringify({
       transitions,
       emptyAtWin,
+      assignmentMs: distribution(assignmentMs),
       initialReserve: 5,
       seed: 20261204,
       storedBytes: progression.bytes,
@@ -257,7 +266,7 @@ try {
   );
   await page.context().close();
 
-  const workerFile = (await readdir('dist/assets')).find((file) =>
+  const workerFile = (await readdir(dist + '/assets')).find((file) =>
     /^puzzle.worker-.*.js$/.test(file),
   );
   if (!workerFile) throw new Error('Bundle del Worker assente');
@@ -281,7 +290,14 @@ try {
               clearTimeout(timeout);
               reject(error);
             };
-            worker.postMessage({ id: level, level, seed: 20261204, round: 0, excluded });
+            worker.postMessage({
+              id: level,
+              level,
+              seed: 20261204,
+              round: 0,
+              excluded,
+              selectionVersion: 2,
+            });
           });
           jobs.push({
             level,

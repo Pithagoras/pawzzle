@@ -33,6 +33,11 @@ export type PuzzleOutcome =
   | { kind: 'ready'; id: number; puzzle: ProceduralPuzzle; attempts: number }
   | { kind: 'exhausted' | 'error'; id: number; attempts: number };
 
+type CompatibleAssessment = Extract<
+  ReturnType<typeof classifyDifficultyV2>,
+  { status: 'CLASSIFIED' }
+>;
+
 export const CANDIDATES_PER_TARGET = 12;
 export const MAX_SELECTION_CANDIDATES = 48;
 export const MAX_EASY_SELECTION_CANDIDATES = 64;
@@ -86,6 +91,11 @@ export function selectProceduralPuzzle(
   job: PuzzleJob,
   candidateLimit = MAX_EASY_SELECTION_CANDIDATES,
   progression?: ProgressionConfig,
+  compareScore?: (
+    assessment: CompatibleAssessment,
+    target: DifficultyTarget,
+    preferred: boolean,
+  ) => number,
 ): PuzzleOutcome {
   const production = job.selectionVersion === SELECTION_VERSION;
   const requested = production
@@ -102,6 +112,7 @@ export function selectProceduralPuzzle(
   for (const [index, target] of targets.entries()) {
     const budget = index === targets.length - 1 ? limit - attempts : CANDIDATES_PER_TARGET;
     let preference: PuzzleOutcome | undefined;
+    let bestScore = -Infinity;
     let extra = 0;
     for (let candidate = 0; candidate < budget && attempts < limit; candidate++) {
       if (preference && extra++ >= 2) break;
@@ -155,8 +166,17 @@ export function selectProceduralPuzzle(
             Math.abs(previous.boundaries - shape.boundaries) < 0.025 &&
             Math.abs(previous.blocks - shape.blocks) < 0.025,
         );
-        if (!similar && (target.category !== 'EXPERT' || canonical.requiredGroup !== 'T7'))
-          return outcome;
+        const preferred =
+          !similar && (target.category !== 'EXPERT' || canonical.requiredGroup !== 'T7');
+        if (compareScore && !target.recovery && target.category !== 'EASY') {
+          const score = compareScore(played, target, preferred);
+          if (score > bestScore) {
+            preference = outcome;
+            bestScore = score;
+          }
+          continue;
+        }
+        if (preferred) return outcome;
         preference ??= outcome;
         continue;
       }

@@ -1,0 +1,5817 @@
+{
+  "environment": {
+    "node": "v24.13.0",
+    "platform": "win32",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U"
+  },
+  "seeds": [
+    20261305,
+    20261306
+  ],
+  "starts": [
+    11,
+    24,
+    40,
+    65,
+    123
+  ],
+  "static": [
+    {
+      "id": "LEVEL_001",
+      "size": 7,
+      "seed": 90010061,
+      "category": "EASY",
+      "strategy": "repair",
+      "opening": 7,
+      "coverage": 1,
+      "longest": 7,
+      "longestShare": 1,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 7,
+          "unlocked": false,
+          "final": true,
+          "share": 1,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.14285714285714285,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.2857142857142857,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.42857142857142855,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5714285714285714,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7142857142857143,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8571428571428571,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 0,
+      "mechanical": true,
+      "ambiguity": 0,
+      "stalls": [],
+      "requiredGroup": "T2",
+      "proofs": 0,
+      "t2": {
+        "region": 4,
+        "row": 2,
+        "row+column+region": 1
+      },
+      "compactness": 0.7137918871252203
+    },
+    {
+      "id": "LEVEL_002",
+      "size": 7,
+      "seed": 90020000,
+      "category": "NORMAL",
+      "strategy": "repair",
+      "opening": 3,
+      "coverage": 0.42857142857142855,
+      "longest": 4,
+      "longestShare": 0.5714285714285714,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 3,
+          "unlocked": false,
+          "final": false,
+          "share": 0.42857142857142855,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 3,
+          "paws": 4,
+          "unlocked": true,
+          "final": true,
+          "share": 0.5714285714285714,
+          "unlockSteps": 1,
+          "unlockWeight": 0.14285714285714285
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.14285714285714285,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.2857142857142857,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.42857142857142855,
+          "steps": 1,
+          "weight": 0.14285714285714285
+        },
+        {
+          "at": 0.5714285714285714,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7142857142857143,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8571428571428571,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.5714285714285714,
+      "significant": 0,
+      "mechanical": false,
+      "ambiguity": 0.5,
+      "stalls": [
+        {
+          "progress": 0.42857142857142855,
+          "multi": 4,
+          "candidates": 11,
+          "steps": 1,
+          "weight": 1
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 3,
+        "column": 1,
+        "row": 1,
+        "row+column+region": 2
+      },
+      "compactness": 0.6581895403664112
+    },
+    {
+      "id": "LEVEL_003",
+      "size": 8,
+      "seed": 90030054,
+      "category": "EASY",
+      "strategy": "repair",
+      "opening": 8,
+      "coverage": 1,
+      "longest": 8,
+      "longestShare": 1,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 8,
+          "unlocked": false,
+          "final": true,
+          "share": 1,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.125,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.25,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.375,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.625,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.75,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.875,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 0,
+      "mechanical": true,
+      "ambiguity": 0,
+      "stalls": [],
+      "requiredGroup": "T2",
+      "proofs": 0,
+      "t2": {
+        "region": 6,
+        "row": 1,
+        "row+column+region": 1
+      },
+      "compactness": 0.6225049603174603
+    },
+    {
+      "id": "LEVEL_004",
+      "size": 8,
+      "seed": 90040000,
+      "category": "NORMAL",
+      "strategy": "repair",
+      "opening": 1,
+      "coverage": 0.125,
+      "longest": 6,
+      "longestShare": 0.75,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": false,
+          "final": false,
+          "share": 0.125,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 1,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.125,
+          "unlockSteps": 1,
+          "unlockWeight": 0.375
+        },
+        {
+          "start": 2,
+          "paws": 6,
+          "unlocked": true,
+          "final": true,
+          "share": 0.75,
+          "unlockSteps": 2,
+          "unlockWeight": 0.875
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.125,
+          "steps": 1,
+          "weight": 0.375
+        },
+        {
+          "at": 0.25,
+          "steps": 2,
+          "weight": 0.875
+        },
+        {
+          "at": 0.375,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.625,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.75,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.875,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.875,
+      "significant": 0,
+      "mechanical": false,
+      "ambiguity": 0.6666666666666666,
+      "stalls": [
+        {
+          "progress": 0.125,
+          "multi": 7,
+          "candidates": 47,
+          "steps": 1,
+          "weight": 3
+        },
+        {
+          "progress": 0.25,
+          "multi": 6,
+          "candidates": 31,
+          "steps": 2,
+          "weight": 7
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 3,
+        "row+region": 1,
+        "column+region": 1,
+        "row": 2,
+        "row+column+region": 1
+      },
+      "compactness": 0.6588888888888889
+    },
+    {
+      "id": "LEVEL_005",
+      "size": 8,
+      "seed": 90050005,
+      "category": "HARD",
+      "strategy": "less-compact-multi-front",
+      "opening": 0,
+      "coverage": 0,
+      "longest": 3,
+      "longestShare": 0.375,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.125,
+          "unlockSteps": 2,
+          "unlockWeight": 1.5
+        },
+        {
+          "start": 1,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.125,
+          "unlockSteps": 2,
+          "unlockWeight": 0.625
+        },
+        {
+          "start": 2,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.125,
+          "unlockSteps": 2,
+          "unlockWeight": 0.75
+        },
+        {
+          "start": 3,
+          "paws": 2,
+          "unlocked": true,
+          "final": false,
+          "share": 0.25,
+          "unlockSteps": 1,
+          "unlockWeight": 0.625
+        },
+        {
+          "start": 5,
+          "paws": 3,
+          "unlocked": true,
+          "final": true,
+          "share": 0.375,
+          "unlockSteps": 1,
+          "unlockWeight": 0.25
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 2,
+          "weight": 1.5
+        },
+        {
+          "at": 0.125,
+          "steps": 2,
+          "weight": 0.625
+        },
+        {
+          "at": 0.25,
+          "steps": 2,
+          "weight": 0.75
+        },
+        {
+          "at": 0.375,
+          "steps": 1,
+          "weight": 0.625
+        },
+        {
+          "at": 0.5,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.625,
+          "steps": 1,
+          "weight": 0.25
+        },
+        {
+          "at": 0.75,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.875,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.875,
+      "significant": 1,
+      "mechanical": false,
+      "ambiguity": 0.625,
+      "stalls": [
+        {
+          "progress": 0,
+          "multi": 8,
+          "candidates": 64,
+          "steps": 2,
+          "weight": 12
+        },
+        {
+          "progress": 0.125,
+          "multi": 7,
+          "candidates": 43,
+          "steps": 2,
+          "weight": 5
+        },
+        {
+          "progress": 0.25,
+          "multi": 6,
+          "candidates": 29,
+          "steps": 2,
+          "weight": 6
+        },
+        {
+          "progress": 0.375,
+          "multi": 5,
+          "candidates": 18,
+          "steps": 1,
+          "weight": 5
+        },
+        {
+          "progress": 0.625,
+          "multi": 3,
+          "candidates": 7,
+          "steps": 1,
+          "weight": 2
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "row+region": 2,
+        "row": 3,
+        "column": 2,
+        "row+column+region": 1
+      },
+      "compactness": 0.6558405020504934
+    },
+    {
+      "id": "LEVEL_006",
+      "size": 9,
+      "seed": 90060000,
+      "category": "NORMAL",
+      "strategy": "multi-front",
+      "opening": 1,
+      "coverage": 0.1111111111111111,
+      "longest": 6,
+      "longestShare": 0.6666666666666666,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": false,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 1,
+          "paws": 2,
+          "unlocked": true,
+          "final": false,
+          "share": 0.2222222222222222,
+          "unlockSteps": 2,
+          "unlockWeight": 1.3333333333333333
+        },
+        {
+          "start": 3,
+          "paws": 6,
+          "unlocked": true,
+          "final": true,
+          "share": 0.6666666666666666,
+          "unlockSteps": 4,
+          "unlockWeight": 0.8888888888888888
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 2,
+          "weight": 1.3333333333333333
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 4,
+          "weight": 0.8888888888888888
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 2,
+      "mechanical": false,
+      "ambiguity": 0.75,
+      "stalls": [
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 63,
+          "steps": 2,
+          "weight": 12
+        },
+        {
+          "progress": 0.3333333333333333,
+          "multi": 6,
+          "candidates": 29,
+          "steps": 4,
+          "weight": 8
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 4,
+        "column+region": 3,
+        "row+region": 1,
+        "row+column+region": 1
+      },
+      "compactness": 0.6285835342245599
+    },
+    {
+      "id": "LEVEL_007",
+      "size": 9,
+      "seed": 90070000,
+      "category": "HARD",
+      "strategy": "multi-front",
+      "opening": 1,
+      "coverage": 0.1111111111111111,
+      "longest": 8,
+      "longestShare": 0.8888888888888888,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": false,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 1,
+          "paws": 8,
+          "unlocked": true,
+          "final": true,
+          "share": 0.8888888888888888,
+          "unlockSteps": 7,
+          "unlockWeight": 3.1666666666666665
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 7,
+          "weight": 3.1666666666666665
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 1,
+      "mechanical": false,
+      "ambiguity": 0.875,
+      "stalls": [
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 63,
+          "steps": 7,
+          "weight": 28.5
+        }
+      ],
+      "requiredGroup": "T6",
+      "proofs": 0,
+      "t2": {
+        "region": 2,
+        "row": 2,
+        "column+region": 2,
+        "column": 1,
+        "row+column+region": 2
+      },
+      "compactness": 0.5836083577816154
+    },
+    {
+      "id": "LEVEL_008",
+      "size": 9,
+      "seed": 90080000,
+      "category": "HARD",
+      "strategy": "multi-front",
+      "opening": 0,
+      "coverage": 0,
+      "longest": 7,
+      "longestShare": 0.7777777777777778,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 4,
+          "unlockWeight": 2.3333333333333335
+        },
+        {
+          "start": 1,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 3,
+          "unlockWeight": 1.5555555555555556
+        },
+        {
+          "start": 2,
+          "paws": 7,
+          "unlocked": true,
+          "final": true,
+          "share": 0.7777777777777778,
+          "unlockSteps": 3,
+          "unlockWeight": 0.3333333333333333
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 4,
+          "weight": 2.3333333333333335
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 3,
+          "weight": 1.5555555555555556
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 3,
+          "weight": 0.3333333333333333
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 3,
+      "mechanical": false,
+      "ambiguity": 0.6666666666666666,
+      "stalls": [
+        {
+          "progress": 0,
+          "multi": 9,
+          "candidates": 81,
+          "steps": 4,
+          "weight": 21
+        },
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 45,
+          "steps": 3,
+          "weight": 14
+        },
+        {
+          "progress": 0.2222222222222222,
+          "multi": 7,
+          "candidates": 27,
+          "steps": 3,
+          "weight": 3
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 1,
+        "row": 1,
+        "column+region": 2,
+        "column": 1,
+        "row+region": 2,
+        "row+column+region": 2
+      },
+      "compactness": 0.6256381092742108
+    },
+    {
+      "id": "LEVEL_009",
+      "size": 10,
+      "seed": 90090006,
+      "category": "NORMAL",
+      "strategy": "multi-front",
+      "opening": 3,
+      "coverage": 0.3,
+      "longest": 7,
+      "longestShare": 0.7,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 3,
+          "unlocked": false,
+          "final": false,
+          "share": 0.3,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 3,
+          "paws": 7,
+          "unlocked": true,
+          "final": true,
+          "share": 0.7,
+          "unlockSteps": 1,
+          "unlockWeight": 0.5
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.1,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.2,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3,
+          "steps": 1,
+          "weight": 0.5
+        },
+        {
+          "at": 0.4,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.9,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.7,
+      "significant": 0,
+      "mechanical": false,
+      "ambiguity": 0.8571428571428571,
+      "stalls": [
+        {
+          "progress": 0.3,
+          "multi": 7,
+          "candidates": 48,
+          "steps": 1,
+          "weight": 5
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 8,
+        "row+region": 1,
+        "row+column+region": 1
+      },
+      "compactness": 0.6218716794212172
+    },
+    {
+      "id": "LEVEL_010",
+      "size": 10,
+      "seed": 90100001,
+      "category": "HARD",
+      "strategy": "repair",
+      "opening": 0,
+      "coverage": 0,
+      "longest": 4,
+      "longestShare": 0.4,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 2,
+          "unlocked": true,
+          "final": false,
+          "share": 0.2,
+          "unlockSteps": 3,
+          "unlockWeight": 2.3
+        },
+        {
+          "start": 2,
+          "paws": 4,
+          "unlocked": true,
+          "final": false,
+          "share": 0.4,
+          "unlockSteps": 4,
+          "unlockWeight": 0.8
+        },
+        {
+          "start": 6,
+          "paws": 4,
+          "unlocked": true,
+          "final": true,
+          "share": 0.4,
+          "unlockSteps": 4,
+          "unlockWeight": 0.5
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 3,
+          "weight": 2.3
+        },
+        {
+          "at": 0.1,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.2,
+          "steps": 4,
+          "weight": 0.8
+        },
+        {
+          "at": 0.3,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6,
+          "steps": 4,
+          "weight": 0.5
+        },
+        {
+          "at": 0.7,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.9,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 3,
+      "mechanical": false,
+      "ambiguity": 0.8,
+      "stalls": [
+        {
+          "progress": 0,
+          "multi": 10,
+          "candidates": 100,
+          "steps": 3,
+          "weight": 23
+        },
+        {
+          "progress": 0.2,
+          "multi": 8,
+          "candidates": 50,
+          "steps": 4,
+          "weight": 8
+        },
+        {
+          "progress": 0.6,
+          "multi": 4,
+          "candidates": 14,
+          "steps": 4,
+          "weight": 5
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 3,
+        "column+region": 2,
+        "row+region": 2,
+        "row": 2,
+        "row+column+region": 1
+      },
+      "compactness": 0.6062875522758123
+    }
+  ],
+  "references": [
+    {
+      "id": "P03",
+      "size": 9,
+      "seed": 82100002,
+      "strategy": "repair",
+      "opening": 1,
+      "coverage": 0.1111111111111111,
+      "longest": 5,
+      "longestShare": 0.5555555555555556,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": false,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 1,
+          "paws": 5,
+          "unlocked": true,
+          "final": false,
+          "share": 0.5555555555555556,
+          "unlockSteps": 15,
+          "unlockWeight": 5.888888888888889
+        },
+        {
+          "start": 6,
+          "paws": 3,
+          "unlocked": true,
+          "final": true,
+          "share": 0.3333333333333333,
+          "unlockSteps": 1,
+          "unlockWeight": 0.1111111111111111
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 15,
+          "weight": 5.888888888888889
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 1,
+          "weight": 0.1111111111111111
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.3333333333333333,
+      "significant": 1,
+      "mechanical": false,
+      "ambiguity": 1,
+      "stalls": [
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 60,
+          "steps": 15,
+          "weight": 53
+        },
+        {
+          "progress": 0.6666666666666666,
+          "multi": 3,
+          "candidates": 6,
+          "steps": 1,
+          "weight": 1
+        }
+      ],
+      "requiredGroup": "T7",
+      "proofs": 4,
+      "t2": {
+        "region": 1,
+        "row": 3,
+        "column": 1,
+        "column+region": 1,
+        "row+column+region": 3
+      },
+      "compactness": 0.5527683742793633
+    },
+    {
+      "id": "P05",
+      "size": 9,
+      "seed": 82100015,
+      "strategy": "repair",
+      "opening": 1,
+      "coverage": 0.1111111111111111,
+      "longest": 8,
+      "longestShare": 0.8888888888888888,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": false,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 0,
+          "unlockWeight": 0
+        },
+        {
+          "start": 1,
+          "paws": 8,
+          "unlocked": true,
+          "final": true,
+          "share": 0.8888888888888888,
+          "unlockSteps": 5,
+          "unlockWeight": 3.2222222222222223
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 5,
+          "weight": 3.2222222222222223
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0,
+      "significant": 1,
+      "mechanical": false,
+      "ambiguity": 0.875,
+      "stalls": [
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 60,
+          "steps": 5,
+          "weight": 29
+        }
+      ],
+      "requiredGroup": "T5",
+      "proofs": 0,
+      "t2": {
+        "region": 1,
+        "row": 1,
+        "column": 4,
+        "column+region": 1,
+        "row+region": 1,
+        "row+column+region": 1
+      },
+      "compactness": 0.7464546985001531
+    },
+    {
+      "id": "P08",
+      "size": 9,
+      "seed": 82100025,
+      "strategy": "less-compact-multi-front",
+      "opening": 0,
+      "coverage": 0,
+      "longest": 5,
+      "longestShare": 0.5555555555555556,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.1111111111111111,
+          "unlockSteps": 1,
+          "unlockWeight": 1.5
+        },
+        {
+          "start": 1,
+          "paws": 5,
+          "unlocked": true,
+          "final": false,
+          "share": 0.5555555555555556,
+          "unlockSteps": 3,
+          "unlockWeight": 1
+        },
+        {
+          "start": 6,
+          "paws": 3,
+          "unlocked": true,
+          "final": true,
+          "share": 0.3333333333333333,
+          "unlockSteps": 2,
+          "unlockWeight": 0.2222222222222222
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 1,
+          "weight": 1.5
+        },
+        {
+          "at": 0.1111111111111111,
+          "steps": 3,
+          "weight": 1
+        },
+        {
+          "at": 0.2222222222222222,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3333333333333333,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4444444444444444,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.5555555555555556,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.6666666666666666,
+          "steps": 2,
+          "weight": 0.2222222222222222
+        },
+        {
+          "at": 0.7777777777777778,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8888888888888888,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.3333333333333333,
+      "significant": 2,
+      "mechanical": false,
+      "ambiguity": 1,
+      "stalls": [
+        {
+          "progress": 0,
+          "multi": 9,
+          "candidates": 81,
+          "steps": 1,
+          "weight": 13.5
+        },
+        {
+          "progress": 0.1111111111111111,
+          "multi": 8,
+          "candidates": 56,
+          "steps": 3,
+          "weight": 9
+        },
+        {
+          "progress": 0.6666666666666666,
+          "multi": 3,
+          "candidates": 7,
+          "steps": 2,
+          "weight": 2
+        }
+      ],
+      "requiredGroup": "T6",
+      "proofs": 0,
+      "t2": {
+        "region": 3,
+        "row+region": 3,
+        "row": 2,
+        "row+column+region": 1
+      },
+      "compactness": 0.517057123260827
+    },
+    {
+      "id": "P10",
+      "size": 10,
+      "seed": 82200036,
+      "strategy": "repair",
+      "opening": 0,
+      "coverage": 0,
+      "longest": 4,
+      "longestShare": 0.4,
+      "cascades": [
+        {
+          "start": 0,
+          "paws": 4,
+          "unlocked": true,
+          "final": false,
+          "share": 0.4,
+          "unlockSteps": 13,
+          "unlockWeight": 5
+        },
+        {
+          "start": 4,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.1,
+          "unlockSteps": 1,
+          "unlockWeight": 0.2
+        },
+        {
+          "start": 5,
+          "paws": 1,
+          "unlocked": true,
+          "final": false,
+          "share": 0.1,
+          "unlockSteps": 1,
+          "unlockWeight": 0.2
+        },
+        {
+          "start": 6,
+          "paws": 4,
+          "unlocked": true,
+          "final": true,
+          "share": 0.4,
+          "unlockSteps": 1,
+          "unlockWeight": 0.2
+        }
+      ],
+      "intervals": [
+        {
+          "at": 0,
+          "steps": 13,
+          "weight": 5
+        },
+        {
+          "at": 0.1,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.2,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.3,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.4,
+          "steps": 1,
+          "weight": 0.2
+        },
+        {
+          "at": 0.5,
+          "steps": 1,
+          "weight": 0.2
+        },
+        {
+          "at": 0.6,
+          "steps": 1,
+          "weight": 0.2
+        },
+        {
+          "at": 0.7,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.8,
+          "steps": 0,
+          "weight": 0
+        },
+        {
+          "at": 0.9,
+          "steps": 0,
+          "weight": 0
+        }
+      ],
+      "shallow": 0.6000000000000001,
+      "significant": 1,
+      "mechanical": false,
+      "ambiguity": 0.8,
+      "stalls": [
+        {
+          "progress": 0,
+          "multi": 10,
+          "candidates": 100,
+          "steps": 13,
+          "weight": 50
+        },
+        {
+          "progress": 0.4,
+          "multi": 6,
+          "candidates": 22,
+          "steps": 1,
+          "weight": 2
+        },
+        {
+          "progress": 0.5,
+          "multi": 5,
+          "candidates": 15,
+          "steps": 1,
+          "weight": 2
+        },
+        {
+          "progress": 0.6,
+          "multi": 4,
+          "candidates": 11,
+          "steps": 1,
+          "weight": 2
+        }
+      ],
+      "requiredGroup": "T7",
+      "proofs": 1,
+      "t2": {
+        "region": 1,
+        "row+region": 1,
+        "row": 4,
+        "row+column+region": 2,
+        "column+region": 1,
+        "column": 1
+      },
+      "compactness": 0.6709632149155957
+    }
+  ],
+  "groups": {
+    "A": {
+      "summary": {
+        "requested": 50,
+        "ready": 50,
+        "exhausted": 0,
+        "timings": {
+          "n": 50,
+          "min": 2.000499999999988,
+          "mean": 211.4607440000001,
+          "median": 87.41415000000018,
+          "sd": 260.1707760584023,
+          "p05": 4.661399999999958,
+          "p95": 852.4847,
+          "max": 915.6478000000002,
+          "p99": 915.6478000000002
+        },
+        "cost": 211.4607440000001,
+        "candidates": 393,
+        "unassignedCandidates": 343,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "8": 4,
+          "9": 16,
+          "10": 28
+        },
+        "categories": {
+          "NORMAL": 12,
+          "EXPERT": 11,
+          "HARD": 23,
+          "EASY": 4
+        },
+        "strategies": {
+          "repair": 15,
+          "less-compact-multi-front": 23,
+          "multi-front": 12
+        },
+        "groups": {
+          "T5": 23,
+          "T6": 17,
+          "T2": 4,
+          "T7": 6
+        },
+        "mechanical": 4,
+        "significant": 43,
+        "coverage": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.16466666666666668,
+          "median": 0.1,
+          "sd": 0.26622071507642386,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 50,
+          "min": 3,
+          "mean": 5.94,
+          "median": 6,
+          "sd": 1.782245774297137,
+          "p05": 3,
+          "p95": 9,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 50,
+          "min": 0.3,
+          "mean": 0.6382777777777776,
+          "median": 0.6,
+          "sd": 0.20377933023763417,
+          "p05": 0.3333333333333333,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 470,
+          "min": 0,
+          "mean": 0.7127659574468085,
+          "median": 0,
+          "sd": 1.6721901832787665,
+          "p05": 0,
+          "p95": 5,
+          "max": 12
+        },
+        "intervals": {
+          "n": 50,
+          "min": 0,
+          "mean": 1.32,
+          "median": 1,
+          "sd": 0.7599999999999996,
+          "p05": 0,
+          "p95": 2,
+          "max": 3
+        },
+        "proofs": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.22,
+          "median": 0,
+          "sd": 0.6415605972938175,
+          "p05": 0,
+          "p95": 2,
+          "max": 3
+        },
+        "compactness": {
+          "n": 50,
+          "min": 0.49464197530864207,
+          "mean": 0.6286943575989126,
+          "median": 0.6185212276222498,
+          "sd": 0.06857120056251056,
+          "p05": 0.5382306626354245,
+          "p95": 0.7308568923953539,
+          "max": 0.8149639041413932
+        }
+      },
+      "nine": {
+        "requested": 14,
+        "ready": 14,
+        "exhausted": 0,
+        "timings": {
+          "n": 14,
+          "min": 4.53589999999997,
+          "mean": 43.69219999999996,
+          "median": 33.84384999999975,
+          "sd": 31.800525719576274,
+          "p05": 4.53589999999997,
+          "p95": 107.51890000000003,
+          "max": 107.51890000000003,
+          "p99": 107.51890000000003
+        },
+        "cost": 43.69219999999996,
+        "candidates": 61,
+        "unassignedCandidates": 47,
+        "fallbackSize": 0,
+        "fallbackCategory": 0,
+        "sizes": {
+          "9": 14
+        },
+        "categories": {
+          "NORMAL": 3,
+          "HARD": 7,
+          "EXPERT": 4
+        },
+        "strategies": {
+          "repair": 7,
+          "less-compact-multi-front": 6,
+          "multi-front": 1
+        },
+        "groups": {
+          "T5": 7,
+          "T6": 4,
+          "T7": 3
+        },
+        "mechanical": 0,
+        "significant": 14,
+        "coverage": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.09523809523809523,
+          "median": 0,
+          "sd": 0.12498425196844143,
+          "p05": 0,
+          "p95": 0.3333333333333333,
+          "max": 0.3333333333333333
+        },
+        "longest": {
+          "n": 14,
+          "min": 3,
+          "mean": 5.071428571428571,
+          "median": 5.5,
+          "sd": 1.5336364681131347,
+          "p05": 3,
+          "p95": 8,
+          "max": 8
+        },
+        "longestShare": {
+          "n": 14,
+          "min": 0.3333333333333333,
+          "mean": 0.5634920634920635,
+          "median": 0.6111111111111112,
+          "sd": 0.17040405201257053,
+          "p05": 0.3333333333333333,
+          "p95": 0.8888888888888888,
+          "max": 0.8888888888888888
+        },
+        "intervalSteps": {
+          "n": 126,
+          "min": 0,
+          "mean": 0.9126984126984127,
+          "median": 0,
+          "sd": 1.8941004535379633,
+          "p05": 0,
+          "p95": 5,
+          "max": 10
+        },
+        "intervals": {
+          "n": 14,
+          "min": 1,
+          "mean": 1.5714285714285714,
+          "median": 1.5,
+          "sd": 0.6226998490772391,
+          "p05": 1,
+          "p95": 3,
+          "max": 3
+        },
+        "proofs": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.5,
+          "median": 0,
+          "sd": 0.9819805060619657,
+          "p05": 0,
+          "p95": 3,
+          "max": 3
+        },
+        "compactness": {
+          "n": 14,
+          "min": 0.5314128243890148,
+          "mean": 0.6465857014101976,
+          "median": 0.6428434736660265,
+          "sd": 0.07668891166357765,
+          "p05": 0.5314128243890148,
+          "p95": 0.8149639041413932,
+          "max": 0.8149639041413932
+        }
+      },
+      "ten": {
+        "requested": 32,
+        "ready": 32,
+        "exhausted": 0,
+        "timings": {
+          "n": 32,
+          "min": 12.587299999999914,
+          "mean": 310.4548375000001,
+          "median": 210.75679999999966,
+          "sd": 279.2194603205042,
+          "p05": 14.272699999999986,
+          "p95": 865.7066000000013,
+          "max": 915.6478000000002,
+          "p99": 915.6478000000002
+        },
+        "cost": 310.4548375000001,
+        "candidates": 317,
+        "unassignedCandidates": 285,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "9": 2,
+          "10": 28
+        },
+        "categories": {
+          "EXPERT": 7,
+          "HARD": 15,
+          "NORMAL": 6,
+          "EASY": 4
+        },
+        "strategies": {
+          "less-compact-multi-front": 17,
+          "multi-front": 8,
+          "repair": 7
+        },
+        "groups": {
+          "T6": 12,
+          "T5": 13,
+          "T2": 4,
+          "T7": 3
+        },
+        "mechanical": 4,
+        "significant": 26,
+        "coverage": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.19999999999999998,
+          "median": 0.1,
+          "sd": 0.3152380053229623,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 32,
+          "min": 3,
+          "mean": 6.28125,
+          "median": 6,
+          "sd": 1.8410997902069295,
+          "p05": 4,
+          "p95": 9,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 32,
+          "min": 0.3,
+          "mean": 0.653125,
+          "median": 0.6,
+          "sd": 0.2135772328105222,
+          "p05": 0.4,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 312,
+          "min": 0,
+          "mean": 0.6410256410256411,
+          "median": 0,
+          "sd": 1.5870013569732224,
+          "p05": 0,
+          "p95": 4,
+          "max": 12
+        },
+        "intervals": {
+          "n": 32,
+          "min": 0,
+          "mean": 1.21875,
+          "median": 1,
+          "sd": 0.7388494010960556,
+          "p05": 0,
+          "p95": 2,
+          "max": 2
+        },
+        "proofs": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.125,
+          "median": 0,
+          "sd": 0.414578098794425,
+          "p05": 0,
+          "p95": 1,
+          "max": 2
+        },
+        "compactness": {
+          "n": 32,
+          "min": 0.49464197530864207,
+          "mean": 0.6135902648498116,
+          "median": 0.5869714033761654,
+          "sd": 0.06261923328217052,
+          "p05": 0.5406388888888889,
+          "p95": 0.7249372200670902,
+          "max": 0.7509968370574432
+        }
+      },
+      "stages": {
+        "11": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 2.000499999999988,
+            "mean": 102.51061999999999,
+            "median": 48.94270000000006,
+            "sd": 136.36295699240898,
+            "p05": 2.000499999999988,
+            "p95": 439.41399999999976,
+            "max": 439.41399999999976,
+            "p99": 439.41399999999976
+          },
+          "cost": 102.51061999999999,
+          "candidates": 47,
+          "unassignedCandidates": 37,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 5,
+            "10": 3
+          },
+          "categories": {
+            "NORMAL": 6,
+            "EXPERT": 2,
+            "HARD": 2
+          },
+          "strategies": {
+            "repair": 4,
+            "less-compact-multi-front": 2,
+            "multi-front": 4
+          },
+          "groups": {
+            "T5": 6,
+            "T6": 4
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.14638888888888887,
+            "median": 0.1625,
+            "sd": 0.13245107412564472,
+            "p05": 0,
+            "p95": 0.3333333333333333,
+            "max": 0.3333333333333333
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 6.1,
+            "median": 6,
+            "sd": 2.022374841615669,
+            "p05": 3,
+            "p95": 10,
+            "max": 10
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3333333333333333,
+            "mean": 0.6691666666666667,
+            "median": 0.6666666666666666,
+            "sd": 0.20407291876395436,
+            "p05": 0.3333333333333333,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 91,
+            "min": 0,
+            "mean": 0.6813186813186813,
+            "median": 0,
+            "sd": 1.8449760764351502,
+            "p05": 0,
+            "p95": 5,
+            "max": 10
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.1,
+            "median": 1,
+            "sd": 0.5385164807134504,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5934484679528177,
+            "mean": 0.6919173936290346,
+            "median": 0.6959631657223648,
+            "sd": 0.06066525619044236,
+            "p05": 0.5934484679528177,
+            "p95": 0.8149639041413932,
+            "max": 0.8149639041413932
+          }
+        },
+        "24": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 4.661399999999958,
+            "mean": 81.40964999999997,
+            "median": 82.10244999999986,
+            "sd": 71.68872817407562,
+            "p05": 4.661399999999958,
+            "p95": 252.1938,
+            "max": 252.1938,
+            "p99": 252.1938
+          },
+          "cost": 81.40964999999997,
+          "candidates": 35,
+          "unassignedCandidates": 25,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 4,
+            "10": 4
+          },
+          "categories": {
+            "HARD": 5,
+            "EXPERT": 3,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "repair": 2,
+            "less-compact-multi-front": 5,
+            "multi-front": 3
+          },
+          "groups": {
+            "T5": 5,
+            "T6": 3,
+            "T7": 2
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.08583333333333334,
+            "median": 0.05,
+            "sd": 0.10182327040054119,
+            "p05": 0,
+            "p95": 0.3,
+            "max": 0.3
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 5.2,
+            "median": 5.5,
+            "sd": 1.32664991614216,
+            "p05": 3,
+            "p95": 7,
+            "max": 7
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3333333333333333,
+            "mean": 0.5711111111111111,
+            "median": 0.6125,
+            "sd": 0.16189559964738132,
+            "p05": 0.3333333333333333,
+            "p95": 0.875,
+            "max": 0.875
+          },
+          "intervalSteps": {
+            "n": 92,
+            "min": 0,
+            "mean": 0.7717391304347826,
+            "median": 0,
+            "sd": 1.615840479034425,
+            "p05": 0,
+            "p95": 5,
+            "max": 7
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.5,
+            "median": 1.5,
+            "sd": 0.806225774829855,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.4,
+            "median": 0,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5314128243890148,
+            "mean": 0.6176134933975097,
+            "median": 0.61546088671634,
+            "sd": 0.05373622023531832,
+            "p05": 0.5314128243890148,
+            "p95": 0.7027777777777776,
+            "max": 0.7027777777777776
+          }
+        },
+        "40": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 12.587299999999914,
+            "mean": 185.3739900000001,
+            "median": 64.17600000000039,
+            "sd": 254.714990832375,
+            "p05": 12.587299999999914,
+            "p95": 852.4847,
+            "max": 852.4847,
+            "p99": 852.4847
+          },
+          "cost": 185.3739900000001,
+          "candidates": 71,
+          "unassignedCandidates": 61,
+          "fallbackSize": 0,
+          "fallbackCategory": 1,
+          "sizes": {
+            "9": 2,
+            "10": 8
+          },
+          "categories": {
+            "HARD": 7,
+            "EXPERT": 1,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "less-compact-multi-front": 7,
+            "repair": 2,
+            "multi-front": 1
+          },
+          "groups": {
+            "T5": 6,
+            "T6": 4
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.0811111111111111,
+            "median": 0.1,
+            "sd": 0.060461190490723515,
+            "p05": 0,
+            "p95": 0.2,
+            "max": 0.2
+          },
+          "longest": {
+            "n": 10,
+            "min": 6,
+            "mean": 7.2,
+            "median": 7,
+            "sd": 1.16619037896906,
+            "p05": 6,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.6,
+            "mean": 0.7355555555555556,
+            "median": 0.7,
+            "sd": 0.12006171252657868,
+            "p05": 0.6,
+            "p95": 0.9,
+            "max": 0.9
+          },
+          "intervalSteps": {
+            "n": 98,
+            "min": 0,
+            "mean": 0.6632653061224489,
+            "median": 0,
+            "sd": 1.647161303025326,
+            "p05": 0,
+            "p95": 5,
+            "max": 9
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.6403124237432849,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.49464197530864207,
+            "mean": 0.5867091161898068,
+            "median": 0.5649098162682535,
+            "sd": 0.0613393804229894,
+            "p05": 0.49464197530864207,
+            "p95": 0.6924450233108241,
+            "max": 0.6924450233108241
+          }
+        },
+        "65": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 10.682600000000093,
+            "mean": 308.1967800000003,
+            "median": 236.12990000000036,
+            "sd": 300.20401795469957,
+            "p05": 10.682600000000093,
+            "p95": 915.6478000000002,
+            "max": 915.6478000000002,
+            "p99": 915.6478000000002
+          },
+          "cost": 308.1967800000003,
+          "candidates": 154,
+          "unassignedCandidates": 144,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "7": 2,
+            "9": 1,
+            "10": 7
+          },
+          "categories": {
+            "HARD": 7,
+            "EASY": 2,
+            "EXPERT": 1
+          },
+          "strategies": {
+            "less-compact-multi-front": 5,
+            "multi-front": 1,
+            "repair": 4
+          },
+          "groups": {
+            "T6": 5,
+            "T5": 3,
+            "T2": 2
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.26,
+            "median": 0.05,
+            "sd": 0.38262252939417984,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 4,
+            "mean": 5.3,
+            "median": 5,
+            "sd": 1.2688577540449522,
+            "p05": 4,
+            "p95": 7,
+            "max": 7
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.4,
+            "mean": 0.5977777777777777,
+            "median": 0.5,
+            "sd": 0.2305548862105411,
+            "p05": 0.4,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 93,
+            "min": 0,
+            "mean": 0.6989247311827957,
+            "median": 0,
+            "sd": 1.4795011236831714,
+            "p05": 0,
+            "p95": 3,
+            "max": 7
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.4,
+            "median": 2,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5580279360998641,
+            "mean": 0.6234387098786129,
+            "median": 0.6038839430386218,
+            "sd": 0.06493414432976116,
+            "p05": 0.5580279360998641,
+            "p95": 0.7509968370574432,
+            "max": 0.7509968370574432
+          }
+        },
+        "123": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 9.641099999999824,
+            "mean": 379.81267999999994,
+            "median": 346.2430000000004,
+            "sd": 304.20993493956405,
+            "p05": 9.641099999999824,
+            "p95": 865.7066000000013,
+            "max": 865.7066000000013,
+            "p99": 865.7066000000013
+          },
+          "cost": 379.81267999999994,
+          "candidates": 86,
+          "unassignedCandidates": 76,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "9": 4,
+            "10": 6
+          },
+          "categories": {
+            "NORMAL": 2,
+            "EASY": 2,
+            "EXPERT": 4,
+            "HARD": 2
+          },
+          "strategies": {
+            "multi-front": 3,
+            "less-compact-multi-front": 4,
+            "repair": 3
+          },
+          "groups": {
+            "T5": 3,
+            "T2": 2,
+            "T7": 4,
+            "T6": 1
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.25,
+            "median": 0.05,
+            "sd": 0.3827531841800928,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 5.9,
+            "median": 6,
+            "sd": 2.1189620100417095,
+            "p05": 3,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3,
+            "mean": 0.6177777777777778,
+            "median": 0.6,
+            "sd": 0.2349783283939496,
+            "p05": 0.3,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 96,
+            "min": 0,
+            "mean": 0.75,
+            "median": 0,
+            "sd": 1.75,
+            "p05": 0,
+            "p95": 4,
+            "max": 12
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.9,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.7,
+            "median": 0,
+            "sd": 1.004987562112089,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5382306626354245,
+            "mean": 0.6237930748995988,
+            "median": 0.6365903456138742,
+            "sd": 0.05503533075234248,
+            "p05": 0.5382306626354245,
+            "p95": 0.6986337123058735,
+            "max": 0.6986337123058735
+          }
+        }
+      },
+      "fills": {
+        "n": 10,
+        "min": 375.5811999999996,
+        "mean": 1057.3037200000003,
+        "median": 635.3251000000014,
+        "sd": 745.1421795387063,
+        "p05": 375.5811999999996,
+        "p95": 2400.6400000000003,
+        "max": 2400.6400000000003
+      },
+      "blockedFills": 0
+    },
+    "B": {
+      "summary": {
+        "requested": 50,
+        "ready": 50,
+        "exhausted": 0,
+        "timings": {
+          "n": 50,
+          "min": 5.20640000000094,
+          "mean": 279.55904200000003,
+          "median": 130.05475000000024,
+          "sd": 316.6251435974824,
+          "p05": 13.16570000000138,
+          "p95": 799.3001000000004,
+          "max": 1735.9727999999996,
+          "p99": 1735.9727999999996
+        },
+        "cost": 279.55904200000003,
+        "candidates": 448,
+        "unassignedCandidates": 398,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "8": 4,
+          "9": 16,
+          "10": 28
+        },
+        "categories": {
+          "NORMAL": 12,
+          "EXPERT": 11,
+          "HARD": 23,
+          "EASY": 4
+        },
+        "strategies": {
+          "repair": 16,
+          "less-compact-multi-front": 19,
+          "multi-front": 15
+        },
+        "groups": {
+          "T5": 26,
+          "T6": 14,
+          "T2": 4,
+          "T7": 6
+        },
+        "mechanical": 4,
+        "significant": 42,
+        "coverage": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.13977777777777778,
+          "median": 0,
+          "sd": 0.2681189850112386,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 50,
+          "min": 3,
+          "mean": 6.24,
+          "median": 6,
+          "sd": 1.8927229062913564,
+          "p05": 3,
+          "p95": 9,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 50,
+          "min": 0.3,
+          "mean": 0.669611111111111,
+          "median": 0.6458333333333333,
+          "sd": 0.21056025353891078,
+          "p05": 0.3333333333333333,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 470,
+          "min": 0,
+          "mean": 0.7127659574468085,
+          "median": 0,
+          "sd": 1.6452532652835596,
+          "p05": 0,
+          "p95": 5,
+          "max": 12
+        },
+        "intervals": {
+          "n": 50,
+          "min": 0,
+          "mean": 1.34,
+          "median": 1,
+          "sd": 0.7901898506055369,
+          "p05": 0,
+          "p95": 2,
+          "max": 3
+        },
+        "proofs": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.22,
+          "median": 0,
+          "sd": 0.6415605972938175,
+          "p05": 0,
+          "p95": 2,
+          "max": 3
+        },
+        "compactness": {
+          "n": 50,
+          "min": 0.4362749365433348,
+          "mean": 0.6239819785210081,
+          "median": 0.6139156528912189,
+          "sd": 0.07027166847611424,
+          "p05": 0.5314128243890148,
+          "p95": 0.7308568923953539,
+          "max": 0.8149639041413932
+        }
+      },
+      "nine": {
+        "requested": 14,
+        "ready": 14,
+        "exhausted": 0,
+        "timings": {
+          "n": 14,
+          "min": 13.16570000000138,
+          "mean": 98.07523571428581,
+          "median": 62.78509999999915,
+          "sd": 123.8318096416415,
+          "p05": 13.16570000000138,
+          "p95": 523.2106000000003,
+          "max": 523.2106000000003,
+          "p99": 523.2106000000003
+        },
+        "cost": 98.07523571428581,
+        "candidates": 79,
+        "unassignedCandidates": 65,
+        "fallbackSize": 0,
+        "fallbackCategory": 0,
+        "sizes": {
+          "9": 14
+        },
+        "categories": {
+          "NORMAL": 3,
+          "HARD": 7,
+          "EXPERT": 4
+        },
+        "strategies": {
+          "repair": 7,
+          "multi-front": 2,
+          "less-compact-multi-front": 5
+        },
+        "groups": {
+          "T5": 8,
+          "T6": 3,
+          "T7": 3
+        },
+        "mechanical": 0,
+        "significant": 14,
+        "coverage": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.06349206349206349,
+          "median": 0,
+          "sd": 0.10038976698947236,
+          "p05": 0,
+          "p95": 0.3333333333333333,
+          "max": 0.3333333333333333
+        },
+        "longest": {
+          "n": 14,
+          "min": 3,
+          "mean": 5.5,
+          "median": 6,
+          "sd": 1.6366341767699428,
+          "p05": 3,
+          "p95": 8,
+          "max": 8
+        },
+        "longestShare": {
+          "n": 14,
+          "min": 0.3333333333333333,
+          "mean": 0.611111111111111,
+          "median": 0.6666666666666666,
+          "sd": 0.181848241863327,
+          "p05": 0.3333333333333333,
+          "p95": 0.8888888888888888,
+          "max": 0.8888888888888888
+        },
+        "intervalSteps": {
+          "n": 126,
+          "min": 0,
+          "mean": 0.8968253968253969,
+          "median": 0,
+          "sd": 1.75404007609899,
+          "p05": 0,
+          "p95": 5,
+          "max": 7
+        },
+        "intervals": {
+          "n": 14,
+          "min": 1,
+          "mean": 1.7142857142857142,
+          "median": 2,
+          "sd": 0.5890150893739515,
+          "p05": 1,
+          "p95": 3,
+          "max": 3
+        },
+        "proofs": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.5,
+          "median": 0,
+          "sd": 0.9819805060619657,
+          "p05": 0,
+          "p95": 3,
+          "max": 3
+        },
+        "compactness": {
+          "n": 14,
+          "min": 0.5263618487061711,
+          "mean": 0.6404694507828957,
+          "median": 0.6412841060833305,
+          "sd": 0.08225716997658644,
+          "p05": 0.5263618487061711,
+          "p95": 0.8149639041413932,
+          "max": 0.8149639041413932
+        }
+      },
+      "ten": {
+        "requested": 32,
+        "ready": 32,
+        "exhausted": 0,
+        "timings": {
+          "n": 32,
+          "min": 24.0617000000002,
+          "mean": 392.0879531249999,
+          "median": 371.5239500000007,
+          "sd": 337.74317618344816,
+          "p05": 43.52130000000034,
+          "p95": 815.6882000000005,
+          "max": 1735.9727999999996,
+          "p99": 1735.9727999999996
+        },
+        "cost": 392.0879531249999,
+        "candidates": 350,
+        "unassignedCandidates": 318,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "9": 2,
+          "10": 28
+        },
+        "categories": {
+          "EXPERT": 7,
+          "HARD": 15,
+          "NORMAL": 6,
+          "EASY": 4
+        },
+        "strategies": {
+          "less-compact-multi-front": 14,
+          "multi-front": 10,
+          "repair": 8
+        },
+        "groups": {
+          "T6": 10,
+          "T5": 15,
+          "T2": 4,
+          "T7": 3
+        },
+        "mechanical": 4,
+        "significant": 25,
+        "coverage": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.175,
+          "median": 0,
+          "sd": 0.3211308144666282,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 32,
+          "min": 3,
+          "mean": 6.5625,
+          "median": 6,
+          "sd": 1.9990231989649345,
+          "p05": 3,
+          "p95": 10,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 32,
+          "min": 0.3,
+          "mean": 0.68125,
+          "median": 0.6,
+          "sd": 0.2242173889331512,
+          "p05": 0.3,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 312,
+          "min": 0,
+          "mean": 0.6474358974358975,
+          "median": 0,
+          "sd": 1.6104804474230319,
+          "p05": 0,
+          "p95": 4,
+          "max": 12
+        },
+        "intervals": {
+          "n": 32,
+          "min": 0,
+          "mean": 1.1875,
+          "median": 1,
+          "sd": 0.7680128579652817,
+          "p05": 0,
+          "p95": 2,
+          "max": 2
+        },
+        "proofs": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.125,
+          "median": 0,
+          "sd": 0.414578098794425,
+          "p05": 0,
+          "p95": 1,
+          "max": 2
+        },
+        "compactness": {
+          "n": 32,
+          "min": 0.4362749365433348,
+          "mean": 0.6089030321900304,
+          "median": 0.595500439913329,
+          "sd": 0.0620755877969216,
+          "p05": 0.5406388888888889,
+          "p95": 0.7249372200670902,
+          "max": 0.7509968370574432
+        }
+      },
+      "stages": {
+        "11": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 5.20640000000094,
+            "mean": 365.2813600000001,
+            "median": 80.02190000000064,
+            "sd": 507.7182345996451,
+            "p05": 5.20640000000094,
+            "p95": 1735.9727999999996,
+            "max": 1735.9727999999996,
+            "p99": 1735.9727999999996
+          },
+          "cost": 365.2813600000001,
+          "candidates": 62,
+          "unassignedCandidates": 52,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 5,
+            "10": 3
+          },
+          "categories": {
+            "NORMAL": 6,
+            "EXPERT": 2,
+            "HARD": 2
+          },
+          "strategies": {
+            "repair": 4,
+            "less-compact-multi-front": 2,
+            "multi-front": 4
+          },
+          "groups": {
+            "T5": 7,
+            "T6": 3
+          },
+          "mechanical": 0,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.12416666666666668,
+            "median": 0.11805555555555555,
+            "sd": 0.11695763979395633,
+            "p05": 0,
+            "p95": 0.3333333333333333,
+            "max": 0.3333333333333333
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 6.5,
+            "median": 6.5,
+            "sd": 2.0615528128088303,
+            "p05": 3,
+            "p95": 10,
+            "max": 10
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3333333333333333,
+            "mean": 0.7102777777777778,
+            "median": 0.7638888888888888,
+            "sd": 0.19996160896964296,
+            "p05": 0.3333333333333333,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 91,
+            "min": 0,
+            "mean": 0.6373626373626373,
+            "median": 0,
+            "sd": 1.6342251819798947,
+            "p05": 0,
+            "p95": 5,
+            "max": 9
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.1,
+            "median": 1,
+            "sd": 0.7000000000000001,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5263618487061711,
+            "mean": 0.6712872619898829,
+            "median": 0.6912951658063491,
+            "sd": 0.07816479414447718,
+            "p05": 0.5263618487061711,
+            "p95": 0.8149639041413932,
+            "max": 0.8149639041413932
+          }
+        },
+        "24": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 5.882899999998699,
+            "mean": 148.58134000000027,
+            "median": 121.92944999999963,
+            "sd": 144.56562928058156,
+            "p05": 5.882899999998699,
+            "p95": 436.13740000000143,
+            "max": 436.13740000000143,
+            "p99": 436.13740000000143
+          },
+          "cost": 148.58134000000027,
+          "candidates": 43,
+          "unassignedCandidates": 33,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 4,
+            "10": 4
+          },
+          "categories": {
+            "HARD": 5,
+            "EXPERT": 3,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "multi-front": 4,
+            "less-compact-multi-front": 5,
+            "repair": 1
+          },
+          "groups": {
+            "T5": 5,
+            "T6": 3,
+            "T7": 2
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.0636111111111111,
+            "median": 0,
+            "sd": 0.09354514655739464,
+            "p05": 0,
+            "p95": 0.3,
+            "max": 0.3
+          },
+          "longest": {
+            "n": 10,
+            "min": 4,
+            "mean": 5.7,
+            "median": 6,
+            "sd": 1.3453624047073711,
+            "p05": 4,
+            "p95": 8,
+            "max": 8
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.4,
+            "mean": 0.6266666666666666,
+            "median": 0.6458333333333333,
+            "sd": 0.16603677266359762,
+            "p05": 0.4,
+            "p95": 0.8888888888888888,
+            "max": 0.8888888888888888
+          },
+          "intervalSteps": {
+            "n": 92,
+            "min": 0,
+            "mean": 0.7608695652173914,
+            "median": 0,
+            "sd": 1.5905260629426388,
+            "p05": 0,
+            "p95": 5,
+            "max": 7
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.6,
+            "median": 2,
+            "sd": 0.8000000000000002,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.4,
+            "median": 0,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5314128243890148,
+            "mean": 0.6173016198809704,
+            "median": 0.61546088671634,
+            "sd": 0.053457683465173066,
+            "p05": 0.5314128243890148,
+            "p95": 0.7027777777777776,
+            "max": 0.7027777777777776
+          }
+        },
+        "40": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 24.0617000000002,
+            "mean": 225.72284999999994,
+            "median": 103.49675000000025,
+            "sd": 228.17065921648773,
+            "p05": 24.0617000000002,
+            "p95": 717.5411999999997,
+            "max": 717.5411999999997,
+            "p99": 717.5411999999997
+          },
+          "cost": 225.72284999999994,
+          "candidates": 85,
+          "unassignedCandidates": 75,
+          "fallbackSize": 0,
+          "fallbackCategory": 1,
+          "sizes": {
+            "9": 2,
+            "10": 8
+          },
+          "categories": {
+            "HARD": 7,
+            "EXPERT": 1,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "less-compact-multi-front": 6,
+            "repair": 3,
+            "multi-front": 1
+          },
+          "groups": {
+            "T5": 7,
+            "T6": 3
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.05111111111111111,
+            "median": 0.05,
+            "sd": 0.05120763831912405,
+            "p05": 0,
+            "p95": 0.1111111111111111,
+            "max": 0.1111111111111111
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 7,
+            "median": 7,
+            "sd": 1.8439088914585775,
+            "p05": 3,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3,
+            "mean": 0.7155555555555557,
+            "median": 0.7333333333333334,
+            "sd": 0.18824727630708774,
+            "p05": 0.3,
+            "p95": 0.9,
+            "max": 0.9
+          },
+          "intervalSteps": {
+            "n": 98,
+            "min": 0,
+            "mean": 0.673469387755102,
+            "median": 0,
+            "sd": 1.5503489416578529,
+            "p05": 0,
+            "p95": 5,
+            "max": 6
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.6403124237432849,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5406388888888889,
+            "mean": 0.6030883355466352,
+            "median": 0.5885037427199225,
+            "sd": 0.0517138386251693,
+            "p05": 0.5406388888888889,
+            "p95": 0.6924450233108241,
+            "max": 0.6924450233108241
+          }
+        },
+        "65": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 18.956200000000536,
+            "mean": 345.0835799999997,
+            "median": 279.08100000000013,
+            "sd": 275.51845377370586,
+            "p05": 18.956200000000536,
+            "p95": 815.6882000000005,
+            "max": 815.6882000000005,
+            "p99": 815.6882000000005
+          },
+          "cost": 345.0835799999997,
+          "candidates": 168,
+          "unassignedCandidates": 158,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "7": 2,
+            "9": 1,
+            "10": 7
+          },
+          "categories": {
+            "HARD": 7,
+            "EASY": 2,
+            "EXPERT": 1
+          },
+          "strategies": {
+            "repair": 5,
+            "multi-front": 3,
+            "less-compact-multi-front": 2
+          },
+          "groups": {
+            "T5": 4,
+            "T6": 4,
+            "T2": 2
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.21000000000000002,
+            "median": 0,
+            "sd": 0.3961060464067672,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 4,
+            "mean": 6.1,
+            "median": 6,
+            "sd": 1.7,
+            "p05": 4,
+            "p95": 10,
+            "max": 10
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.4,
+            "mean": 0.6777777777777778,
+            "median": 0.6,
+            "sd": 0.23475755815545346,
+            "p05": 0.4,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 93,
+            "min": 0,
+            "mean": 0.7419354838709677,
+            "median": 0,
+            "sd": 1.6906016350136386,
+            "p05": 0,
+            "p95": 5,
+            "max": 9
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.4,
+            "median": 2,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.4362749365433348,
+            "mean": 0.6044396002879532,
+            "median": 0.5967978696988439,
+            "sd": 0.08318033221051115,
+            "p05": 0.4362749365433348,
+            "p95": 0.7509968370574432,
+            "max": 0.7509968370574432
+          }
+        },
+        "123": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 13.16570000000138,
+            "mean": 313.12608,
+            "median": 265.2582000000002,
+            "sd": 248.56808295808852,
+            "p05": 13.16570000000138,
+            "p95": 720.5056999999979,
+            "max": 720.5056999999979,
+            "p99": 720.5056999999979
+          },
+          "cost": 313.12608,
+          "candidates": 90,
+          "unassignedCandidates": 80,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "9": 4,
+            "10": 6
+          },
+          "categories": {
+            "NORMAL": 2,
+            "EASY": 2,
+            "EXPERT": 4,
+            "HARD": 2
+          },
+          "strategies": {
+            "multi-front": 3,
+            "less-compact-multi-front": 4,
+            "repair": 3
+          },
+          "groups": {
+            "T5": 3,
+            "T2": 2,
+            "T7": 4,
+            "T6": 1
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.25,
+            "median": 0.05,
+            "sd": 0.3827531841800928,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 5.9,
+            "median": 6,
+            "sd": 2.1189620100417095,
+            "p05": 3,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3,
+            "mean": 0.6177777777777778,
+            "median": 0.6,
+            "sd": 0.2349783283939496,
+            "p05": 0.3,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 96,
+            "min": 0,
+            "mean": 0.75,
+            "median": 0,
+            "sd": 1.75,
+            "p05": 0,
+            "p95": 4,
+            "max": 12
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.9,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.7,
+            "median": 0,
+            "sd": 1.004987562112089,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5382306626354245,
+            "mean": 0.6237930748995988,
+            "median": 0.6365903456138742,
+            "sd": 0.05503533075234248,
+            "p05": 0.5382306626354245,
+            "p95": 0.6986337123058735,
+            "max": 0.6986337123058735
+          }
+        }
+      },
+      "fills": {
+        "n": 10,
+        "min": 471.6849000000002,
+        "mean": 1397.79521,
+        "median": 1211.6354500000016,
+        "sd": 789.4364450804082,
+        "p05": 471.6849000000002,
+        "p95": 2896.764500000001,
+        "max": 2896.764500000001
+      },
+      "blockedFills": 0
+    },
+    "C": {
+      "summary": {
+        "requested": 50,
+        "ready": 50,
+        "exhausted": 0,
+        "timings": {
+          "n": 50,
+          "min": 0.7024999999994179,
+          "mean": 179.5408739999999,
+          "median": 92.31654999999955,
+          "sd": 190.23106274385356,
+          "p05": 7.524900000000343,
+          "p95": 635.4521000000022,
+          "max": 649.6068000000014,
+          "p99": 649.6068000000014
+        },
+        "cost": 179.5408739999999,
+        "candidates": 446,
+        "unassignedCandidates": 396,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "8": 4,
+          "9": 16,
+          "10": 28
+        },
+        "categories": {
+          "NORMAL": 12,
+          "EXPERT": 11,
+          "HARD": 23,
+          "EASY": 4
+        },
+        "strategies": {
+          "repair": 18,
+          "less-compact-multi-front": 18,
+          "multi-front": 14
+        },
+        "groups": {
+          "T5": 26,
+          "T6": 14,
+          "T2": 4,
+          "T7": 6
+        },
+        "mechanical": 4,
+        "significant": 43,
+        "coverage": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.14377777777777778,
+          "median": 0.05,
+          "sd": 0.26674626126945916,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 50,
+          "min": 3,
+          "mean": 6.38,
+          "median": 6,
+          "sd": 1.820878908659222,
+          "p05": 3,
+          "p95": 9,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 50,
+          "min": 0.3,
+          "mean": 0.6842777777777777,
+          "median": 0.6666666666666666,
+          "sd": 0.20255056524601825,
+          "p05": 0.3333333333333333,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 470,
+          "min": 0,
+          "mean": 0.7340425531914894,
+          "median": 0,
+          "sd": 1.7465804396682625,
+          "p05": 0,
+          "p95": 5,
+          "max": 12
+        },
+        "intervals": {
+          "n": 50,
+          "min": 0,
+          "mean": 1.36,
+          "median": 1,
+          "sd": 0.7418894796396566,
+          "p05": 0,
+          "p95": 2,
+          "max": 3
+        },
+        "proofs": {
+          "n": 50,
+          "min": 0,
+          "mean": 0.18,
+          "median": 0,
+          "sd": 0.5173006862551025,
+          "p05": 0,
+          "p95": 2,
+          "max": 2
+        },
+        "compactness": {
+          "n": 50,
+          "min": 0.4362749365433348,
+          "mean": 0.6258529481629996,
+          "median": 0.6127692368958602,
+          "sd": 0.06859206483870885,
+          "p05": 0.5314128243890148,
+          "p95": 0.7308568923953539,
+          "max": 0.8149639041413932
+        }
+      },
+      "nine": {
+        "requested": 14,
+        "ready": 14,
+        "exhausted": 0,
+        "timings": {
+          "n": 14,
+          "min": 7.524900000000343,
+          "mean": 37.55043571428541,
+          "median": 30.45340000000033,
+          "sd": 22.44420890346308,
+          "p05": 7.524900000000343,
+          "p95": 88.96659999999974,
+          "max": 88.96659999999974,
+          "p99": 88.96659999999974
+        },
+        "cost": 37.55043571428541,
+        "candidates": 79,
+        "unassignedCandidates": 65,
+        "fallbackSize": 0,
+        "fallbackCategory": 0,
+        "sizes": {
+          "9": 14
+        },
+        "categories": {
+          "NORMAL": 3,
+          "HARD": 7,
+          "EXPERT": 4
+        },
+        "strategies": {
+          "repair": 6,
+          "multi-front": 2,
+          "less-compact-multi-front": 6
+        },
+        "groups": {
+          "T5": 8,
+          "T6": 3,
+          "T7": 3
+        },
+        "mechanical": 0,
+        "significant": 14,
+        "coverage": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.06349206349206349,
+          "median": 0,
+          "sd": 0.10038976698947236,
+          "p05": 0,
+          "p95": 0.3333333333333333,
+          "max": 0.3333333333333333
+        },
+        "longest": {
+          "n": 14,
+          "min": 3,
+          "mean": 5.714285714285714,
+          "median": 6,
+          "sd": 1.6225452416572212,
+          "p05": 3,
+          "p95": 8,
+          "max": 8
+        },
+        "longestShare": {
+          "n": 14,
+          "min": 0.3333333333333333,
+          "mean": 0.634920634920635,
+          "median": 0.6666666666666666,
+          "sd": 0.1802828046285801,
+          "p05": 0.3333333333333333,
+          "p95": 0.8888888888888888,
+          "max": 0.8888888888888888
+        },
+        "intervalSteps": {
+          "n": 126,
+          "min": 0,
+          "mean": 0.8968253968253969,
+          "median": 0,
+          "sd": 1.889105629821912,
+          "p05": 0,
+          "p95": 5,
+          "max": 11
+        },
+        "intervals": {
+          "n": 14,
+          "min": 1,
+          "mean": 1.6428571428571428,
+          "median": 2,
+          "sd": 0.47915742374995485,
+          "p05": 1,
+          "p95": 2,
+          "max": 2
+        },
+        "proofs": {
+          "n": 14,
+          "min": 0,
+          "mean": 0.35714285714285715,
+          "median": 0,
+          "sd": 0.7178482586514922,
+          "p05": 0,
+          "p95": 2,
+          "max": 2
+        },
+        "compactness": {
+          "n": 14,
+          "min": 0.5263618487061711,
+          "mean": 0.6414798245201607,
+          "median": 0.6412841060833305,
+          "sd": 0.08014770650306967,
+          "p05": 0.5263618487061711,
+          "p95": 0.8149639041413932,
+          "max": 0.8149639041413932
+        }
+      },
+      "ten": {
+        "requested": 32,
+        "ready": 32,
+        "exhausted": 0,
+        "timings": {
+          "n": 32,
+          "min": 15.207399999999325,
+          "mean": 263.0968062499999,
+          "median": 219.35605000000032,
+          "sd": 191.92798181219408,
+          "p05": 43.49829999999929,
+          "p95": 646.6790000000001,
+          "max": 649.6068000000014,
+          "p99": 649.6068000000014
+        },
+        "cost": 263.0968062499999,
+        "candidates": 350,
+        "unassignedCandidates": 318,
+        "fallbackSize": 4,
+        "fallbackCategory": 1,
+        "sizes": {
+          "7": 2,
+          "9": 2,
+          "10": 28
+        },
+        "categories": {
+          "EXPERT": 7,
+          "HARD": 15,
+          "NORMAL": 6,
+          "EASY": 4
+        },
+        "strategies": {
+          "less-compact-multi-front": 12,
+          "repair": 11,
+          "multi-front": 9
+        },
+        "groups": {
+          "T6": 10,
+          "T5": 15,
+          "T2": 4,
+          "T7": 3
+        },
+        "mechanical": 4,
+        "significant": 26,
+        "coverage": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.18125,
+          "median": 0.1,
+          "sd": 0.3186274274132721,
+          "p05": 0,
+          "p95": 1,
+          "max": 1
+        },
+        "longest": {
+          "n": 32,
+          "min": 3,
+          "mean": 6.6875,
+          "median": 6,
+          "sd": 1.911110606427582,
+          "p05": 3,
+          "p95": 10,
+          "max": 10
+        },
+        "longestShare": {
+          "n": 32,
+          "min": 0.3,
+          "mean": 0.69375,
+          "median": 0.6,
+          "sd": 0.21496729402399797,
+          "p05": 0.3,
+          "p95": 1,
+          "max": 1
+        },
+        "intervalSteps": {
+          "n": 312,
+          "min": 0,
+          "mean": 0.6794871794871795,
+          "median": 0,
+          "sd": 1.7077770056765855,
+          "p05": 0,
+          "p95": 4,
+          "max": 12
+        },
+        "intervals": {
+          "n": 32,
+          "min": 0,
+          "mean": 1.25,
+          "median": 1,
+          "sd": 0.75,
+          "p05": 0,
+          "p95": 2,
+          "max": 2
+        },
+        "proofs": {
+          "n": 32,
+          "min": 0,
+          "mean": 0.125,
+          "median": 0,
+          "sd": 0.414578098794425,
+          "p05": 0,
+          "p95": 1,
+          "max": 2
+        },
+        "compactness": {
+          "n": 32,
+          "min": 0.4362749365433348,
+          "mean": 0.611384383745589,
+          "median": 0.5998193987650157,
+          "sd": 0.06081078164423804,
+          "p05": 0.5576142939637083,
+          "p95": 0.7249372200670902,
+          "max": 0.7509968370574432
+        }
+      },
+      "stages": {
+        "11": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 0.7024999999994179,
+            "mean": 96.30247999999992,
+            "median": 44.050350000001345,
+            "sd": 113.87874292883461,
+            "p05": 0.7024999999994179,
+            "p95": 323.08870000000024,
+            "max": 323.08870000000024,
+            "p99": 323.08870000000024
+          },
+          "cost": 96.30247999999992,
+          "candidates": 62,
+          "unassignedCandidates": 52,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 5,
+            "10": 3
+          },
+          "categories": {
+            "NORMAL": 6,
+            "EXPERT": 2,
+            "HARD": 2
+          },
+          "strategies": {
+            "repair": 6,
+            "less-compact-multi-front": 1,
+            "multi-front": 3
+          },
+          "groups": {
+            "T5": 7,
+            "T6": 3
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.13416666666666666,
+            "median": 0.11805555555555555,
+            "sd": 0.10998070818484261,
+            "p05": 0,
+            "p95": 0.3333333333333333,
+            "max": 0.3333333333333333
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 5.8,
+            "median": 6,
+            "sd": 1.6,
+            "p05": 3,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3333333333333333,
+            "mean": 0.6402777777777777,
+            "median": 0.6333333333333333,
+            "sd": 0.17754868050936704,
+            "p05": 0.3333333333333333,
+            "p95": 0.9,
+            "max": 0.9
+          },
+          "intervalSteps": {
+            "n": 91,
+            "min": 0,
+            "mean": 0.7362637362637363,
+            "median": 0,
+            "sd": 1.8086189548519545,
+            "p05": 0,
+            "p95": 5,
+            "max": 9
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.6403124237432849,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5263618487061711,
+            "mean": 0.6715631278821623,
+            "median": 0.6912951658063491,
+            "sd": 0.0781504411298355,
+            "p05": 0.5263618487061711,
+            "p95": 0.8149639041413932,
+            "max": 0.8149639041413932
+          }
+        },
+        "24": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 0.8555000000014843,
+            "mean": 72.66480999999985,
+            "median": 57.00279999999839,
+            "sd": 66.80802832641336,
+            "p05": 0.8555000000014843,
+            "p95": 227.68249999999898,
+            "max": 227.68249999999898,
+            "p99": 227.68249999999898
+          },
+          "cost": 72.66480999999985,
+          "candidates": 41,
+          "unassignedCandidates": 31,
+          "fallbackSize": 0,
+          "fallbackCategory": 0,
+          "sizes": {
+            "8": 2,
+            "9": 4,
+            "10": 4
+          },
+          "categories": {
+            "HARD": 5,
+            "EXPERT": 3,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "multi-front": 3,
+            "less-compact-multi-front": 5,
+            "repair": 2
+          },
+          "groups": {
+            "T5": 5,
+            "T6": 3,
+            "T7": 2
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.07361111111111111,
+            "median": 0.05,
+            "sd": 0.09153399489928439,
+            "p05": 0,
+            "p95": 0.3,
+            "max": 0.3
+          },
+          "longest": {
+            "n": 10,
+            "min": 4,
+            "mean": 6.4,
+            "median": 6.5,
+            "sd": 1.2,
+            "p05": 4,
+            "p95": 8,
+            "max": 8
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.4444444444444444,
+            "mean": 0.6966666666666667,
+            "median": 0.6833333333333333,
+            "sd": 0.1262334208647214,
+            "p05": 0.4444444444444444,
+            "p95": 0.8888888888888888,
+            "max": 0.8888888888888888
+          },
+          "intervalSteps": {
+            "n": 92,
+            "min": 0,
+            "mean": 0.7608695652173914,
+            "median": 0,
+            "sd": 1.6705216916033154,
+            "p05": 0,
+            "p95": 5,
+            "max": 7
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.6,
+            "median": 2,
+            "sd": 0.8000000000000002,
+            "p05": 0,
+            "p95": 3,
+            "max": 3
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.4,
+            "median": 0,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5314128243890148,
+            "mean": 0.6189412332874659,
+            "median": 0.61546088671634,
+            "sd": 0.05269869059968396,
+            "p05": 0.5314128243890148,
+            "p95": 0.7027777777777776,
+            "max": 0.7027777777777776
+          }
+        },
+        "40": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 15.207399999999325,
+            "mean": 185.25493000000023,
+            "median": 73.29190000000017,
+            "sd": 201.3502462794176,
+            "p05": 15.207399999999325,
+            "p95": 646.6790000000001,
+            "max": 646.6790000000001,
+            "p99": 646.6790000000001
+          },
+          "cost": 185.25493000000023,
+          "candidates": 85,
+          "unassignedCandidates": 75,
+          "fallbackSize": 0,
+          "fallbackCategory": 1,
+          "sizes": {
+            "9": 2,
+            "10": 8
+          },
+          "categories": {
+            "HARD": 7,
+            "EXPERT": 1,
+            "NORMAL": 2
+          },
+          "strategies": {
+            "less-compact-multi-front": 5,
+            "multi-front": 2,
+            "repair": 3
+          },
+          "groups": {
+            "T5": 7,
+            "T6": 3
+          },
+          "mechanical": 0,
+          "significant": 9,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.05111111111111111,
+            "median": 0.05,
+            "sd": 0.05120763831912405,
+            "p05": 0,
+            "p95": 0.1111111111111111,
+            "max": 0.1111111111111111
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 7.4,
+            "median": 8,
+            "sd": 2.009975124224178,
+            "p05": 3,
+            "p95": 10,
+            "max": 10
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3,
+            "mean": 0.7555555555555556,
+            "median": 0.8444444444444444,
+            "sd": 0.20147603478476686,
+            "p05": 0.3,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 98,
+            "min": 0,
+            "mean": 0.6836734693877551,
+            "median": 0,
+            "sd": 1.620008432678419,
+            "p05": 0,
+            "p95": 5,
+            "max": 7
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.3,
+            "median": 1,
+            "sd": 0.6403124237432849,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5491798026400103,
+            "mean": 0.6091131812256474,
+            "median": 0.6028935185185185,
+            "sd": 0.047418492560898716,
+            "p05": 0.5491798026400103,
+            "p95": 0.6924450233108241,
+            "max": 0.6924450233108241
+          }
+        },
+        "65": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 19.394799999998213,
+            "mean": 273.5470700000002,
+            "median": 247.41575000000012,
+            "sd": 212.41726338242495,
+            "p05": 19.394799999998213,
+            "p95": 649.6068000000014,
+            "max": 649.6068000000014,
+            "p99": 649.6068000000014
+          },
+          "cost": 273.5470700000002,
+          "candidates": 168,
+          "unassignedCandidates": 158,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "7": 2,
+            "9": 1,
+            "10": 7
+          },
+          "categories": {
+            "HARD": 7,
+            "EASY": 2,
+            "EXPERT": 1
+          },
+          "strategies": {
+            "repair": 4,
+            "multi-front": 3,
+            "less-compact-multi-front": 3
+          },
+          "groups": {
+            "T5": 4,
+            "T6": 4,
+            "T2": 2
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.21000000000000002,
+            "median": 0,
+            "sd": 0.3961060464067672,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 4,
+            "mean": 6.1,
+            "median": 6,
+            "sd": 1.7,
+            "p05": 4,
+            "p95": 10,
+            "max": 10
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.4,
+            "mean": 0.6777777777777778,
+            "median": 0.6,
+            "sd": 0.23475755815545346,
+            "p05": 0.4,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 93,
+            "min": 0,
+            "mean": 0.7311827956989247,
+            "median": 0,
+            "sd": 1.6404810791005204,
+            "p05": 0,
+            "p95": 5,
+            "max": 9
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.4,
+            "median": 2,
+            "sd": 0.8,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0,
+            "median": 0,
+            "sd": 0,
+            "p05": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.4362749365433348,
+            "mean": 0.6017765673981956,
+            "median": 0.5863208610961783,
+            "sd": 0.08312213846375972,
+            "p05": 0.4362749365433348,
+            "p95": 0.7509968370574432,
+            "max": 0.7509968370574432
+          }
+        },
+        "123": {
+          "requested": 10,
+          "ready": 10,
+          "exhausted": 0,
+          "timings": {
+            "n": 10,
+            "min": 7.524900000000343,
+            "mean": 269.9350799999993,
+            "median": 251.00935000000027,
+            "sd": 206.04013898059145,
+            "p05": 7.524900000000343,
+            "p95": 597.0676999999996,
+            "max": 597.0676999999996,
+            "p99": 597.0676999999996
+          },
+          "cost": 269.9350799999993,
+          "candidates": 90,
+          "unassignedCandidates": 80,
+          "fallbackSize": 2,
+          "fallbackCategory": 0,
+          "sizes": {
+            "9": 4,
+            "10": 6
+          },
+          "categories": {
+            "NORMAL": 2,
+            "EASY": 2,
+            "EXPERT": 4,
+            "HARD": 2
+          },
+          "strategies": {
+            "multi-front": 3,
+            "less-compact-multi-front": 4,
+            "repair": 3
+          },
+          "groups": {
+            "T5": 3,
+            "T2": 2,
+            "T7": 4,
+            "T6": 1
+          },
+          "mechanical": 2,
+          "significant": 8,
+          "coverage": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.25,
+            "median": 0.05,
+            "sd": 0.3827531841800928,
+            "p05": 0,
+            "p95": 1,
+            "max": 1
+          },
+          "longest": {
+            "n": 10,
+            "min": 3,
+            "mean": 6.2,
+            "median": 6,
+            "sd": 2.0396078054371136,
+            "p05": 3,
+            "p95": 9,
+            "max": 9
+          },
+          "longestShare": {
+            "n": 10,
+            "min": 0.3,
+            "mean": 0.6511111111111111,
+            "median": 0.6,
+            "sd": 0.231644683209564,
+            "p05": 0.3,
+            "p95": 1,
+            "max": 1
+          },
+          "intervalSteps": {
+            "n": 96,
+            "min": 0,
+            "mean": 0.7604166666666666,
+            "median": 0,
+            "sd": 1.9671510261599696,
+            "p05": 0,
+            "p95": 4,
+            "max": 12
+          },
+          "intervals": {
+            "n": 10,
+            "min": 0,
+            "mean": 1.2,
+            "median": 1,
+            "sd": 0.7483314773547883,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "proofs": {
+            "n": 10,
+            "min": 0,
+            "mean": 0.5,
+            "median": 0,
+            "sd": 0.6708203932499369,
+            "p05": 0,
+            "p95": 2,
+            "max": 2
+          },
+          "compactness": {
+            "n": 10,
+            "min": 0.5576142939637083,
+            "mean": 0.6278706310215272,
+            "median": 0.6365903456138742,
+            "sd": 0.04980717549206663,
+            "p05": 0.5576142939637083,
+            "p95": 0.6986337123058735,
+            "max": 0.6986337123058735
+          }
+        }
+      },
+      "fills": {
+        "n": 10,
+        "min": 317.0535999999993,
+        "mean": 897.7043699999995,
+        "median": 647.9419500000004,
+        "sd": 532.4436779114594,
+        "p05": 317.0535999999993,
+        "p95": 1988.6779999999999,
+        "max": 1988.6779999999999
+      },
+      "blockedFills": 0
+    }
+  },
+  "examples": [
+    {
+      "level": 15,
+      "profileSeed": 20261305,
+      "A": {
+        "id": "PROC_15",
+        "size": 10,
+        "seed": 2305418457,
+        "category": "EXPERT",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 10,
+        "longestShare": 1,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 10,
+            "unlocked": true,
+            "final": true,
+            "share": 1,
+            "unlockSteps": 6,
+            "unlockWeight": 4.55
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 6,
+            "weight": 4.55
+          },
+          {
+            "at": 0.1,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 0.8,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 10,
+            "candidates": 100,
+            "steps": 6,
+            "weight": 45.5
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "column": 2,
+          "region": 4,
+          "row": 2,
+          "column+region": 1,
+          "row+column+region": 1
+        },
+        "compactness": 0.7197853357029086
+      },
+      "B": {
+        "id": "PROC_15",
+        "size": 10,
+        "seed": 2305418457,
+        "category": "EXPERT",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 10,
+        "longestShare": 1,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 10,
+            "unlocked": true,
+            "final": true,
+            "share": 1,
+            "unlockSteps": 6,
+            "unlockWeight": 4.55
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 6,
+            "weight": 4.55
+          },
+          {
+            "at": 0.1,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 0.8,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 10,
+            "candidates": 100,
+            "steps": 6,
+            "weight": 45.5
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "column": 2,
+          "region": 4,
+          "row": 2,
+          "column+region": 1,
+          "row+column+region": 1
+        },
+        "compactness": 0.7197853357029086
+      },
+      "C": {
+        "id": "PROC_15",
+        "size": 10,
+        "seed": 2305418459,
+        "category": "EXPERT",
+        "strategy": "repair",
+        "opening": 1,
+        "coverage": 0.1,
+        "longest": 6,
+        "longestShare": 0.6,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": false,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 1,
+            "paws": 3,
+            "unlocked": true,
+            "final": false,
+            "share": 0.3,
+            "unlockSteps": 9,
+            "unlockWeight": 4.1
+          },
+          {
+            "start": 4,
+            "paws": 6,
+            "unlocked": true,
+            "final": true,
+            "share": 0.6,
+            "unlockSteps": 3,
+            "unlockWeight": 0.6
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1,
+            "steps": 9,
+            "weight": 4.1
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 3,
+            "weight": 0.6
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0,
+        "significant": 2,
+        "mechanical": false,
+        "ambiguity": 0.7777777777777778,
+        "stalls": [
+          {
+            "progress": 0.1,
+            "multi": 9,
+            "candidates": 79,
+            "steps": 9,
+            "weight": 41
+          },
+          {
+            "progress": 0.4,
+            "multi": 6,
+            "candidates": 21,
+            "steps": 3,
+            "weight": 6
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "region": 2,
+          "column+region": 2,
+          "row+region": 2,
+          "row": 2,
+          "row+column+region": 2
+        },
+        "compactness": 0.598751451851019
+      }
+    },
+    {
+      "level": 24,
+      "profileSeed": 20261305,
+      "A": {
+        "id": "PROC_24",
+        "size": 9,
+        "seed": 3856026332,
+        "category": "HARD",
+        "strategy": "repair",
+        "opening": 2,
+        "coverage": 0.2222222222222222,
+        "longest": 3,
+        "longestShare": 0.3333333333333333,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 2,
+            "unlocked": false,
+            "final": false,
+            "share": 0.2222222222222222,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 2,
+            "paws": 3,
+            "unlocked": true,
+            "final": false,
+            "share": 0.3333333333333333,
+            "unlockSteps": 6,
+            "unlockWeight": 2
+          },
+          {
+            "start": 5,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1111111111111111,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1111111111111111
+          },
+          {
+            "start": 6,
+            "paws": 3,
+            "unlocked": true,
+            "final": true,
+            "share": 0.3333333333333333,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1111111111111111
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1111111111111111,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2222222222222222,
+            "steps": 6,
+            "weight": 2
+          },
+          {
+            "at": 0.3333333333333333,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4444444444444444,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5555555555555556,
+            "steps": 1,
+            "weight": 0.1111111111111111
+          },
+          {
+            "at": 0.6666666666666666,
+            "steps": 1,
+            "weight": 0.1111111111111111
+          },
+          {
+            "at": 0.7777777777777778,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8888888888888888,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.4444444444444444,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 0.7142857142857143,
+        "stalls": [
+          {
+            "progress": 0.2222222222222222,
+            "multi": 7,
+            "candidates": 48,
+            "steps": 6,
+            "weight": 18
+          },
+          {
+            "progress": 0.5555555555555556,
+            "multi": 4,
+            "candidates": 10,
+            "steps": 1,
+            "weight": 1
+          },
+          {
+            "progress": 0.6666666666666666,
+            "multi": 3,
+            "candidates": 7,
+            "steps": 1,
+            "weight": 1
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "region": 4,
+          "column+region": 1,
+          "row+region": 2,
+          "row": 1,
+          "row+column+region": 1
+        },
+        "compactness": 0.6668847971457398
+      },
+      "B": {
+        "id": "PROC_24",
+        "size": 9,
+        "seed": 3856026333,
+        "category": "HARD",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 8,
+        "longestShare": 0.8888888888888888,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1111111111111111,
+            "unlockSteps": 5,
+            "unlockWeight": 3.2222222222222223
+          },
+          {
+            "start": 1,
+            "paws": 8,
+            "unlocked": true,
+            "final": true,
+            "share": 0.8888888888888888,
+            "unlockSteps": 2,
+            "unlockWeight": 1.3333333333333333
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 5,
+            "weight": 3.2222222222222223
+          },
+          {
+            "at": 0.1111111111111111,
+            "steps": 2,
+            "weight": 1.3333333333333333
+          },
+          {
+            "at": 0.2222222222222222,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3333333333333333,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4444444444444444,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5555555555555556,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6666666666666666,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7777777777777778,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8888888888888888,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0,
+        "significant": 2,
+        "mechanical": false,
+        "ambiguity": 0.7777777777777778,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 9,
+            "candidates": 81,
+            "steps": 5,
+            "weight": 29
+          },
+          {
+            "progress": 0.1111111111111111,
+            "multi": 8,
+            "candidates": 42,
+            "steps": 2,
+            "weight": 12
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "row+region": 1,
+          "row": 6,
+          "row+column+region": 2
+        },
+        "compactness": 0.6637660619803477
+      },
+      "C": {
+        "id": "PROC_24",
+        "size": 9,
+        "seed": 3856026333,
+        "category": "HARD",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 8,
+        "longestShare": 0.8888888888888888,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1111111111111111,
+            "unlockSteps": 5,
+            "unlockWeight": 3.2222222222222223
+          },
+          {
+            "start": 1,
+            "paws": 8,
+            "unlocked": true,
+            "final": true,
+            "share": 0.8888888888888888,
+            "unlockSteps": 2,
+            "unlockWeight": 1.3333333333333333
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 5,
+            "weight": 3.2222222222222223
+          },
+          {
+            "at": 0.1111111111111111,
+            "steps": 2,
+            "weight": 1.3333333333333333
+          },
+          {
+            "at": 0.2222222222222222,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3333333333333333,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4444444444444444,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5555555555555556,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6666666666666666,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7777777777777778,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8888888888888888,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0,
+        "significant": 2,
+        "mechanical": false,
+        "ambiguity": 0.7777777777777778,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 9,
+            "candidates": 81,
+            "steps": 5,
+            "weight": 29
+          },
+          {
+            "progress": 0.1111111111111111,
+            "multi": 8,
+            "candidates": 42,
+            "steps": 2,
+            "weight": 12
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "row+region": 1,
+          "row": 6,
+          "row+column+region": 2
+        },
+        "compactness": 0.6637660619803477
+      }
+    },
+    {
+      "level": 65,
+      "profileSeed": 20261305,
+      "A": {
+        "id": "PROC_65",
+        "size": 10,
+        "seed": 1072310095,
+        "category": "HARD",
+        "strategy": "less-compact-multi-front",
+        "opening": 3,
+        "coverage": 0.3,
+        "longest": 4,
+        "longestShare": 0.4,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 3,
+            "unlocked": false,
+            "final": false,
+            "share": 0.3,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 3,
+            "paws": 3,
+            "unlocked": true,
+            "final": false,
+            "share": 0.3,
+            "unlockSteps": 3,
+            "unlockWeight": 1.8
+          },
+          {
+            "start": 6,
+            "paws": 4,
+            "unlocked": true,
+            "final": true,
+            "share": 0.4,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 3,
+            "weight": 1.8
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 1,
+            "weight": 0.1
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.4,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 0.8571428571428571,
+        "stalls": [
+          {
+            "progress": 0.3,
+            "multi": 7,
+            "candidates": 49,
+            "steps": 3,
+            "weight": 18
+          },
+          {
+            "progress": 0.6,
+            "multi": 4,
+            "candidates": 11,
+            "steps": 1,
+            "weight": 1
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "region": 3,
+          "row": 3,
+          "row+region": 2,
+          "column": 1,
+          "row+column+region": 1
+        },
+        "compactness": 0.6634197896120974
+      },
+      "B": {
+        "id": "PROC_65",
+        "size": 10,
+        "seed": 1072310096,
+        "category": "HARD",
+        "strategy": "repair",
+        "opening": 1,
+        "coverage": 0.1,
+        "longest": 6,
+        "longestShare": 0.6,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": false,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 1,
+            "paws": 6,
+            "unlocked": true,
+            "final": false,
+            "share": 0.6,
+            "unlockSteps": 9,
+            "unlockWeight": 4.3
+          },
+          {
+            "start": 7,
+            "paws": 3,
+            "unlocked": true,
+            "final": true,
+            "share": 0.3,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1,
+            "steps": 9,
+            "weight": 4.3
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7,
+            "steps": 1,
+            "weight": 0.1
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.3,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 1,
+        "stalls": [
+          {
+            "progress": 0.1,
+            "multi": 9,
+            "candidates": 79,
+            "steps": 9,
+            "weight": 43
+          },
+          {
+            "progress": 0.7,
+            "multi": 3,
+            "candidates": 7,
+            "steps": 1,
+            "weight": 1
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "region": 3,
+          "row+region": 2,
+          "column+region": 1,
+          "column": 1,
+          "row": 2,
+          "row+column+region": 1
+        },
+        "compactness": 0.6125639933659415
+      },
+      "C": {
+        "id": "PROC_65",
+        "size": 10,
+        "seed": 1072310096,
+        "category": "HARD",
+        "strategy": "repair",
+        "opening": 1,
+        "coverage": 0.1,
+        "longest": 6,
+        "longestShare": 0.6,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": false,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 1,
+            "paws": 6,
+            "unlocked": true,
+            "final": false,
+            "share": 0.6,
+            "unlockSteps": 9,
+            "unlockWeight": 4.3
+          },
+          {
+            "start": 7,
+            "paws": 3,
+            "unlocked": true,
+            "final": true,
+            "share": 0.3,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1,
+            "steps": 9,
+            "weight": 4.3
+          },
+          {
+            "at": 0.2,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.7,
+            "steps": 1,
+            "weight": 0.1
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.3,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 1,
+        "stalls": [
+          {
+            "progress": 0.1,
+            "multi": 9,
+            "candidates": 79,
+            "steps": 9,
+            "weight": 43
+          },
+          {
+            "progress": 0.7,
+            "multi": 3,
+            "candidates": 7,
+            "steps": 1,
+            "weight": 1
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "region": 3,
+          "row+region": 2,
+          "column+region": 1,
+          "column": 1,
+          "row": 2,
+          "row+column+region": 1
+        },
+        "compactness": 0.6125639933659415
+      }
+    },
+    {
+      "level": 66,
+      "profileSeed": 20261305,
+      "A": {
+        "id": "PROC_66",
+        "size": 10,
+        "seed": 3125791079,
+        "category": "HARD",
+        "strategy": "less-compact-multi-front",
+        "opening": 1,
+        "coverage": 0.1,
+        "longest": 4,
+        "longestShare": 0.4,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 1,
+            "unlocked": false,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 0,
+            "unlockWeight": 0
+          },
+          {
+            "start": 1,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 1,
+            "unlockWeight": 0.7
+          },
+          {
+            "start": 2,
+            "paws": 4,
+            "unlocked": true,
+            "final": false,
+            "share": 0.4,
+            "unlockSteps": 7,
+            "unlockWeight": 2.9
+          },
+          {
+            "start": 6,
+            "paws": 4,
+            "unlocked": true,
+            "final": true,
+            "share": 0.4,
+            "unlockSteps": 1,
+            "unlockWeight": 0.1
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.1,
+            "steps": 1,
+            "weight": 0.7
+          },
+          {
+            "at": 0.2,
+            "steps": 7,
+            "weight": 2.9
+          },
+          {
+            "at": 0.3,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 1,
+            "weight": 0.1
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.5,
+        "significant": 1,
+        "mechanical": false,
+        "ambiguity": 0.625,
+        "stalls": [
+          {
+            "progress": 0.1,
+            "multi": 9,
+            "candidates": 77,
+            "steps": 1,
+            "weight": 7
+          },
+          {
+            "progress": 0.2,
+            "multi": 8,
+            "candidates": 55,
+            "steps": 7,
+            "weight": 29
+          },
+          {
+            "progress": 0.6,
+            "multi": 4,
+            "candidates": 11,
+            "steps": 1,
+            "weight": 1
+          }
+        ],
+        "requiredGroup": "T5",
+        "proofs": 0,
+        "t2": {
+          "region": 3,
+          "row": 2,
+          "row+region": 1,
+          "row+column+region": 2,
+          "column+region": 2
+        },
+        "compactness": 0.5929110607205846
+      },
+      "B": {
+        "id": "PROC_66",
+        "size": 10,
+        "seed": 3125791081,
+        "category": "HARD",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 4,
+        "longestShare": 0.4,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 2,
+            "unlocked": true,
+            "final": false,
+            "share": 0.2,
+            "unlockSteps": 3,
+            "unlockWeight": 1.7
+          },
+          {
+            "start": 2,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 1,
+            "unlockWeight": 0.5
+          },
+          {
+            "start": 3,
+            "paws": 3,
+            "unlocked": true,
+            "final": false,
+            "share": 0.3,
+            "unlockSteps": 1,
+            "unlockWeight": 0.2
+          },
+          {
+            "start": 6,
+            "paws": 4,
+            "unlocked": true,
+            "final": true,
+            "share": 0.4,
+            "unlockSteps": 3,
+            "unlockWeight": 0.6
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 3,
+            "weight": 1.7
+          },
+          {
+            "at": 0.1,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2,
+            "steps": 1,
+            "weight": 0.5
+          },
+          {
+            "at": 0.3,
+            "steps": 1,
+            "weight": 0.2
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 3,
+            "weight": 0.6
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.4,
+        "significant": 2,
+        "mechanical": false,
+        "ambiguity": 1,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 10,
+            "candidates": 100,
+            "steps": 3,
+            "weight": 17
+          },
+          {
+            "progress": 0.2,
+            "multi": 8,
+            "candidates": 53,
+            "steps": 1,
+            "weight": 5
+          },
+          {
+            "progress": 0.3,
+            "multi": 7,
+            "candidates": 38,
+            "steps": 1,
+            "weight": 2
+          },
+          {
+            "progress": 0.6,
+            "multi": 4,
+            "candidates": 14,
+            "steps": 3,
+            "weight": 6
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "region": 4,
+          "row+region": 2,
+          "row": 2,
+          "row+column+region": 2
+        },
+        "compactness": 0.4362749365433348
+      },
+      "C": {
+        "id": "PROC_66",
+        "size": 10,
+        "seed": 3125791081,
+        "category": "HARD",
+        "strategy": "multi-front",
+        "opening": 0,
+        "coverage": 0,
+        "longest": 4,
+        "longestShare": 0.4,
+        "cascades": [
+          {
+            "start": 0,
+            "paws": 2,
+            "unlocked": true,
+            "final": false,
+            "share": 0.2,
+            "unlockSteps": 3,
+            "unlockWeight": 1.7
+          },
+          {
+            "start": 2,
+            "paws": 1,
+            "unlocked": true,
+            "final": false,
+            "share": 0.1,
+            "unlockSteps": 1,
+            "unlockWeight": 0.5
+          },
+          {
+            "start": 3,
+            "paws": 3,
+            "unlocked": true,
+            "final": false,
+            "share": 0.3,
+            "unlockSteps": 1,
+            "unlockWeight": 0.2
+          },
+          {
+            "start": 6,
+            "paws": 4,
+            "unlocked": true,
+            "final": true,
+            "share": 0.4,
+            "unlockSteps": 3,
+            "unlockWeight": 0.6
+          }
+        ],
+        "intervals": [
+          {
+            "at": 0,
+            "steps": 3,
+            "weight": 1.7
+          },
+          {
+            "at": 0.1,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.2,
+            "steps": 1,
+            "weight": 0.5
+          },
+          {
+            "at": 0.3,
+            "steps": 1,
+            "weight": 0.2
+          },
+          {
+            "at": 0.4,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.5,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.6,
+            "steps": 3,
+            "weight": 0.6
+          },
+          {
+            "at": 0.7,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.8,
+            "steps": 0,
+            "weight": 0
+          },
+          {
+            "at": 0.9,
+            "steps": 0,
+            "weight": 0
+          }
+        ],
+        "shallow": 0.4,
+        "significant": 2,
+        "mechanical": false,
+        "ambiguity": 1,
+        "stalls": [
+          {
+            "progress": 0,
+            "multi": 10,
+            "candidates": 100,
+            "steps": 3,
+            "weight": 17
+          },
+          {
+            "progress": 0.2,
+            "multi": 8,
+            "candidates": 53,
+            "steps": 1,
+            "weight": 5
+          },
+          {
+            "progress": 0.3,
+            "multi": 7,
+            "candidates": 38,
+            "steps": 1,
+            "weight": 2
+          },
+          {
+            "progress": 0.6,
+            "multi": 4,
+            "candidates": 14,
+            "steps": 3,
+            "weight": 6
+          }
+        ],
+        "requiredGroup": "T6",
+        "proofs": 0,
+        "t2": {
+          "region": 4,
+          "row+region": 2,
+          "row": 2,
+          "row+column+region": 2
+        },
+        "compactness": 0.4362749365433348
+      }
+    }
+  ]
+}
