@@ -3,7 +3,7 @@
 Pawzzle è una PWA mobile-first per un puzzle logico a regioni. Il progetto prevede un’impronta per riga, colonna e regione, senza adiacenze, oltre a modalità Prova e aiuti nelle fasi successive.
 
 ## Stato
-Pawzzle offre dieci puzzle statici certificati da 6×6 a 10×10, la modalità Prova e la prosecuzione procedurale offline dal livello 11. La Home
+La configurazione F5.7d.2 assegna dieci puzzle statici certificati da 7×7 a 10×10, con modalità Prova e prosecuzione procedurale offline dal livello 11. Le partite 6×6 già assegnate restano giocabili. Il collaudo di questa configurazione su iPhone è pendente. La Home
 mostra il livello corrente e il numero di puzzle completati. **Continua** riprende la
 partita salvata o avvia il primo livello incompleto. La vittoria sblocca il livello
 successivo. Dopo una sconfitta si può riprovare subito. La demo 4×4 dello SPK e le fixture sono disponibili nella build di

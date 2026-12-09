@@ -1,3 +1,4 @@
+import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
@@ -7,6 +8,8 @@ import { analyzeDeduction } from '../../src/domain/puzzle-deduction';
 import { findLogicalHint } from '../../src/application/logical-hint';
 import type { Profile } from '../../src/application/progression';
 import { profileKey } from '../../src/infrastructure/profile-storage';
+
+useLegacyCatalogFixture();
 
 const first = catalog[0];
 function cells(page: Page) {

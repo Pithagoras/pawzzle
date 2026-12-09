@@ -12,6 +12,11 @@ import {
   RESERVE_CAPACITY,
 } from '../domain/procedural-puzzle';
 import type { ProceduralProgress, ProceduralPuzzle } from '../domain/procedural-puzzle';
+import {
+  MIN_ASSIGNABLE_SIZE,
+  PROGRESSION_VERSION,
+  SELECTION_VERSION,
+} from '../domain/production-balance';
 
 export function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -87,6 +92,9 @@ function parsePuzzle(value: unknown, level: number): ProceduralPuzzle | null {
     seed: value.seed,
     generatorVersion: value.generatorVersion,
     difficultyVersion: value.difficultyVersion,
+    ...(value.selectionVersion === SELECTION_VERSION
+      ? { selectionVersion: SELECTION_VERSION }
+      : {}),
     requested,
     effective,
     fingerprint,
@@ -102,7 +110,9 @@ export function parseProcedural(
   if (!object(value)) return null;
   const { seed, completed, recent, curveVersion = LEGACY_CURVE_VERSION } = value;
   if (
-    (curveVersion !== LEGACY_CURVE_VERSION && curveVersion !== CURVE_VERSION) ||
+    (curveVersion !== LEGACY_CURVE_VERSION &&
+      curveVersion !== CURVE_VERSION &&
+      curveVersion !== PROGRESSION_VERSION) ||
     !seedValue(seed) ||
     !nonnegativeInteger(completed) ||
     !Number.isSafeInteger(staticCount + completed + 1) ||
@@ -142,6 +152,14 @@ export function parseProcedural(
   for (const [index, raw] of value.reserve.entries()) {
     const puzzle = parsePuzzle(raw, next + index);
     if (!puzzle || keys.has(puzzle.fingerprint)) return null;
+    if (
+      curveVersion === PROGRESSION_VERSION &&
+      (puzzle.size < MIN_ASSIGNABLE_SIZE ||
+        puzzle.requested.size < MIN_ASSIGNABLE_SIZE ||
+        puzzle.selectionVersion !== SELECTION_VERSION ||
+        puzzle.difficultyVersion !== 2)
+    )
+      return null;
     keys.add(puzzle.fingerprint);
     progress.reserve.push(puzzle);
   }

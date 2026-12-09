@@ -24,26 +24,35 @@ import { readProfile, writeProfile } from '../infrastructure/profile-storage';
 import { registerUpdate } from '../infrastructure/pwa';
 import { createPuzzleQueue } from '../infrastructure/puzzle-queue';
 import { Game } from './Game';
+import { catalog as legacyCatalog } from '../data/catalog';
+import {
+  MIN_ASSIGNABLE_SIZE,
+  SELECTION_VERSION,
+  shapeSignature,
+} from '../domain/production-balance';
 import { Home, Result } from './Screens';
 
 export function App({
   catalog,
   reserveCapacity = 0,
   enableProfileReset = false,
+  productionBalance = false,
 }: {
   catalog: readonly PuzzleDefinition[];
   reserveCapacity?: number;
   enableProfileReset?: boolean;
+  productionBalance?: boolean;
 }) {
   const [initial] = useState(() => {
-    const loaded = readProfile(catalog);
+    const loaded = readProfile(catalog, undefined, productionBalance);
     if (reserveCapacity <= 0 || loaded.profile.procedural) return loaded;
     return {
       ...loaded,
       needsInitialWrite: true,
       profile: {
         ...loaded.profile,
-        procedural: freshProfile(crypto.getRandomValues(new Uint32Array(1))[0]).procedural,
+        procedural: freshProfile(crypto.getRandomValues(new Uint32Array(1))[0], productionBalance)
+          .procedural,
       } satisfies Profile,
     };
   });
@@ -55,6 +64,7 @@ export function App({
   const [clock] = useState(() => createClock(() => performance.now()));
   const readable = useRef(initial.kind !== 'unreadable');
   const storageBlocked = useRef(false);
+  const pendingMigration = useRef(productionBalance && initial.kind === 'migrated');
   const queue = useRef<ReturnType<typeof createPuzzleQueue> | null>(null);
   const [error, setError] = useState(
     readable.current ? '' : 'Salvataggio illeggibile. Le modifiche restano in memoria.',
@@ -70,6 +80,7 @@ export function App({
     if (!readable.current) return false;
     try {
       writeProfile(next);
+      pendingMigration.current = false;
       const resumed = storageBlocked.current;
       storageBlocked.current = false;
       if (resumed) syncQueue();
@@ -109,7 +120,9 @@ export function App({
   useEffect(() => {
     if (initial.kind === 'migrated' || 'needsInitialWrite' in initial) persist(latest.current);
     if (reserveCapacity > 0) {
-      const staticFingerprints = new Set(catalog.map(layoutFingerprint));
+      const staticFingerprints = new Set(
+        [...catalog, ...(productionBalance ? legacyCatalog : [])].map(layoutFingerprint),
+      );
       queue.current = createPuzzleQueue(
         () => {
           const progress = latest.current.procedural;
@@ -128,6 +141,14 @@ export function App({
             seed: progress.seed,
             round: progress.search?.level === level ? progress.search.round : 0,
             excluded: [...staticFingerprints, ...reservedFingerprints(progress)],
+            ...(productionBalance
+              ? {
+                  selectionVersion: SELECTION_VERSION,
+                  recentShapes: [...(progress.active ? [progress.active] : []), ...progress.reserve]
+                    .slice(-2)
+                    .map(shapeSignature),
+                }
+              : {}),
           };
         },
         (job, outcome) => {
@@ -143,6 +164,10 @@ export function App({
           const ready =
             outcome.kind === 'ready' &&
             outcome.puzzle?.level === job.level &&
+            (!productionBalance ||
+              (outcome.puzzle.size >= MIN_ASSIGNABLE_SIZE &&
+                outcome.puzzle.selectionVersion === SELECTION_VERSION &&
+                outcome.puzzle.difficultyVersion === 2)) &&
             !staticFingerprints.has(outcome.puzzle.fingerprint) &&
             !reservedFingerprints(progress).includes(outcome.puzzle.fingerprint);
           const next = {
@@ -197,6 +222,7 @@ export function App({
 
   function continueGame() {
     const current = latest.current;
+    if (pendingMigration.current && !persist(current)) return;
     const puzzle = currentPuzzle(current, catalog);
     if (!puzzle) return;
     const prior = current.session;
@@ -239,7 +265,7 @@ export function App({
     const previous = latest.current;
     const wasReadable = readable.current;
     const seed = reserveCapacity > 0 ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
-    const next = freshProfile(seed);
+    const next = freshProfile(seed, productionBalance);
     readable.current = true;
     if (!persist(next)) {
       latest.current = previous;

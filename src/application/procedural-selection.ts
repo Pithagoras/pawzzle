@@ -8,6 +8,15 @@ import {
 import type { DifficultyTarget } from '../domain/puzzle-difficulty';
 import { generatePuzzle } from '../domain/puzzle-generator';
 import { layoutFingerprint, proceduralId } from '../domain/procedural-puzzle';
+import { classifyDifficultyV2 } from '../domain/experimental-difficulty';
+import {
+  canonicalDifficultyLayout,
+  MIN_ASSIGNABLE_SIZE,
+  productionProfile,
+  productionStrategy,
+  SELECTION_VERSION,
+  shapeSignature,
+} from '../domain/production-balance';
 import type { ProceduralPuzzle } from '../domain/procedural-puzzle';
 
 export interface PuzzleJob {
@@ -16,6 +25,8 @@ export interface PuzzleJob {
   seed: number;
   round: number;
   excluded: readonly string[];
+  selectionVersion?: number;
+  recentShapes?: readonly ReturnType<typeof shapeSignature>[];
 }
 
 export type PuzzleOutcome =
@@ -26,7 +37,7 @@ export const CANDIDATES_PER_TARGET = 12;
 export const MAX_SELECTION_CANDIDATES = 48;
 export const MAX_EASY_SELECTION_CANDIDATES = 64;
 
-export function fallbackTargets(requested: DifficultyTarget) {
+export function fallbackTargets(requested: DifficultyTarget, production = false) {
   const targets: DifficultyTarget[] = [];
   const add = (size: number, category: DifficultyTarget['category']) => {
     if (targets.some((target) => target.size === size && target.category === category)) return;
@@ -34,6 +45,19 @@ export function fallbackTargets(requested: DifficultyTarget) {
     if (target) targets.push(target);
   };
   const { size, category } = requested;
+  if (production) {
+    if (size < MIN_ASSIGNABLE_SIZE) return targets;
+    const smaller = Math.max(MIN_ASSIGNABLE_SIZE, size - 1);
+    add(size, category);
+    add(smaller, category);
+    if (category === 'EASY') add(MIN_ASSIGNABLE_SIZE, category);
+    const simpler = DIFFICULTIES[DIFFICULTIES.indexOf(category) - 1];
+    if (simpler) {
+      add(size, simpler);
+      add(smaller, simpler);
+    }
+    return targets;
+  }
   const firstSize = category === 'EASY' ? Math.min(size, 8) : size;
   add(firstSize, category);
   add(category === 'EASY' ? 6 : Math.max(6, firstSize - 1), category);
@@ -63,10 +87,13 @@ export function selectProceduralPuzzle(
   candidateLimit = MAX_EASY_SELECTION_CANDIDATES,
   progression?: ProgressionConfig,
 ): PuzzleOutcome {
-  const requested = profileForLevel(job.level, job.seed, progression);
+  const production = job.selectionVersion === SELECTION_VERSION;
+  const requested = production
+    ? productionProfile(job.level, job.seed)
+    : profileForLevel(job.level, job.seed, progression);
   let attempts = 0;
   if (!requested) return { kind: 'error', id: job.id, attempts };
-  const targets = fallbackTargets(requested);
+  const targets = fallbackTargets(requested, production);
   const limit = Math.min(
     candidateLimit,
     requested.category === 'EASY' ? MAX_EASY_SELECTION_CANDIDATES : MAX_SELECTION_CANDIDATES,
@@ -74,7 +101,10 @@ export function selectProceduralPuzzle(
   const excluded = new Set(job.excluded);
   for (const [index, target] of targets.entries()) {
     const budget = index === targets.length - 1 ? limit - attempts : CANDIDATES_PER_TARGET;
+    let preference: PuzzleOutcome | undefined;
+    let extra = 0;
     for (let candidate = 0; candidate < budget && attempts < limit; candidate++) {
+      if (preference && extra++ >= 2) break;
       const seed = candidateSeed(job, attempts++);
       const generated = generatePuzzle({
         size: target.size,
@@ -82,12 +112,54 @@ export function selectProceduralPuzzle(
         maxCandidates: 256,
         maxSolverNodes: 50000,
         maxWork: 2000000,
+        ...(production
+          ? { strategy: productionStrategy(target.category, seed), geometryStrength: 2 as const }
+          : {}),
       });
       if (generated.status !== 'success') continue;
       const { puzzle } = generated;
       const fingerprint = layoutFingerprint(puzzle);
       if (excluded.has(fingerprint)) continue;
       excluded.add(fingerprint);
+      if (production) {
+        const canonical = classifyDifficultyV2(canonicalDifficultyLayout(puzzle), {
+          maxWork: 250000,
+        });
+        if (
+          canonical.status !== 'CLASSIFIED' ||
+          !canonical.withinLimits ||
+          canonical.category !== target.category
+        )
+          continue;
+        const played = classifyDifficultyV2(puzzle, { maxWork: 250000 });
+        if (played.status !== 'CLASSIFIED' || !played.withinLimits) continue;
+        const outcome: PuzzleOutcome = {
+          kind: 'ready',
+          id: job.id,
+          attempts,
+          puzzle: {
+            ...puzzle,
+            id: proceduralId(job.level),
+            level: job.level,
+            difficulty: canonical.category,
+            difficultyVersion: canonical.version,
+            selectionVersion: SELECTION_VERSION,
+            fingerprint,
+            requested,
+            effective: target,
+          },
+        };
+        const shape = shapeSignature(puzzle);
+        const similar = job.recentShapes?.some(
+          (previous) =>
+            Math.abs(previous.boundaries - shape.boundaries) < 0.025 &&
+            Math.abs(previous.blocks - shape.blocks) < 0.025,
+        );
+        if (!similar && (target.category !== 'EXPERT' || canonical.requiredGroup !== 'T7'))
+          return outcome;
+        preference ??= outcome;
+        continue;
+      }
       const result = assessCertifiedDifficulty(puzzle, target, { maxWork: 250000 });
       if (!result.compatible) continue;
       return {
@@ -106,6 +178,7 @@ export function selectProceduralPuzzle(
         },
       };
     }
+    if (preference) return { ...preference, attempts };
   }
   return { kind: 'exhausted', id: job.id, attempts };
 }

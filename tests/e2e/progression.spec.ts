@@ -1,9 +1,12 @@
+import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
 import { newSession } from '../../src/application/progression';
 import type { Profile } from '../../src/application/progression';
 import { profileKey } from '../../src/infrastructure/profile-storage';
+
+useLegacyCatalogFixture();
 
 async function open(page: Page) {
   await page.clock.install();

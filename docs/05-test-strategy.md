@@ -626,3 +626,7 @@ Il limite è 10 minuti per gli E2E, 60 per il job di build e 10 per il deploy. D
 Gli step diagnostici possono conservare i report dopo un errore. L’artifact Pages richiede il successo dei controlli e un evento `push` o `workflow_dispatch` sul branch `main`. Il job `deploy` applica le stesse condizioni e dipende dal successo di `build`. Le pull request eseguono la CI senza pubblicazione. Gli avvii manuali sugli altri branch non pubblicano. La validazione fixture e catalogo si aggiunge nelle fasi previste dalla roadmap.
 
 La verifica di unicità copre il puzzle giocabile in F1 e si estende all’intero catalogo dalla sua introduzione. Conservare log e report. Coprire le invarianti e misurare la baseline. Test falliti bloccano il completamento della fase.
+
+### Verifica F5.7d.2
+
+La suite unit certifica i dieci nuovi livelli e verifica il campione di 10.000 profili e le migrazioni statiche e procedurali. La regressione esercita le coordinate storiche sulla build dedicata e il catalogo v2 sulla build di produzione, con assegnazione offline, mancata scrittura atomica, aggiornamento PWA e conservazione della sessione legacy. Il benchmark e i criteri manuali per iPhone sono nel [report di integrazione](f57d2-integration.md).

@@ -5,7 +5,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | ID | Requisito | Stato |
 |---|---|---|
 | RF01 | Visualizzazione tabellone | O |
-| RF02 | Dimensioni giocabili da 6×6 a 10×10 inclusi. Griglie 4×4 ammesse come fixture o nei test unitari | O |
+| RF02 | Nuove assegnazioni da 7×7 a 10×10 inclusi. Le partite 6×6 già assegnate restano giocabili, anche dopo reset del tentativo. Griglie 4×4 ammesse come fixture o nei test unitari | O |
 | RF03 | N regioni colorate e connesse | O |
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
@@ -59,7 +59,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF53 | Un solo Undo per trascinamento di inserimento o cancellazione in modalità Prova | O |
 | RF54 | Feedback aptico per una futura distribuzione nativa | F |
 | RF55 | Impronte del giocatore immutabili tramite tap in Normale e rimovibili con un singolo in Prova. Impronte rivelate immutabili in entrambe le modalità | O |
-| RF56 | Catalogo statico iniziale di 10 puzzle. Quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Primi livelli semplici e difficoltà classificata manualmente anche in base alle deduzioni richieste | O |
+| RF56 | Catalogo statico v2 di 10 puzzle. Due 7×7, tre 8×8, tre 9×9 e due 10×10. I primi livelli introducono le regole e la difficoltà è classificata dal Difficulty Engine v2 canonico | O |
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
 | RF59 | Regioni distinte con dieci colori pastello, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi e area interattiva quadrata | O |
@@ -90,7 +90,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 
 ## Requisiti approvati per F5
 
-La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. Il Solver mantiene il supporto 11×11. Generator, Deduction Engine, Difficulty Engine e gioco operano provvisoriamente da 6×6 a 10×10. Rivalutare l’opzione 11×11 dopo i benchmark dell’intero motore. L’abilitazione nel gioco richiede anche il collaudo di usabilità e performance su iPhone reale.
+La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. Il Solver mantiene il supporto 11×11. Generator, Deduction Engine e Difficulty Engine mantengono il supporto algoritmico 6×6–10×10. Rivalutare l’opzione 11×11 dopo i benchmark dell’intero motore. L’abilitazione nel gioco richiede anche il collaudo di usabilità e performance su iPhone reale.
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

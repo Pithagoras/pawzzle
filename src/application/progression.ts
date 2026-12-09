@@ -5,6 +5,8 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 import { CURVE_VERSION } from '../domain/difficulty-progression';
 import { RECENT_CAPACITY } from '../domain/procedural-puzzle';
 import type { ProceduralProgress } from '../domain/procedural-puzzle';
+import { catalog as legacyCatalog } from '../data/catalog';
+import { PROGRESSION_VERSION, STATIC_CATALOG_VERSION } from '../domain/production-balance';
 
 export interface Session {
   puzzleId: string;
@@ -15,22 +17,25 @@ export interface Session {
   hintsUsed: number;
   logicalHintsUsed?: number;
   logicalHint?: 1;
+  legacyStatic?: true;
 }
 
 export interface Profile {
   completedLevelIds: string[];
   session: Session | null;
   availableHints: number;
+  catalogVersion?: number;
   procedural?: ProceduralProgress;
 }
 
 export const INITIAL_HINTS = 10;
 
-export function freshProfile(seed?: number): Profile {
+export function freshProfile(seed?: number, production = false): Profile {
   const profile: Profile = { completedLevelIds: [], session: null, availableHints: INITIAL_HINTS };
+  if (production) profile.catalogVersion = STATIC_CATALOG_VERSION;
   if (seed !== undefined) {
     profile.procedural = {
-      curveVersion: CURVE_VERSION,
+      curveVersion: production ? PROGRESSION_VERSION : CURVE_VERSION,
       seed,
       completed: 0,
       active: null,
@@ -48,7 +53,12 @@ export function completedCount(profile: Profile) {
 
 export function currentPuzzle(profile: Profile, catalog: readonly PuzzleDefinition[]) {
   const index = profile.completedLevelIds.length;
-  if (index < catalog.length) return catalog[index];
+  if (index < catalog.length) {
+    const next = catalog[index];
+    return profile.session?.legacyStatic && profile.session.puzzleId === next.id
+      ? legacyCatalog[index]
+      : next;
+  }
   const progress = profile.procedural;
   const level = completedCount(profile) + 1;
   if (progress?.active?.level === level) return progress.active;
@@ -57,6 +67,7 @@ export function currentPuzzle(profile: Profile, catalog: readonly PuzzleDefiniti
 
 export function sessionPuzzle(profile: Profile, catalog: readonly PuzzleDefinition[]) {
   const id = profile.session?.puzzleId;
+  if (profile.session?.legacyStatic) return legacyCatalog.find((puzzle) => puzzle.id === id);
   return profile.procedural?.active?.id === id
     ? (profile.procedural?.active ?? undefined)
     : catalog.find((puzzle) => puzzle.id === id);
@@ -99,7 +110,10 @@ export function saveSession(
   }
   return {
     ...profile,
-    session,
+    session:
+      profile.session?.legacyStatic && profile.session.puzzleId === session.puzzleId
+        ? { ...session, legacyStatic: true }
+        : session,
     completedLevelIds:
       session.game.status === 'won'
         ? [...profile.completedLevelIds, session.puzzleId]

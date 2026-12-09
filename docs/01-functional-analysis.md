@@ -4,9 +4,9 @@
 Puzzle logico ispirato alla famiglia Star Battle/Queens, con impronte feline originali al posto di musetti. PWA portrait, desktop e iPhone, offline dopo primo caricamento. Grafica funzionale essenziale; cornici, sfondi, animazioni, audio e monetizzazione rimandati.
 
 ## Regole
-Griglia giocabile N×N, con N intero da 6 a 10 e N regioni colorate non vuote e ortogonalmente connesse. Ogni riga, colonna e regione contiene esattamente un paw. Vietate adiacenze anche diagonali (non diagonali intere). Ogni puzzle ha una sola soluzione, verificata automaticamente prima dell’inclusione nel catalogo. Le croci sono annotazioni manuali di esclusione, non obbligatorie per vincere.
+Griglia N×N con N regioni colorate non vuote e ortogonalmente connesse. Le nuove assegnazioni usano N da 7 a 10. Le partite 6×6 già assegnate restano giocabili. Ogni riga, colonna e regione contiene esattamente un paw. Vietate adiacenze anche diagonali (non diagonali intere). Ogni puzzle ha una sola soluzione, verificata automaticamente prima dell’inclusione nel catalogo. Le croci sono annotazioni manuali di esclusione, non obbligatorie per vincere.
 
-Il catalogo statico iniziale contiene 10 puzzle: quattro 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. I primi livelli sono semplici per aiutare il giocatore a familiarizzare con le regole. La difficoltà è classificata manualmente tenendo conto delle deduzioni richieste, oltre alla dimensione della griglia. Le griglie 4×4 possono essere usate nelle fixture e nei test degli algoritmi, fuori dal catalogo giocabile.
+Il catalogo statico v2 contiene dieci puzzle, di cui due 7×7, tre 8×8, tre 9×9 e due 10×10. La categoria del classificatore v2 deriva dalle deduzioni, mentre la dimensione contribuisce al carico di lavoro. Le griglie 4×4 possono essere usate nelle fixture e nei test degli algoritmi, fuori dal catalogo giocabile.
 
 ## Evoluzione approvata per F5
 

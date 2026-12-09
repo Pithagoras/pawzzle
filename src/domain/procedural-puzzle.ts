@@ -8,6 +8,7 @@ export interface ProceduralPuzzle extends PuzzleDefinition {
   seed: number;
   generatorVersion: number;
   difficultyVersion: number;
+  selectionVersion?: number;
   requested: DifficultyTarget;
   effective: DifficultyTarget;
   fingerprint: string;

@@ -4,13 +4,28 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 import { CURVE_VERSION } from '../domain/difficulty-progression';
 import { hasLegacyGame, parseGame, readGame } from './game-storage';
 import { nonnegativeInteger, object, parseProcedural } from './procedural-storage';
+import { catalog as legacyCatalog } from '../data/catalog';
+import {
+  MIN_ASSIGNABLE_SIZE,
+  PROGRESSION_VERSION,
+  SELECTION_VERSION,
+  STATIC_CATALOG_VERSION,
+  productionProfile,
+} from '../domain/production-balance';
 
 export const profileKey = 'pawzzle.savegame';
 
-function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Profile | null {
+function parseProfile(
+  value: unknown,
+  catalog: readonly PuzzleDefinition[],
+  production: boolean,
+): Profile | null {
   if (
     !object(value) ||
-    (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3)
+    (value.schemaVersion !== 1 &&
+      value.schemaVersion !== 2 &&
+      value.schemaVersion !== 3 &&
+      !(production && value.schemaVersion === 4 && value.catalogVersion === STATIC_CATALOG_VERSION))
   )
     return null;
   const legacy = value.schemaVersion === 1;
@@ -23,16 +38,25 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
   )
     return null;
   const procedural =
-    value.schemaVersion === 3
+    value.schemaVersion === 3 || (value.schemaVersion === 4 && value.procedural !== undefined)
       ? parseProcedural(value.procedural, catalog.length, completedLevelIds.length, session)
       : null;
-  if (value.schemaVersion === 3 && !procedural) return null;
-  const base = { completedLevelIds, availableHints, ...(procedural ? { procedural } : {}) };
+  if ((value.schemaVersion === 3 || value.procedural !== undefined) && !procedural) return null;
+  const base = {
+    completedLevelIds,
+    availableHints,
+    ...(procedural ? { procedural } : {}),
+    ...(production ? { catalogVersion: STATIC_CATALOG_VERSION } : {}),
+  };
   if (session === null) return { ...base, session };
   if (!object(session) || !object(session.game)) return null;
   const { puzzleId, game, trial, elapsedMs, hasUnknownPriorTime } = session;
   const expectedIndex = completedLevelIds.length - Number(game.status === 'won');
-  const puzzle = procedural?.active ?? catalog[expectedIndex];
+  const legacyStatic =
+    production &&
+    !procedural?.active &&
+    (value.schemaVersion !== 4 || session.legacyStatic === true);
+  const puzzle = procedural?.active ?? (legacyStatic ? legacyCatalog : catalog)[expectedIndex];
   if (
     !puzzle ||
     puzzle.id !== puzzleId ||
@@ -63,6 +87,7 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
       elapsedMs,
       hasUnknownPriorTime,
       hintsUsed,
+      ...(legacyStatic ? { legacyStatic: true as const } : {}),
       ...(logicalHintsUsed ? { logicalHintsUsed } : {}),
       ...(logicalHint ? { logicalHint } : {}),
     },
@@ -72,18 +97,49 @@ function parseProfile(value: unknown, catalog: readonly PuzzleDefinition[]): Pro
 export function readProfile(
   catalog: readonly PuzzleDefinition[],
   storage?: Pick<Storage, 'getItem'>,
+  production = false,
 ) {
-  const empty: Profile = { completedLevelIds: [], session: null, availableHints: INITIAL_HINTS };
+  const empty = { ...newEmpty(production) };
   const unreadable = { profile: empty, kind: 'unreadable' } as const;
   try {
     const source = storage ?? localStorage;
     const raw = source.getItem(profileKey);
     if (raw !== null) {
       const data: unknown = JSON.parse(raw);
-      const profile = parseProfile(data, catalog);
+      const profile = parseProfile(data, catalog, production);
       if (!profile || !object(data)) return unreadable;
       const progress = profile.procedural;
-      if (progress && progress.curveVersion !== CURVE_VERSION) {
+      if (
+        production &&
+        (data.schemaVersion !== 4 || (progress && progress.curveVersion !== PROGRESSION_VERSION))
+      ) {
+        if (progress) {
+          // A reserve is sequential. Retain the compatible prefix, then regenerate at the first gap.
+          const firstIncompatible = progress.reserve.findIndex((puzzle) => {
+            const target = productionProfile(puzzle.level, progress.seed);
+            return (
+              puzzle.selectionVersion !== SELECTION_VERSION ||
+              puzzle.difficultyVersion !== 2 ||
+              puzzle.size < MIN_ASSIGNABLE_SIZE ||
+              !target ||
+              target.category !== puzzle.requested.category ||
+              target.size !== puzzle.requested.size ||
+              target.recovery !== puzzle.requested.recovery
+            );
+          });
+          profile.procedural = {
+            ...progress,
+            curveVersion: PROGRESSION_VERSION,
+            reserve:
+              firstIncompatible < 0
+                ? progress.reserve
+                : progress.reserve.slice(0, firstIncompatible),
+            search: null,
+          };
+        }
+        return { profile, kind: 'migrated' as const, converted: 0 };
+      }
+      if (!production && progress && progress.curveVersion !== CURVE_VERSION) {
         return {
           profile: {
             ...profile,
@@ -98,7 +154,7 @@ export function readProfile(
         : { profile, kind: 'ready' as const };
     }
 
-    const first = catalog[0];
+    const first = (production ? legacyCatalog : catalog)[0];
     if (first?.id !== 'LEVEL_001' || !hasLegacyGame(first.id, source)) {
       return { profile: empty, kind: 'ready' as const };
     }
@@ -111,9 +167,10 @@ export function readProfile(
       elapsedMs: 0,
       hasUnknownPriorTime: true,
       hintsUsed: previous.state.board.filter((cell) => cell === 'revealed-paw').length,
+      ...(production ? { legacyStatic: true as const } : {}),
     };
     return {
-      profile: saveSession(empty, catalog, session),
+      profile: saveSession(empty, production ? legacyCatalog : catalog, session),
       kind: 'migrated' as const,
       converted: previous.kind === 'migrated' ? previous.converted : 0,
     };
@@ -125,6 +182,19 @@ export function readProfile(
 export function writeProfile(profile: Profile, storage?: Pick<Storage, 'setItem'>) {
   (storage ?? localStorage).setItem(
     profileKey,
-    JSON.stringify({ schemaVersion: profile.procedural ? 3 : 2, ...profile }),
+    JSON.stringify({
+      schemaVersion:
+        profile.catalogVersion === STATIC_CATALOG_VERSION ? 4 : profile.procedural ? 3 : 2,
+      ...profile,
+    }),
   );
+}
+
+function newEmpty(production: boolean): Profile {
+  return {
+    completedLevelIds: [],
+    session: null,
+    availableHints: INITIAL_HINTS,
+    ...(production ? { catalogVersion: STATIC_CATALOG_VERSION } : {}),
+  };
 }

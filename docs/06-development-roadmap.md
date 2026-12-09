@@ -209,6 +209,10 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7d.1 conclusa e approvata. F5.7d.2 autorizzata.** Adottare il v2 canonico con controllo sul layout giocato, una miscela delle strategie e la progressione assegnabile 7×7–10×10. Preservare le partite già assegnate. Il nuovo assetto richiede deployment e collaudo su iPhone reale. [Esito qualitativo](f57d-qualitative.md)
 
+### F5.7d.2 — Integrazione applicativa
+
+Configurazione implementata con catalogo v2, assegnazioni 7×7–10×10, Difficulty Engine v2 canonico con verifica sul layout giocato, miscela di tre strategie e progression v3. F5.7d.2 rimane aperta fino a deployment e collaudo su iPhone reale. Il collaudo con principianti è previsto in F5.7e, ancora da autorizzare. [Configurazione e benchmark](f57d2-integration.md)
+
 Il checkpoint F5.7d.1 consegna la calibrazione automatica, una proposta di catalogo e progression v3, la pagina autonoma con dodici puzzle e il piano di migrazione. La pipeline completa sperimentale chiude 96 richieste su 96 nel campione indipendente. Restano da raccogliere le valutazioni in cieco. [Proposta e collaudo](f57d-balance-proposal.md)
 
 ## F6 — Direzione artistica

@@ -1,3 +1,4 @@
+import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { newSession } from '../../src/application/progression';
@@ -8,6 +9,8 @@ import { CURVE_VERSION, LEGACY_CURVE_VERSION } from '../../src/domain/difficulty
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { enumerateSolutions } from '../fixtures/puzzle-reference';
 import { expectRegionColors } from './region-colors';
+
+useLegacyCatalogFixture();
 
 async function seedCompletedCatalog(page: Page) {
   const last = catalog.at(-1)!;

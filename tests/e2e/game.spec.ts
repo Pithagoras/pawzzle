@@ -1,7 +1,10 @@
+import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import { firstPuzzle } from '../../src/data/first-puzzle';
 import { layouts } from '../fixtures/layouts';
 import { expectRegionColors } from './region-colors';
+
+useLegacyCatalogFixture();
 
 test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({ page }) => {
   await page.clock.install();

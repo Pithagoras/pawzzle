@@ -1,6 +1,9 @@
+import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { firstPuzzle } from '../../src/data/first-puzzle';
+
+useLegacyCatalogFixture();
 
 async function openGame(page: Page) {
   await page.clock.install();

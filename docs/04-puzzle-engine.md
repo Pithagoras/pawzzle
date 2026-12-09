@@ -3,7 +3,7 @@
 ## Definizione e validazione strutturale
 Per i livelli giocabili N è intero da 6 a 10. `regions.length=N²`, con etichette intere da 0 a N−1 tutte presenti e regioni ortogonalmente connesse (BFS/DFS a 4 vicini). `solution` contiene N indici distinti validi. Verificare che ogni riga, colonna e regione contenga un paw e che nessuna coppia sia in contatto anche diagonale.
 
-Il catalogo statico iniziale contiene quattro puzzle 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Gli ID sono univoci e stabili, l’ordine è esplicito e i primi livelli sono semplici. La validazione automatica verifica quantità, distribuzione, struttura e unicità di ogni puzzle tramite ricerca esaustiva nel caso di una sola soluzione. La soluzione trovata deve coincidere con quella dichiarata.
+Il catalogo statico storico contiene quattro puzzle 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Gli ID sono univoci e stabili, l’ordine è esplicito e i primi livelli sono semplici. La validazione automatica verifica quantità, distribuzione, struttura e unicità di ogni puzzle tramite ricerca esaustiva nel caso di una sola soluzione. La soluzione trovata deve coincidere con quella dichiarata.
 
 ## Fixture 4×4 per test
 ```json
@@ -232,3 +232,5 @@ La consultazione F5.6 sostituisce temporaneamente titolo, comandi e contatori de
 Il profilo salva il saldo e la sessione in una sola scrittura. La sessione conserva il totale già usato dalla vittoria, il numero di suggerimenti logici e un marcatore versionato dell’acquisto attivo. I salvataggi precedenti usano la sola statistica delle rivelazioni. La riapertura ricostruisce gratuitamente la stessa deduzione deterministica dal tabellone invariato. Il marcatore è valido solo in Normale con partita attiva ed è rimosso quando cambia il tabellone, quando si entra in Prova o quando il tentativo termina. Chiudere il pannello lascia disponibile la spiegazione già acquistata. Reset e nuovo tentativo azzerano i contatori del tentativo.
 
 `node scripts/benchmark-logical-hints.js` ha misurato 158 ricerche sul 10×10 da 38 puzzle generati su 40 seed, 20261204–20261243. Baseline su Windows x64, Node 24.13.0 e Intel i7-1255U. Media 0,46 ms, mediana 0,15 ms, P95 2,94 ms, P99 3,63 ms e massimo 4,25 ms. Tutte le ricerche hanno trovato una deduzione, con un massimo di 15 passi ricostruiti. Per i 44 stati selezionati vicino a una T7, P95 3,54 ms e massimo 4,25 ms. La scelta sincrona si basa su questa misura desktop. Verificare su iPhone costo percepito e leggibilità delle prove lunghe.
+
+La configurazione applicativa F5.7d.2 adotta il catalogo v2, il Difficulty Engine v2 canonico e la curva progression v3. Il limite assegnabile 7×7–10×10 vale anche per i fallback. Le descrizioni precedenti del catalogo e dei budget restano disponibili come baseline. Per miscela, fallback aggiornato, migrazione e misure vedere [il report F5.7d.2](f57d2-integration.md).

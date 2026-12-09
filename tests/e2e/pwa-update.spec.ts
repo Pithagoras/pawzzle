@@ -1,3 +1,4 @@
+import { catalogV2 } from '../../src/data/catalog-v2';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -98,10 +99,10 @@ for (const procedural of [false, true]) {
         return profile.procedural?.active;
       }, profileKey);
       if (procedural) expect(active?.level).toBe(11);
-      const correct = active?.solution[0] ?? 0;
+      const correct = active?.solution[0] ?? catalogV2[0].solution[0];
       const wrong = active
         ? active.regions.findIndex((_, cell) => !active.solution.includes(cell))
-        : 1;
+        : catalogV2[0].regions.findIndex((_, cell) => !catalogV2[0].solution.includes(cell));
       const cells = page.getByRole('group').getByRole('button');
       await cells.nth(correct).dblclick();
       await expect(cells.nth(correct)).toHaveAccessibleName(/impronta$/);
