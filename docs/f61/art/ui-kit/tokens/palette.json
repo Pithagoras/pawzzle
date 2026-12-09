@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "status": "aesthetic-approved; integration-candidate",
+  "regionPalette": [
+    "#EE9A54",
+    "#66B37B",
+    "#F1CF3C",
+    "#A988E1",
+    "#60B5E5",
+    "#DF83C2",
+    "#A7CE4D",
+    "#C9A585",
+    "#4BC6B6",
+    "#E87889"
+  ],
+  "ivory": "#FFF9EF",
+  "brand": "#BB6345",
+  "text": "#49332B",
+  "trial": "#643D8F",
+  "error": "#D94855",
+  "errorOutline": "#641B36",
+  "gold": "#FFD56A",
+  "goldOutline": "#80531C",
+  "heartEmpty": "#C8B2A7",
+  "cellRadiusPx": 6,
+  "cellGapPx": 2,
+  "controlMinPx": 44
+}

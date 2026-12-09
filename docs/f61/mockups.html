@@ -3,33 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pawzzle · Mockup F6.1</title>
+    <title>Pawzzle · Collaudo estetico F6.1</title>
+    <link rel="stylesheet" href="art/ui-kit/tokens/palette.css" />
     <style>
       :root {
         color-scheme: light;
-        --ivory: #faf7f2;
-        --white: #fffdf9;
-        --ink: #40364d;
-        --muted: #6b6074;
-        --accent: #674c8a;
-        --lav: #8b72ac;
-        --lilac: #efe7f7;
-        --sage: #a3b8a0;
-        --gold: #e5c28a;
-        --line: #e4dae4;
-        --error: #9d3048;
         font:
-          16px/1.45 'Nunito Sans',
+          16px/1.4 'Nunito Sans',
           system-ui,
           sans-serif;
-        color: var(--ink);
-        background: #eee9e5;
+        color: var(--paw-text);
+        background: #eee5dc;
+        --line: #d5c3b4;
       }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
+      }
+      img {
+        display: block;
+        max-width: 100%;
       }
       button,
       select {
@@ -43,276 +38,216 @@
         cursor: default;
       }
       a {
-        color: var(--accent);
+        color: inherit;
       }
-      :focus-visible {
-        outline: 3px solid var(--accent);
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--paw-trial);
         outline-offset: 3px;
-      }
-      svg {
-        display: block;
-      }
-      .defs {
-        position: absolute;
-        width: 0;
-        height: 0;
-        overflow: hidden;
-      }
-      .paw {
-        width: 1em;
-        height: 1em;
-        display: inline-block;
-        vertical-align: -0.1em;
-        fill: currentColor;
-        stroke: currentColor;
       }
       .studio {
         max-width: 1280px;
         margin: auto;
-        padding: 28px clamp(12px, 4vw, 48px) 48px;
+        padding: 20px clamp(12px, 4vw, 48px) 36px;
       }
       .mast {
+        border-bottom: 1px solid var(--line);
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 12px;
-        border-bottom: 1px solid #dcd1da;
-        padding-bottom: 18px;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 14px;
       }
-      .mast h1 {
-        font-size: clamp(22px, 4vw, 36px);
-        line-height: 1;
+      .mast img {
+        width: 128px;
+      }
+      .mast p {
         margin: 0;
-        font-weight: 850;
-        letter-spacing: -0.05em;
-      }
-      .mast span,
-      .notes small {
-        color: var(--muted);
-        font-size: 0.82rem;
+        font-size: 0.81rem;
       }
       .studio-layout {
         display: grid;
-        grid-template-columns: 235px minmax(0, 1fr) 205px;
-        gap: 26px;
+        grid-template-columns: 212px minmax(0, 1fr) 215px;
         align-items: start;
-        padding-top: 24px;
+        gap: 22px;
+        padding-top: 20px;
       }
       .picker {
         display: grid;
-        gap: 6px;
+        gap: 5px;
       }
       .picker button {
         min-height: 44px;
         text-align: left;
-        border: 1px solid transparent;
         background: none;
+        border: 1px solid transparent;
         border-radius: 12px;
-        padding: 8px 12px;
+        padding: 8px 10px;
+      }
+      .picker button[aria-current='true'],
+      .picker button:hover {
+        background: var(--paw-ivory);
+        border-color: var(--line);
       }
       .picker button[aria-current='true'] {
         font-weight: 750;
-        background: var(--white);
-        border-color: #d7c6de;
       }
-      .picker button:hover {
-        background: #f7f2f6;
+      .notes {
+        display: grid;
+        gap: 12px;
       }
       .notes h2 {
-        font-size: 0.95rem;
-        margin: 0 0 8px;
+        margin: 0;
+        font-size: 1rem;
       }
       .notes p {
-        font-size: 0.85rem;
-        color: var(--muted);
-        margin: 0 0 20px;
+        font-size: 0.82rem;
+        margin: 0;
       }
-      .variants {
-        display: grid;
-        gap: 8px;
-      }
-      .variants select {
-        width: 100%;
+      .notes select,
+      .notes button {
         min-height: 44px;
-        border: 1px solid #ae9db3;
-        border-radius: 10px;
-        padding: 6px;
-        background: var(--white);
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--paw-ivory);
+        border-radius: 8px;
+        padding: 8px;
       }
-      .swatches {
-        display: flex;
-        gap: 5px;
-        margin: 12px 0;
+      .notes label {
+        font-size: 0.85rem;
       }
-      .swatches span {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        border: 1px solid #40364d39;
+      .notes .kit-icon {
+        width: 54px;
+        border-radius: 8px;
       }
-      .brand-samples {
-        display: grid;
-        gap: 8px;
-      }
-      .brand-chip {
-        border-radius: 12px;
-        padding: 10px 12px;
-        background: var(--white);
-        font-weight: 800;
-      }
-      .brand-chip.dark {
-        color: white;
-        background: var(--ink);
-      }
-      .brand-chip .paw {
-        margin-right: 5px;
+      .notes a {
+        display: inline-block;
+        padding-block: 5px;
       }
       .screen {
         position: relative;
         isolation: isolate;
         width: min(100%, 440px);
-        margin: 0 auto;
         min-height: min(735px, 100dvh);
+        margin: 0 auto;
+        border-radius: 24px;
         overflow: hidden;
-        border-radius: 30px;
-        background: var(--ivory);
-        box-shadow: 0 16px 46px #40364d25;
+        background: var(--paw-ivory);
+        box-shadow: 0 12px 38px #49332b31;
       }
       .scene {
         position: absolute;
         inset: 0;
         z-index: -1;
-        background: #86728c;
         overflow: hidden;
       }
-      .scene svg {
+      .scene img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-      }
-      .scene.neutral {
-        background: var(--ivory);
-      }
-      .scene.neutral svg {
-        display: none;
+        object-position: center;
       }
       .scene.soft::after {
         content: '';
         position: absolute;
         inset: 0;
-        background: #faf7f242;
-      }
-      .scene.none {
-        display: none;
+        background: #fff9ef14;
       }
       .frame {
         padding: 14px 12px 16px;
         display: grid;
         gap: 10px;
       }
-      .light {
-        background: var(--white);
-        border-radius: 16px;
+      .panel {
         padding: 12px;
-        color: var(--ink);
-        box-shadow: 0 3px 12px #40364d15;
+        border-radius: 16px;
+        background: var(--paw-ivory);
+        color: var(--paw-text);
       }
       .app-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 8px 12px;
         min-height: 48px;
+        padding: 5px 12px;
       }
-      .word {
-        font-weight: 850;
-        letter-spacing: -0.045em;
-      }
-      .word .paw {
-        color: var(--accent);
-        margin-right: 3px;
+      .app-head img {
+        width: 112px;
       }
       .app-head b {
-        font-size: 0.8rem;
-        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .frame[data-play] .app-head {
+        justify-self: center;
+        gap: 14px;
       }
       .band {
         height: 104px;
         display: grid;
         align-content: center;
-        gap: 7px;
+        gap: 4px;
       }
       .band h2,
       .band p {
         margin: 0;
       }
       .band h2 {
-        font-size: 1.04rem;
+        font-size: 1rem;
       }
       .band p {
         font-size: 0.8rem;
       }
       .trial-band {
-        background: var(--lilac);
-        color: #63487d;
-        border: 1px solid #8b72ac;
+        background: #f1e7fa;
+        color: var(--paw-trial);
+        border: 1px solid var(--paw-trial);
       }
       .hud {
         display: flex;
         align-items: center;
-        gap: 8px;
         justify-content: space-between;
+        gap: 5px;
       }
       .hearts {
-        letter-spacing: 0.08em;
-        color: var(--error);
-        font-size: 0.94rem;
-        white-space: nowrap;
-      }
-      .region-hud {
         display: flex;
-        gap: 3px;
-        flex-wrap: wrap;
-        justify-content: end;
+        gap: 2px;
+        flex: none;
       }
-      .region-token {
-        position: relative;
-        display: grid;
-        place-items: center;
+      .hearts img {
         width: 16px;
-        height: 20px;
+        height: 16px;
       }
-      .region-token .paw {
-        color: var(--r);
-        width: 15px;
-        height: 15px;
-        fill: currentColor;
-        stroke: var(--ink);
-        stroke-width: 1.4;
+      .region-group {
+        display: grid;
+        justify-items: end;
+        gap: 2px;
+        min-width: 0;
       }
-      .region-token.pending {
-        box-shadow: inset 0 -2px var(--r);
+      .medals {
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        gap: 2px;
+        width: min(230px, calc(100vw - 120px));
+        justify-items: center;
       }
-      .region-token.pending .paw {
-        fill: none;
-        stroke-width: 2;
+      .medals img {
+        width: 100%;
+        max-width: 22px;
+        aspect-ratio: 1;
       }
-      .region-token.gift {
-        border: 2px solid #654719;
-        border-radius: 6px;
-      }
-      .region-token.probe {
-        border: 1px dashed #63487d;
-        border-radius: 6px;
+      .region-count {
+        font-size: 0.68rem;
       }
       .board {
-        display: grid;
-        grid-template-columns: repeat(var(--n), 1fr);
-        gap: 2px;
-        background: #fffdf8;
-        margin: auto;
         width: min(100%, max(12rem, calc(100dvh - 10rem)));
+        margin: auto;
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        gap: var(--paw-cell-gap);
+        background: #fffdf8;
       }
       .cell {
         position: relative;
@@ -320,51 +255,77 @@
         place-items: center;
         aspect-ratio: 1;
         min-width: 0;
-        color: #40364d;
         isolation: isolate;
       }
-      .cell::before {
+      .cell::before,
+      .cell.changed::after {
         content: '';
-        position: absolute;
         inset: 0;
-        border-radius: 6px;
-        background: var(--r);
+        position: absolute;
+        border-radius: var(--paw-cell-radius);
+        pointer-events: none;
+      }
+      .cell::before {
+        background: var(--region);
         z-index: -1;
       }
-      .cell.trial::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border: 2px dashed #63487d;
-        border-radius: 6px;
+      .cell.changed::after {
+        border: 2px dashed var(--paw-trial);
+      }
+      .cell img {
+        width: 94%;
+        height: 94%;
+        object-fit: contain;
+        pointer-events: none;
       }
       .actions {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         width: min(100%, max(12rem, calc(100dvh - 10rem)));
+        gap: 3px;
         margin: auto;
       }
-      .ui {
-        min-height: 44px;
-        border-radius: 12px;
-        border: 1px solid #a48baf;
-        background: var(--white);
-        color: var(--accent);
-        font-weight: 730;
-        padding: 8px 11px;
+      .actions.duo {
+        grid-template-columns: 1fr 1fr;
       }
-      .primary {
-        background: var(--accent);
-        color: white;
-        border-color: var(--accent);
+      .command {
+        border: 0;
+        background: none;
+        color: var(--paw-text);
+        padding: 0;
+        min-width: var(--paw-control-min);
+        min-height: var(--paw-control-min);
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 3px;
+        font-weight: 740;
+        text-align: center;
       }
-      .ui:active {
-        box-shadow: inset 0 0 0 2px #40364d55;
+      .command .disc {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid var(--paw-brand);
+        background: var(--paw-ivory);
       }
-      .ui:disabled {
-        color: var(--muted);
-        background: #e9e1e9;
+      .command .disc img {
+        width: 23px;
+        height: 23px;
+      }
+      .command .label {
+        display: inline-block;
+        max-width: 100%;
+        font-size: 0.73rem;
+        line-height: 1.26;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--paw-ivory);
+      }
+      .command:active .disc {
+        background: #f8eadd;
       }
       .stats {
         display: grid;
@@ -373,10 +334,10 @@
         text-align: center;
       }
       .stats div {
-        padding: 4px 2px;
-        background: var(--lilac);
+        padding: 3px 2px;
+        background: #f8ede2;
         border-radius: 7px;
-        font-size: 0.73rem;
+        font-size: 0.72rem;
       }
       .stats b {
         font-size: 0.94rem;
@@ -385,56 +346,24 @@
       .reward {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin: 0 0 2px;
+        gap: 9px;
       }
-      .thumb {
-        display: grid;
-        place-items: center;
-        min-height: 100px;
-        border-radius: 11px;
-        background: linear-gradient(145deg, #7a617f, #bc8786 60%, #dfb590);
-        overflow: hidden;
-        color: white;
-        position: relative;
-      }
-      .thumb span {
-        z-index: 1;
-        background: #40364d;
-        padding: 2px 6px;
-        border-radius: 5px;
-        font-size: 0.69rem;
-      }
-      .thumb small {
-        z-index: 1;
-        background: #40364d;
-        padding: 3px 6px;
-        color: white;
-        font-size: 0.68rem;
-      }
-      .thumb::before {
-        content: '';
-        position: absolute;
-        width: 52%;
-        height: 85%;
-        border: 2px solid #ffe4c5;
-        transform: rotate(24deg);
-        border-radius: 50%;
-      }
-      .reward .thumb {
-        width: 56px;
-        min-height: 42px;
-        flex: none;
+      .reward > img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        background: #f7ecdf;
+        border-radius: 8px;
       }
       .reward b {
-        font-size: 0.84rem;
+        font-size: 0.85rem;
         display: block;
       }
       .reward small {
-        color: var(--muted);
+        font-size: 0.78rem;
       }
-      .vertical {
-        grid-template-columns: 1fr;
+      .reward .command {
+        margin-left: auto;
       }
       .home {
         min-height: 735px;
@@ -442,57 +371,53 @@
         flex-direction: column;
         justify-content: space-between;
         padding: 18px 14px;
-        gap: 18px;
+        gap: 16px;
       }
       .home header {
         text-align: center;
         width: fit-content;
         margin: 6px auto 0;
-        padding: 14px 21px;
       }
-      .home h2 {
-        margin: 0;
-        font-size: 2.35rem;
-        line-height: 1.1;
+      .home header img {
+        width: 205px;
       }
       .home header p {
         margin: 4px 0 0;
         font-size: 0.88rem;
-        color: var(--muted);
       }
       .home-panel {
         display: grid;
-        gap: 8px;
+        gap: 9px;
       }
       .home-panel p {
         margin: 0;
-        font-size: 0.84rem;
+        font-size: 0.85rem;
       }
       .home-panel .links {
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 6px;
+        grid-template-columns: 1.18fr 1fr;
+        gap: 5px;
+      }
+      .home-panel > .command,
+      .preview .command.horizontal {
+        grid-auto-flow: column;
+        justify-content: start;
+        align-items: center;
+        gap: 8px;
+      }
+      .home-panel > .command .disc {
+        width: 48px;
+        height: 48px;
+      }
+      .home-panel > .command .label {
+        font-size: 1rem;
       }
       .home-panel details {
-        font-size: 0.76rem;
-        color: var(--muted);
+        font-size: 0.77rem;
       }
       summary {
         cursor: pointer;
         padding: 9px 0;
-      }
-      .asset-note {
-        display: block;
-        width: fit-content;
-        background: #40364d;
-        color: white;
-        border-radius: 6px;
-        padding: 3px 7px;
-        font-size: 0.7rem;
-      }
-      .home .asset-note {
-        align-self: flex-end;
-        margin-top: auto;
       }
       .collection h2,
       .settings h2 {
@@ -501,8 +426,7 @@
       .collection p,
       .settings p {
         margin: 0;
-        color: var(--muted);
-        font-size: 0.88rem;
+        font-size: 0.87rem;
       }
       .cards {
         display: grid;
@@ -511,112 +435,99 @@
       }
       .card {
         padding: 8px;
+        text-align: center;
       }
       .card h3 {
-        margin: 6px 0 1px;
-        font-size: 0.91rem;
+        margin: 6px 0 2px;
+        font-size: 0.88rem;
       }
       .card p {
-        font-size: 0.77rem;
-        min-height: 2em;
+        font-size: 0.76rem;
       }
-      .card .ui {
+      .card img.thumb {
         width: 100%;
-        margin-top: 5px;
-        font-size: 0.82rem;
+        aspect-ratio: 300/533;
+        object-fit: contain;
+        background: #ead8cb;
+        border-radius: 10px;
       }
-      .locked {
-        filter: saturate(0.6);
-        background: linear-gradient(135deg, #56445f, #876e89);
+      .card.locked img.thumb {
+        filter: brightness(0.62);
+      }
+      .card .command {
+        margin: 6px auto 0;
       }
       .preview {
-        min-height: 735px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+        display: grid;
+        gap: 10px;
         padding: 14px 12px;
-        gap: 14px;
       }
-      .preview footer {
-        margin-top: auto;
+      .preview > .command {
+        justify-self: start;
       }
       .preview-art {
-        display: block;
         width: 100%;
-        height: auto;
-        max-height: 60dvh;
-        background: #e9dfe9;
+        height: min(64dvh, 740px);
+        object-fit: contain;
+        background: #eee1d4;
         border-radius: 14px;
       }
       .preview footer h2,
       .preview footer p {
-        margin: 0 0 5px;
+        margin: 0 0 6px;
       }
-      .preview footer .ui {
-        width: 100%;
-        margin-top: 6px;
+      .preview footer a {
+        display: inline-block;
+        padding: 6px 0;
+        font-size: 0.82rem;
       }
       .settings form {
         display: grid;
-        gap: 7px;
+        gap: 8px;
       }
       .settings label {
         display: flex;
-        align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
+        align-items: center;
         min-height: 44px;
       }
-      .settings input[type='checkbox'] {
+      .settings input {
         width: 24px;
         height: 24px;
-        accent-color: var(--accent);
-      }
-      .settings .ui {
-        margin-top: 4px;
-      }
-      .palette {
-        margin-top: 20px;
-      }
-      .palette p {
-        margin-bottom: 0;
+        accent-color: var(--paw-brand);
       }
       @media (max-width: 850px) {
         .studio-layout {
-          grid-template-columns: minmax(0, 1fr) minmax(0, 410px);
-          gap: 14px;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+          gap: 12px;
         }
         .notes {
           grid-column: 1/-1;
         }
-        .brand-samples {
-          grid-template-columns: 1fr 1fr;
-        }
       }
       @media (max-width: 595px) {
         .studio {
-          padding: 12px 0 24px;
+          padding: 9px 0 24px;
         }
         .mast,
         .picker,
         .notes {
           margin-inline: 12px;
         }
-        .mast {
-          padding-block: 3px 9px;
+        .mast img {
+          width: 105px;
         }
         .studio-layout {
           display: flex;
           flex-direction: column;
           align-items: stretch;
-          padding-top: 10px;
-          gap: 10px;
+          padding-top: 8px;
         }
         .picker {
           display: flex;
           overflow: auto;
           gap: 4px;
-          padding-block: 4px;
         }
         .picker button {
           flex: none;
@@ -625,487 +536,86 @@
         .screen {
           border-radius: 14px;
         }
-        .notes {
-          margin-top: 8px;
-        }
-        .home,
-        .preview {
+        .home {
           min-height: clamp(520px, 100dvh, 735px);
-        }
-      }
-      .studio-layout {
-        grid-template-columns: 220px minmax(0, 1fr) 248px;
-      }
-      .notes details {
-        background: #f7f2ef;
-        border: 1px solid #e4dae4;
-        padding: 0 11px 8px;
-        border-radius: 12px;
-      }
-      .notes details + details {
-        margin-top: 9px;
-      }
-      .notes summary {
-        padding: 10px 0;
-        min-height: 44px;
-        font-size: 0.88rem;
-        font-weight: 750;
-      }
-      .notes .variants {
-        gap: 5px;
-      }
-      .notes .variants label {
-        font-size: 0.79rem;
-      }
-      .notes .palette-row {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 3px;
-        margin: 8px 0;
-        font-size: 0.75rem;
-      }
-      .palette-row .swatches {
-        gap: 3px;
-        margin: 0;
-        flex-wrap: wrap;
-      }
-      .palette-row .swatches span {
-        width: 18px;
-        height: 18px;
-      }
-      .mark-samples {
-        display: grid;
-        gap: 5px;
-        margin-top: 9px;
-      }
-      .mark-sample {
-        display: grid;
-        grid-template-columns: 66px repeat(2, 35px);
-        gap: 4px;
-        align-items: center;
-        font-size: 0.74rem;
-      }
-      .mark-sample .cell {
-        --r: #f0b078;
-        width: 35px;
-      }
-      .mark-sample .cell:nth-child(3) {
-        --r: #88c4ed;
-      }
-      .screen[data-ui='rich'] {
-        --ivory: #fffaf5;
-        --white: #fffaf5;
-        --ink: #2e2339;
-        --muted: #5c4675;
-        --accent: #643d8f;
-        --lav: #7851ae;
-        --lilac: #eee1f8;
-        --sage: #83b69a;
-        --gold: #efb95f;
-        --error: #99233e;
-      }
-      .frame[data-play] .app-head {
-        justify-self: center;
-        gap: 14px;
-        box-shadow: none;
-      }
-      .frame[data-play] .band {
-        box-shadow: none;
-      }
-      .screen[data-mark-colors='strong'] {
-        --mark: #30243d;
-        --mark-error: #59142b;
-        --mark-trial: #492d62;
-        --mark-gold: #50350e;
-      }
-      .cell {
-        color: var(--mark, #40364d);
-      }
-      .cell .mark-art {
-        width: var(--mark-size, 90%);
-        height: var(--mark-size, 90%);
-        overflow: visible;
-      }
-      .cell.error {
-        color: var(--mark-error, #7b2036);
-      }
-      .cell.error::after {
-        content: '';
-        position: absolute;
-        top: 4%;
-        right: 4%;
-        width: 16%;
-        aspect-ratio: 1;
-        background: #fff3f1;
-        border: 2px solid currentColor;
-        border-radius: 50%;
-      }
-      .cell.golden .mark-art {
-        color: var(--mark-gold, #654719);
-        fill: #f5bb55;
-        stroke: currentColor;
-        stroke-width: 1.7;
-        paint-order: stroke fill;
-      }
-      .cell.trial::after {
-        border-color: var(--mark-trial, #63487d);
-      }
-      .region-hud {
-        gap: 2px;
-        display: grid;
-        grid-template-columns: repeat(var(--n), minmax(16px, 1fr));
-        max-width: 245px;
-        width: min(100%, 245px);
-      }
-      .region-token {
-        width: 100%;
-        height: 23px;
-      }
-      .region-token .paw {
-        width: min(18px, 100%);
-        height: min(18px, 100%);
-      }
-      .region-token.gift {
-        border-color: var(--mark-gold, #654719);
-      }
-      .region-token.probe .paw {
-        fill: none;
-      }
-      .hud > div {
-        min-width: 0;
-      }
-      .region-count {
-        display: block;
-        text-align: right;
-        color: var(--muted);
-        font-size: 0.69rem;
-        font-weight: 730;
-      }
-      .screen[data-hud='count'] .frame[data-play] .band {
-        gap: 4px;
-      }
-      .screen[data-controls='round'] .actions {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 3px;
-      }
-      .screen[data-controls='round'] .actions.vertical {
-        grid-template-columns: 1fr 1fr;
-      }
-      .screen[data-controls='round'] .ui.icon-ui {
-        display: grid;
-        grid-template-rows: 44px auto;
-        place-items: center;
-        gap: 3px;
-        border: 0;
-        padding: 0;
-        background: none;
-        color: var(--accent);
-        min-width: 44px;
-      }
-      .screen[data-controls='round'] .ui.icon-ui .disc {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: var(--white);
-        border: 1px solid #ae99b8;
-        color: var(--accent);
-      }
-      .screen[data-controls='round'] .ui.icon-ui.primary .disc {
-        background: var(--accent);
-        color: white;
-        border-color: var(--accent);
-      }
-      .screen[data-controls='round'] .ui.icon-ui svg {
-        width: 21px;
-        height: 21px;
-      }
-      .screen[data-controls='round'] .ui.icon-ui .button-label {
-        background: var(--white);
-        color: var(--ink);
-        padding: 1px 5px;
-        border-radius: 6px;
-        font-size: 0.72rem;
-        text-align: center;
-        line-height: 1.25;
-        max-width: 100%;
-      }
-      .screen[data-controls='round'] .ui.icon-ui:disabled .disc {
-        background: #e9e1e9;
-        color: var(--muted);
-      }
-      .screen[data-controls='round'] .ui.icon-ui:active .disc {
-        box-shadow: inset 0 0 0 2px #40364d55;
-      }
-      .screen[data-controls='round'] .home-panel > .ui.icon-ui {
-        grid-template-columns: 48px auto;
-        grid-template-rows: auto;
-        justify-content: start;
-        gap: 7px;
-      }
-      .screen[data-controls='round'] .home-panel > .ui.icon-ui .disc {
-        width: 48px;
-        height: 48px;
-      }
-      .screen[data-controls='round'] .home-panel > .ui.icon-ui .button-label {
-        font-size: 1rem;
-      }
-      .screen[data-controls='round'] .home-panel .links .ui {
-        justify-self: center;
-      }
-      .screen[data-controls='round'] .reward .ui {
-        margin-left: auto;
-      }
-      .screen[data-controls='round'] .preview footer .ui {
-        justify-content: start;
-        grid-template-columns: 44px auto;
-        grid-template-rows: auto;
-        gap: 8px;
-      }
-      @media (max-width: 850px) {
-        .studio-layout {
-          grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-        }
-      }
-      @media (max-width: 595px) {
-        .notes {
-          order: 2;
-        }
-        .screen {
-          order: 1;
-        }
-        .picker {
-          order: 0;
-        }
-        .studio-layout {
-          display: flex;
         }
       }
     </style>
   </head>
   <body>
-    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <symbol id="paw" viewBox="0 0 40 40">
-          <path d="M10 28c0-4 5-11 10-11s10 7 10 11c0 3-3 5-6 4l-4-1-4 1c-3 1-6-1-6-4Z" />
-          <ellipse cx="9" cy="17" rx="3.3" ry="4.5" transform="rotate(-27 9 17)" />
-          <ellipse cx="16" cy="11" rx="3.4" ry="4.7" transform="rotate(-10 16 11)" />
-          <ellipse cx="24" cy="11" rx="3.4" ry="4.7" transform="rotate(10 24 11)" />
-          <ellipse cx="31" cy="17" rx="3.3" ry="4.5" transform="rotate(27 31 17)" />
-        </symbol>
-        <linearGradient id="sky" x2="0" y2="1">
-          <stop stop-color="#6f6380" />
-          <stop offset=".7" stop-color="#be8795" />
-          <stop offset="1" stop-color="#f2bc9f" />
-        </linearGradient>
-        <linearGradient id="dusk" x2="0" y2="1">
-          <stop stop-color="#59465e" />
-          <stop offset="1" stop-color="#b47e82" />
-        </linearGradient>
-        <radialGradient id="lamp">
-          <stop stop-color="#f9d79c" stop-opacity=".85" />
-          <stop offset="1" stop-color="#f9d79c" stop-opacity="0" />
-        </radialGradient>
-        <symbol id="refuge" viewBox="0 0 420 740">
-          <rect width="420" height="740" fill="#795d65" />
-          <path d="M0 0H420V595L0 656Z" fill="#966c70" />
-          <path d="M0 607 420 548V740H0Z" fill="#624f63" />
-          <rect x="44" y="106" width="325" height="363" rx="100" fill="#62475b" />
-          <rect x="57" y="119" width="299" height="337" rx="89" fill="url(#sky)" />
-          <circle cx="285" cy="227" r="36" fill="#f3c59c" />
-          <path d="M57 355 106 307l42 19 43-59 35 45 45-18 85 59v103H57Z" fill="#8a6c85" />
-          <path d="m57 382 70-39 63 45 71-52 95 59v61H57Z" fill="#665e78" />
-          <path d="M206 119v337M57 294h299" stroke="#674d61" stroke-width="8" />
-          <path d="M47 445h321v26H47z" fill="#4d4054" />
-          <path
-            d="M121 448c-5-8 5-17 17-17l10-6 5 6 6-7 4 11c-2 12-10 15-20 15zM121 448c-17 3-27-1-28-9 4 5 10 5 25 3z"
-            fill="#473a4d"
-          />
-          <circle cx="317" cy="525" r="112" fill="url(#lamp)" />
-          <path d="M320 517v110M298 627h44" stroke="#48364c" stroke-width="5" />
-          <path d="m298 488 39 0 19 39h-77Z" fill="#ebbe8b" />
-          <path d="M18 584q59-71 134-28l40 74H14Z" fill="#836078" />
-          <path d="M46 605q65-61 112 6v47H46Z" fill="#b88791" />
-          <path d="m98 638 68-10 48 53-69 11Z" fill="#d0a6a1" />
-        </symbol>
-        <symbol id="hanami" viewBox="0 0 420 740">
-          <rect width="420" height="740" fill="url(#sky)" />
-          <circle cx="279" cy="270" r="90" fill="#f4c6a9" />
-          <path d="m0 532 120-177 85 79 58-146 157 238v214H0Z" fill="#91758e" />
-          <path d="M0 541q165-73 420 6v193H0Z" fill="#594e6d" />
-          <path
-            d="M0 345Q75 265 96 94M55 278Q130 157 234 154M88 203 48 124"
-            fill="none"
-            stroke="#55465b"
-            stroke-width="11"
-          />
-          <g fill="#e1a3ae">
-            <circle cx="40" cy="123" r="29" />
-            <circle cx="93" cy="102" r="39" />
-            <circle cx="154" cy="152" r="26" />
-            <circle cx="223" cy="149" r="29" />
-            <circle cx="38" cy="196" r="34" />
-          </g>
-          <path d="M170 574h202l-29-24H199zM204 574v83h132v-83" fill="#4b435e" />
-          <path d="M304 553q-8-8-2-14l3-6 4 5 5-4 2 9q13 1 11 10z" fill="#342e43" />
-        </symbol>
-        <symbol id="mark-paw-soft" viewBox="0 0 40 40">
-          <path d="M7 29c0-5 7-13 13-13s13 8 13 13c0 5-4 8-9 6l-4-1-4 1c-5 2-9-1-9-6Z" />
-          <ellipse cx="6.8" cy="16.5" rx="4.3" ry="5.6" transform="rotate(-27 6.8 16.5)" />
-          <ellipse cx="15" cy="9.8" rx="4.2" ry="5.9" transform="rotate(-12 15 9.8)" />
-          <ellipse cx="25" cy="9.8" rx="4.2" ry="5.9" transform="rotate(12 25 9.8)" />
-          <ellipse cx="33.2" cy="16.5" rx="4.3" ry="5.6" transform="rotate(27 33.2 16.5)" />
-        </symbol>
-        <symbol id="mark-paw-seal" viewBox="0 0 40 40">
-          <path d="M5 29c0-5 8-13 15-13s15 8 15 13c0 5-4 8-9 7l-6-2-6 2c-5 1-9-2-9-7Z" />
-          <path
-            d="M4 20c-5-3-3-12 2-12 4 0 7 6 6 9-1 4-5 5-8 3Zm9-6c-4-3-3-12 1-13 5-1 8 6 7 10-1 4-5 5-8 3Zm11 0c-4-2-2-13 3-13 5 0 6 8 3 12-1 2-4 2-6 1Zm10 6c-6-1-5-11 0-12 6-1 8 8 4 11-1 1-2 2-4 1Z"
-          />
-        </symbol>
-        <symbol id="mark-paw-velvet" viewBox="0 0 40 40">
-          <path
-            d="M6 30c0-4 7-12 10-14 3-2 5-2 8 0 3 2 10 10 10 14 0 5-5 7-9 5-4-2-6-2-10 0-4 2-9 0-9-5Z"
-          />
-          <ellipse cx="7" cy="15.5" rx="4.5" ry="6" transform="rotate(-34 7 15.5)" />
-          <ellipse cx="15.4" cy="8.6" rx="4.2" ry="5.8" transform="rotate(-13 15.4 8.6)" />
-          <ellipse cx="24.6" cy="8.6" rx="4.2" ry="5.8" transform="rotate(13 24.6 8.6)" />
-          <ellipse cx="33" cy="15.5" rx="4.5" ry="6" transform="rotate(34 33 15.5)" />
-        </symbol>
-        <symbol id="mark-cross-soft" viewBox="0 0 40 40">
-          <path
-            d="M5 5 35 35M35 5 5 35"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="7"
-            stroke-linecap="round"
-          />
-        </symbol>
-        <symbol id="mark-cross-seal" viewBox="0 0 40 40">
-          <path
-            d="m6 5 29 30M35 5 5 34"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="9"
-            stroke-linecap="round"
-          />
-        </symbol>
-        <symbol id="mark-cross-velvet" viewBox="0 0 40 40">
-          <path
-            d="M5 5q14 13 30 30M35 5Q21 20 5 35"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="7.5"
-            stroke-linecap="round"
-          />
-        </symbol>
-        <symbol id="icon-home" viewBox="0 0 24 24">
-          <path d="m3 11 9-7 9 7M5 10v10h5v-6h4v6h5V10" />
-        </symbol>
-        <symbol id="icon-settings" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3" />
-          <path
-            d="m10 3-.8 2.8-2 .9-2.7-.7-1.6 2.7 2 2v2.5l-2 2 1.6 2.8 2.7-.7 2 .9.8 2.8h3.2l.8-2.8 2-.9 2.7.7 1.6-2.8-2-2v-2.5l2-2-1.6-2.7-2.7.7-2-.9-.8-2.8Z"
-          />
-        </symbol>
-        <symbol id="icon-play" viewBox="0 0 24 24">
-          <path d="M8 5v14l11-7z" fill="currentColor" stroke-linejoin="round" />
-        </symbol>
-        <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v6h6" /></symbol>
-        <symbol id="icon-hint" viewBox="0 0 24 24">
-          <path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7l-.5 3h-7ZM10 21h4" />
-        </symbol>
-        <symbol id="icon-trial" viewBox="0 0 24 24">
-          <path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8" />
-        </symbol>
-        <symbol id="icon-undo" viewBox="0 0 24 24">
-          <path d="m9 6-5 5 5 5m-5-5h10a6 6 0 0 1 6 6v2" />
-        </symbol>
-        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
-        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
-        <symbol id="icon-images" viewBox="0 0 24 24">
-          <rect x="4" y="5" width="16" height="14" rx="3" />
-          <path d="m4 15 5-4 4 4 2-2 5 4" />
-          <circle cx="15" cy="9" r="1" />
-        </symbol>
-        <symbol id="icon-eye" viewBox="0 0 24 24">
-          <path d="M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5z" />
-          <circle cx="12" cy="12" r="2" />
-        </symbol>
-        <symbol id="icon-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></symbol>
-      </defs>
-    </svg>
     <div class="studio">
       <header class="mast">
-        <h1>Pawzzle</h1>
-        <span>F6.1 · Revisione mockup <a href="#varianti">Varianti</a></span>
+        <img src="art/ui-kit/brand/logo-positive.svg" alt="Pawzzle" />
+        <p>Collaudo estetico F6.1 · <a href="#confronto">Sfondi</a></p>
       </header>
       <div class="studio-layout">
         <nav class="picker" aria-label="Schermate da confrontare"></nav>
         <main id="screen" class="screen" aria-label="Anteprima schermata"></main>
-        <aside class="notes" id="varianti">
-          <h2>Confronto varianti</h2>
-          <p><a href="#screen">Torna al mockup</a></p>
-          <div class="variants">
-            <label for="theme">Ambientazione</label>
-            <select id="theme">
-              <option value="refuge">Il rifugio</option>
-              <option value="hanami">Hanami</option>
-              <option value="neutral">Neutro</option>
-            </select>
-          </div>
-          <details open>
-            <summary>Palette</summary>
-            <div class="variants">
-              <label for="interface">Interfaccia e stati</label>
-              <select id="interface">
-                <option value="rich">Viola intenso</option>
-                <option value="base">Lavanda attuale</option>
-              </select>
-              <label for="regions">Regioni</label>
-              <select id="regions">
-                <option value="vivid">Vivace</option>
-                <option value="intense">Intensa</option>
-                <option value="base">Attuale</option>
-              </select>
-              <label for="mark-colors">Colori delle marcature</label>
-              <select id="mark-colors">
-                <option value="strong">Prugna profondo e oro</option>
-                <option value="base">Prugna e oro attuali</option>
-              </select>
-            </div>
-            <div id="palette-comparison"></div>
-          </details>
-          <details open>
-            <summary>Comandi, simboli e HUD</summary>
-            <div class="variants">
-              <label for="controls">Pulsanti</label>
-              <select id="controls">
-                <option value="round">Circolari con etichetta</option>
-                <option value="classic">Rettangolari di confronto</option>
-              </select>
-              <label for="marks">Impronte e croci</label>
-              <select id="marks">
-                <option value="soft">Morbide</option>
-                <option value="seal">A timbro</option>
-                <option value="velvet">Organiche</option>
-              </select>
-              <label for="hud">Indicatore regioni</label>
-              <select id="hud">
-                <option value="count">Silhouette e riepilogo</option>
-                <option value="plain">Solo silhouette</option>
-              </select>
-            </div>
-            <div class="mark-samples" aria-label="Confronto simultaneo delle marcature"></div>
-          </details>
+        <aside id="confronto" class="notes">
+          <h2>Confronto sfondi</h2>
+          <label for="theme">Ambientazione del mockup</label>
+          <select id="theme"></select>
+          <button data-to="legacy">Verifica 6×6 legacy</button>
           <p>
-            Logo e scene sono segnaposto. I tabelloni mostrano stati fissi per il confronto visivo.
+            La tavola mostra stati fissi. Le prove non modificano partite o impostazioni della PWA.
           </p>
+          <img
+            class="kit-icon"
+            src="art/ui-kit/brand/app-icon-192.png"
+            alt="Icona Carta stampata"
+          />
+          <p><a href="art/ui-kit/studio.html">Tavola originale del kit</a></p>
+          <p><a href="#screen">Torna al mockup</a></p>
         </aside>
       </div>
     </div>
+    <script id="backgrounds" type="application/json">
+      {
+        "version": 1,
+        "defaultId": "il-rifugio",
+        "backgrounds": [
+          {
+            "id": "il-rifugio",
+            "title": "Il rifugio",
+            "family": "Cozy",
+            "description": "Un rifugio caldo, tra libri, tessuti e luce di sera.",
+            "requiredCompleted": 0,
+            "scene": "art/backgrounds/il-rifugio/scene.webp",
+            "thumbnail": "art/backgrounds/il-rifugio/thumb.webp",
+            "width": 941,
+            "height": 1672,
+            "thumbnailWidth": 300,
+            "thumbnailHeight": 533,
+            "revision": 1,
+            "alt": "Interno accogliente con mobili in legno, tessuti e una finestra illuminata."
+          },
+          {
+            "id": "orizzonte-orbitale",
+            "title": "Orizzonte orbitale",
+            "family": "Sci-fi",
+            "description": "Una terrazza orbitale silenziosa affacciata sulle stelle.",
+            "requiredCompleted": 10,
+            "scene": "art/backgrounds/orizzonte-orbitale/scene.webp",
+            "thumbnail": "art/backgrounds/orizzonte-orbitale/thumb.webp",
+            "width": 941,
+            "height": 1672,
+            "thumbnailWidth": 300,
+            "thumbnailHeight": 533,
+            "revision": 1,
+            "alt": "Osservatorio spaziale con una terrazza illuminata e un panorama stellare."
+          }
+        ]
+      }
+    </script>
     <script>
       const layouts = {
+        6: {
+          regions: [
+            0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 2, 1, 1, 3, 2, 2, 2, 4, 3, 3, 2, 2, 4, 4, 3,
+            3, 2, 5, 4, 4, 4, 3,
+          ],
+          solution: [0, 10, 14, 23, 27, 31],
+        },
         7: {
           regions: [
             2, 2, 2, 2, 2, 3, 0, 1, 1, 2, 2, 2, 3, 0, 4, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 4,
@@ -1123,6 +633,8 @@
           solution: [7, 19, 26, 38, 41, 55, 62, 74, 80, 93],
         },
       };
+      const manifest = JSON.parse(document.querySelector('#backgrounds').textContent);
+      const { backgrounds } = manifest;
       const screens = {
         home: 'Home',
         game7: 'Gameplay 7×7',
@@ -1134,249 +646,109 @@
         preview: 'Anteprima completa',
         settings: 'Impostazioni',
       };
-      const regions = [
-        '#f0b078',
-        '#85ba8c',
-        '#f2d769',
-        '#b69adf',
-        '#88c4ed',
-        '#e7a0d4',
-        '#b8df83',
-        '#c5afa3',
-        '#6dcfc0',
-        '#ec9198',
-      ];
-      const regionPalettes = {
-        base: regions,
-        vivid: [
-          '#ee9a54',
-          '#66b37b',
-          '#f1cf3c',
-          '#a988e1',
-          '#60b5e5',
-          '#df83c2',
-          '#a7ce4d',
-          '#c9a585',
-          '#4bc6b6',
-          '#e87889',
-        ],
-        intense: [
-          '#e88b42',
-          '#55a970',
-          '#f2c745',
-          '#9977d6',
-          '#51a8df',
-          '#d874bc',
-          '#a0c748',
-          '#c5a483',
-          '#3ebbac',
-          '#e26c7d',
-        ],
-      };
-      const markFamilies = { soft: 'Morbide', seal: 'A timbro', velvet: 'Organiche' };
-      const artwork = (kind, family) =>
-        '<svg class="mark-art" aria-hidden="true" focusable="false" fill="currentColor" viewBox="0 0 40 40"><use href="#mark-' +
-        kind +
-        '-' +
-        family +
-        '"></use></svg>';
-      const icons = {
-        Continua: 'play',
-        'Prossimo livello': 'play',
-        Home: 'home',
-        'Torna alla Home': 'home',
-        Impostazioni: 'settings',
-        'La mia collezione': 'images',
-        Ricomincia: 'reset',
-        'Reset profilo': 'reset',
-        'Aiuto · 9': 'hint',
-        Prova: 'trial',
-        Undo: 'undo',
-        Conferma: 'check',
-        Annulla: 'close',
-        Osserva: 'eye',
-        Anteprima: 'eye',
-        Indietro: 'back',
-        'Usa questo sfondo': 'check',
-        'Sfondo in uso': 'check',
-      };
-      const controls = {
-        ui: document.querySelector('#interface'),
-        regions: document.querySelector('#regions'),
-        markColors: document.querySelector('#mark-colors'),
-        controls: document.querySelector('#controls'),
-        marks: document.querySelector('#marks'),
-        hud: document.querySelector('#hud'),
-      };
-      const paletteRows = {
-        'Interfaccia · attuale': ['#faf7f2', '#8b72ac', '#40364d', '#a3b8a0', '#e5c28a'],
-        'Interfaccia · intensa': ['#fffaf5', '#7851ae', '#2e2339', '#83b69a', '#efb95f'],
-        'Funzionali · attuali': ['#674c8a', '#9d3048', '#63487d', '#efe7f7'],
-        'Funzionali · intensi': ['#643d8f', '#99233e', '#492d62', '#eee1f8'],
-        'Regioni · attuali': regionPalettes.base,
-        'Regioni · vivaci': regionPalettes.vivid,
-        'Regioni · intense': regionPalettes.intense,
-        'Marcature · attuali': ['#40364d', '#7b2036', '#654719', '#63487d'],
-        'Marcature · rinforzate': ['#30243d', '#59142b', '#50350e', '#492d62'],
-      };
-      document.querySelector('#palette-comparison').innerHTML = Object.entries(paletteRows)
-        .map(
-          ([label, colors]) =>
-            '<div class="palette-row"><b>' +
-            label +
-            '</b><div class="swatches" aria-label="' +
-            colors.join(', ') +
-            '">' +
-            colors
-              .map(
-                (color) => '<span style="background:' + color + '" title="' + color + '"></span>',
-              )
-              .join('') +
-            '</div></div>',
-        )
-        .join('');
-      document.querySelector('.mark-samples').innerHTML = Object.entries(markFamilies)
-        .map(
-          ([family, label]) =>
-            '<div class="mark-sample"><span>' +
-            label +
-            '</span><span class="cell">' +
-            artwork('paw', family) +
-            '</span><span class="cell">' +
-            artwork('cross', family) +
-            '</span></div>',
-        )
-        .join('');
-      const paw =
-        '<svg class="paw" aria-hidden="true" viewBox="0 0 40 40"><use href="#paw"/></svg>';
-      const word = '<span class="word">' + paw + 'Pawzzle</span>';
+      const kit = 'art/ui-kit/';
       const demo = document.querySelector('#screen');
       const nav = document.querySelector('.picker');
       const themes = document.querySelector('#theme');
-      let current = 'home';
-      let unlocked = false;
-      let selected = 'refuge';
-      let previewTheme = selected;
-      let fromPreview = 'collection';
+      let current = 'home',
+        completed = 9,
+        selected = manifest.defaultId,
+        comparison = '',
+        previewId = selected,
+        fromPreview = 'collection';
       const preferences = { sound: true, motion: false, muted: false };
-      const title = (theme) => (theme === 'hanami' ? 'Hanami' : 'Il rifugio');
-      function ui(label, action, primary = false, disabled = false) {
-        const round = controls.controls.value === 'round' && icons[label];
-        const content = round
-          ? '<span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-' +
-            icons[label] +
-            '"></use></svg></span><span class="button-label">' +
-            label +
-            '</span>'
-          : label;
-        return (
-          '<button class="ui ' +
-          (primary ? 'primary ' : '') +
-          (round ? 'icon-ui' : '') +
-          '"' +
-          (action ? ' data-to="' + action + '"' : '') +
-          (disabled ? ' disabled' : '') +
-          '>' +
-          content +
-          '</button>'
-        );
-      }
-      const note = '<span class="asset-note">Illustrazione segnaposto</span>';
+      const find = (id) => backgrounds.find((item) => item.id === id);
+      const available = (item) => item.requiredCompleted <= completed;
+      const image = (name, alt = '') => '<img alt="' + alt + '" src="' + kit + name + '">';
+      const command = (label, icon, to, disabled = false, horizontal = false) =>
+        '<button class="command' +
+        (horizontal ? ' horizontal' : '') +
+        '"' +
+        (to ? ' data-to="' + to + '"' : '') +
+        (disabled ? ' disabled' : '') +
+        '><span class="disc">' +
+        image('icons/' + icon + '.svg') +
+        '</span><span class="label">' +
+        label +
+        '</span></button>';
       const head = (label) =>
-        '<header class="light app-head">' + word + '<b>' + label + '</b></header>';
+        '<header class="panel app-head">' +
+        image('brand/logo-positive.svg', 'Pawzzle') +
+        '<b>' +
+        label +
+        '</b></header>';
       function scene(soft) {
-        const theme =
-          current === 'preview' ? previewTheme : preferences.muted ? 'neutral' : selected;
-        const css = theme === 'neutral' ? 'scene neutral' : 'scene' + (soft ? ' soft' : '');
-        return (
-          '<div class="' +
-          css +
-          '" aria-hidden="true"><svg viewBox="0 0 420 740" preserveAspectRatio="xMidYMid slice"><use href="#' +
-          theme +
-          '"/></svg></div>'
-        );
+        const bg = find(comparison || (preferences.muted ? 'neutral' : selected));
+        return bg
+          ? '<div class="scene' +
+              (soft ? ' soft' : '') +
+              '" aria-hidden="true"><img src="' +
+              bg.scene +
+              '" alt=""></div>'
+          : '';
       }
       function fixture(n, state) {
-        const { regions: layout, solution } = layouts[n];
-        const colors = regionPalettes[controls.regions.value];
-        const pawCount = state === 'won' ? n : n === 7 ? 3 : 4;
+        const { regions, solution } = layouts[n];
+        const count = state === 'won' ? n : n === 10 ? 4 : 3;
         const marks = new Map(
-          solution.slice(0, pawCount).map((cell, index) => [cell, index === 1 ? 'golden' : 'paw']),
+          solution.slice(0, count).map((cell, index) => [cell, index === 1 ? 'revealed' : 'paw']),
         );
-        const loose = layout.map((_, i) => i).filter((i) => !solution.includes(i));
+        const loose = regions.map((_, i) => i).filter((i) => !solution.includes(i));
         for (const [index, cell] of loose
           .filter((_, i) => i % 6 === 1)
           .slice(0, n + 2)
-          .entries()) {
+          .entries())
           marks.set(cell, index === 2 ? 'error' : 'cross');
+        const certified = new Set(solution.slice(0, count).map((cell) => regions[cell]));
+        const changed = new Set();
+        if (state === 'trial') {
+          marks.set(solution[count], 'hypothesis');
+          changed.add(solution[count]);
+          marks.delete(loose[1]);
+          changed.add(loose[1]);
         }
-        if (state === 'trial') marks.set(solution[pawCount], 'trial');
         const descriptions = {
           paw: 'Impronta confermata',
-          golden: 'Impronta rivelata',
+          revealed: 'Impronta rivelata',
           error: 'Croce di errore',
           cross: 'Croce',
-          trial: 'Impronta ipotetica',
+          hypothesis: 'Impronta ipotetica',
         };
-        const board = layout
+        const cells = regions
           .map((r, i) => {
-            const mark = marks.get(i) ?? '';
-            const symbol = mark
-              ? artwork(
-                  mark === 'cross' || mark === 'error' ? 'cross' : 'paw',
-                  controls.marks.value,
-                )
-              : '';
+            const mark = marks.get(i);
+            const description =
+              (descriptions[mark] ?? 'Vuota') +
+              (changed.has(i) && !mark ? ', modificata in Prova' : '');
             return (
-              '<span class="cell ' +
-              (mark === 'paw' ? 'confirmed' : mark) +
-              '" style="--r:' +
-              colors[r] +
-              '" role="img" aria-label="Riga ' +
+              '<span class="cell' +
+              (changed.has(i) ? ' changed' : '') +
+              '" style="--region:var(--paw-region-' +
+              r +
+              ')" role="img" aria-label="Riga ' +
               (Math.floor(i / n) + 1) +
               ', colonna ' +
               ((i % n) + 1) +
               ', regione ' +
               (r + 1) +
               ', ' +
-              (descriptions[mark] ?? 'Vuota') +
+              description +
               '">' +
-              symbol +
+              (mark ? image('marks/' + (mark === 'hypothesis' ? 'paw' : mark) + '.svg') : '') +
               '</span>'
             );
           })
           .join('');
-        const statuses = Array(n).fill('pending');
-        for (const [cell, mark] of marks) {
-          if (mark === 'paw' || mark === 'golden' || mark === 'trial')
-            statuses[layout[cell]] = mark === 'golden' ? 'gift' : mark === 'trial' ? 'probe' : '';
-        }
-        const names = {
-          pending: 'da completare',
-          gift: 'rivelata',
-          probe: 'ipotetica',
-          '': 'confermata',
-        };
-        const hud = statuses
-          .map(
-            (status, r) =>
-              '<span class="region-token ' +
-              status +
-              '" style="--r:' +
-              colors[r] +
-              '" role="img" aria-label="Regione ' +
-              (r + 1) +
-              ' ' +
-              names[status] +
-              '" title="Regione ' +
-              (r + 1) +
-              ' ' +
-              names[status] +
-              '">' +
-              paw +
-              '</span>',
-          )
-          .join('');
+        const medals = Array.from({ length: n }, (_, i) =>
+          image(
+            'hud/region-' +
+              String(i).padStart(2, '0') +
+              '-' +
+              (certified.has(i) ? 'complete' : 'pending') +
+              '.svg',
+            'Regione ' + (i + 1) + (certified.has(i) ? ' completata' : ' irrisolta'),
+          ),
+        ).join('');
         return {
           board:
             '<div class="board" style="--n:' +
@@ -1386,121 +758,124 @@
             ' per ' +
             n +
             '">' +
-            board +
+            cells +
             '</div>',
-          hud,
-          confirmed: pawCount,
+          hud:
+            '<div class="region-group" role="group" aria-label="Stato delle regioni"><div class="medals" style="--n:' +
+            n +
+            '">' +
+            medals +
+            '</div><span class="region-count">' +
+            certified.size +
+            ' / ' +
+            n +
+            ' regioni completate</span></div>',
         };
       }
       function game(n, state, reward = false) {
-        const { board, hud, confirmed } = fixture(n, state);
-        const level = n === 7 ? 'Livello 1' : 'Livello 10';
-        const won = state === 'won';
-        const trial = state === 'trial';
-        const stats =
-          '<div class="stats"><div><b>3:24</b>Tempo</div><div><b>1</b>Errori</div><div><b>1</b>Aiuti</div></div>';
-        const bar =
-          '<section class="band light ' +
-          (trial ? 'trial-band' : '') +
-          '">' +
-          (won
-            ? '<div><h2>Ben fatto!</h2><p>Livello completato</p></div>' + stats
-            : '<h2>' +
-              (trial ? 'Modalità Prova' : 'Modalità Normale') +
-              '</h2><p>' +
-              (trial
-                ? 'Le ipotesi restano in sospeso fino alla conferma.'
-                : 'Un’impronta per riga, colonna e regione.') +
-              '</p><div class="hud"><span class="hearts" role="img" aria-label="2 vite su 3">♥ ♥ ♡</span><div><div class="region-hud" style="--n:' +
-              n +
-              '" role="group" aria-label="' +
-              confirmed +
-              ' regioni completate su ' +
-              n +
-              '">' +
-              hud +
-              '</div>' +
-              (controls.hud.value === 'count'
-                ? '<span class="region-count">' + confirmed + ' / ' + n + ' regioni</span>'
-                : '') +
-              '</div></div>') +
-          '</section>';
-        const surprise = reward
-          ? '<section class="light reward"><div class="thumb" aria-hidden="true"><span>Bozza</span></div><div><b>Nuovo sfondo sbloccato!</b><small>Hanami</small></div>' +
-            ui('Osserva', 'reward-preview') +
-            '</section>'
-          : '';
-        const commands = won
-          ? '<div class="actions vertical">' +
-            ui('Prossimo livello', 'game10', true) +
-            ui('Torna alla Home', 'home') +
-            '</div>' +
-            surprise
-          : '<div class="actions">' +
-            ui(trial ? 'Undo' : 'Prova', trial ? null : 'trial', false, trial) +
-            ui(trial ? 'Conferma' : 'Aiuto · 9', trial ? 'game10' : null, true, !trial) +
-            ui('Home', 'home') +
-            ui(trial ? 'Annulla' : 'Ricomincia', trial ? 'game10' : null, false, !trial) +
+        const { board, hud } = fixture(n, state);
+        const won = state === 'won',
+          trial = state === 'trial',
+          level = n === 10 ? 'Livello 10' : 'Livello 1';
+        const mode = won
+          ? '<div><h2>Ben fatto!</h2><p>Livello completato</p></div><div class="stats"><div><b>3:24</b>Tempo</div><div><b>1</b>Errori</div><div><b>1</b>Aiuti</div></div>'
+          : '<h2>' +
+            (trial ? 'Modalità Prova' : 'Modalità Normale') +
+            '</h2><p>' +
+            (trial
+              ? 'Le ipotesi restano in sospeso fino alla conferma.'
+              : 'Un’impronta per riga, colonna e regione.') +
+            '</p><div class="hud"><span class="hearts" role="img" aria-label="2 vite su 3">' +
+            image('hud/heart-full.svg') +
+            image('hud/heart-full.svg') +
+            image('hud/heart-empty.svg') +
+            '</span>' +
+            hud +
             '</div>';
+        const commands = won
+          ? '<div class="actions duo">' +
+            command('Prossimo livello', 'next', 'game10') +
+            command('Torna alla Home', 'home', 'home') +
+            '</div>'
+          : '<div class="actions">' +
+            (trial
+              ? command('Undo', 'undo', null, true) + command('Conferma', 'confirm', 'game10')
+              : command('Prova', 'trial', 'trial') + command('Aiuto · 9', 'hint', null, true)) +
+            command('Home', 'home', 'home') +
+            (trial
+              ? command('Annulla', 'cancel', 'game10')
+              : command('Ricomincia', 'restart', null, true)) +
+            '</div>';
+        const prize = backgrounds.find((item) => item.requiredCompleted === 10);
         return (
           scene(true) +
           '<div class="frame" data-play>' +
           head(level) +
-          bar +
+          '<section class="panel band' +
+          (trial ? ' trial-band' : '') +
+          '">' +
+          mode +
+          '</section>' +
           board +
           commands +
+          (reward
+            ? '<section class="panel reward"><img src="' +
+              prize.thumbnail +
+              '" alt=""><div><b>Nuovo sfondo sbloccato!</b><small>' +
+              prize.title +
+              '</small></div>' +
+              command('Osserva', 'collection', 'preview-' + prize.id) +
+              '</section>'
+            : '') +
           '</div>'
         );
       }
       function home() {
-        const level = unlocked ? 'Livello 11 · 10 completati' : 'Livello 10 · 9 completati';
+        const next = backgrounds.find((item) => !available(item));
+        const progress = 'Livello ' + (completed + 1) + ' · ' + completed + ' completati';
         return (
           scene(false) +
-          '<div class="home"><header class="light"><h2>' +
-          word +
-          '</h2><p>Un’impronta alla volta.</p></header>' +
-          (selected === 'neutral' ? '' : note) +
-          '<section class="light home-panel"><p><strong>' +
-          level +
+          '<div class="home"><header class="panel">' +
+          image('brand/logo-positive.svg', 'Pawzzle') +
+          '<p>Un’impronta alla volta.</p></header><section class="panel home-panel"><p><strong>' +
+          progress +
           '</strong></p>' +
-          ui('Continua', 'game10', true) +
+          command('Continua', 'play', 'game10') +
           '<p>' +
-          (unlocked ? 'Prossimo sfondo al livello 30' : 'Prossimo sfondo tra 1 livello') +
+          (next
+            ? 'Prossimo sfondo al livello ' + next.requiredCompleted
+            : 'Collezione completata') +
           '</p>' +
           '<div class="links">' +
-          ui('La mia collezione', 'collection') +
-          ui('Impostazioni', 'settings') +
-          '</div>' +
-          '<details><summary>Strumenti di collaudo</summary>' +
-          ui('Reset profilo', null, false, true) +
+          command('La mia collezione', 'collection', 'collection') +
+          command('Impostazioni', 'settings', 'settings') +
+          '</div><details><summary>Strumenti di collaudo</summary>' +
+          command('Reset profilo', 'restart', null, true) +
           '</details></section></div>'
         );
       }
       function collection() {
-        const list = [
-          ['Il rifugio', 'refuge', 0],
-          ['Hanami', 'hanami', 10],
-          ['Bosco degli spiriti', 'forest', 30],
-          ['Orizzonte orbitale', 'orbit', 50],
-        ];
-        const cards = list
-          .map(([name, id, threshold]) => {
-            const open = !threshold || (threshold === 10 && unlocked);
+        const cards = backgrounds
+          .map((item) => {
+            const open = available(item);
+            const status = open
+              ? item.id === selected && !preferences.muted
+                ? 'In uso'
+                : 'Disponibile'
+              : 'Bloccato · Completa il livello ' + item.requiredCompleted;
             return (
-              '<article class="light card"><div class="thumb ' +
-              (open ? '' : 'locked') +
-              '">' +
-              (open ? '<span>Segnaposto</span>' : '<small>Bloccato</small>') +
-              '</div><h3>' +
-              name +
+              '<article class="panel card' +
+              (open ? '' : ' locked') +
+              '"><img class="thumb" src="' +
+              item.thumbnail +
+              '" alt="' +
+              (open ? item.alt : '') +
+              '"><h3>' +
+              item.title +
               '</h3><p>' +
-              (open
-                ? selected === id
-                  ? 'In uso'
-                  : 'Disponibile'
-                : 'Completa il livello ' + threshold) +
+              status +
               '</p>' +
-              (open ? ui('Anteprima', 'preview-' + id) : '') +
+              (open ? command('Anteprima', 'collection', 'preview-' + item.id) : '') +
               '</article>'
             );
           })
@@ -1508,38 +883,45 @@
         return (
           '<div class="frame collection">' +
           head('Collezione') +
-          '<section class="light"><h2>La mia collezione</h2><p>' +
-          (unlocked ? 2 : 1) +
-          ' su 31 sbloccati</p></section><div class="cards">' +
+          '<section class="panel"><h2>La mia collezione</h2><p>' +
+          backgrounds.filter(available).length +
+          ' su ' +
+          backgrounds.length +
+          ' sbloccati</p></section><div class="cards">' +
           cards +
           '</div>' +
-          ui('Torna alla Home', 'home') +
+          command('Torna alla Home', 'home', 'home') +
           '</div>'
         );
       }
       function preview() {
+        const item = find(previewId);
+        const inUse = item.id === selected && !preferences.muted;
         return (
-          '<div class="preview"><div>' +
-          ui('Indietro', 'back-preview') +
-          '</div>' +
-          '<svg class="preview-art" viewBox="0 0 420 740" role="img" aria-label="Illustrazione completa, ' +
-          title(previewTheme) +
-          '"><use href="#' +
-          previewTheme +
-          '"></use></svg>' +
-          note +
-          '<footer class="light"><h2>' +
-          title(previewTheme) +
+          '<div class="preview">' +
+          command('Indietro', 'back', 'back-preview') +
+          '<img class="preview-art" src="' +
+          item.scene +
+          '" width="' +
+          item.width +
+          '" height="' +
+          item.height +
+          '" alt="' +
+          item.alt +
+          '">' +
+          '<footer class="panel"><h2>' +
+          item.title +
           '</h2><p>' +
-          (previewTheme === 'hanami'
-            ? 'Petali sopra un portico al tramonto.'
-            : 'Una finestra accesa alla fine del giorno.') +
-          '</p>' +
-          ui(
-            selected === previewTheme ? 'Sfondo in uso' : 'Usa questo sfondo',
+          item.description +
+          '</p><a href="' +
+          item.scene +
+          '" target="_blank" rel="noopener">Apri a piena risoluzione</a>' +
+          command(
+            inUse ? 'Sfondo in uso' : 'Usa questo sfondo',
+            'confirm',
             'use-theme',
+            inUse,
             true,
-            selected === previewTheme,
           ) +
           '</footer></div>'
         );
@@ -1558,24 +940,23 @@
         return (
           '<div class="frame settings">' +
           head('Impostazioni') +
-          '<section class="light"><h2>Impostazioni</h2><form>' +
+          '<section class="panel"><h2>Impostazioni</h2><form>' +
           toggle('sound', 'Effetti sonori') +
           toggle('motion', 'Riduci le animazioni') +
           toggle('muted', 'Usa sfondo neutro') +
           '<p>Feedback aptico indisponibile in questa anteprima.</p></form></section>' +
-          ui('Torna alla Home', 'home') +
+          command('Torna alla Home', 'home', 'home') +
           '</div>'
         );
       }
       function render() {
-        for (const [attribute, select] of Object.entries(controls))
-          demo.dataset[attribute] = select.value;
-        for (const b of nav.querySelectorAll('button'))
-          b.setAttribute('aria-current', String(b.dataset.to === current));
+        for (const button of nav.querySelectorAll('button'))
+          button.setAttribute('aria-current', String(button.dataset.to === current));
         const content = {
           home,
           game7: () => game(7, 'normal'),
           game10: () => game(10, 'normal'),
+          legacy: () => game(6, 'normal'),
           trial: () => game(10, 'trial'),
           won: () => game(10, 'won'),
           reward: () => game(10, 'won', true),
@@ -1586,24 +967,35 @@
         demo.innerHTML = content[current]();
       }
       function navigate(id) {
-        if (id === 'reward') unlocked = true;
-        if (id === 'reward-preview' || id.startsWith('preview-')) {
+        if (id === 'reward') completed = 10;
+        if (id.startsWith('preview-')) {
+          const candidate = find(id.slice(8));
+          if (!candidate || !available(candidate)) return;
           fromPreview = current;
-          previewTheme = id === 'reward-preview' ? 'hanami' : id.slice(8);
+          previewId = candidate.id;
           id = 'preview';
         } else if (id === 'preview') {
           fromPreview = 'collection';
-          previewTheme = selected === 'neutral' ? 'refuge' : selected;
+          previewId = find(selected) && available(find(selected)) ? selected : manifest.defaultId;
         } else if (id === 'back-preview') id = fromPreview;
         else if (id === 'use-theme') {
-          selected = previewTheme;
+          const candidate = find(previewId);
+          if (!candidate || !available(candidate)) return;
+          selected = candidate.id;
           preferences.muted = false;
-          themes.value = selected;
+          comparison = '';
+          themes.value = '';
           id = 'collection';
         }
         current = id;
         render();
       }
+      themes.innerHTML =
+        '<option value="">Sfondo in uso</option>' +
+        backgrounds
+          .map((item) => '<option value="' + item.id + '">' + item.title + '</option>')
+          .join('') +
+        '<option value="neutral">Neutro</option>';
       nav.innerHTML = Object.entries(screens)
         .map(([id, label]) => '<button data-to="' + id + '">' + label + '</button>')
         .join('');
@@ -1612,11 +1004,9 @@
         if (target) navigate(target.dataset.to);
       });
       themes.addEventListener('change', () => {
-        selected = themes.value;
-        preferences.muted = false;
+        comparison = themes.value;
         render();
       });
-      for (const select of Object.values(controls)) select.addEventListener('change', render);
       demo.addEventListener('change', (event) => {
         if (event.target.id in preferences) preferences[event.target.id] = event.target.checked;
       });

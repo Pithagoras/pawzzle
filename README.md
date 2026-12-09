@@ -128,5 +128,6 @@ HTTPS e la revisione collaudata.
 - [Motore puzzle](docs/04-puzzle-engine.md)
 - [Test](docs/05-test-strategy.md)
 - [Roadmap](docs/06-development-roadmap.md)
+- [Tavola autonoma F6.1](docs/f61/mockups.html) e [inventario degli asset](docs/f61/asset-integrati.md)
 
 Leggere anche [AGENTS.md](AGENTS.md).

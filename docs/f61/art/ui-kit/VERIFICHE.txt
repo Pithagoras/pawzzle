@@ -1,0 +1,7 @@
+Chromium offline (set_content) 320×568: PASS (3 dimensioni, nessun overflow, 100 celle, nessun errore JS)
+Chromium offline (set_content) 390×844: PASS (3 dimensioni, nessun overflow, 100 celle, nessun errore JS)
+Chromium offline (set_content) 430×932: PASS (3 dimensioni, nessun overflow, 100 celle, nessun errore JS)
+Chromium offline (set_content) 1280×900: PASS (3 dimensioni, nessun overflow, 100 celle, nessun errore JS)
+44 SVG XML validi e rasterizzati con CairoSVG; 6 PNG verificati con Pillow.
+Navigazione file:// bloccata dalla policy del browser nel container; test del contenuto HTML diretto.
+Non eseguito: WebKit, iPhone reale, regressione repository Pawzzle.

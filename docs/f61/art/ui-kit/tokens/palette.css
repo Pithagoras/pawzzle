@@ -1,0 +1,24 @@
+:root {
+  --paw-region-0: #EE9A54;
+  --paw-region-1: #66B37B;
+  --paw-region-2: #F1CF3C;
+  --paw-region-3: #A988E1;
+  --paw-region-4: #60B5E5;
+  --paw-region-5: #DF83C2;
+  --paw-region-6: #A7CE4D;
+  --paw-region-7: #C9A585;
+  --paw-region-8: #4BC6B6;
+  --paw-region-9: #E87889;
+  --paw-ivory: #FFF9EF;
+  --paw-brand: #BB6345;
+  --paw-text: #49332B;
+  --paw-trial: #643D8F;
+  --paw-error: #D94855;
+  --paw-error-outline: #641B36;
+  --paw-gold: #FFD56A;
+  --paw-gold-outline: #80531C;
+  --paw-heart-empty: #C8B2A7;
+  --paw-cell-radius: 6px;
+  --paw-cell-gap: 2px;
+  --paw-control-min: 44px;
+}

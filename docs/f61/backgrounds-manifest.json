@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "defaultId": "il-rifugio",
+  "backgrounds": [
+    {
+      "id": "il-rifugio",
+      "title": "Il rifugio",
+      "family": "Cozy",
+      "description": "Un rifugio caldo, tra libri, tessuti e luce di sera.",
+      "requiredCompleted": 0,
+      "scene": "art/backgrounds/il-rifugio/scene.webp",
+      "thumbnail": "art/backgrounds/il-rifugio/thumb.webp",
+      "width": 941,
+      "height": 1672,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 533,
+      "revision": 1,
+      "alt": "Interno accogliente con mobili in legno, tessuti e una finestra illuminata."
+    },
+    {
+      "id": "orizzonte-orbitale",
+      "title": "Orizzonte orbitale",
+      "family": "Sci-fi",
+      "description": "Una terrazza orbitale silenziosa affacciata sulle stelle.",
+      "requiredCompleted": 10,
+      "scene": "art/backgrounds/orizzonte-orbitale/scene.webp",
+      "thumbnail": "art/backgrounds/orizzonte-orbitale/thumb.webp",
+      "width": 941,
+      "height": 1672,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 533,
+      "revision": 1,
+      "alt": "Osservatorio spaziale con una terrazza illuminata e un panorama stellare."
+    }
+  ]
+}

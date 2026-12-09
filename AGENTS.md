@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. È autorizzata soltanto F6.1 per specifiche e mockup separati dalla PWA. La chiusura richiede approvazione dei mockup. F6.2 richiede autorizzazione esplicita.
+F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. È autorizzata soltanto F6.1 per specifiche e mockup separati dalla PWA. Il kit e le due ambientazioni consegnate si integrano soltanto nel prototipo sotto docs/f61. La chiusura richiede il collaudo estetico conclusivo del committente. F6.2 richiede autorizzazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

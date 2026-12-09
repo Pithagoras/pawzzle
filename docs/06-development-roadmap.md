@@ -228,13 +228,13 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 
 ## F6 — Direzione artistica, collezione e feedback
 
-**F6.1 autorizzata.** La proposta, i mockup e la specifica degli asset sono in revisione. Ogni sottofase successiva richiede autorizzazione esplicita. [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
+**F6.1 autorizzata.** Il kit e le due scene di lancio sono approvati e integrati nel mockup. Collaudo estetico conclusivo pendente. Le sottofasi successive richiedono autorizzazione esplicita. [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
 
 | Sottofase | Ambito |
 |---|---|
 | F6.1 – Identità visiva e direzione artistica | Brief, logo, iconografia, palette, tipografia, componenti, mockup, catalogo e piano di asset, cache e migrazione. |
-| F6.2 – Tabellone, componenti grafiche e HUD | Griglia, marcature, vite, comandi, Prova e silhouette cromatiche per regione. Completare il relativo indicatore quando viene individuata l’impronta corretta. Conservare geometria e aree interattive. |
-| F6.3 – Sfondi, temi e collezione | Integrare asset approvati, catalogo, soglie da progressione completata, Home, collezione, anteprime, scelta, persistenza, migrazione e offline. |
+| F6.2 – Tabellone, componenti grafiche e HUD | Griglia, marcature, vite, comandi, Prova e medaglioni per regione nei soli stati irrisolta e completata. Rivelata equivale a confermata e Prova conserva lo stato certificato. Conservare geometria e aree interattive. |
+| F6.3 – Sfondi, temi e collezione | Integrare Il rifugio e Orizzonte orbitale, soglie 0 e 10 da progressione completata, Home, collezione, anteprime, scelta, persistenza, migrazione e offline. |
 | F6.4 – Feedback grafico e microanimazioni | Feedback per croci, impronte, trascinamento, errori, perdita di vite, regioni, vittoria e sblocco. Preferenza di riduzione delle animazioni. |
 | F6.5 – Feedback sonoro e aptico | Suoni distinti per marcature, errori, vita, vittoria e ricompensa. Audio locale, riproduzione dopo interazione, eventi rapidi, aptica solo dove supportata e impostazioni indipendenti. Verificare le limitazioni PWA su iPhone. |
 | F6.6 – Rifinitura e collaudo | Coerenza, accessibilità, performance, cache, persistenza, migrazione, regressione, aggiornamento PWA e collaudo iPhone reale. Preservare fluidità di tap, doppio tap e drag. |
