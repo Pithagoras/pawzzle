@@ -13,6 +13,8 @@ const types: Record<string, string> = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
@@ -308,4 +310,137 @@ if (baselineDirectory) {
       }
     });
   }
+}
+
+const collectionBaseline = process.env.PAWZZLE_F63_BASELINE;
+if (collectionBaseline) {
+  test('aggiorna F6.2a e una successiva revisione del manifesto mantenendo lo sfondo offline', async ({
+    context,
+    page,
+  }) => {
+    const baseline = await deployment(collectionBaseline);
+    const current = await deployment('dist');
+    const future = new Map(current);
+    const manifestPath = '/pawzzle/backgrounds-manifest.json';
+    const manifest = JSON.parse(current.get(manifestPath)!.toString());
+    manifest.version++;
+    manifest.backgrounds[1].revision++;
+    manifest.backgrounds[1].title = 'Orizzonte orbitale · revisione';
+    const manifestBody = Buffer.from(JSON.stringify(manifest));
+    future.set(manifestPath, manifestBody);
+    const htmlPath = '/pawzzle/index.html';
+    const html = current.get(htmlPath)!.toString();
+    const entry = /assets\/index-[\w-]+\.js/.exec(html)![0];
+    const nextEntry = entry.replace('.js', '-future.js');
+    const script = current.get('/pawzzle/' + entry)!.toString();
+    const nextScript = script.replace('Orizzonte orbitale', manifest.backgrounds[1].title);
+    expect(nextScript).not.toBe(script);
+    future.set('/pawzzle/' + nextEntry, Buffer.from(nextScript));
+    const nextHtml = html.replace(entry, nextEntry);
+    future.set(htmlPath, Buffer.from(nextHtml));
+    const sw = current.get('/pawzzle/sw.js')!.toString();
+    future.set(
+      '/pawzzle/sw.js',
+      Buffer.from(
+        sw
+          .replace(entry, nextEntry)
+          .replace(
+            /(url:"index.html",revision:")[^"]+/,
+            '$1' + createHash('md5').update(nextHtml).digest('hex'),
+          )
+          .replace(
+            /(url:"backgrounds-manifest.json",revision:")[^"]+/,
+            '$1' + createHash('md5').update(manifestBody).digest('hex'),
+          ),
+      ),
+    );
+    let files = baseline;
+    const { url, close } = await serveDeployment(() => files);
+    const openCollection = () => page.getByRole('button', { name: 'La mia collezione' }).click();
+    const asset = page.locator('.ambient-scene');
+    const loadUpdate = async (target: typeof files) => {
+      files = target;
+      await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+      const update = page.getByRole('button', { name: 'Aggiorna Pawzzle' });
+      await expect(update).toBeVisible();
+      await Promise.all([
+        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+        update.click(),
+      ]);
+      await page.waitForLoadState('load');
+    };
+    try {
+      await page.addInitScript(
+        ({ key, completedLevelIds }) => {
+          if (localStorage.getItem(key)) return;
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              schemaVersion: 4,
+              catalogVersion: 2,
+              completedLevelIds,
+              availableHints: 7,
+              session: null,
+              procedural: {
+                curveVersion: 3,
+                seed: 20261204,
+                completed: 0,
+                active: null,
+                reserve: [],
+                recent: [],
+                search: null,
+              },
+            }),
+          );
+        },
+        { key: profileKey, completedLevelIds: catalogV2.map(({ id }) => id) },
+      );
+      await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible({
+        timeout: 15000,
+      });
+      await page.reload();
+      await expect(asset).toHaveCount(0);
+      await loadUpdate(current);
+      await expect(asset).toHaveAttribute('src', /il-rifugio/);
+      await context.setOffline(true);
+      await page.reload();
+      await openCollection();
+      await expect(page.getByText('2 su 2 sbloccati')).toBeVisible();
+      await page
+        .getByRole('button', { name: 'Anteprima · Orizzonte orbitale', exact: true })
+        .click();
+      await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
+      await page.getByRole('button', { name: 'Indietro' }).click();
+      await page.getByRole('button', { name: 'Torna alla Home' }).click();
+      await expect(asset).toHaveAttribute('src', /orizzonte-orbitale/);
+      await context.setOffline(false);
+      await loadUpdate(future);
+      await expect(asset).toHaveAttribute('src', /orizzonte-orbitale/);
+      await context.setOffline(true);
+      await page.reload();
+      await expect(asset).toHaveAttribute('src', /orizzonte-orbitale/);
+      const revision = await page.evaluate(
+        async () => (await (await fetch('./backgrounds-manifest.json')).json()).version,
+      );
+      expect(revision).toBe(2);
+      await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
+      await openCollection();
+      const card = page.getByRole('article').filter({ hasText: manifest.backgrounds[1].title });
+      await expect(card.getByText('In uso')).toBeVisible();
+      await expect(page.getByText('Nuovo sfondo sbloccato!')).toHaveCount(0);
+      const saved = await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!),
+        profileKey,
+      );
+      expect(saved).toMatchObject({
+        availableHints: 7,
+        backgroundId: 'orizzonte-orbitale',
+        completedLevelIds: catalogV2.map(({ id }) => id),
+      });
+    } finally {
+      await close();
+    }
+  });
 }

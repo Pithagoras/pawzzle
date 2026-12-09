@@ -148,6 +148,13 @@ async function run(browser, url, puzzle, workerFile, loaded, traceLayout) {
     await page.goto(url);
     await page.getByRole('button', { name: /Continua/ }).click();
     await page.evaluate(() => document.fonts.ready);
+    const [scene] = await page.locator('.ambient-scene').elementHandles();
+    const sceneRequests =
+      scene &&
+      (await scene.evaluate(async (image) => {
+        await image.decode();
+        return performance.getEntriesByName(image.src).length;
+      }));
     const points = await page.locator('.board .cell').evaluateAll((buttons) =>
       buttons.map((button) => {
         const { x, y, width, height } = button.getBoundingClientRect();
@@ -197,6 +204,14 @@ async function run(browser, url, puzzle, workerFile, loaded, traceLayout) {
       await gesture('double', cell, ': impronta', () => page.mouse.dblclick(...points[cell]));
     }
     const after = cdp && (await metrics());
+    if (scene) {
+      const afterSceneRequests = await scene.evaluate((image) =>
+        image.isConnected ? performance.getEntriesByName(image.src).length : -1,
+      );
+      if (afterSceneRequests !== sceneRequests)
+        throw new Error('Sfondo ricaricato durante le gesture');
+    }
+
     const data = await page.evaluate(() => {
       const { samples, jobs, longTasks, longTaskSupported } = window.reactivity;
       return { samples, jobs, longTasks, longTaskSupported };

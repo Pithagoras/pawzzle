@@ -1,0 +1,302 @@
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { catalogV2 } from '../../src/data/catalog-v2';
+import { catalog } from '../../src/data/catalog';
+import { freshProfile, newSession } from '../../src/application/progression';
+import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
+import { profileKey } from '../../src/infrastructure/profile-storage';
+
+const regression = 'http://127.0.0.1:4174/pawzzle/';
+const unlockMessage = 'Nuovo sfondo sbloccato!';
+const catalogButton = (page: Page) => page.getByRole('button', { name: 'La mia collezione' });
+const preview = (page: Page, name: string) =>
+  page.getByRole('button', { name: `Anteprima · ${name}` });
+const scene = (page: Page) => page.locator('.ambient-scene');
+const continueGame = (page: Page) => page.getByRole('button', { name: /Continua/ }).click();
+
+async function seed(page: Page, profile: unknown, legacy = false) {
+  await page.addInitScript(
+    ({ key, profile, legacy }) => {
+      if (legacy) sessionStorage.setItem('pawzzle-test-legacy', 'true');
+      if (!sessionStorage.getItem('collection-test-seeded')) {
+        localStorage.setItem(key, JSON.stringify(profile));
+        sessionStorage.setItem('collection-test-seeded', 'true');
+      }
+    },
+    { key: profileKey, profile, legacy },
+  );
+}
+
+function previousProfile(completed: number, backgroundId?: string) {
+  return {
+    ...freshProfile(20261204, true),
+    schemaVersion: 4,
+    completedLevelIds: catalogV2.slice(0, completed).map(({ id }) => id),
+    backgroundId,
+  };
+}
+
+async function documentBounds(locator: Locator) {
+  return locator.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x: x + scrollX, y: y + scrollY, width, height };
+  });
+}
+
+async function selectOrbital(page: Page) {
+  await catalogButton(page).click();
+  await preview(page, 'Orizzonte orbitale').click();
+  await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
+  await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+}
+
+test('profilo nuovo, prima installazione offline e anteprima integrale', async ({
+  page,
+  context,
+}) => {
+  await page.goto('./');
+  await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  await expect(page.getByText('Prossimo sfondo al livello 10')).toBeVisible();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  await catalogButton(page).click();
+  await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
+  await expect(page.getByText('1 su 2 sbloccati')).toBeVisible();
+  await expect(page.getByText('Bloccato · Completa il livello 10')).toBeVisible();
+  await expect(preview(page, 'Orizzonte orbitale')).toHaveCount(0);
+  await expect(page.locator('[data-locked] .ambient-thumb')).toHaveCSS(
+    'filter',
+    'brightness(0.62)',
+  );
+  await expect(page.getByText('In uso', { exact: true })).toBeVisible();
+  await preview(page, 'Il rifugio').click();
+  const image = page.locator('.ambient-art');
+  await expect(image).toHaveCSS('object-fit', 'contain');
+  const dimensions = await image.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    return [element.naturalWidth, element.naturalHeight, element.alt];
+  });
+  expect(dimensions).toEqual([941, 1672, expect.stringContaining('Interno accogliente')]);
+  await expect(page.locator('.board')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
+  const inventory = await page.evaluate(async () => {
+    const manifest = await (await fetch('./backgrounds-manifest.json')).json();
+    const images = manifest.backgrounds.flatMap((item: { scene: string; thumbnail: string }) => [
+      item.scene,
+      item.thumbnail,
+    ]);
+    return [
+      manifest.version,
+      await Promise.all(
+        images.map(async (path: string) => {
+          const image = new Image();
+          image.src = path;
+          await image.decode();
+          return image.naturalWidth;
+        }),
+      ),
+    ];
+  });
+  expect(inventory).toEqual([1, [941, 300, 941, 300]]);
+});
+
+test('sblocco offline alla decima vittoria, persistente e senza ripetere l’avviso', async ({
+  page,
+  context,
+}) => {
+  const last = catalogV2[9];
+  const session = newSession(last);
+  for (const index of last.solution.slice(0, -1)) session.game.board[index] = 'paw';
+  await seed(page, { ...previousProfile(9), session });
+  await page.clock.install();
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.getByRole('button', { name: /Continua Livello 10/ }).click();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await context.setOffline(true);
+  const grid = page.getByRole('group', { name: /Tabellone/ });
+  const bounds = await documentBounds(grid);
+  const originalScene = await scene(page).elementHandle();
+  const lastCell = grid.getByRole('button').nth(last.solution.at(-1)!);
+  await lastCell.tap();
+  await expect(lastCell).toHaveAccessibleName(/croce$/);
+  await lastCell.tap();
+  await expect(page.getByText(unlockMessage)).toHaveCount(1);
+  expect(await documentBounds(grid)).toEqual(bounds);
+  expect(await scene(page).evaluate((element, before) => element === before, originalScene)).toBe(
+    true,
+  );
+  await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  await expect(grid.locator('button:disabled')).toHaveCount(100);
+  await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeVisible();
+  await page.getByRole('button', { name: 'Osserva' }).click();
+  await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
+  await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByText(unlockMessage)).toHaveCount(0);
+  await expect(grid.locator('button:disabled')).toHaveCount(100);
+  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+  await page.reload();
+  await expect(page.getByText(unlockMessage)).toHaveCount(0);
+  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+  await expect(page.getByText('Prossimo sfondo al livello 10')).toHaveCount(0);
+});
+
+for (const done of [10, 11]) {
+  test(`profilo precedente con ${done} completati, disponibilità retroattiva e progressione`, async ({
+    page,
+  }) => {
+    const profile = previousProfile(done);
+    if (done === 11) {
+      const result = selectProceduralPuzzle({
+        id: 1,
+        level: 11,
+        seed: 20261204,
+        round: 0,
+        excluded: [],
+        selectionVersion: 2,
+      });
+      if (result.kind !== 'ready') throw new Error('Fixture procedurale attesa');
+      const session = newSession(result.puzzle);
+      for (const index of result.puzzle.solution) session.game.board[index] = 'paw';
+      session.game.status = 'won';
+      Object.assign(profile, {
+        session,
+        procedural: {
+          ...profile.procedural,
+          completed: 1,
+          active: result.puzzle,
+          recent: [result.puzzle.fingerprint],
+        },
+      });
+    }
+    await seed(page, profile);
+    await page.goto('./');
+    await expect(page.getByText(`${done} puzzle completati`)).toBeVisible();
+    await expect(page.getByText(unlockMessage)).toHaveCount(0);
+    await expect(page.getByText('Prossimo sfondo al livello 10')).toHaveCount(0);
+    await selectOrbital(page);
+    await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+    await expect(page.getByRole('button', { name: `Continua Livello ${done + 1}` })).toBeVisible({
+      timeout: 15000,
+    });
+    await continueGame(page);
+    const board = page.getByRole('group', { name: /Tabellone/ });
+    await expect(board).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Ricomincia' }).click();
+    await expect(board.locator('button').first()).toHaveAccessibleName(/vuota$/);
+    await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+    await page.getByRole('button', { name: 'Home', exact: true }).click();
+    await page.getByRole('button', { name: 'Reset profilo' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
+    await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+    await catalogButton(page).click();
+    await expect(page.getByText('1 su 2 sbloccati')).toBeVisible();
+  });
+}
+
+test.describe('risorse mancanti senza intervento della cache', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('fallback per ID sconosciuto o bloccato e per risorsa mancante', async ({ page }) => {
+    await seed(page, previousProfile(2, 'sfondo-futuro'));
+    await page.route('**/scene.webp', (route) => route.abort());
+    await page.goto('./');
+    await expect(scene(page)).toHaveCount(0);
+    expect(
+      await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).backgroundId, profileKey),
+    ).toBe('sfondo-futuro');
+    await catalogButton(page).click();
+    await expect(page.getByText('In uso', { exact: true })).toBeVisible();
+    await preview(page, 'Il rifugio').click();
+    await expect(page.getByText('Illustrazione non disponibile.')).toBeVisible();
+    await page.getByRole('button', { name: 'Indietro' }).click();
+    await page.getByRole('button', { name: 'Torna alla Home' }).click();
+    await continueGame(page);
+    await expect(page.getByRole('group', { name: /Tabellone/ })).toBeVisible();
+    await page.evaluate((key) => {
+      const profile = JSON.parse(localStorage.getItem(key)!);
+      localStorage.setItem(key, JSON.stringify({ ...profile, backgroundId: 'orizzonte-orbitale' }));
+    }, profileKey);
+    await page.unroute('**/scene.webp');
+    await page.reload();
+    await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  });
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 1280, height: 900 },
+]) {
+  test(`stessa griglia 6×6 legacy con le due ambientazioni a ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    // A selected future threshold is resolved against the real catalog in production.
+    // Use the fixture to exercise a legacy visual layout with each persisted choice.
+    await seed(
+      page,
+      {
+        schemaVersion: 2,
+        availableHints: 10,
+        completedLevelIds: [],
+        session: newSession(catalog[0]),
+      },
+      true,
+    );
+    await page.goto(regression);
+    await continueGame(page);
+    await page.evaluate(() => document.fonts.ready);
+    const grid = page.getByRole('group', { name: 'Tabellone 6 per 6' });
+    const first = await documentBounds(grid);
+    const hud = page.getByRole('region', { name: 'Stato delle regioni' });
+    const hudBefore = await documentBounds(hud);
+    const imageBefore = await scene(page).elementHandle();
+    await grid.getByRole('button').first().click();
+    await page.getByRole('button', { name: 'Prova' }).click();
+    expect(await documentBounds(grid)).toEqual(first);
+    expect(await documentBounds(hud)).toEqual(hudBefore);
+    expect(await scene(page).evaluate((element, before) => element === before, imageBefore)).toBe(
+      true,
+    );
+    await expect(grid).toHaveCSS('gap', '2px');
+    // Substitute the second approved asset on the same element to isolate layout from progression.
+    await scene(page).evaluate((image: HTMLImageElement) => {
+      image.src = image.src.replace('il-rifugio', 'orizzonte-orbitale');
+    });
+    await scene(page).evaluate((image: HTMLImageElement) => image.decode());
+    expect(await documentBounds(grid)).toEqual(first);
+    expect(await documentBounds(hud)).toEqual(hudBefore);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+  });
+}
+
+test('una scrittura fallita conserva la selezione precedente', async ({ page }) => {
+  await seed(page, previousProfile(10));
+  await page.goto('./');
+  await catalogButton(page).click();
+  await preview(page, 'Orizzonte orbitale').click();
+  await page.evaluate((key) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && JSON.parse(value).backgroundId === 'orizzonte-orbitale') {
+        throw new DOMException('Quota', 'QuotaExceededError');
+      }
+      return write.call(this, name, value);
+    };
+  }, profileKey);
+  const command = page.getByRole('button', { name: 'Usa questo sfondo' });
+  await command.click();
+  await expect(
+    page.getByText('Salvataggio non riuscito. Le modifiche restano in memoria.'),
+  ).toBeVisible();
+  await expect(command).toBeEnabled();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+});

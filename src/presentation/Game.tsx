@@ -26,6 +26,7 @@ import { completedRegions, RegionMedals } from './RegionMedals';
 import './style.css';
 
 interface GameProps {
+  reward?: React.ReactNode;
   puzzle: PuzzleDefinition;
   initialGame: GameState;
   initialTrial: TrialState | null;
@@ -55,6 +56,7 @@ export function Game({
   updateButton,
   message,
   victory,
+  reward,
 }: GameProps) {
   const [game, setGame] = useState(initialGame);
   const [trial, setTrial] = useState(initialTrial);
@@ -199,107 +201,110 @@ export function Game({
     );
   }
   return (
-    <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
-      <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
-        <img src={logo} alt="Pawzzle" />
-      </h1>
-      <p className="game-level">Livello {puzzle.level}</p>
-      <div className="game-mode" aria-live="polite">
-        <span className="game-mode-label" aria-hidden={won || undefined}>
-          {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
-        </span>
-        {won && (
-          <span className="victory-banner">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
-            </svg>
-            <strong role="heading" aria-level={2}>
-              Ben fatto!
-            </strong>
-            <span>Livello completato</span>
+    <>
+      <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
+        <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
+          <img src={logo} alt="Pawzzle" />
+        </h1>
+        <p className="game-level">Livello {puzzle.level}</p>
+        <div className="game-mode" aria-live="polite">
+          <span className="game-mode-label" aria-hidden={won || undefined}>
+            {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
           </span>
-        )}
-      </div>
-      <div className="game-board-context">
-        <p className="game-instructions" aria-hidden={won || undefined}>
-          Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
-          diagonale. Un tap per una croce, due tap per un’impronta.
-        </p>
-        <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
-          <span>
-            Impronte{' '}
-            <strong>
-              {paws}/{puzzle.size}
-            </strong>
-          </span>
-          <span
-            className="game-lives"
-            role="img"
-            aria-label={`Vite residue: ${game.lives} su ${INITIAL_LIVES}`}
-          >
-            {Array.from({ length: INITIAL_LIVES }, (_, index) => (
-              <img
-                key={index}
-                src={index < game.lives ? heartFull : heartEmpty}
-                alt=""
-                data-spent={index >= game.lives || undefined}
-              />
-            ))}
-          </span>
+          {won && (
+            <span className="victory-banner">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
+              </svg>
+              <strong role="heading" aria-level={2}>
+                Ben fatto!
+              </strong>
+              <span>Livello completato</span>
+            </span>
+          )}
         </div>
-        {won && victory && <OutcomeStats session={victory.session} />}
-      </div>
-      {logicalHint ? (
-        <LogicalHintPanel
-          hint={logicalHint}
-          size={puzzle.size}
-          renderBoard={renderBoard}
-          onClose={() => setLogicalHint(null)}
-        />
-      ) : (
-        renderBoard()
-      )}
-      <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
-      {logicalHint ? null : won ? (
-        victory && <VictoryDetails {...victory} />
-      ) : (
-        <GameActions
-          trial={trial !== null}
-          canUndo={Boolean(trial?.undoHistory.length)}
-          availableHints={availableHints}
-          canReveal={canReveal}
-          paidHint={paidHint}
-          onLogicalHint={() => {
-            const hint = onLogicalHint();
-            if (!hint) {
-              setHintMessage(
-                'Suggerimento logico non disponibile. Il saldo degli aiuti è intatto.',
-              );
-              return;
-            }
-            setHintMessage('');
-            setPaidHint(true);
-            gameScroll.current = window.scrollY;
-            setLogicalHint(hint);
-          }}
-          onTrial={enterTrial}
-          onCancel={cancelTrial}
-          onUndo={undo}
-          onConfirm={confirm}
-          onHome={onHome}
-          onReset={reset}
-          onReveal={() => {
-            const revealed = onHint();
-            if (!revealed) return;
-            invalidateHint();
-            if (revealed.status !== 'won') clearInput();
-            show(revealed, null);
-          }}
-          updateButton={updateButton}
-        />
-      )}
-      {message && <p role="status">{message}</p>}
-      {hintMessage && <p role="status">{hintMessage}</p>}
-    </main>
+        <div className="game-board-context">
+          <p className="game-instructions" aria-hidden={won || undefined}>
+            Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
+            diagonale. Un tap per una croce, due tap per un’impronta.
+          </p>
+          <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
+            <span>
+              Impronte{' '}
+              <strong>
+                {paws}/{puzzle.size}
+              </strong>
+            </span>
+            <span
+              className="game-lives"
+              role="img"
+              aria-label={`Vite residue: ${game.lives} su ${INITIAL_LIVES}`}
+            >
+              {Array.from({ length: INITIAL_LIVES }, (_, index) => (
+                <img
+                  key={index}
+                  src={index < game.lives ? heartFull : heartEmpty}
+                  alt=""
+                  data-spent={index >= game.lives || undefined}
+                />
+              ))}
+            </span>
+          </div>
+          {won && victory && <OutcomeStats session={victory.session} />}
+        </div>
+        {logicalHint ? (
+          <LogicalHintPanel
+            hint={logicalHint}
+            size={puzzle.size}
+            renderBoard={renderBoard}
+            onClose={() => setLogicalHint(null)}
+          />
+        ) : (
+          renderBoard()
+        )}
+        <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
+        {logicalHint ? null : won ? (
+          victory && <VictoryDetails {...victory} />
+        ) : (
+          <GameActions
+            trial={trial !== null}
+            canUndo={Boolean(trial?.undoHistory.length)}
+            availableHints={availableHints}
+            canReveal={canReveal}
+            paidHint={paidHint}
+            onLogicalHint={() => {
+              const hint = onLogicalHint();
+              if (!hint) {
+                setHintMessage(
+                  'Suggerimento logico non disponibile. Il saldo degli aiuti è intatto.',
+                );
+                return;
+              }
+              setHintMessage('');
+              setPaidHint(true);
+              gameScroll.current = window.scrollY;
+              setLogicalHint(hint);
+            }}
+            onTrial={enterTrial}
+            onCancel={cancelTrial}
+            onUndo={undo}
+            onConfirm={confirm}
+            onHome={onHome}
+            onReset={reset}
+            onReveal={() => {
+              const revealed = onHint();
+              if (!revealed) return;
+              invalidateHint();
+              if (revealed.status !== 'won') clearInput();
+              show(revealed, null);
+            }}
+            updateButton={updateButton}
+          />
+        )}
+        {message && <p role="status">{message}</p>}
+        {hintMessage && <p role="status">{hintMessage}</p>}
+      </main>
+      {won && reward}
+    </>
   );
 }

@@ -43,6 +43,9 @@ function parseProfile(
       : null;
   if ((value.schemaVersion === 3 || value.procedural !== undefined) && !procedural) return null;
   const base = {
+    ...(typeof value.backgroundId === 'string' && value.backgroundId
+      ? { backgroundId: value.backgroundId }
+      : {}),
     completedLevelIds,
     availableHints,
     ...(procedural ? { procedural } : {}),

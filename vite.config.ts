@@ -11,10 +11,10 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
       },
       includeManifestIcons: false,
-      includeAssets: ['fonts/nunito-sans-OFL.txt'],
+      includeAssets: ['fonts/nunito-sans-OFL.txt', 'backgrounds-manifest.json'],
       manifest: {
         name: 'Pawzzle',
         short_name: 'Pawzzle',

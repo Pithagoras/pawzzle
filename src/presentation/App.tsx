@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   completedCount,
   createClock,
@@ -30,6 +30,9 @@ import {
   SELECTION_VERSION,
   shapeSignature,
 } from '../domain/production-balance';
+import { activeBackground, backgrounds, isAvailable } from '../data/backgrounds';
+import type { Background } from '../data/backgrounds';
+import { Collection, Preview, Rewards, Scene } from './Collection';
 import { Home, Result } from './Screens';
 
 export function App({
@@ -58,7 +61,10 @@ export function App({
   });
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
-  const [screen, setScreen] = useState<'home' | 'game' | 'result'>('home');
+  const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection'>('home');
+  const [preview, setPreview] = useState<Background | null>(null);
+  const previewScroll = useRef<number | null>(null);
+  const [rewards, setRewards] = useState<Background[]>([]);
   const inGame = useRef(false);
   const pagePresent = useRef(true);
   const [clock] = useState(() => createClock(() => performance.now()));
@@ -241,6 +247,7 @@ export function App({
       syncQueue();
     }
     if (canCount()) clock.start();
+    setRewards([]);
     setScreen('game');
   }
 
@@ -257,6 +264,7 @@ export function App({
     inGame.current = false;
     publish(checkpoint(false));
     setShowMigration(false);
+    setRewards([]);
     setScreen('home');
   }
 
@@ -276,8 +284,40 @@ export function App({
     clock.checkpoint(false);
     setShowMigration(false);
     setProfile(next);
+    setRewards([]);
     setScreen('home');
     syncQueue();
+  }
+
+  function showUnlocks(previous: Profile, next: Profile) {
+    const before = completedCount(previous);
+    const after = completedCount(next);
+    if (after > before) {
+      setRewards(
+        backgrounds.filter((item) => !isAvailable(item, before) && isAvailable(item, after)),
+      );
+    }
+  }
+
+  function openPreview(item: Background) {
+    previewScroll.current = window.scrollY;
+    setPreview(item);
+  }
+
+  useLayoutEffect(() => {
+    if (preview) window.scrollTo(0, 0);
+    else if (previewScroll.current !== null) {
+      window.scrollTo(0, previewScroll.current);
+      previewScroll.current = null;
+    } else if (screen === 'collection') window.scrollTo(0, 0);
+  }, [screen, preview]);
+
+  function selectBackground(item: Background) {
+    const current = latest.current;
+    if (!isAvailable(item, completedCount(current))) return;
+    const next = { ...current, backgroundId: item.id };
+    if (persist(next)) setProfile(next);
+    else latest.current = current;
   }
 
   function change(game: GameState, trial: TrialState | null) {
@@ -295,6 +335,7 @@ export function App({
       publish(next);
       setShowMigration(false);
       if (game.status === 'lost') setScreen('result');
+      else showUnlocks(current, next);
     } else {
       persist(next);
     }
@@ -326,6 +367,7 @@ export function App({
     }
     setProfile(next);
     if (next.session.game.status === 'won') {
+      showUnlocks(current, next);
       inGame.current = false;
       clock.checkpoint(false);
       setShowMigration(false);
@@ -393,63 +435,112 @@ export function App({
       : undefined;
   const message =
     error || (showMigration ? 'Le impronte errate sono diventate croci di errore permanenti.' : '');
-  if (screen === 'game' && session && puzzle) {
+  const completed = completedCount(profile);
+  const active = activeBackground(profile.backgroundId, completed);
+
+  function renderScreen() {
+    if (preview && isAvailable(preview, completed)) {
+      return (
+        <Preview
+          key={preview.id}
+          item={preview}
+          selected={active.id === preview.id}
+          onSelect={() => selectBackground(preview)}
+          onBack={() => setPreview(null)}
+          message={error}
+        />
+      );
+    }
+    if (screen === 'collection') {
+      return (
+        <Collection
+          completed={completed}
+          activeId={active.id}
+          onPreview={openPreview}
+          onHome={() => setScreen('home')}
+        />
+      );
+    }
+    if (screen === 'game' && session && puzzle) {
+      return (
+        <Game
+          key={puzzle.id}
+          puzzle={puzzle}
+          initialGame={session.game}
+          initialTrial={session.trial}
+          onChange={change}
+          onReset={() => reset(puzzle)}
+          onHome={home}
+          availableHints={profile.availableHints}
+          onHint={useHint}
+          onLogicalHint={useLogicalHint}
+          initialPaidLogicalHint={Boolean(session.logicalHint)}
+          updateButton={updateButton}
+          message={message}
+          reward={
+            rewards.length > 0 && (
+              <Rewards
+                items={rewards}
+                onPreview={(item) => {
+                  setRewards([]);
+                  openPreview(item);
+                }}
+              />
+            )
+          }
+          victory={
+            session.game.status === 'won'
+              ? {
+                  session,
+                  nextPuzzle,
+                  preparing,
+                  onRetry: retryPuzzle,
+                  onContinue: continueGame,
+                  onHome: home,
+                  updateButton,
+                }
+              : undefined
+          }
+        />
+      );
+    }
+    if (screen === 'result' && session && puzzle) {
+      return (
+        <Result
+          puzzle={puzzle}
+          session={session}
+          nextPuzzle={nextPuzzle}
+          preparing={preparing}
+          onRetry={retryPuzzle}
+          onContinue={continueGame}
+          onHome={home}
+          updateButton={updateButton}
+          message={message}
+        />
+      );
+    }
     return (
-      <Game
-        key={puzzle.id}
-        puzzle={puzzle}
-        initialGame={session.game}
-        initialTrial={session.trial}
-        onChange={change}
-        onReset={() => reset(puzzle)}
-        onHome={home}
-        availableHints={profile.availableHints}
-        onHint={useHint}
-        onLogicalHint={useLogicalHint}
-        initialPaidLogicalHint={Boolean(session.logicalHint)}
-        updateButton={updateButton}
-        message={message}
-        victory={
-          session.game.status === 'won'
-            ? {
-                session,
-                nextPuzzle,
-                preparing,
-                onRetry: retryPuzzle,
-                onContinue: continueGame,
-                onHome: home,
-                updateButton,
-              }
-            : undefined
-        }
-      />
-    );
-  }
-  if (screen === 'result' && session && puzzle) {
-    return (
-      <Result
-        puzzle={puzzle}
-        session={session}
-        nextPuzzle={nextPuzzle}
+      <Home
+        puzzle={nextPuzzle}
+        completed={completed}
+        onCollection={() => setScreen('collection')}
+        nextReward={backgrounds.find((item) => !isAvailable(item, completed))?.requiredCompleted}
+        onContinue={continueGame}
         preparing={preparing}
         onRetry={retryPuzzle}
-        onContinue={continueGame}
-        onHome={home}
+        onResetProfile={enableProfileReset ? resetProfile : undefined}
         updateButton={updateButton}
-        message={message}
+        message={error}
       />
     );
   }
+
   return (
-    <Home
-      puzzle={nextPuzzle}
-      completed={completedCount(profile)}
-      onContinue={continueGame}
-      preparing={preparing}
-      onRetry={retryPuzzle}
-      onResetProfile={enableProfileReset ? resetProfile : undefined}
-      updateButton={updateButton}
-      message={error}
-    />
+    <>
+      {!preview && (screen === 'home' || screen === 'game') && (
+        <Scene key={active.id} item={active} />
+      )}
+      {renderScreen()}
+    </>
   );
 }

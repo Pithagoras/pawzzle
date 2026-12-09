@@ -10,6 +10,7 @@ import play from '../assets/commands/play.svg';
 import restart from '../assets/commands/restart.svg';
 import next from '../assets/commands/next.svg';
 import home from '../assets/commands/home.svg';
+import collection from '../assets/commands/collection.svg';
 import { Command } from './Command';
 
 interface ScreenProps {
@@ -30,7 +31,14 @@ export function Home({
   preparing,
   onRetry,
   onResetProfile,
-}: ScreenProps & { completed: number; onResetProfile?: () => void }) {
+  onCollection,
+  nextReward,
+}: ScreenProps & {
+  completed: number;
+  onResetProfile?: () => void;
+  onCollection: () => void;
+  nextReward?: number;
+}) {
   const resetDialog = useRef<HTMLDialogElement>(null);
   return (
     <main className="flow-screen">
@@ -61,6 +69,10 @@ export function Home({
           {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
         </span>
       </p>
+      {nextReward !== undefined && <p>Prossimo sfondo al livello {nextReward}</p>}
+      <Command icon={collection} onClick={onCollection}>
+        La mia collezione
+      </Command>
       {updateButton}
       {onResetProfile && (
         <section className="testing-tools" aria-labelledby="testing-tools-title">

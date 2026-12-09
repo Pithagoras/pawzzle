@@ -21,6 +21,7 @@ export interface Session {
 }
 
 export interface Profile {
+  backgroundId?: string;
   completedLevelIds: string[];
   session: Session | null;
   availableHints: number;

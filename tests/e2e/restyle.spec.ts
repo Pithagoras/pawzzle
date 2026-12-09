@@ -234,7 +234,7 @@ test('font, icone, marchio e marcature disponibili offline sotto Pages', async (
   expect(packaging.logo).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('.woff2'))).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('/nunito-sans-OFL.txt'))).toBe(true);
-  expect(packaging.files.some((path) => path.endsWith('.webp'))).toBe(false);
+  expect(packaging.files.filter((path) => path.endsWith('.webp'))).toHaveLength(4);
   await page.getByRole('button', { name: /Continua/ }).click();
   const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
   await cells.first().click();

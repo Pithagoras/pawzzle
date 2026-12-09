@@ -675,3 +675,136 @@ body:has(.flow-screen) #root {
   margin: 0;
   font-weight: 700;
 }
+
+/* The illustration is a fixed sibling of the screen and never participates in layout. */
+.ambient-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+#root:has(> .ambient-scene) {
+  isolation: isolate;
+}
+
+.ambient-scene ~ .flow-screen,
+.ambient-scene ~ .game :is(.game-logo, .game-level, .game-board-context, .region-progress),
+.ambient-scene ~ .game .logical-hint > :not(.board),
+.ambient-scene ~ .game > [role='status'],
+.ambient-scene ~ .game .victory-details > [role='status'] {
+  background: var(--paw-ivory);
+  border-radius: 6px;
+}
+
+.ambient-scene ~ .flow-screen {
+  border-radius: 16px;
+}
+
+.collection-screen,
+.ambient-preview {
+  box-sizing: border-box;
+  width: min(calc(100vw - 24px), 26rem);
+  display: grid;
+  gap: 10px;
+  justify-items: stretch;
+}
+
+.collection-screen > .command,
+.ambient-preview footer > .command {
+  justify-self: center;
+  margin-inline: auto;
+}
+
+.ambient-preview > .command {
+  justify-self: start;
+}
+
+.ambient-panel {
+  background: var(--paw-ivory);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.ambient-panel h1,
+.ambient-panel p {
+  margin: 0;
+}
+
+.collection-screen header img {
+  display: block;
+  width: 112px;
+  margin-inline: auto;
+}
+
+.ambient-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ambient-card {
+  padding: 8px;
+}
+
+.ambient-card h2 {
+  margin: 6px 0 2px;
+  font-size: 0.88rem;
+}
+
+.ambient-card p {
+  font-size: 0.76rem;
+}
+
+.ambient-card .command {
+  margin: 6px auto 0;
+}
+
+.ambient-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ead8cb;
+}
+
+.ambient-card[data-locked] .ambient-thumb {
+  filter: brightness(0.62);
+}
+
+.ambient-art {
+  display: block;
+  width: 100%;
+  height: min(64dvh, 740px);
+  object-fit: contain;
+  border-radius: 14px;
+  background: #eee1d4;
+}
+
+.ambient-preview footer a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+}
+
+.ambient-reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.ambient-reward .ambient-thumb {
+  width: 40px;
+}
+
+.ambient-reward p {
+  font-size: 0.85rem;
+}
