@@ -9,6 +9,8 @@
 
 Orizzonte orbitale sostituisce Hanami come prima ricompensa. Il catalogo è completo dopo il livello 10 e la progressione continua. Le due scene sono originali, approvate e contengono il gatto nascosto. Il manifesto contiene solo risorse disponibili, dimensioni e testi alternativi privi di spoiler. [Manifesto v1](backgrounds-manifest.json) · [Inventario e compressione](asset-integrati.md)
 
+Per F6.3 è approvato il precache completo dei WebP e delle miniature (1.188.410 byte). La verifica della strategia appartiene a F6.3.
+
 ## Backlog artistico
 
 Le seguenti 29 idee conservano titoli, famiglie e descrizioni per la futura produzione. Non hanno soglie approvate né asset pubblicati. La collezione non le mostra. L’ultima colonna è riservata alla progettazione artistica.

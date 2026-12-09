@@ -1,6 +1,6 @@
 # Pawzzle · Direzione artistica F6.1
 
-Componenti e due illustrazioni approvati e integrati nella tavola autonoma. Il collaudo estetico conclusivo del committente è aperto. [Tavola](mockups.html) · [Kit originale](art/ui-kit/studio.html) · [Catalogo](catalogo.md)
+Componenti e due illustrazioni approvati e integrati nella tavola autonoma. Collaudo estetico conclusivo completato con 25/25 PASS. [Verbale](verbale-chiusura.md) [Tavola](mockups.html) · [Kit originale](art/ui-kit/studio.html) · [Catalogo](catalogo.md)
 
 ## Baseline e piano
 
