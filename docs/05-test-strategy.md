@@ -650,3 +650,9 @@ Chiuse con accettazione funzionale e prestazionale. Il collaudo F5.7d.2 conserva
 ### Verifiche previste per F6
 
 Verificare il completamento della silhouette per la regione corretta. Provare feedback grafici, microanimazioni per croci e impronte, suoni delle marcature, errori, perdita di vite e vittoria. Su iPhone reale verificare il supporto aptico della PWA e il comportamento sui dispositivi privi di supporto. Verificare la disattivazione indipendente dei feedback supportati e la risposta a tap, doppio tap e trascinamento, anche su sequenze rapide.
+
+### Checkpoint F6.1 e verifiche previste
+
+Verificare il prototipo separato, navigazione tra nove viste, viewport 320×568, 390×844, 430×932 e desktop, contrasto dei token, geometria invariata nelle viste di confronto e comandi da almeno 44 px. La build distribuita deve escludere la tavola e i placeholder. Il collaudo su iPhone reale e la verifica di contrasti su asset definitivi restano da svolgere.
+
+Per F6.3 verificare sblocco esatto a livello completato, retroattività, ultimi sblocchi a 570 e 590 e nessuna nuova soglia nell’attuale catalogo oltre 590. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)

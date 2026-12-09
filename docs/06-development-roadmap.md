@@ -226,17 +226,18 @@ Il collaudo F5.7d.2 resta a 25 PASS su 26. Il FAIL sulla difficoltà percepita r
 
 Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperimentali non forniscono una validazione statistica della difficoltà umana.
 
-## F6 — Direzione artistica e feedback
+## F6 — Direzione artistica, collezione e feedback
 
-Le sottofasi sono pianificate. **F6.1 richiede autorizzazione esplicita.**
+**F6.1 autorizzata.** La proposta, i mockup e la specifica degli asset sono in revisione. Ogni sottofase successiva richiede autorizzazione esplicita. [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
 
 | Sottofase | Ambito |
 |---|---|
-| F6.1 – Identità visiva e direzione artistica | Definire identità, linguaggio visivo e asset originali. |
-| F6.2 – Tabellone, componenti grafiche e HUD | Prevedere un indicatore cromatico per regione con silhouette di impronta colorata. Completare il relativo indicatore quando viene individuata l’impronta corretta della regione. |
-| F6.3 – Feedback grafico e microanimazioni | Dare riscontro visivo alle interazioni, con microanimazioni per croci e impronte e feedback per errori, perdita di vite e vittoria. |
-| F6.4 – Feedback sonoro e aptico | Prevedere suoni di inserimento e rimozione delle marcature e suoni distinti per croci, impronte, errori e vittoria. Usare feedback aptico dove supportato, verificando le limitazioni delle PWA su iPhone. |
-| F6.5 – Rifinitura, accessibilità, performance e collaudo | Verificare che i feedback supportati siano disattivabili separatamente. Preservare la fluidità durante tap, doppio tap e trascinamento. Collaudare su iPhone reale. |
+| F6.1 – Identità visiva e direzione artistica | Brief, logo, iconografia, palette, tipografia, componenti, mockup, catalogo e piano di asset, cache e migrazione. |
+| F6.2 – Tabellone, componenti grafiche e HUD | Griglia, marcature, vite, comandi, Prova e silhouette cromatiche per regione. Completare il relativo indicatore quando viene individuata l’impronta corretta. Conservare geometria e aree interattive. |
+| F6.3 – Sfondi, temi e collezione | Integrare asset approvati, catalogo, soglie da progressione completata, Home, collezione, anteprime, scelta, persistenza, migrazione e offline. |
+| F6.4 – Feedback grafico e microanimazioni | Feedback per croci, impronte, trascinamento, errori, perdita di vite, regioni, vittoria e sblocco. Preferenza di riduzione delle animazioni. |
+| F6.5 – Feedback sonoro e aptico | Suoni distinti per marcature, errori, vita, vittoria e ricompensa. Audio locale, riproduzione dopo interazione, eventi rapidi, aptica solo dove supportata e impostazioni indipendenti. Verificare le limitazioni PWA su iPhone. |
+| F6.6 – Rifinitura e collaudo | Coerenza, accessibilità, performance, cache, persistenza, migrazione, regressione, aggiornamento PWA e collaudo iPhone reale. Preservare fluidità di tap, doppio tap e drag. |
 
 ## F7 — Release candidate PWA
 Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.

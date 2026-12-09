@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pawzzle · Mockup F6.1</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ivory: #faf7f2;
+        --white: #fffdf9;
+        --ink: #40364d;
+        --muted: #6b6074;
+        --accent: #674c8a;
+        --lav: #8b72ac;
+        --lilac: #efe7f7;
+        --sage: #a3b8a0;
+        --gold: #e5c28a;
+        --line: #e4dae4;
+        --error: #9d3048;
+        font:
+          16px/1.45 'Nunito Sans',
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: #eee9e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      svg {
+        display: block;
+      }
+      .defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .paw {
+        width: 1em;
+        height: 1em;
+        display: inline-block;
+        vertical-align: -0.1em;
+        fill: currentColor;
+        stroke: currentColor;
+      }
+      .studio {
+        max-width: 1280px;
+        margin: auto;
+        padding: 28px clamp(12px, 4vw, 48px) 48px;
+      }
+      .mast {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #dcd1da;
+        padding-bottom: 18px;
+      }
+      .mast h1 {
+        font-size: clamp(22px, 4vw, 36px);
+        line-height: 1;
+        margin: 0;
+        font-weight: 850;
+        letter-spacing: -0.05em;
+      }
+      .mast span,
+      .notes small {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .studio-layout {
+        display: grid;
+        grid-template-columns: 235px minmax(0, 1fr) 205px;
+        gap: 26px;
+        align-items: start;
+        padding-top: 24px;
+      }
+      .picker {
+        display: grid;
+        gap: 6px;
+      }
+      .picker button {
+        min-height: 44px;
+        text-align: left;
+        border: 1px solid transparent;
+        background: none;
+        border-radius: 12px;
+        padding: 8px 12px;
+      }
+      .picker button[aria-current='true'] {
+        font-weight: 750;
+        background: var(--white);
+        border-color: #d7c6de;
+      }
+      .picker button:hover {
+        background: #f7f2f6;
+      }
+      .notes h2 {
+        font-size: 0.95rem;
+        margin: 0 0 8px;
+      }
+      .notes p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .variants {
+        display: grid;
+        gap: 8px;
+      }
+      .variants select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #ae9db3;
+        border-radius: 10px;
+        padding: 6px;
+        background: var(--white);
+      }
+      .swatches {
+        display: flex;
+        gap: 5px;
+        margin: 12px 0;
+      }
+      .swatches span {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid #40364d39;
+      }
+      .brand-samples {
+        display: grid;
+        gap: 8px;
+      }
+      .brand-chip {
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: var(--white);
+        font-weight: 800;
+      }
+      .brand-chip.dark {
+        color: white;
+        background: var(--ink);
+      }
+      .brand-chip .paw {
+        margin-right: 5px;
+      }
+      .screen {
+        position: relative;
+        isolation: isolate;
+        width: min(100%, 440px);
+        margin: auto;
+        min-height: min(735px, 100dvh);
+        overflow: hidden;
+        border-radius: 30px;
+        background: var(--ivory);
+        box-shadow: 0 16px 46px #40364d25;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #86728c;
+        overflow: hidden;
+      }
+      .scene svg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .scene.neutral {
+        background: var(--ivory);
+      }
+      .scene.neutral svg {
+        display: none;
+      }
+      .scene.soft::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #faf7f242;
+      }
+      .scene.none {
+        display: none;
+      }
+      .frame {
+        padding: 14px 12px 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .light {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 12px;
+        color: var(--ink);
+        box-shadow: 0 3px 12px #40364d15;
+      }
+      .app-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        min-height: 48px;
+      }
+      .word {
+        font-weight: 850;
+        letter-spacing: -0.045em;
+      }
+      .word .paw {
+        color: var(--accent);
+        margin-right: 3px;
+      }
+      .app-head b {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .band {
+        height: 104px;
+        display: grid;
+        align-content: center;
+        gap: 7px;
+      }
+      .band h2,
+      .band p {
+        margin: 0;
+      }
+      .band h2 {
+        font-size: 1.04rem;
+      }
+      .band p {
+        font-size: 0.8rem;
+      }
+      .trial-band {
+        background: var(--lilac);
+        color: #63487d;
+        border: 1px solid #8b72ac;
+      }
+      .hud {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      .hearts {
+        letter-spacing: 0.08em;
+        color: var(--error);
+        font-size: 0.94rem;
+        white-space: nowrap;
+      }
+      .region-hud {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+        justify-content: end;
+      }
+      .region-token {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 20px;
+      }
+      .region-token .paw {
+        color: var(--r);
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+        stroke: var(--ink);
+        stroke-width: 1.4;
+      }
+      .region-token.pending {
+        box-shadow: inset 0 -2px var(--r);
+      }
+      .region-token.pending .paw {
+        fill: none;
+        stroke-width: 2;
+      }
+      .region-token.gift {
+        border: 2px solid #654719;
+        border-radius: 6px;
+      }
+      .region-token.probe {
+        border: 1px dashed #63487d;
+        border-radius: 6px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(var(--n), 1fr);
+        gap: 2px;
+        background: #fffdf8;
+        margin: auto;
+        width: min(100%, max(12rem, calc(100dvh - 10rem)));
+      }
+      .cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        min-width: 0;
+        color: #40364d;
+        isolation: isolate;
+      }
+      .cell::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 6px;
+        background: var(--r);
+        z-index: -1;
+      }
+      .cell .paw {
+        width: 59%;
+        height: 59%;
+      }
+      .cell.cross {
+        font-size: clamp(14px, 5vw, 25px);
+        font-weight: 760;
+      }
+      .cell.error {
+        color: #7b2036;
+      }
+      .cell.golden .paw {
+        color: #40364d;
+        background: #fff9e9;
+        border: 2px solid #654719;
+        border-radius: 50%;
+        padding: 2px;
+      }
+      .cell.trial::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px dashed #63487d;
+        border-radius: 6px;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: min(100%, max(12rem, calc(100dvh - 10rem)));
+        margin: auto;
+      }
+      .ui {
+        min-height: 44px;
+        border-radius: 12px;
+        border: 1px solid #a48baf;
+        background: var(--white);
+        color: var(--accent);
+        font-weight: 730;
+        padding: 8px 11px;
+      }
+      .primary {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .ui:active {
+        box-shadow: inset 0 0 0 2px #40364d55;
+      }
+      .ui:disabled {
+        color: var(--muted);
+        background: #e9e1e9;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        text-align: center;
+      }
+      .stats div {
+        padding: 4px 2px;
+        background: var(--lilac);
+        border-radius: 7px;
+        font-size: 0.73rem;
+      }
+      .stats b {
+        font-size: 0.94rem;
+        display: block;
+      }
+      .reward {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 2px;
+      }
+      .thumb {
+        display: grid;
+        place-items: center;
+        min-height: 100px;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #7a617f, #bc8786 60%, #dfb590);
+        overflow: hidden;
+        color: white;
+        position: relative;
+      }
+      .thumb span {
+        z-index: 1;
+        background: #40364d;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 0.69rem;
+      }
+      .thumb small {
+        z-index: 1;
+        background: #40364d;
+        padding: 3px 6px;
+        color: white;
+        font-size: 0.68rem;
+      }
+      .thumb::before {
+        content: '';
+        position: absolute;
+        width: 52%;
+        height: 85%;
+        border: 2px solid #ffe4c5;
+        transform: rotate(24deg);
+        border-radius: 50%;
+      }
+      .reward .thumb {
+        width: 56px;
+        min-height: 42px;
+        flex: none;
+      }
+      .reward b {
+        font-size: 0.84rem;
+        display: block;
+      }
+      .reward small {
+        color: var(--muted);
+      }
+      .vertical {
+        grid-template-columns: 1fr;
+      }
+      .home {
+        min-height: 735px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 18px 14px;
+        gap: 18px;
+      }
+      .home header {
+        text-align: center;
+        width: fit-content;
+        margin: 6px auto 0;
+        padding: 14px 21px;
+      }
+      .home h2 {
+        margin: 0;
+        font-size: 2.35rem;
+        line-height: 1.1;
+      }
+      .home header p {
+        margin: 4px 0 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .home-panel {
+        display: grid;
+        gap: 8px;
+      }
+      .home-panel p {
+        margin: 0;
+        font-size: 0.84rem;
+      }
+      .home-panel .links {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 6px;
+      }
+      .home-panel details {
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      summary {
+        cursor: pointer;
+        padding: 9px 0;
+      }
+      .asset-note {
+        display: block;
+        width: fit-content;
+        background: #40364d;
+        color: white;
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-size: 0.7rem;
+      }
+      .home .asset-note {
+        align-self: flex-end;
+        margin-top: auto;
+      }
+      .collection h2,
+      .settings h2 {
+        margin: 0;
+      }
+      .collection p,
+      .settings p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .card {
+        padding: 8px;
+      }
+      .card h3 {
+        margin: 6px 0 1px;
+        font-size: 0.91rem;
+      }
+      .card p {
+        font-size: 0.77rem;
+        min-height: 2em;
+      }
+      .card .ui {
+        width: 100%;
+        margin-top: 5px;
+        font-size: 0.82rem;
+      }
+      .locked {
+        filter: saturate(0.6);
+        background: linear-gradient(135deg, #56445f, #876e89);
+      }
+      .preview {
+        min-height: 735px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 14px 12px;
+        gap: 14px;
+      }
+      .preview footer {
+        margin-top: auto;
+      }
+      .preview-art {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 60dvh;
+        background: #e9dfe9;
+        border-radius: 14px;
+      }
+      .preview footer h2,
+      .preview footer p {
+        margin: 0 0 5px;
+      }
+      .preview footer .ui {
+        width: 100%;
+        margin-top: 6px;
+      }
+      .settings form {
+        display: grid;
+        gap: 7px;
+      }
+      .settings label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .settings input[type='checkbox'] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--accent);
+      }
+      .settings .ui {
+        margin-top: 4px;
+      }
+      .palette {
+        margin-top: 20px;
+      }
+      .palette p {
+        margin-bottom: 0;
+      }
+      @media (max-width: 850px) {
+        .studio-layout {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 410px);
+          gap: 14px;
+        }
+        .notes {
+          grid-column: 1/-1;
+        }
+        .brand-samples {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 595px) {
+        .studio {
+          padding: 12px 0 24px;
+        }
+        .mast,
+        .picker,
+        .notes {
+          margin-inline: 12px;
+        }
+        .mast {
+          padding-block: 3px 9px;
+        }
+        .studio-layout {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          padding-top: 10px;
+          gap: 10px;
+        }
+        .picker {
+          display: flex;
+          overflow: auto;
+          gap: 4px;
+          padding-block: 4px;
+        }
+        .picker button {
+          flex: none;
+          padding-inline: 8px;
+        }
+        .screen {
+          border-radius: 14px;
+        }
+        .notes {
+          margin-top: 8px;
+        }
+        .home,
+        .preview {
+          min-height: clamp(520px, 100dvh, 735px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="paw" viewBox="0 0 40 40">
+          <path d="M10 28c0-4 5-11 10-11s10 7 10 11c0 3-3 5-6 4l-4-1-4 1c-3 1-6-1-6-4Z" />
+          <ellipse cx="9" cy="17" rx="3.3" ry="4.5" transform="rotate(-27 9 17)" />
+          <ellipse cx="16" cy="11" rx="3.4" ry="4.7" transform="rotate(-10 16 11)" />
+          <ellipse cx="24" cy="11" rx="3.4" ry="4.7" transform="rotate(10 24 11)" />
+          <ellipse cx="31" cy="17" rx="3.3" ry="4.5" transform="rotate(27 31 17)" />
+        </symbol>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#6f6380" />
+          <stop offset=".7" stop-color="#be8795" />
+          <stop offset="1" stop-color="#f2bc9f" />
+        </linearGradient>
+        <linearGradient id="dusk" x2="0" y2="1">
+          <stop stop-color="#59465e" />
+          <stop offset="1" stop-color="#b47e82" />
+        </linearGradient>
+        <radialGradient id="lamp">
+          <stop stop-color="#f9d79c" stop-opacity=".85" />
+          <stop offset="1" stop-color="#f9d79c" stop-opacity="0" />
+        </radialGradient>
+        <symbol id="refuge" viewBox="0 0 420 740">
+          <rect width="420" height="740" fill="#795d65" />
+          <path d="M0 0H420V595L0 656Z" fill="#966c70" />
+          <path d="M0 607 420 548V740H0Z" fill="#624f63" />
+          <rect x="44" y="106" width="325" height="363" rx="100" fill="#62475b" />
+          <rect x="57" y="119" width="299" height="337" rx="89" fill="url(#sky)" />
+          <circle cx="285" cy="227" r="36" fill="#f3c59c" />
+          <path d="M57 355 106 307l42 19 43-59 35 45 45-18 85 59v103H57Z" fill="#8a6c85" />
+          <path d="m57 382 70-39 63 45 71-52 95 59v61H57Z" fill="#665e78" />
+          <path d="M206 119v337M57 294h299" stroke="#674d61" stroke-width="8" />
+          <path d="M47 445h321v26H47z" fill="#4d4054" />
+          <path
+            d="M121 448c-5-8 5-17 17-17l10-6 5 6 6-7 4 11c-2 12-10 15-20 15zM121 448c-17 3-27-1-28-9 4 5 10 5 25 3z"
+            fill="#473a4d"
+          />
+          <circle cx="317" cy="525" r="112" fill="url(#lamp)" />
+          <path d="M320 517v110M298 627h44" stroke="#48364c" stroke-width="5" />
+          <path d="m298 488 39 0 19 39h-77Z" fill="#ebbe8b" />
+          <path d="M18 584q59-71 134-28l40 74H14Z" fill="#836078" />
+          <path d="M46 605q65-61 112 6v47H46Z" fill="#b88791" />
+          <path d="m98 638 68-10 48 53-69 11Z" fill="#d0a6a1" />
+        </symbol>
+        <symbol id="hanami" viewBox="0 0 420 740">
+          <rect width="420" height="740" fill="url(#sky)" />
+          <circle cx="279" cy="270" r="90" fill="#f4c6a9" />
+          <path d="m0 532 120-177 85 79 58-146 157 238v214H0Z" fill="#91758e" />
+          <path d="M0 541q165-73 420 6v193H0Z" fill="#594e6d" />
+          <path
+            d="M0 345Q75 265 96 94M55 278Q130 157 234 154M88 203 48 124"
+            fill="none"
+            stroke="#55465b"
+            stroke-width="11"
+          />
+          <g fill="#e1a3ae">
+            <circle cx="40" cy="123" r="29" />
+            <circle cx="93" cy="102" r="39" />
+            <circle cx="154" cy="152" r="26" />
+            <circle cx="223" cy="149" r="29" />
+            <circle cx="38" cy="196" r="34" />
+          </g>
+          <path d="M170 574h202l-29-24H199zM204 574v83h132v-83" fill="#4b435e" />
+          <path d="M304 553q-8-8-2-14l3-6 4 5 5-4 2 9q13 1 11 10z" fill="#342e43" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="studio">
+      <header class="mast">
+        <h1>Pawzzle</h1>
+        <span>Proposta F6.1 · Mockup</span>
+      </header>
+      <div class="studio-layout">
+        <nav class="picker" aria-label="Schermate da confrontare"></nav>
+        <main id="screen" class="screen" aria-label="Anteprima schermata"></main>
+        <aside class="notes">
+          <h2>Confronto sfondo</h2>
+          <div class="variants">
+            <label for="theme">Ambientazione</label
+            ><select id="theme">
+              <option value="refuge">Il rifugio</option>
+              <option value="hanami">Hanami</option>
+              <option value="neutral">Neutro</option>
+            </select>
+          </div>
+          <p class="palette">Palette proposta</p>
+          <div class="swatches" aria-label="Avorio, lavanda, prugna, salvia, oro">
+            <span style="background: #faf7f2"></span><span style="background: #8b72ac"></span
+            ><span style="background: #40364d"></span><span style="background: #a3b8a0"></span
+            ><span style="background: #e5c28a"></span>
+          </div>
+          <div class="brand-samples" aria-label="Varianti del logo">
+            <div class="brand-chip">
+              <svg class="paw" aria-hidden="true"><use href="#paw" /></svg>Pawzzle
+            </div>
+            <div class="brand-chip dark">
+              <svg class="paw" aria-hidden="true"><use href="#paw" /></svg>Pawzzle
+            </div>
+          </div>
+          <p>
+            Logo e ambientazioni sono segnaposto. I tabelloni mostrano stati fissi per il confronto
+            visivo.
+          </p>
+        </aside>
+      </div>
+    </div>
+    <script>
+      const layouts = {
+        7: {
+          regions: [
+            2, 2, 2, 2, 2, 3, 0, 1, 1, 2, 2, 2, 3, 0, 4, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 4,
+            4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 5, 3, 3, 4, 6, 5, 5, 5, 5, 3,
+          ],
+          solution: [6, 7, 17, 26, 30, 39, 43],
+        },
+        10: {
+          regions: [
+            6, 6, 6, 6, 6, 2, 2, 0, 0, 0, 6, 6, 6, 6, 6, 2, 2, 2, 0, 1, 4, 6, 6, 6, 6, 2, 2, 3, 3,
+            1, 4, 6, 6, 6, 6, 6, 2, 2, 3, 3, 4, 4, 6, 6, 6, 5, 3, 3, 3, 3, 4, 6, 6, 6, 6, 5, 3, 3,
+            7, 3, 6, 6, 6, 6, 7, 7, 3, 7, 7, 3, 8, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8, 9, 6, 9, 9, 7, 7,
+            7, 7, 7, 8, 9, 9, 9, 7, 7, 7, 7, 7, 7,
+          ],
+          solution: [7, 19, 26, 38, 41, 55, 62, 74, 80, 93],
+        },
+      };
+      const screens = {
+        home: 'Home',
+        game7: 'Gameplay 7×7',
+        game10: 'Gameplay 10×10',
+        trial: 'Prova',
+        won: 'Vittoria',
+        reward: 'Vittoria con sblocco',
+        collection: 'Collezione',
+        preview: 'Anteprima completa',
+        settings: 'Impostazioni',
+      };
+      const regions = [
+        '#f0b078',
+        '#85ba8c',
+        '#f2d769',
+        '#b69adf',
+        '#88c4ed',
+        '#e7a0d4',
+        '#b8df83',
+        '#c5afa3',
+        '#6dcfc0',
+        '#ec9198',
+      ];
+      const paw =
+        '<svg class="paw" aria-hidden="true" viewBox="0 0 40 40"><use href="#paw"/></svg>';
+      const word = '<span class="word">' + paw + 'Pawzzle</span>';
+      const demo = document.querySelector('#screen');
+      const nav = document.querySelector('.picker');
+      const themes = document.querySelector('#theme');
+      let current = 'home';
+      let unlocked = false;
+      let selected = 'refuge';
+      let previewTheme = selected;
+      let fromPreview = 'collection';
+      const preferences = { sound: true, motion: false, muted: false };
+      const title = (theme) => (theme === 'hanami' ? 'Hanami' : 'Il rifugio');
+      const ui = (label, action, primary = false, disabled = false) =>
+        '<button class="ui ' +
+        (primary ? 'primary' : '') +
+        '"' +
+        (action ? ' data-to="' + action + '"' : '') +
+        (disabled ? ' disabled' : '') +
+        '>' +
+        label +
+        '</button>';
+      const note = '<span class="asset-note">Illustrazione segnaposto</span>';
+      const head = (label) =>
+        '<header class="light app-head">' + word + '<b>' + label + '</b></header>';
+      function scene(soft) {
+        const theme =
+          current === 'preview' ? previewTheme : preferences.muted ? 'neutral' : selected;
+        const css = theme === 'neutral' ? 'scene neutral' : 'scene' + (soft ? ' soft' : '');
+        return (
+          '<div class="' +
+          css +
+          '" aria-hidden="true"><svg viewBox="0 0 420 740" preserveAspectRatio="xMidYMid slice"><use href="#' +
+          theme +
+          '"/></svg></div>'
+        );
+      }
+      function fixture(n, state) {
+        const { regions: layout, solution } = layouts[n];
+        const pawCount = state === 'won' ? n : n === 7 ? 3 : 4;
+        const marks = new Map(
+          solution.slice(0, pawCount).map((cell, index) => [cell, index === 1 ? 'golden' : 'paw']),
+        );
+        const loose = layout.map((_, i) => i).filter((i) => !solution.includes(i));
+        for (const [index, cell] of loose
+          .filter((_, i) => i % 6 === 1)
+          .slice(0, n + 2)
+          .entries()) {
+          marks.set(cell, index === 2 ? 'error' : 'cross');
+        }
+        if (state === 'trial') marks.set(solution[pawCount], 'trial');
+        const descriptions = {
+          paw: 'Impronta confermata',
+          golden: 'Impronta rivelata',
+          error: 'Croce di errore',
+          cross: 'Croce',
+          trial: 'Impronta ipotetica',
+        };
+        const board = layout
+          .map((r, i) => {
+            const mark = marks.get(i) ?? '';
+            const symbol = mark === 'cross' || mark === 'error' ? '×' : mark ? paw : '';
+            return (
+              '<span class="cell ' +
+              mark +
+              '" style="--r:' +
+              regions[r] +
+              '" role="img" aria-label="Riga ' +
+              (Math.floor(i / n) + 1) +
+              ', colonna ' +
+              ((i % n) + 1) +
+              ', regione ' +
+              (r + 1) +
+              ', ' +
+              (descriptions[mark] ?? 'Vuota') +
+              '">' +
+              symbol +
+              '</span>'
+            );
+          })
+          .join('');
+        const statuses = Array(n).fill('pending');
+        for (const [cell, mark] of marks) {
+          if (mark === 'paw' || mark === 'golden' || mark === 'trial')
+            statuses[layout[cell]] = mark === 'golden' ? 'gift' : mark === 'trial' ? 'probe' : '';
+        }
+        const names = {
+          pending: 'da completare',
+          gift: 'rivelata',
+          probe: 'ipotetica',
+          '': 'confermata',
+        };
+        const hud = statuses
+          .map(
+            (status, r) =>
+              '<span class="region-token ' +
+              status +
+              '" style="--r:' +
+              regions[r] +
+              '" role="img" aria-label="Regione ' +
+              (r + 1) +
+              ' ' +
+              names[status] +
+              '" title="Regione ' +
+              (r + 1) +
+              ' ' +
+              names[status] +
+              '">' +
+              paw +
+              '</span>',
+          )
+          .join('');
+        return {
+          board:
+            '<div class="board" style="--n:' +
+            n +
+            '" role="group" aria-label="Tabellone ' +
+            n +
+            ' per ' +
+            n +
+            '">' +
+            board +
+            '</div>',
+          hud,
+        };
+      }
+      function game(n, state, reward = false) {
+        const { board, hud } = fixture(n, state);
+        const level = n === 7 ? 'Livello 1' : 'Livello 10';
+        const won = state === 'won';
+        const trial = state === 'trial';
+        const stats =
+          '<div class="stats"><div><b>3:24</b>Tempo</div><div><b>1</b>Errori</div><div><b>1</b>Aiuti</div></div>';
+        const bar =
+          '<section class="band light ' +
+          (trial ? 'trial-band' : '') +
+          '">' +
+          (won
+            ? '<div><h2>Ben fatto!</h2><p>Livello completato</p></div>' + stats
+            : '<h2>' +
+              (trial ? 'Modalità Prova' : 'Modalità Normale') +
+              '</h2><p>' +
+              (trial
+                ? 'Le ipotesi restano in sospeso fino alla conferma.'
+                : 'Un’impronta per riga, colonna e regione.') +
+              '</p><div class="hud"><span class="hearts" role="img" aria-label="2 vite su 3">♥ ♥ ♡</span><div class="region-hud" aria-label="Stato delle regioni">' +
+              hud +
+              '</div></div>') +
+          '</section>';
+        const surprise = reward
+          ? '<section class="light reward"><div class="thumb" aria-hidden="true"><span>Bozza</span></div><div><b>Nuovo sfondo sbloccato!</b><small>Hanami</small></div>' +
+            ui('Osserva', 'reward-preview') +
+            '</section>'
+          : '';
+        const commands = won
+          ? '<div class="actions vertical">' +
+            ui('Prossimo livello', 'game10', true) +
+            ui('Torna alla Home', 'home') +
+            '</div>' +
+            surprise
+          : '<div class="actions">' +
+            ui(trial ? 'Undo' : 'Prova', trial ? null : 'trial', false, trial) +
+            ui(trial ? 'Conferma' : 'Aiuto · 9', trial ? 'game10' : null, true, !trial) +
+            ui('Home', 'home') +
+            ui(trial ? 'Annulla' : 'Ricomincia', trial ? 'game10' : null, false, !trial) +
+            '</div>';
+        return (
+          scene(true) + '<div class="frame">' + head(level) + bar + board + commands + '</div>'
+        );
+      }
+      function home() {
+        const level = unlocked ? 'Livello 11 · 10 completati' : 'Livello 10 · 9 completati';
+        return (
+          scene(false) +
+          '<div class="home"><header class="light"><h2>' +
+          word +
+          '</h2><p>Un’impronta alla volta.</p></header>' +
+          (selected === 'neutral' ? '' : note) +
+          '<section class="light home-panel"><p><strong>' +
+          level +
+          '</strong></p>' +
+          ui('Continua', 'game10', true) +
+          '<p>' +
+          (unlocked ? 'Prossimo sfondo al livello 30' : 'Prossimo sfondo tra 1 livello') +
+          '</p>' +
+          '<div class="links">' +
+          ui('La mia collezione', 'collection') +
+          ui('Impostazioni', 'settings') +
+          '</div>' +
+          '<details><summary>Strumenti di collaudo</summary>' +
+          ui('Reset profilo', null, false, true) +
+          '</details></section></div>'
+        );
+      }
+      function collection() {
+        const list = [
+          ['Il rifugio', 'refuge', 0],
+          ['Hanami', 'hanami', 10],
+          ['Bosco degli spiriti', 'forest', 30],
+          ['Orizzonte orbitale', 'orbit', 50],
+        ];
+        const cards = list
+          .map(([name, id, threshold]) => {
+            const open = !threshold || (threshold === 10 && unlocked);
+            return (
+              '<article class="light card"><div class="thumb ' +
+              (open ? '' : 'locked') +
+              '">' +
+              (open ? '<span>Segnaposto</span>' : '<small>Bloccato</small>') +
+              '</div><h3>' +
+              name +
+              '</h3><p>' +
+              (open
+                ? selected === id
+                  ? 'In uso'
+                  : 'Disponibile'
+                : 'Completa il livello ' + threshold) +
+              '</p>' +
+              (open ? ui('Anteprima', 'preview-' + id) : '') +
+              '</article>'
+            );
+          })
+          .join('');
+        return (
+          '<div class="frame collection">' +
+          head('Collezione') +
+          '<section class="light"><h2>La mia collezione</h2><p>' +
+          (unlocked ? 2 : 1) +
+          ' su 31 sbloccati</p></section><div class="cards">' +
+          cards +
+          '</div>' +
+          ui('Torna alla Home', 'home') +
+          '</div>'
+        );
+      }
+      function preview() {
+        return (
+          '<div class="preview"><div>' +
+          ui('Indietro', 'back-preview') +
+          '</div>' +
+          '<svg class="preview-art" viewBox="0 0 420 740" role="img" aria-label="Illustrazione completa, ' +
+          title(previewTheme) +
+          '"><use href="#' +
+          previewTheme +
+          '"></use></svg>' +
+          note +
+          '<footer class="light"><h2>' +
+          title(previewTheme) +
+          '</h2><p>' +
+          (previewTheme === 'hanami'
+            ? 'Petali sopra un portico al tramonto.'
+            : 'Una finestra accesa alla fine del giorno.') +
+          '</p>' +
+          ui(
+            selected === previewTheme ? 'Sfondo in uso' : 'Usa questo sfondo',
+            'use-theme',
+            true,
+            selected === previewTheme,
+          ) +
+          '</footer></div>'
+        );
+      }
+      function settings() {
+        const toggle = (id, label) =>
+          '<label for="' +
+          id +
+          '">' +
+          label +
+          '<input type="checkbox" id="' +
+          id +
+          '" ' +
+          (preferences[id] ? 'checked' : '') +
+          '></label>';
+        return (
+          '<div class="frame settings">' +
+          head('Impostazioni') +
+          '<section class="light"><h2>Impostazioni</h2><form>' +
+          toggle('sound', 'Effetti sonori') +
+          toggle('motion', 'Riduci le animazioni') +
+          toggle('muted', 'Usa sfondo neutro') +
+          '<p>Feedback aptico indisponibile in questa anteprima.</p></form></section>' +
+          ui('Torna alla Home', 'home') +
+          '</div>'
+        );
+      }
+      function render() {
+        for (const b of nav.querySelectorAll('button'))
+          b.setAttribute('aria-current', String(b.dataset.to === current));
+        const content = {
+          home,
+          game7: () => game(7, 'normal'),
+          game10: () => game(10, 'normal'),
+          trial: () => game(10, 'trial'),
+          won: () => game(10, 'won'),
+          reward: () => game(10, 'won', true),
+          collection,
+          preview,
+          settings,
+        };
+        demo.innerHTML = content[current]();
+      }
+      function navigate(id) {
+        if (id === 'reward') unlocked = true;
+        if (id === 'reward-preview' || id.startsWith('preview-')) {
+          fromPreview = current;
+          previewTheme = id === 'reward-preview' ? 'hanami' : id.slice(8);
+          id = 'preview';
+        } else if (id === 'preview') {
+          fromPreview = 'collection';
+          previewTheme = selected === 'neutral' ? 'refuge' : selected;
+        } else if (id === 'back-preview') id = fromPreview;
+        else if (id === 'use-theme') {
+          selected = previewTheme;
+          preferences.muted = false;
+          themes.value = selected;
+          id = 'collection';
+        }
+        current = id;
+        render();
+      }
+      nav.innerHTML = Object.entries(screens)
+        .map(([id, label]) => '<button data-to="' + id + '">' + label + '</button>')
+        .join('');
+      document.addEventListener('click', (event) => {
+        const target = event.target.closest('button[data-to]');
+        if (target) navigate(target.dataset.to);
+      });
+      themes.addEventListener('change', () => {
+        selected = themes.value;
+        preferences.muted = false;
+        render();
+      });
+      demo.addEventListener('change', (event) => {
+        if (event.target.id in preferences) preferences[event.target.id] = event.target.checked;
+      });
+      render();
+    </script>
+  </body>
+</html>

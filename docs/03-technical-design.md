@@ -156,3 +156,7 @@ Feedback aptico per una futura distribuzione nativa, economia aiuti, monetizzazi
 ## Baseline applicativa consolidata dopo F5.7
 
 Catalogo statico v2, nuove assegnazioni 7×7–10×10 e conservazione delle partite 6×6 già assegnate. Il Difficulty Engine v2 classifica il layout canonico e verifica l’ammissibilità anche nell’orientamento giocato. La progression v3 usa la miscela di strategie già approvata, con selezione A e budget correnti. Un solo Worker mantiene una riserva di cinque puzzle. Generazione, certificazione, assegnazione e persistenza locale funzionano offline. Gli strumenti e benchmark B e C sono conservati per future analisi. [Report sperimentale](f57e-experiment.md)
+
+## Proposta tecnica F6.1 da validare
+
+I mockup autonomi risiedono sotto docs/f61 e non costituiscono un entry point Vite, asset pubblici o precache. Per F6.3 la proposta deriva gli sblocchi dalla progressione e aggiunge solo preferenze scalari al profilo versionato. Il manifesto artistico versionato è indipendente dallo schema dei salvataggi. Valutare precache del nucleo e preparazione separata e riprendibile delle immagini della release contro un unico precache. Verificare i costi e il fallback per asset mancanti prima dell’adozione. [Piano asset, cache e migrazione](f61/direzione-artistica.md#specifica-asset-cache-e-migrazione)
