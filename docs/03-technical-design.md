@@ -157,10 +157,10 @@ Feedback aptico per una futura distribuzione nativa, economia aiuti, monetizzazi
 
 Catalogo statico v2, nuove assegnazioni 7×7–10×10 e conservazione delle partite 6×6 già assegnate. Il Difficulty Engine v2 classifica il layout canonico e verifica l’ammissibilità anche nell’orientamento giocato. La progression v3 usa la miscela di strategie già approvata, con selezione A e budget correnti. Un solo Worker mantiene una riserva di cinque puzzle. Generazione, certificazione, assegnazione e persistenza locale funzionano offline. Gli strumenti e benchmark B e C sono conservati per future analisi. [Report sperimentale](f57e-experiment.md)
 
-## Asset F6.2 e pianificazione F6.3
+## Asset F6.2 e F6.3
 
 La tavola sorgente e le illustrazioni vivono sotto `docs/f61`. F6.2 distribuisce gli asset del kit usati dalla PWA e Nunito Sans locale. I medaglioni leggono il tabellone certificato, con lo schema del profilo corrente. [Inventario e verifiche](f62/consegna.md)
 
-Per F6.3, derivare gli sblocchi da livelli completati e manifesto versionato. Aggiungere solo ID e preferenze scalari al profilo. Con due WebP e due miniature per 1.188.410 byte, usare il precache completo approvato e verificare installazione, aggiornamento e quota durante F6.3. Preparare separatamente gli asset solo se l’estensione del catalogo o il collaudo lo giustificano. Il fallback conserva la preferenza e lascia il gioco disponibile. Gli originali PNG e i file del kit inutilizzati restano fuori dal futuro precache. [Piano asset, cache e migrazione](f61/direzione-artistica.md#asset-persistenza-e-cache)
+F6.3 deriva gli sblocchi dai livelli completati e dal manifesto v1 versionato. Il profilo usa il campo opzionale `backgroundId` con le versioni di schema correnti. Il fallback conserva la preferenza e lascia il gioco disponibile. Il precache comprende manifesto, due scene WebP e due miniature. L’illustrazione in gioco è un’immagine fissa e isolata dai render delle celle. La collezione carica solo miniature e l’anteprima mostra una singola scena a pieno formato. [Consegna F6.3](f63/consegna.md)
 
 In F6.2 il pattern di precache scandisce la stessa cartella `dist` con estensioni fisse. La verifica ha rilevato 19 file attesi e 17 voci in precache. Gli input di build restano quelli del repository. `npm ls glob --all` e `npm explain glob` confermano la catena di sviluppo autorizzata. `npm audit --omit=dev` riporta zero vulnerabilità e il gate Foundation conferma le sole eccezioni moderate già approvate.

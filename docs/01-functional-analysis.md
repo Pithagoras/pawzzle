@@ -1,7 +1,7 @@
 # Analisi funzionale v1.3
 
 ## Obiettivo e perimetro
-Puzzle logico ispirato alla famiglia Star Battle/Queens, con impronte feline originali al posto di musetti. PWA portrait, desktop e iPhone, offline dopo primo caricamento. Grafica funzionale essenziale; cornici, sfondi, animazioni, audio e monetizzazione rimandati.
+Puzzle logico ispirato alla famiglia Star Battle/Queens, con impronte feline originali al posto di musetti. PWA portrait, desktop e iPhone, offline dopo primo caricamento. La PWA include il kit grafico approvato e la collezione iniziale di ambientazioni. Cornici, animazioni, audio e monetizzazione appartengono alle fasi successive.
 
 ## Regole
 Griglia N×N con N regioni colorate non vuote e ortogonalmente connesse. Le nuove assegnazioni usano N da 7 a 10. Le partite 6×6 già assegnate restano giocabili. Ogni riga, colonna e regione contiene esattamente un paw. Vietate adiacenze anche diagonali (non diagonali intere). Ogni puzzle ha una sola soluzione, verificata automaticamente prima dell’inclusione nel catalogo. Le croci sono annotazioni manuali di esclusione, non obbligatorie per vincere.
@@ -52,4 +52,4 @@ F6.2 introduce un medaglione cromatico per regione, irrisolto o completato. Impr
 
 ### Collezione cosmetica approvata per F6.3
 
-Home rende accessibili «La mia collezione» e Impostazioni. La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, sbloccato dopo il livello 10. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti e retroattivi sulla progressione completata. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
+Home rende accessibile «La mia collezione». La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, sbloccato dopo il livello 10. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti e retroattivi sulla progressione completata. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
