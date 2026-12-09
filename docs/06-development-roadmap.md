@@ -228,7 +228,7 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 
 ## F6 — Direzione artistica, collezione e feedback
 
-**F6.1 chiusa con 25/25 PASS. F6.2 autorizzata.** Collaudo iPhone F6.2 con 37/38 PASS e un rilievo su tap singolo e doppio tap. F6.2 resta aperta per la review F6.2a e l’eventuale riprova mirata. [Consegna F6.2](f62/consegna.md) · [Analisi F6.2a](f62/reattivita.md) F6.3 e le fasi successive richiedono autorizzazione esplicita. Per F6.3 è approvato il precache completo delle due ambientazioni e miniature (1,19 MB), con verifica in quella fase. [Verbale F6.1](f61/verbale-chiusura.md) · [Backlog di accessibilità](backlog-accessibilita.md) [Direzione artistica F6.1](f61/direzione-artistica.md) · [Mockup autonomi](f61/mockups.html)
+**F6.1, F6.2 e F6.2a chiuse. F6.3 autorizzata.** La tavola F6.1 ha ottenuto 25/25 PASS. Il collaudo generale F6.2 su iPhone ha ottenuto 37/38 PASS e quello mirato F6.2a 8/8 PASS. Il committente ha accettato il divario prestazionale residuo, da rivalutare in F6.6. F6.3 integra le due ambientazioni approvate e il precache completo dei WebP e delle miniature (1,19 MB). F6.4 e le fasi successive richiedono autorizzazione esplicita. [Verbale F6.1](f61/verbale-chiusura.md) · [Verbale F6.2 e F6.2a](f62/verbale-chiusura.md) · [Backlog prestazionale](backlog-prestazionale.md) · [Backlog di accessibilità](backlog-accessibilita.md) · [Tavola approvata](f61/mockups.html)
 
 | Sottofase | Ambito |
 |---|---|

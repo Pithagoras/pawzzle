@@ -1,12 +1,12 @@
 # Pawzzle · Consegna F6.2
 
-F6.2 è in revisione e attende il collaudo del committente. L’implementazione e i test sono nel commit locale `903f455`. Il riferimento estetico è la [tavola approvata F6.1](../f61/mockups.html) al commit `c56dba4`. La chiusura del collaudo è registrata nel [verbale F6.1](../f61/verbale-chiusura.md).
+F6.2 e F6.2a sono chiuse dopo il collaudo del committente. [Verbale di chiusura](verbale-chiusura.md) L’implementazione e i test sono nel commit locale `903f455`. Il riferimento estetico è la [tavola approvata F6.1](../f61/mockups.html) al commit `c56dba4`. La chiusura del collaudo è registrata nel [verbale F6.1](../f61/verbale-chiusura.md).
 
 ## Collaudo del committente su iPhone reale
 
 Il committente riporta **37 PASS su 38**, **1 FAIL** e **0 non verificati**. Sono passate le verifiche estetiche, funzionali e geometriche, l’uso offline e l’aggiornamento della PWA. Anche l’icona sulla schermata Home si è aggiornata correttamente sull’installazione collaudata.
 
-L’unico FAIL riguarda la reattività percepita. Tap singolo e doppio tap sono risultati leggermente più lenti rispetto alla build precedente al restyling. Il trascinamento per inserire e rimuovere croci è passato. Anche la leggibilità osservata è passata. I rapporti di contrasto restano aperti. F6.2 resta aperta per la review delle verifiche F6.2a e l’eventuale riprova mirata. [Analisi F6.2a](reattivita.md) · [Backlog di accessibilità](../backlog-accessibilita.md)
+L’unico FAIL riguarda la reattività percepita. Tap singolo e doppio tap sono risultati leggermente più lenti rispetto alla build precedente al restyling. Il trascinamento per inserire e rimuovere croci è passato. Anche la leggibilità osservata è passata. I rapporti di contrasto restano aperti. Il collaudo mirato F6.2a ha poi ottenuto 8/8 PASS e il committente ha accettato il rilievo prestazionale residuo. [Analisi F6.2a](reattivita.md) · [Backlog di accessibilità](../backlog-accessibilita.md)
 
 ## Piano seguito
 

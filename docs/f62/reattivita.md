@@ -1,6 +1,6 @@
 # F6.2a · Reattività del tabellone
 
-F6.2 resta aperta per la review. L’analisi parte dal rallentamento percepito dal committente su iPhone reale in tap singolo e doppio tap. Il trascinamento ha superato il collaudo. [Esito del committente](consegna.md#collaudo-del-committente-su-iphone-reale)
+F6.2 e F6.2a sono chiuse. [Verbale di chiusura](verbale-chiusura.md) L’analisi parte dal rallentamento percepito dal committente su iPhone reale in tap singolo e doppio tap. Il trascinamento ha superato il collaudo. [Esito del committente](consegna.md#collaudo-del-committente-su-iphone-reale)
 
 ## Analisi delle cause
 
@@ -116,4 +116,4 @@ Superati `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run a
 
 ## Riprova su iPhone
 
-Per la riprova del committente, confrontare baseline, F6.2 e F6.2a sullo stesso iPhone e in condizioni simili. Ripetere primo inserimento, inserimento e rimozione su celle alternate, doppio tap corretto e trascinamento, almeno su 7×7 e 10×10. Ripetere durante preparazione della riserva e a riserva piena. Registrare versione iOS, modalità PWA, modello e differenze percepite per gesto. F6.2 attende review ed eventuale nuovo collaudo mirato.
+Per la riprova del committente, confrontare baseline, F6.2 e F6.2a sullo stesso iPhone e in condizioni simili. Ripetere primo inserimento, inserimento e rimozione su celle alternate, doppio tap corretto e trascinamento, almeno su 7×7 e 10×10. Ripetere durante preparazione della riserva e a riserva piena. Registrare versione iOS, modalità PWA, modello e differenze percepite per gesto. Il committente ha completato il collaudo mirato con 8/8 PASS e ha accettato il divario residuo rispetto alla baseline. [Backlog prestazionale](../backlog-prestazionale.md)

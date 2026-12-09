@@ -657,7 +657,7 @@ Verificare il prototipo separato, navigazione tra nove viste, viewport 320×568,
 
 ### Collaudo F6.2 su dispositivo reale
 
-Usare la [checklist F6.2](f62/consegna.md#checklist-su-iphone-reale). Registrare gli esiti visivi per avorio sulle regioni (minimo 1,46:1 sul giallo) e cuori vuoti (1,93:1) nel [backlog di accessibilità](backlog-accessibilita.md). I rapporti restano rilievi oggettivi aperti. Il collaudo estetico autonomo F6.1 ha ricevuto 25/25 PASS dal committente. [Verbale](f61/verbale-chiusura.md)
+Usare la [checklist F6.2](f62/consegna.md#checklist-usata-per-il-collaudo-su-iphone-reale). Registrare gli esiti visivi per avorio sulle regioni (minimo 1,46:1 sul giallo) e cuori vuoti (1,93:1) nel [backlog di accessibilità](backlog-accessibilita.md). I rapporti restano rilievi oggettivi aperti. Il collaudo estetico autonomo F6.1 ha ricevuto 25/25 PASS dal committente. [Verbale](f61/verbale-chiusura.md)
 
 ### Verifiche F6.3 e F6.6
 
