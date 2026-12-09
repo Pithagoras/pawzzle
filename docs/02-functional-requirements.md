@@ -94,3 +94,7 @@ La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione 
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.
+
+## Requisiti pianificati per F6
+
+L’indicatore cromatico usa una silhouette di impronta per regione e si completa quando viene individuata l’impronta della regione corrispondente. Sono previsti feedback grafici delle interazioni e microanimazioni per croci e impronte, suoni di inserimento e rimozione delle marcature e feedback per errori, perdita di vite e vittoria. Il feedback aptico è subordinato al supporto effettivo, da verificare su PWA installata su iPhone. I feedback supportati devono poter essere disattivati separatamente. Le interazioni rapide, inclusi tap, doppio tap e trascinamento, devono mantenere la fluidità. [Pianificazione F6](06-development-roadmap.md#f6--direzione-artistica-e-feedback)

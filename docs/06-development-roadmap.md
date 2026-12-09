@@ -205,26 +205,38 @@ Solver ed enumeratore indipendente concordano sull’unicità del riferimento, c
 
 **F5.7c formalmente conclusa e approvata.** Su 1.600 richieste, 1.580 certificati matematici e 1.566 ammissibili. Il v2 lascia 1.407 categorie invariate, con 141 promozioni e 18 retrocessioni. Sono 219 gli EXPERT senza T7. Il riferimento resta EXPERT. Nel catalogo statico, cinque EASY e tre promozioni. Costo medio v2 0,587 ms. La rotazione ha prodotto 10 variazioni su 100 per v2 contro 5 per v1, tutte di una categoria al massimo. Le simmetrie restano un limite noto e la difficoltà umana richiede collaudi qualitativi. [Modello, benchmark ed esempi](f57c-difficulty-model.md)
 
-**F5.7d.1 autorizzata.** Confrontare strategie, catalogo e curve sperimentali e predisporre il collaudo in cieco. F5.7d.2 richiede risultati qualitativi e approvazione esplicita prima dell’integrazione. F5.7e resta da autorizzare.
-
 **F5.7d.1 conclusa e approvata. F5.7d.2 autorizzata.** Adottare il v2 canonico con controllo sul layout giocato, una miscela delle strategie e la progressione assegnabile 7×7–10×10. Preservare le partite già assegnate. Il nuovo assetto richiede deployment e collaudo su iPhone reale. [Esito qualitativo](f57d-qualitative.md)
 
 ### F5.7d.2 — Integrazione applicativa
 
-Configurazione implementata con catalogo v2, assegnazioni 7×7–10×10, Difficulty Engine v2 canonico con verifica sul layout giocato, miscela di tre strategie e progression v3. F5.7d.2 è conclusa funzionalmente dopo deployment e collaudo su iPhone reale con 25 PASS su 26. Il FAIL sulla difficoltà percepita passa a F5.7e. La sperimentazione F5.7e è autorizzata. La sua attivazione richiede approvazione esplicita. Il collaudo con principianti resta da svolgere. [Configurazione e benchmark](f57d2-integration.md)
+Configurazione implementata con catalogo v2, assegnazioni 7×7–10×10, Difficulty Engine v2 canonico con verifica sul layout giocato, miscela di tre strategie e progression v3. F5.7d.2 è conclusa funzionalmente dopo deployment e collaudo su iPhone reale con 25 PASS su 26. Il FAIL sulla difficoltà percepita passa a F5.7e. La sperimentazione successiva e il backlog qualitativo sono registrati nella chiusura F5.7e. [Configurazione e benchmark](f57d2-integration.md)
 
-### F5.7e — Checkpoint di selezione
+### F5.7e — Chiusura e baseline consolidata
 
-Confrontate tre politiche in ambiente sperimentale. B e C riducono la copertura elementare iniziale, con un effetto limitato sui 10×10 e nessuna riduzione della frequenza misurata dei puzzle prevalentemente meccanici. La raccomandazione preliminare mantiene la selezione distribuita. Il collaudo con principianti e l’approvazione di un’eventuale attivazione restano aperti. [Report sperimentale](f57e-experiment.md)
+**F5.7e e macrofase F5.7 concluse con accettazione funzionale e prestazionale.** È confermata la selezione A. B e C rimangono sperimentali. Catalogo statico v2, nuove assegnazioni 7×7–10×10, compatibilità per le partite 6×6 già assegnate, Difficulty Engine v2 canonico con verifica sul layout giocato, progression v3, miscela geometrica e budget correnti, un Worker e cinque puzzle in riserva, funzionamento offline e persistenza locale costituiscono la baseline. [Misure e strumenti sperimentali](f57e-experiment.md)
 
-Il checkpoint F5.7d.1 consegna la calibrazione automatica, una proposta di catalogo e progression v3, la pagina autonoma con dodici puzzle e il piano di migrazione. La pipeline completa sperimentale chiude 96 richieste su 96 nel campione indipendente. Restano da raccogliere le valutazioni in cieco. [Proposta e collaudo](f57d-balance-proposal.md)
+Il collaudo F5.7d.2 resta a 25 PASS su 26. Il FAIL sulla difficoltà percepita rimane registrato. Nella sperimentazione, 100/100 richieste sono riuscite per ogni politica e 7/100 puzzle sono risultati prevalentemente meccanici secondo la definizione adottata. B e C riducono la copertura elementare iniziale e il vantaggio osservato è insufficiente per attivarle.
 
-## F6 — Direzione artistica
-Fase separata da definire con utente; non è un gate estetico dell'MVP funzionale. Cornici, sfondi, animazioni, audio sono fuori baseline. Nessuna copia di asset di terzi.
+#### Backlog qualitativo
 
-Migliorare la risposta alle azioni con suoni di inserimento e rimozione e suoni distinti per croci, impronte, errori e vittoria. Valutare microanimazioni delle marcature, feedback grafico e feedback aptico dove supportato, verificando i limiti delle PWA su iPhone. Consentire la disattivazione separata dei feedback supportati. Verificare in particolare le interazioni rapide e il trascinamento.
+- Ridurre la frequenza delle cascate elementari percepite come eccessivamente meccaniche.
+- Migliorare la corrispondenza tra metriche deduttive e difficoltà percepita.
+- Effettuare un collaudo qualitativo con giocatori principianti.
+- Rivalutare il bilanciamento quando saranno disponibili nuovi riscontri umani.
 
-Prevedere un indicatore cromatico delle regioni completate con silhouette di impronte colorate.
+Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperimentali non forniscono una validazione statistica della difficoltà umana.
+
+## F6 — Direzione artistica e feedback
+
+Le sottofasi sono pianificate. **F6.1 richiede autorizzazione esplicita.**
+
+| Sottofase | Ambito |
+|---|---|
+| F6.1 – Identità visiva e direzione artistica | Definire identità, linguaggio visivo e asset originali. |
+| F6.2 – Tabellone, componenti grafiche e HUD | Prevedere un indicatore cromatico per regione con silhouette di impronta colorata. Completare il relativo indicatore quando viene individuata l’impronta corretta della regione. |
+| F6.3 – Feedback grafico e microanimazioni | Dare riscontro visivo alle interazioni, con microanimazioni per croci e impronte e feedback per errori, perdita di vite e vittoria. |
+| F6.4 – Feedback sonoro e aptico | Prevedere suoni di inserimento e rimozione delle marcature e suoni distinti per croci, impronte, errori e vittoria. Usare feedback aptico dove supportato, verificando le limitazioni delle PWA su iPhone. |
+| F6.5 – Rifinitura, accessibilità, performance e collaudo | Verificare che i feedback supportati siano disattivabili separatamente. Preservare la fluidità durante tap, doppio tap e trascinamento. Collaudare su iPhone reale. |
 
 ## F7 — Release candidate PWA
 Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.

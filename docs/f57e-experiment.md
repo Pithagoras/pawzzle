@@ -2,7 +2,7 @@
 
 ## Checkpoint
 
-Mantenere la selezione A per il momento. B riduce la copertura elementare iniziale in entrambi i campioni. C offre un compromesso da approfondire, ma il segnale principale del collaudo non è ancora attenuato in modo convincente. Entrambe lasciano invariato il numero di puzzle prevalentemente meccanici secondo la definizione esplorativa, e il miglioramento per i 10×10 è piccolo o assente su uno dei due campioni. Nessuna modifica al catalogo è proposta per l’adozione immediata.
+La selezione A è approvata come baseline distribuita e F5.7e è conclusa. B e C restano disponibili per analisi sperimentali. B riduce la copertura elementare iniziale in entrambi i campioni. C offre un compromesso da approfondire, ma il segnale principale del collaudo non è ancora attenuato in modo convincente. Entrambe lasciano invariato il numero di puzzle prevalentemente meccanici secondo la definizione esplorativa, e il miglioramento per i 10×10 è piccolo o assente su uno dei due campioni. Nessuna modifica al catalogo è proposta per l’adozione immediata.
 
 Il verbale di collaudo F5.7d.2 contiene l’osservazione integrale del giocatore e registra il FAIL sulla difficoltà percepita. [Strategia di test e verbale](05-test-strategy.md)
 

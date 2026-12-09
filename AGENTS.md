@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a, F5.7b, F5.7c e F5.7d.1 sono concluse. F5.7d.2 è conclusa funzionalmente con 25 PASS e un FAIL qualitativo trasferito a F5.7e. È autorizzata la sperimentazione F5.7e. La sua attivazione richiede approvazione esplicita.
+F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. F6.1 richiede autorizzazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

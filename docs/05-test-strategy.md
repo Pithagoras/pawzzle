@@ -43,7 +43,7 @@ Il confronto v1/v2 separa calibrazione e verifica per seed. I test coprono chius
 
 ### Bilanciamento F5.7d.1
 
-Collaudo qualitativo approvato su un singolo esperto. Dodici completati, zero abbandoni, zero reset, due errori e quattro valutazioni di divertimento almeno 4/5. Il campione non valida statisticamente la difficoltà. I principianti saranno coinvolti in F5.7e. [Esito e fixture](f57d-qualitative.md)
+Collaudo qualitativo approvato su un singolo esperto. Dodici completati, zero abbandoni, zero reset, due errori e quattro valutazioni di divertimento almeno 4/5. Il campione non valida statisticamente la difficoltà. Il collaudo con principianti rimane nel backlog qualitativo. [Esito e fixture](f57d-qualitative.md)
 
 I test verificano che simmetrie e rinominazioni producano la stessa forma canonica e che progression v3 rispetti dimensioni, frequenza di recupero e serie avanzate. La suite Chromium e WebKit apre la pagina autonoma offline e verifica tap, doppio tap, trascinamento, reset, rinuncia, completamento ed export. Il [report F5.7d.1](f57d-balance-proposal.md) conserva i benchmark e le istruzioni per la valutazione in cieco, che resta da eseguire con giocatori.
 
@@ -642,3 +642,11 @@ Il solo FAIL, difficoltà percepita ancora insufficiente, è trasferito a F5.7e.
 ### Verifica sperimentale F5.7e
 
 Confronto A/B/C su 100 richieste per configurazione, divise in campione esplorativo e conferma con seed distinti. Verifica browser su build sperimentali, comprese assegnazioni offline, con un Worker e cinque puzzle in riserva. Foundation superata. Regressione Chromium e WebKit con un worker, 123 PASS e uno skip previsto. Il collaudo qualitativo con principianti resta da effettuare. [Formule, misure e limiti](f57e-experiment.md)
+
+### Accettazione F5.7e e F5.7
+
+Chiuse con accettazione funzionale e prestazionale. Il collaudo F5.7d.2 conserva 25 PASS e un FAIL sulla difficoltà percepita. Per ciascuna politica A/B/C, 100 richieste riuscite su 100 e 7 puzzle prevalentemente meccanici su 100 secondo la definizione sperimentale. B e C riducono la copertura elementare iniziale senza un beneficio sufficiente per l’attivazione. Riempimento mediano della riserva su Chromium desktop pari a 937/934/1.145 ms per A/B/C, senza riserva vuota nelle dieci transizioni offline per politica. Le verifiche hanno prodotto 227 test unitari e 123 E2E superati, con uno skip previsto. Le misure browser hanno un campione ridotto e il riscontro qualitativo proviene da un solo esperto. Il collaudo con principianti resta in backlog. [Report e limiti](f57e-experiment.md)
+
+### Verifiche previste per F6
+
+Verificare il completamento della silhouette per la regione corretta. Provare feedback grafici, microanimazioni per croci e impronte, suoni delle marcature, errori, perdita di vite e vittoria. Su iPhone reale verificare il supporto aptico della PWA e il comportamento sui dispositivi privi di supporto. Verificare la disattivazione indipendente dei feedback supportati e la risposta a tap, doppio tap e trascinamento, anche su sequenze rapide.
