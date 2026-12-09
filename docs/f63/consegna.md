@@ -2,7 +2,7 @@
 
 F6.3 attende review e collaudo del committente. Implementazione e test nel commit `d200a2c`. Baseline applicativa `9fa6364`. Riferimento visivo [tavola F6.1 approvata](../f61/mockups.html).
 
-Il collaudo F6.3 su iPhone è stato sospeso dal committente per una rifinitura del layout. [Rifinitura F6.3a](layout.md)
+Il collaudo aveva richiesto una rifinitura del layout. F6.3a ha ottenuto 10/10 PASS su iPhone reale. Rimane aperto il riscontro sulla distribuzione verticale F6.3b. [Rifinitura F6.3a](layout.md) · [Distribuzione verticale F6.3b](distribuzione-verticale.md)
 
 ## Piano seguito
 

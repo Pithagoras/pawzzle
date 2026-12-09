@@ -1,6 +1,6 @@
 # Pawzzle · Rifinitura layout F6.3a
 
-Il committente ha sospeso il collaudo F6.3 su iPhone. F6.3a è pronta per la ripresa del collaudo e F6.3 resta aperta. Il confronto usa come riferimento la build prima della rifinitura, al commit `79020da`.
+Il committente ha completato il collaudo F6.3a su iPhone reale con **10/10 PASS**, **0 FAIL** e **0 non verificati**. Le modifiche estetiche sono approvate. L’osservazione residua riguarda i gruppi troppo vicini alla parte superiore dello schermo. F6.3 resta aperta. [Distribuzione verticale F6.3b](distribuzione-verticale.md) Il confronto usa come riferimento la build prima della rifinitura, al commit `79020da`.
 
 ## Intervento
 

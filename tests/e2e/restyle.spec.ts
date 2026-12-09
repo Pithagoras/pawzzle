@@ -41,6 +41,18 @@ for (const viewport of [
       await expect(cells).toHaveCount(size ** 2);
       await expect(grid).toHaveCSS('gap', '2px');
       const geometry = await bounds(grid);
+      const actions = page.locator('.game-actions');
+      const rowGap = await actions.evaluate((element) =>
+        parseFloat(getComputedStyle(element).rowGap),
+      );
+      expect(rowGap).toBeGreaterThanOrEqual(6);
+      expect(rowGap).toBeLessThanOrEqual(15);
+      if (viewport.height > 600) {
+        expect(rowGap).toBeGreaterThan(6);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+          viewport.height,
+        );
+      }
       const frame = page.locator('.board-frame');
       const frameBounds = await bounds(frame);
       await expect(frame).toHaveCSS('padding-top', '5px');
@@ -283,4 +295,40 @@ test('le istruzioni sono in Impostazioni e la partita mantiene l’intestazione 
   await expect(game.getByText('MODALITÀ NORMALE')).toBeVisible();
   await expect(game.getByText('Impronte')).toBeVisible();
   await expect(game.getByRole('img', { name: /Vite residue/ })).toBeVisible();
+});
+
+test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su schermi corti', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${regression}?fixture=10`);
+  await page.getByRole('button', { name: /Continua/ }).click();
+  const grid = page.getByRole('group', { name: /Tabellone/ });
+  const actions = page.locator('.game-actions');
+  const controls = actions.getByRole('button');
+  const initial = await bounds(grid);
+  const gap = () => actions.evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
+  const initialGap = await gap();
+  // Desktop engines expose zero device insets. Inject the resolved iOS paddings.
+  await page.evaluate(() => {
+    document.body.style.setProperty('--safe-top', '44px');
+    document.body.style.setProperty('--safe-bottom', '34px');
+  });
+  const withInsets = await bounds(grid);
+  expect(withInsets.width).toBe(initial.width);
+  expect(withInsets.height).toBe(initial.height);
+  expect(await gap()).toBeLessThan(initialGap);
+  await expect(page.locator('body')).toHaveCSS('padding-bottom', '34px');
+  const last = await controls.last().boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual(844 - 34);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
+  await page.getByRole('button', { name: 'Prova' }).click();
+  expect(await bounds(grid)).toEqual(withInsets);
+  await page.getByRole('button', { name: 'Annulla' }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  expect(await gap()).toBe(6);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(568);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bottom = await controls.last().boundingBox();
+  expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(568 - 34);
 });
