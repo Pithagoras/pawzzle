@@ -9,8 +9,12 @@ export default defineConfig({
     VitePWA({
       injectRegister: null,
       registerType: 'prompt',
-      workbox: { clientsClaim: true },
-      includeAssets: ['icons/*.png'],
+      workbox: {
+        clientsClaim: true,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      },
+      includeManifestIcons: false,
+      includeAssets: ['fonts/nunito-sans-OFL.txt'],
       manifest: {
         name: 'Pawzzle',
         short_name: 'Pawzzle',
@@ -19,11 +23,18 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#f5f2ea',
-        background_color: '#f5f2ea',
+        theme_color: '#eee5dc',
+        background_color: '#eee5dc',
         icons: [
-          { src: 'icons/paw-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/paw-512.png', sizes: '512x512', type: 'image/png' },
+          ...[192, 512].flatMap((size) =>
+            (['any', 'maskable'] as const).map((purpose) => ({
+              src: `icons/app-icon${purpose === 'maskable' ? '-maskable' : ''}-${size}.png`,
+              sizes: `${size}x${size}`,
+              type: 'image/png',
+              purpose,
+            })),
+          ),
+          { src: 'icons/app-icon-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
         ],
       },
     }),

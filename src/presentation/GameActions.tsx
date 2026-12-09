@@ -1,6 +1,13 @@
 import { useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import bulb from '../assets/bulb.svg';
+import { Command } from './Command';
+import hint from '../assets/commands/hint.svg';
+import trialIcon from '../assets/commands/trial.svg';
+import undo from '../assets/commands/undo.svg';
+import confirm from '../assets/commands/confirm.svg';
+import home from '../assets/commands/home.svg';
+import cancel from '../assets/commands/cancel.svg';
+import restart from '../assets/commands/restart.svg';
 
 interface GameActionsProps {
   trial: boolean;
@@ -53,47 +60,42 @@ export function GameActions({
       <div className="game-actions">
         {trial ? (
           <>
-            <button
-              type="button"
-              className="action-main action-trial"
-              onClick={onUndo}
-              disabled={!canUndo}
-            >
-              <span aria-hidden="true">↶</span> Undo
-            </button>
-            <button type="button" className="action-main action-trial" onClick={onConfirm}>
-              <span aria-hidden="true">✓</span> Conferma
-            </button>
+            <Command icon={undo} onClick={onUndo} disabled={!canUndo}>
+              Undo
+            </Command>
+            <Command icon={confirm} onClick={onConfirm}>
+              Conferma
+            </Command>
           </>
         ) : (
           <>
-            <button type="button" className="action-main action-trial" onClick={onTrial}>
-              <span aria-hidden="true">◇</span> Prova
-            </button>
-            <button
-              type="button"
-              className="action-main action-hint"
+            <Command icon={trialIcon} onClick={onTrial}>
+              Prova
+            </Command>
+            <Command
+              icon={hint}
               disabled={!paidHint && availableHints <= 0}
               onClick={() => {
                 setSelected(null);
                 dialog.current?.showModal();
               }}
+              aria-label={`Aiuto ${availableHints}`}
             >
-              <img src={bulb} alt="" /> Aiuto <span className="hint-balance">{availableHints}</span>
-            </button>
+              Aiuto · {availableHints}
+            </Command>
           </>
         )}
-        <button type="button" onClick={onHome}>
-          <span aria-hidden="true">⌂</span> Home
-        </button>
+        <Command icon={home} onClick={onHome}>
+          Home
+        </Command>
         {trial ? (
-          <button type="button" onClick={onCancel}>
-            <span aria-hidden="true">×</span> Annulla
-          </button>
+          <Command icon={cancel} onClick={onCancel}>
+            Annulla
+          </Command>
         ) : (
-          <button type="button" onClick={onReset}>
-            <span aria-hidden="true">↻</span> Ricomincia
-          </button>
+          <Command icon={restart} onClick={onReset}>
+            Ricomincia
+          </Command>
         )}
         {updateButton}
       </div>
@@ -103,7 +105,7 @@ export function GameActions({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
       >
-        <img src={bulb} alt="" />
+        <img src={hint} alt="" />
         <h2 id={titleId}>
           {selected === 'reveal'
             ? 'Rivela impronta'

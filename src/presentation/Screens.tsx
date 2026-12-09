@@ -3,8 +3,14 @@ import type { MouseEvent, ReactNode } from 'react';
 import { countPaws } from '../application/game';
 import type { Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
-import paw from '../assets/paw.svg';
-import bulb from '../assets/bulb.svg';
+import bulb from '../assets/commands/hint.svg';
+import logo from '../assets/brand/logo-positive.svg';
+import symbol from '../assets/brand/symbol.svg';
+import play from '../assets/commands/play.svg';
+import restart from '../assets/commands/restart.svg';
+import next from '../assets/commands/next.svg';
+import home from '../assets/commands/home.svg';
+import { Command } from './Command';
 
 interface ScreenProps {
   puzzle: PuzzleDefinition | undefined;
@@ -28,14 +34,15 @@ export function Home({
   const resetDialog = useRef<HTMLDialogElement>(null);
   return (
     <main className="flow-screen">
-      <img className="flow-icon" src={paw} alt="" />
-      <h1>Pawzzle</h1>
+      <h1>
+        <img className="home-logo" src={logo} alt="Pawzzle" />
+      </h1>
       <p className="flow-subtitle">Un’impronta alla volta.</p>
       {puzzle ? (
-        <button className="flow-primary" type="button" onClick={onContinue}>
+        <Command className="home-continue" icon={play} onClick={onContinue}>
           Continua
           <span>Livello {puzzle.level}</span>
-        </button>
+        </Command>
       ) : preparing === 'failed' ? (
         <button className="flow-primary" type="button" onClick={onRetry}>
           Riprova
@@ -58,13 +65,9 @@ export function Home({
       {onResetProfile && (
         <section className="testing-tools" aria-labelledby="testing-tools-title">
           <h2 id="testing-tools-title">Strumenti di collaudo</h2>
-          <button
-            type="button"
-            className="flow-secondary"
-            onClick={() => resetDialog.current?.showModal()}
-          >
+          <Command icon={restart} onClick={() => resetDialog.current?.showModal()}>
             Reset profilo
-          </button>
+          </Command>
           <dialog
             ref={resetDialog}
             className="hint-dialog"
@@ -125,7 +128,7 @@ export function OutcomeStats({ session, size }: { session: Session; size?: numbe
       <div>
         <dt>{won ? 'Errori commessi' : 'Impronte corrette'}</dt>
         <dd>
-          {won ? <span aria-hidden="true">×</span> : <img src={paw} alt="" />}
+          {won ? <span aria-hidden="true">×</span> : <img src={symbol} alt="" />}
           <strong>{won ? session.game.errors : `${countPaws(session.game.board)}/${size}`}</strong>
         </dd>
       </div>
@@ -163,42 +166,39 @@ function OutcomeActions({
   return (
     <>
       {!won || nextPuzzle ? (
-        <button
-          className="flow-primary"
-          type="button"
+        <Command
+          icon={won ? next : restart}
           onPointerDown={(event) => {
             pressedButton.current = event.currentTarget;
           }}
           onClick={(event) => activate(event, onContinue)}
         >
           {won ? 'Prossimo livello' : 'Ricomincia'}
-        </button>
+        </Command>
       ) : preparing === 'failed' ? (
-        <button
-          className="flow-primary"
-          type="button"
+        <Command
+          icon={restart}
           onPointerDown={(event) => {
             pressedButton.current = event.currentTarget;
           }}
           onClick={(event) => onRetry && activate(event, onRetry)}
         >
           Riprova
-        </button>
+        </Command>
       ) : preparing === 'working' ? (
         <p role="status">Preparazione del prossimo puzzle</p>
       ) : (
         <p>Hai completato tutti i livelli disponibili!</p>
       )}
-      <button
-        className="flow-secondary"
-        type="button"
+      <Command
+        icon={home}
         onPointerDown={(event) => {
           pressedButton.current = event.currentTarget;
         }}
         onClick={(event) => activate(event, onHome)}
       >
         Torna alla Home
-      </button>
+      </Command>
     </>
   );
 }

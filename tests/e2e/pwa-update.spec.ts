@@ -2,7 +2,7 @@ import { catalogV2 } from '../../src/data/catalog-v2';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
 import { profileKey } from '../../src/infrastructure/profile-storage';
@@ -13,24 +13,56 @@ const types: Record<string, string> = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
 };
+
+async function deployment(directory: string) {
+  return new Map(
+    await Promise.all(
+      (await readdir(directory, { recursive: true, withFileTypes: true }))
+        .filter((entry) => entry.isFile())
+        .map(async (entry) => {
+          const path = join(entry.parentPath, entry.name);
+          const url = '/pawzzle/' + relative(directory, path).replaceAll('\\', '/');
+          return [url, await readFile(path)] as const;
+        }),
+    ),
+  );
+}
+
+async function serveDeployment(files: () => Map<string, Buffer>) {
+  const server = createServer((request, response) => {
+    let path = new URL(request.url!, 'http://127.0.0.1').pathname;
+    if (path === '/pawzzle/') path += 'index.html';
+    const body = files().get(path);
+    if (!body) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.setHeader('content-type', types[extname(path)] ?? 'application/octet-stream');
+    response.setHeader('cache-control', 'no-store');
+    response.end(body);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Missing test server address');
+  return {
+    url: `http://127.0.0.1:${address.port}/pawzzle/`,
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+        server.closeAllConnections();
+      }),
+  };
+}
 
 for (const procedural of [false, true]) {
   test(`una nuova revisione resta in attesa e preserva offline una partita ${procedural ? 'procedurale' : 'statica'}`, async ({
     context,
   }) => {
-    const files = new Map(
-      await Promise.all(
-        (await readdir('dist', { recursive: true, withFileTypes: true }))
-          .filter((entry) => entry.isFile())
-          .map(async (entry) => {
-            const path = join(entry.parentPath, entry.name);
-            const url = '/pawzzle/' + path.slice(5).replaceAll('\\', '/');
-            return [url, await readFile(path)] as const;
-          }),
-      ),
-    );
+    const files = await deployment('dist');
     const html = files.get('/pawzzle/index.html')!.toString();
     const nextHtml = html.replace(
       '</head>',
@@ -44,25 +76,11 @@ for (const procedural of [false, true]) {
     );
     expect(nextWorker).not.toBe(worker);
 
+    const updatedFiles = new Map(files);
+    updatedFiles.set('/pawzzle/index.html', Buffer.from(nextHtml));
+    updatedFiles.set('/pawzzle/sw.js', Buffer.from(nextWorker));
     let updated = false;
-    const server = createServer((request, response) => {
-      let path = new URL(request.url!, 'http://127.0.0.1').pathname;
-      if (path === '/pawzzle/') path += 'index.html';
-      const body = files.get(path);
-      if (!body) {
-        response.writeHead(404).end();
-        return;
-      }
-      response.setHeader('content-type', types[extname(path)] ?? 'application/octet-stream');
-      response.setHeader('cache-control', 'no-store');
-      if (updated && path === '/pawzzle/index.html') response.end(nextHtml);
-      else if (updated && path === '/pawzzle/sw.js') response.end(nextWorker);
-      else response.end(body);
-    });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const address = server.address();
-    if (!address || typeof address === 'string') throw new Error('Missing test server address');
-    const url = `http://127.0.0.1:${address.port}/pawzzle/`;
+    const { url, close } = await serveDeployment(() => (updated ? updatedFiles : files));
     try {
       const page = await context.newPage();
       if (procedural) {
@@ -165,10 +183,129 @@ for (const procedural of [false, true]) {
       await restored.nth(wrong).dblclick();
       await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
     } finally {
-      await new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-        server.closeAllConnections();
-      });
+      await close();
     }
   });
+}
+
+const baselineDirectory = process.env.PAWZZLE_F62_BASELINE;
+if (baselineDirectory) {
+  for (const trial of [true, false]) {
+    test(`aggiorna la build F6.1 con ${trial ? 'Prova e Undo' : 'suggerimento acquistato'} e riapre offline`, async ({
+      page,
+      context,
+    }) => {
+      const baseline = await deployment(baselineDirectory);
+      const current = await deployment('dist');
+      let files = baseline;
+      const { url, close } = await serveDeployment(() => files);
+      const save = () =>
+        page.evaluate((key) => JSON.parse(localStorage.getItem(key)!) as Profile, profileKey);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const resume = () => page.getByRole('button', { name: /Continua/ }).click();
+      const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
+      try {
+        await page.addInitScript(
+          ({ key, ids }) => {
+            if (localStorage.getItem(key)) return;
+            localStorage.setItem(
+              key,
+              JSON.stringify({
+                schemaVersion: 4,
+                catalogVersion: 2,
+                completedLevelIds: ids,
+                availableHints: 10,
+                session: null,
+                procedural: {
+                  curveVersion: 3,
+                  seed: 20261204,
+                  completed: 0,
+                  active: null,
+                  reserve: [],
+                  recent: [],
+                  search: null,
+                },
+              }),
+            );
+          },
+          { key: profileKey, ids: catalogV2.map(({ id }) => id) },
+        );
+        await page.goto(url);
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
+          'href',
+          /apple-touch-icon\.png$/,
+        );
+        await resume();
+        const active = (await save()).procedural!.active!;
+        await cells.nth(active.solution[0]).dblclick();
+        await button('Aiuto 10').click();
+        await page.getByRole('button', { name: /^Rivela impronta/ }).click();
+        await button('Utilizza aiuto').click();
+        const revealed = page.getByRole('button', { name: /impronta rivelata$/ });
+        await expect(revealed).toHaveCount(1);
+        if (trial) {
+          await button('Prova').click();
+          await cells.nth(active.solution[0]).click();
+          await expect(button('Undo')).toBeEnabled();
+        } else {
+          await button('Aiuto 9').click();
+          await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+          await button('Utilizza aiuto').click();
+          await button('Ho capito, continua').click();
+        }
+        await expect
+          .poll(async () => (await save()).procedural!.reserve.length, { timeout: 20000 })
+          .toBe(5);
+        // Open the existing installation in a new navigation before delivering the update.
+        await page.reload();
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        await resume();
+        const before = await save();
+        expect(before.availableHints).toBe(trial ? 9 : 8);
+        expect(before.completedLevelIds).toHaveLength(10);
+        expect(before.session!.trial?.undoHistory.length ?? 0).toBe(trial ? 1 : 0);
+        files = current;
+        await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+        await expect(button('Aggiorna Pawzzle')).toBeVisible();
+        await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
+          'href',
+          /apple-touch-icon\.png$/,
+        );
+        await button('Aggiorna Pawzzle').click();
+        await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
+          'href',
+          /app-icon-180\.png$/,
+        );
+        await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+        await context.setOffline(true);
+        await page.reload();
+        await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
+          'href',
+          /app-icon-180\.png$/,
+        );
+        const after = await save();
+        expect(after).toEqual({
+          ...before,
+          session: { ...before.session, elapsedMs: after.session!.elapsedMs },
+        });
+        expect(after.session!.elapsedMs).toBeGreaterThanOrEqual(before.session!.elapsedMs);
+        await resume();
+        await expect(revealed).toHaveCount(1);
+        if (trial) {
+          await expect(cells.nth(active.solution[0])).toHaveAccessibleName(/vuota \(ipotesi\)$/);
+          await button('Undo').click();
+          await expect(cells.nth(active.solution[0])).toHaveAccessibleName(/impronta$/);
+        } else {
+          await button('Aiuto 8').click();
+          await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+          await button('Riapri suggerimento').click();
+          await expect(page.getByRole('heading', { name: 'Suggerimento logico' })).toBeVisible();
+          expect((await save()).availableHints).toBe(8);
+        }
+      } finally {
+        await close();
+      }
+    });
+  }
 }

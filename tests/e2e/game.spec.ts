@@ -32,8 +32,8 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(cells.nth(2)).toHaveCSS('border-left-width', '0px');
   const regionColor = (index: number) =>
     cells.nth(index).evaluate((cell) => getComputedStyle(cell, '::before').backgroundColor);
-  expect(await regionColor(0)).toBe('rgb(240, 176, 120)');
-  expect(await regionColor(1)).toBe('rgb(133, 186, 140)');
+  expect(await regionColor(0)).toBe('rgb(238, 154, 84)');
+  expect(await regionColor(1)).toBe('rgb(102, 179, 123)');
   await expect(page.getByRole('button', { name: 'Verifica' })).toHaveCount(0);
   await cells.nth(1).tap();
   await expect(cells.nth(1)).toHaveAccessibleName(/croce$/);
@@ -113,7 +113,7 @@ test('migra croci di errore immutabili senza penalità e conserva la copia origi
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
   const errorCross = cells.nth(1);
   await expect(errorCross).toHaveAccessibleName(/croce di errore$/);
-  await expect(errorCross.locator('img')).toHaveAttribute('src', /error-cross|a51c30/);
+  await expect(errorCross.locator('img')).toHaveAttribute('src', /error-cross|641B36/);
   await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);
   await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
   await page.reload();
@@ -246,6 +246,9 @@ for (const { size } of layouts) {
     await checkCellAppearance();
     const normalColors = await expectRegionColors(grid, size);
     await page.getByRole('button', { name: 'Prova' }).click();
+    // Actionability may scroll to the commands on this short viewport.
+    // Restore the scroll offset before comparing viewport-relative hit areas.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await checkCellAppearance();
     expect(await expectRegionColors(grid, size)).toEqual(normalColors);
     await page.getByRole('button', { name: 'Annulla' }).click();

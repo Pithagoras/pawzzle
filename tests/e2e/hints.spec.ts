@@ -108,6 +108,7 @@ for (const viewport of [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
   { width: 430, height: 932 },
+  { width: 1280, height: 900 },
 ]) {
   test(`consulta una prova T7 a ${viewport.width}×${viewport.height}`, async ({ page }) => {
     const seed = 20261204;
@@ -147,6 +148,9 @@ for (const viewport of [
     await help(page).click();
     await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
     await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
+    expect(await grid.evaluate((board) => board.getBoundingClientRect().top + scrollY)).toBe(
+      boardTop,
+    );
     await page.getByRole('button', { name: 'Spiegazione completa' }).click();
     const panel = page.getByRole('region', { name: 'Suggerimento logico' });
     await expect(panel).toHaveCSS('overflow-y', 'visible');

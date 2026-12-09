@@ -1,4 +1,4 @@
-/* global navigator, localStorage, window, Worker, performance, Storage, TextEncoder, document, Element, MutationObserver, PerformanceObserver, setTimeout, clearTimeout */
+/* global navigator, localStorage, window, Worker, performance, Storage, TextEncoder, document, Element, MutationObserver, PerformanceObserver, setTimeout, clearTimeout, requestAnimationFrame */
 import { arch, cpus, platform, release } from 'node:os';
 import { readdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -92,18 +92,57 @@ async function setup(page, seed, disabled, staticCompleted) {
           measurements.firstFill = now;
         }
       };
+      function measureTap(event) {
+        const cell = event.target instanceof Element && event.target.closest('button.cell');
+        const gesture = document.documentElement.dataset.benchmarkGesture;
+        if (!cell || (gesture !== 'tap' && gesture !== 'double')) return;
+        const start = performance.now();
+        const workerBusy = pending.size > 0;
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          if (
+            gesture === 'double' &&
+            !cell.getAttribute('aria-label')?.endsWith(': impronta (ipotesi)')
+          )
+            return;
+          measurements.interactions.push({ gesture, workerBusy, ms: performance.now() - start });
+        });
+        observer.observe(cell, { attributes: true, attributeFilter: ['aria-label'] });
+        setTimeout(() => observer.disconnect(), 0);
+      }
+
+      let dragStart = null;
+      let dragBoard = null;
+      const dragObserver = new MutationObserver(() => {
+        if (!dragStart) return;
+        measurements.interactions.push({
+          gesture: 'drag',
+          workerBusy: dragStart.workerBusy,
+          ms: performance.now() - dragStart.time,
+        });
+        dragStart = null;
+      });
+
+      document.addEventListener('pointerup', measureTap, true);
+      document.addEventListener('pointerdown', () => (dragStart = null), true);
       document.addEventListener(
-        'pointerup',
+        'pointermove',
         (event) => {
-          const cell = event.target instanceof Element && event.target.closest('button.cell');
-          if (!cell) return;
-          const start = performance.now();
-          const workerBusy = pending.size > 0;
-          const observer = new MutationObserver(() => {
-            observer.disconnect();
-            measurements.interactions.push({ workerBusy, ms: performance.now() - start });
-          });
-          observer.observe(cell, { attributes: true, attributeFilter: ['aria-label'] });
+          if (document.documentElement.dataset.benchmarkGesture !== 'drag' || !event.buttons)
+            return;
+          const board = event.target instanceof Element && event.target.closest('.board');
+          if (!board) return;
+          if (board !== dragBoard) {
+            dragObserver.disconnect();
+            dragObserver.observe(board, {
+              subtree: true,
+              attributes: true,
+              attributeFilter: ['aria-label'],
+            });
+            dragBoard = board;
+          }
+          // React may commit continuous pointer updates on a later frame.
+          dragStart = { time: performance.now(), workerBusy: pending.size > 0 };
         },
         true,
       );
@@ -152,13 +191,43 @@ try {
       await page.goto(url);
       await page.getByRole('button', { name: /Continua/ }).click();
       const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
-      const points = [];
-      for (const index of [1, 2]) {
+      async function point(index) {
         const { x, y, width, height } = await cells.nth(index).boundingBox();
-        points.push([x + width / 2, y + height / 2]);
+        return [x + width / 2, y + height / 2];
       }
+      const points = await Promise.all([1, 2].map(point));
+      await page.evaluate(() => (document.documentElement.dataset.benchmarkGesture = 'tap'));
       for (let click = 0; click < 60; click++) await page.mouse.click(...points[click % 2]);
-      const duringPlay = await page.evaluate(() => structuredClone(window.pawzzleMeasurements));
+      await page.getByRole('button', { name: 'Prova' }).click();
+      await page.evaluate(() => (document.documentElement.dataset.benchmarkGesture = 'double'));
+      for (let index = 0; index < 30; index++) {
+        const target = points[index % 2];
+        await page.mouse.dblclick(...target);
+        // In Prova, a single tap removes the temporary paw before the next double.
+        await page.evaluate(() => (document.documentElement.dataset.benchmarkGesture = 'cleanup'));
+        await page.mouse.click(...target);
+        await page.evaluate(() => (document.documentElement.dataset.benchmarkGesture = 'double'));
+      }
+      await page.getByRole('button', { name: 'Annulla' }).click();
+      await page.evaluate(() => (document.documentElement.dataset.benchmarkGesture = 'drag'));
+      const from = await point(7);
+      const to = await point(13);
+      for (let index = 0; index < 30; index++) {
+        await page.mouse.move(...from);
+        await page.mouse.down();
+        await page.mouse.move(...to, { steps: 6 });
+        await page.mouse.up();
+      }
+      const duringPlay = await page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return structuredClone(window.pawzzleMeasurements);
+      });
+      if (
+        !['tap', 'double', 'drag'].every((gesture) =>
+          duringPlay.interactions.some((sample) => sample.gesture === gesture),
+        )
+      )
+        throw new Error('Campione di gesture incompleto');
       const resources = (await cdp.send('Performance.getMetrics')).metrics;
       if (!disabled) {
         await page.waitForFunction(
@@ -193,7 +262,16 @@ try {
     console.log(
       JSON.stringify({
         name,
-        interactions: distribution(measurements.flatMap((m) => m.interactions.map(({ ms }) => ms))),
+        interactions: Object.fromEntries(
+          ['tap', 'double', 'drag'].map((gesture) => [
+            gesture,
+            distribution(
+              measurements.flatMap((m) =>
+                m.interactions.filter((sample) => sample.gesture === gesture).map(({ ms }) => ms),
+              ),
+            ),
+          ]),
+        ),
         interactionsWhileBusy: distribution(
           measurements.flatMap((m) =>
             m.interactions.filter(({ workerBusy }) => workerBusy).map(({ ms }) => ms),
@@ -271,7 +349,11 @@ try {
   );
   if (!workerFile) throw new Error('Bundle del Worker assente');
   const late = await browser.newPage();
-  await late.goto(url + 'icons/paw-192.png');
+  const icon = (await readdir(dist + '/icons')).find(
+    (file) => file.endsWith('-192.png') && !file.includes('maskable'),
+  );
+  if (!icon) throw new Error('Icona PNG 192 assente');
+  await late.goto(url + 'icons/' + icon);
   const lateJobs = await late.evaluate(
     async (workerUrl) => {
       const worker = new Worker(workerUrl, { type: 'module' });

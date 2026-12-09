@@ -19,7 +19,10 @@ import { GameActions } from './GameActions';
 import { LogicalHintPanel } from './LogicalHintPanel';
 import { OutcomeStats, VictoryDetails } from './Screens';
 import type { VictoryDetailsProps } from './Screens';
-import heart from '../assets/heart.svg';
+import heartFull from '../assets/hud/heart-full.svg';
+import heartEmpty from '../assets/hud/heart-empty.svg';
+import logo from '../assets/brand/logo-positive.svg';
+import { RegionMedals } from './RegionMedals';
 import './style.css';
 
 interface GameProps {
@@ -169,8 +172,8 @@ export function Game({
   }
 
   const visibleBoard = trial?.workingBoard ?? game.board;
-  const won = game.status === 'won';
   const paws = countPaws(visibleBoard);
+  const won = game.status === 'won';
   const canReveal =
     !trial &&
     game.status === 'playing' &&
@@ -195,21 +198,11 @@ export function Game({
       />
     );
   }
-  if (logicalHint) {
-    return (
-      <main className="game">
-        <LogicalHintPanel
-          hint={logicalHint}
-          size={puzzle.size}
-          renderBoard={renderBoard}
-          onClose={() => setLogicalHint(null)}
-        />
-      </main>
-    );
-  }
   return (
     <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
-      <h1>Pawzzle</h1>
+      <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
+        <img src={logo} alt="Pawzzle" />
+      </h1>
       <p className="game-level">Livello {puzzle.level}</p>
       <div className="game-mode" aria-live="polite">
         <span className="game-mode-label" aria-hidden={won || undefined}>
@@ -245,14 +238,29 @@ export function Game({
             aria-label={`Vite residue: ${game.lives} su ${INITIAL_LIVES}`}
           >
             {Array.from({ length: INITIAL_LIVES }, (_, index) => (
-              <img key={index} src={heart} alt="" data-spent={index >= game.lives || undefined} />
+              <img
+                key={index}
+                src={index < game.lives ? heartFull : heartEmpty}
+                alt=""
+                data-spent={index >= game.lives || undefined}
+              />
             ))}
           </span>
         </div>
         {won && victory && <OutcomeStats session={victory.session} />}
       </div>
-      {renderBoard()}
-      {won ? (
+      {logicalHint ? (
+        <LogicalHintPanel
+          hint={logicalHint}
+          size={puzzle.size}
+          renderBoard={renderBoard}
+          onClose={() => setLogicalHint(null)}
+        />
+      ) : (
+        renderBoard()
+      )}
+      <RegionMedals puzzle={puzzle} certifiedBoard={game.board} />
+      {logicalHint ? null : won ? (
         victory && <VictoryDetails {...victory} />
       ) : (
         <GameActions

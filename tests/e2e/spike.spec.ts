@@ -336,9 +336,9 @@ test('precache sotto il percorso Pages, avvio offline e ripristino delle modific
     expect.arrayContaining([
       '/pawzzle/index.html',
       '/pawzzle/manifest.webmanifest',
-      '/pawzzle/icons/paw-192.png',
-      '/pawzzle/icons/paw-512.png',
-      '/pawzzle/icons/apple-touch-icon.png',
+      '/pawzzle/icons/app-icon-192.png',
+      '/pawzzle/icons/app-icon-512.png',
+      '/pawzzle/icons/app-icon-180.png',
     ]),
   );
   await context.setOffline(true);

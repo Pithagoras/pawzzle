@@ -161,6 +161,7 @@ export function LogicalHintPanel({
 
   return (
     <section className="logical-hint" aria-labelledby="logical-hint-title">
+      {renderBoard(page ?? { premises: step.premises, effects: [] })}
       <h1 id="logical-hint-title" ref={heading} tabIndex={-1}>
         Suggerimento logico
       </h1>
@@ -186,7 +187,6 @@ export function LogicalHintPanel({
           </p>
         )}
       </div>
-      {renderBoard(page ?? { premises: step.premises, effects: [] })}
       <ul className="logical-legend" aria-label="Legenda">
         <li className="logical-premise">Premesse</li>
         <li className="logical-effect">Conseguenze</li>

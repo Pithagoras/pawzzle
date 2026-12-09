@@ -29,7 +29,7 @@ test('livello e banner mantengono il tabellone fermo a 320 pixel', async ({ page
   const level = page.getByText(`Livello ${firstPuzzle.level}`, { exact: true });
   const background = page.locator('html');
   await expect(level).toBeVisible();
-  await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
+  await expect(background).toHaveCSS('background-color', 'rgb(238, 229, 220)');
   const documentBounds = (locator: Locator) =>
     locator.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -40,15 +40,15 @@ test('livello e banner mantengono il tabellone fermo a 320 pixel', async ({ page
   await page.getByRole('button', { name: 'Prova' }).click();
   await expect(trial).toBeVisible();
   await expect(level).toBeVisible();
-  await expect(background).toHaveCSS('background-color', 'rgb(240, 232, 250)');
-  await expect(trial).toHaveCSS('background-color', 'rgb(97, 39, 139)');
+  await expect(background).toHaveCSS('background-color', 'rgb(241, 231, 250)');
+  await expect(trial).toHaveCSS('background-color', 'rgb(100, 61, 143)');
   expect(await documentBounds(trial)).toEqual(bannerBounds);
   expect(await documentBounds(board)).toEqual(boardBounds);
   await doubleTap(cells.nth(1));
   await expect(cells.nth(1)).toHaveAccessibleName(/impronta \(ipotesi\)$/);
   await page.getByRole('button', { name: 'Annulla' }).click();
   await expect(normal).toBeVisible();
-  await expect(background).toHaveCSS('background-color', 'rgb(245, 242, 234)');
+  await expect(background).toHaveCSS('background-color', 'rgb(238, 229, 220)');
   expect(await documentBounds(normal)).toEqual(bannerBounds);
   expect(await documentBounds(board)).toEqual(boardBounds);
 });
@@ -124,8 +124,8 @@ test('undo multiplo offline dopo reload, incluso un trascinamento interrotto', a
   await page.getByRole('button', { name: /Continua/ }).click();
   const banner = page.locator('.game-mode').filter({ hasText: /^MODALITÀ PROVA$/ });
   await expect(banner).toBeVisible();
-  await expect(banner).toHaveCSS('background-color', 'rgb(97, 39, 139)');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(240, 232, 250)');
+  await expect(banner).toHaveCSS('background-color', 'rgb(100, 61, 143)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(241, 231, 250)');
   await expect(cells.nth(6)).toHaveAccessibleName(/impronta \(ipotesi\)$/);
   const undo = page.getByRole('button', { name: 'Undo' });
   await undo.click();
