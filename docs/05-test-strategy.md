@@ -43,6 +43,8 @@ Il confronto v1/v2 separa calibrazione e verifica per seed. I test coprono chius
 
 ### Bilanciamento F5.7d.1
 
+Collaudo qualitativo approvato su un singolo esperto. Dodici completati, zero abbandoni, zero reset, due errori e quattro valutazioni di divertimento almeno 4/5. Il campione non valida statisticamente la difficoltà. I principianti saranno coinvolti in F5.7e. [Esito e fixture](f57d-qualitative.md)
+
 I test verificano che simmetrie e rinominazioni producano la stessa forma canonica e che progression v3 rispetti dimensioni, frequenza di recupero e serie avanzate. La suite Chromium e WebKit apre la pagina autonoma offline e verifica tap, doppio tap, trascinamento, reset, rinuncia, completamento ed export. Il [report F5.7d.1](f57d-balance-proposal.md) conserva i benchmark e le istruzioni per la valutazione in cieco, che resta da eseguire con giocatori.
 
 La Foundation organizza Vitest in `tests/unit` e Playwright in `tests/e2e`. La suite conserva la regressione SPK e aggiunge migrazione, dati incompatibili, gate audit e aggiornamento senza ricaricamento mentre il worker è in attesa. Il caso con iniezione touch via CDP gira solo su Chromium. Gli scenari MVP qui sotto si aggiungono nelle rispettive fasi.
