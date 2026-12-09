@@ -22,7 +22,7 @@ import type { VictoryDetailsProps } from './Screens';
 import heartFull from '../assets/hud/heart-full.svg';
 import heartEmpty from '../assets/hud/heart-empty.svg';
 import logo from '../assets/brand/logo-positive.svg';
-import { RegionMedals } from './RegionMedals';
+import { completedRegions, RegionMedals } from './RegionMedals';
 import './style.css';
 
 interface GameProps {
@@ -259,7 +259,7 @@ export function Game({
       ) : (
         renderBoard()
       )}
-      <RegionMedals puzzle={puzzle} certifiedBoard={game.board} />
+      <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
       {logicalHint ? null : won ? (
         victory && <VictoryDetails {...victory} />
       ) : (

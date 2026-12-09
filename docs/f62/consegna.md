@@ -2,6 +2,12 @@
 
 F6.2 è in revisione e attende il collaudo del committente. L’implementazione e i test sono nel commit locale `903f455`. Il riferimento estetico è la [tavola approvata F6.1](../f61/mockups.html) al commit `c56dba4`. La chiusura del collaudo è registrata nel [verbale F6.1](../f61/verbale-chiusura.md).
 
+## Collaudo del committente su iPhone reale
+
+Il committente riporta **37 PASS su 38**, **1 FAIL** e **0 non verificati**. Sono passate le verifiche estetiche, funzionali e geometriche, l’uso offline e l’aggiornamento della PWA. Anche l’icona sulla schermata Home si è aggiornata correttamente sull’installazione collaudata.
+
+L’unico FAIL riguarda la reattività percepita. Tap singolo e doppio tap sono risultati leggermente più lenti rispetto alla build precedente al restyling. Il trascinamento per inserire e rimuovere croci è passato. Anche la leggibilità osservata è passata. I rapporti di contrasto restano aperti. F6.2 resta aperta per la review delle verifiche F6.2a e l’eventuale riprova mirata. [Analisi F6.2a](reattivita.md) · [Backlog di accessibilità](../backlog-accessibilita.md)
+
 ## Piano seguito
 
 1. Compilare la baseline per confrontare misure, geometria e aggiornamento alla build F6.2.
@@ -86,9 +92,9 @@ Chromium e WebKit hanno superato la transizione reale da `c56dba4` alla nuova bu
 
 Durante la prova preliminare nella scheda della prima registrazione della vecchia build, il clic di aggiornamento ha lasciato visibile il vecchio HTML. Gli scenari di aggiornamento dell’installazione esistente effettuano una nuova navigazione sulla vecchia build prima del passaggio e verificano il caricamento immediato della nuova revisione su richiesta. Il caso della prima scheda resta una verifica residua.
 
-La verifica browser riguarda il passaggio dal vecchio HTML e dalle vecchie icone ai nuovi riferimenti, il service worker in attesa, il comando di aggiornamento e il riavvio offline. L’icona sulla schermata Home di una PWA già installata è gestita dal sistema operativo. La verifica su iPhone deve annotare quando l’icona cambia dopo un aggiornamento ordinario e distinguere un’installazione esistente da una nuova. La procedura ordinaria usa «Aggiorna Pawzzle» o riapertura dopo disponibilità della nuova revisione. Conservare l’installazione e i dati per tutta la verifica.
+La verifica browser riguarda il passaggio dal vecchio HTML e dalle vecchie icone ai nuovi riferimenti, il service worker in attesa, il comando di aggiornamento e il riavvio offline. L’icona sulla schermata Home di una PWA già installata è gestita dal sistema operativo. Il committente ha confermato il corretto aggiornamento dell’icona sulla schermata Home dell’iPhone collaudato. La procedura ordinaria usa «Aggiorna Pawzzle» o riapertura dopo disponibilità della nuova revisione. Conservare l’installazione e i dati per tutta la verifica.
 
-## Checklist su iPhone reale
+## Checklist usata per il collaudo su iPhone reale
 
 - [ ] Annotare modello, versione iOS, modalità Safari/PWA, viewport, orientamento, luminosità e condizioni ambientali.
 - [ ] Su 6×6 legacy e 7×7–10×10 verificare tabellone intero, celle arrotondate, separatori, stabilità tra Normale, Prova, consultazione e vittoria, nessuno scroll orizzontale e assenza di zoom involontario. Su schermo piccolo raggiungere le azioni inferiori con lo scroll.
