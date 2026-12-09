@@ -65,4 +65,4 @@ Su iPhone ripetere aggiornamento offline con una partita 6×6 assegnata e con un
 
 ## Risultati automatici
 
-Lint, controllo formattazione, typecheck, audit gate, 227 test unitari, build PWA e 62 test E2E Chromium superati. L'audit delle dipendenze di produzione ha riportato zero vulnerabilità. La suite WebKit è stata avviata, ma Windows Code Integrity ha bloccato il caricamento di ngtcp2.dll da Playwright prima dei test. Il blocco è confermato dal registro CodeIntegrity/Operational e si riproduce avviando WebKit da solo. Serve un runner autorizzato per completare quella regressione.
+Lint, controllo formattazione, typecheck, audit gate, 227 test unitari, build PWA e 62 test E2E Chromium superati. L'audit delle dipendenze di produzione ha riportato zero vulnerabilità. La suite WebKit è stata avviata, ma Windows Code Integrity ha bloccato il caricamento di ngtcp2.dll da Playwright prima dei test. Il blocco è confermato dal registro CodeIntegrity/Operational e si riproduce avviando WebKit da solo. La regressione WebKit sarà verificata sulla pipeline GitHub Actions esistente. Il relativo esito è pendente.
