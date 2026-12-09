@@ -222,7 +222,7 @@ export function Board({
     }
   }
 
-  return (
+  const grid = (
     <div
       ref={boardElement}
       className="board"
@@ -280,4 +280,5 @@ export function Board({
       ))}
     </div>
   );
+  return gameGrid ? <div className="board-frame">{grid}</div> : grid;
 }

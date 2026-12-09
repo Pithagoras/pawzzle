@@ -11,6 +11,7 @@ import restart from '../assets/commands/restart.svg';
 import next from '../assets/commands/next.svg';
 import home from '../assets/commands/home.svg';
 import collection from '../assets/commands/collection.svg';
+import settings from '../assets/commands/settings.svg';
 import { Command } from './Command';
 
 interface ScreenProps {
@@ -32,11 +33,13 @@ export function Home({
   onRetry,
   onResetProfile,
   onCollection,
+  onSettings,
   nextReward,
 }: ScreenProps & {
   completed: number;
   onResetProfile?: () => void;
   onCollection: () => void;
+  onSettings: () => void;
   nextReward?: number;
 }) {
   const resetDialog = useRef<HTMLDialogElement>(null);
@@ -72,6 +75,9 @@ export function Home({
       {nextReward !== undefined && <p>Prossimo sfondo al livello {nextReward}</p>}
       <Command icon={collection} onClick={onCollection}>
         La mia collezione
+      </Command>
+      <Command icon={settings} onClick={onSettings}>
+        Impostazioni
       </Command>
       {updateButton}
       {onResetProfile && (
@@ -132,7 +138,7 @@ export function OutcomeStats({ session, size }: { session: Session; size?: numbe
     <dl className="flow-stats" data-hints={won || undefined}>
       <div>
         <dt>Tempo impiegato</dt>
-        <dd>
+        <dd data-unknown-time={session.hasUnknownPriorTime || undefined}>
           <span aria-hidden="true">◷</span>
           <strong>{timeLabel(session)}</strong>
         </dd>
@@ -238,6 +244,36 @@ export function Result({ puzzle, session, updateButton, message, ...actions }: R
       <OutcomeActions won={false} {...actions} />
       {updateButton}
       {message && <p role="status">{message}</p>}
+    </main>
+  );
+}
+
+export function Settings({ onHome }: { onHome: () => void }) {
+  return (
+    <main className="settings-screen">
+      <h1>Impostazioni</h1>
+      <section className="ambient-panel" aria-labelledby="how-to-play">
+        <h2 id="how-to-play">Come si gioca</h2>
+        <p>
+          Metti un’impronta in ogni riga, colonna e regione. Le impronte non possono toccarsi,
+          nemmeno in diagonale.
+        </p>
+        <p>
+          Un tap aggiunge o rimuove una croce. Due tap sulla stessa casella entro 250 ms tentano
+          un’impronta. In Normale, un’impronta errata costa una vita.
+        </p>
+        <p>
+          Trascina da una casella vuota per aggiungere croci, oppure da una croce per rimuoverle. La
+          modalità resta la stessa per tutto il gesto.
+        </p>
+        <p>
+          In modalità Prova puoi sperimentare, annullare una mossa con Undo e poi confermare o
+          scartare le ipotesi.
+        </p>
+      </section>
+      <Command icon={home} onClick={onHome}>
+        Torna alla Home
+      </Command>
     </main>
   );
 }

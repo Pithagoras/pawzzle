@@ -2,6 +2,8 @@
 
 F6.3 attende review e collaudo del committente. Implementazione e test nel commit `d200a2c`. Baseline applicativa `9fa6364`. Riferimento visivo [tavola F6.1 approvata](../f61/mockups.html).
 
+Il collaudo F6.3 su iPhone è stato sospeso dal committente per una rifinitura del layout. [Rifinitura F6.3a](layout.md)
+
 ## Piano seguito
 
 1. Integrare il manifesto v1, le due scene e le due miniature WebP già approvate. Verificare che gli asset e il manifesto coincidano con la consegna F6.1.

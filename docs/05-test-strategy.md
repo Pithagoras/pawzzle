@@ -663,6 +663,10 @@ Usare la [checklist F6.2](f62/consegna.md#checklist-usata-per-il-collaudo-su-iph
 
 Foundation superata con 227 unitari e 163 E2E, uno skip touch CDP previsto. Verificati in Chromium e WebKit installazione, passaggio da F6.2a, revisione simulata del manifesto, sblocco e anteprima offline, fallback, persistenza e stabilità del tabellone. Il collaudo F6.3 su iPhone reale è ancora da effettuare. [Consegna, misure e checklist](f63/consegna.md)
 
+### Verifica F6.3a
+
+Confrontare la griglia interna prima e dopo la rifinitura nelle quattro viewport previste, per tutte le griglie 6×6–10×10 e con entrambe le immagini. Verificare che il padding esterno al nodo della griglia lasci intatte le hitbox. Confrontare la posizione del tabellone in Normale, Prova, aiuto logico ed esito, anche con statistiche di un salvataggio migrato. Verificare l’accesso a «Come si gioca» e il ritorno alla Home. [Screenshot, misure e risultati](f63/layout.md)
+
 ### Verifiche F6.3 e F6.6
 
 Per F6.3 verificare sblocco esatto a livello completato, retroattività, Il rifugio disponibile da subito e Orizzonte orbitale al completamento del livello 10. Verificare catalogo completo e progressione oltre il livello 10 senza soglie di contenuti futuri. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)

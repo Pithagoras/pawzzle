@@ -41,6 +41,21 @@ for (const viewport of [
       await expect(cells).toHaveCount(size ** 2);
       await expect(grid).toHaveCSS('gap', '2px');
       const geometry = await bounds(grid);
+      const frame = page.locator('.board-frame');
+      const frameBounds = await bounds(frame);
+      await expect(frame).toHaveCSS('padding-top', '5px');
+      await expect(frame).toHaveCSS('border-radius', '12px');
+      await expect(frame).toHaveCSS('background-color', 'rgb(255, 249, 239)');
+      expect(frameBounds.width).toBeCloseTo(geometry.width + 10, 1);
+      expect(frameBounds.x).toBeCloseTo(geometry.x - 5, 1);
+      await expect(medals).toHaveCSS('padding-top', '5px');
+      await expect(medals.locator('img')).toHaveCount(size);
+      const artwork = page.locator('.ambient-scene');
+      await artwork.evaluate((image: HTMLImageElement) => {
+        image.src = image.src.replace('il-rifugio', 'orizzonte-orbitale');
+        return image.decode();
+      });
+      expect(await bounds(grid)).toEqual(geometry);
       expect(geometry.width).toBeCloseTo(geometry.height, 0);
       expect(
         await grid.evaluate(
@@ -246,4 +261,26 @@ test('font, icone, marchio e marcature disponibili offline sotto Pages', async (
     }),
   ).toBeGreaterThan(10);
   expect(remote).toEqual([]);
+});
+
+test('le istruzioni sono in Impostazioni e la partita mantiene l’intestazione compatta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  const guide = page.getByRole('region', { name: 'Come si gioca' });
+  await expect(guide).toContainText('riga, colonna e regione');
+  await expect(guide).toContainText('250 ms');
+  await expect(guide).toContainText('Trascina');
+  await expect(guide).toContainText('modalità Prova');
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await page.getByRole('button', { name: /Continua/ }).click();
+  const game = page.locator('main.game');
+  await expect(game.getByText('riga, colonna e regione', { exact: false })).toHaveCount(0);
+  await expect(game.locator('.game-header')).toContainText('Livello 1');
+  await expect(game.locator('.game-header').getByRole('img', { name: 'Pawzzle' })).toBeVisible();
+  await expect(game.getByText('MODALITÀ NORMALE')).toBeVisible();
+  await expect(game.getByText('Impronte')).toBeVisible();
+  await expect(game.getByRole('img', { name: /Vite residue/ })).toBeVisible();
 });

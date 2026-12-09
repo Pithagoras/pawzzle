@@ -233,6 +233,7 @@ for (const [size, width, height] of [
 }
 
 test('una partita migrata mostra il tempo complessivo come non disponibile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   const first = catalog[0];
   const { game } = newSession(first);
   for (const index of first.solution.slice(0, -1)) game.board[index] = 'paw';
@@ -242,8 +243,11 @@ test('una partita migrata mostra il tempo complessivo come non disponibile', asy
   });
   await open(page);
   await page.getByRole('button', { name: /Continua/ }).click();
+  const grid = page.getByRole('group', { name: /Tabellone/ });
+  const bounds = await grid.boundingBox();
   await page.clock.runFor(3000);
   await pair(board(page).nth(first.solution.at(-1)!));
   await expect(page.getByText('Non disponibile', { exact: true })).toBeVisible();
+  expect(await grid.boundingBox()).toEqual(bounds);
   expect((await saved(page)).session).toMatchObject({ elapsedMs: 3000, hasUnknownPriorTime: true });
 });

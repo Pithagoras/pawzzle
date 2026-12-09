@@ -117,7 +117,17 @@ p {
   --region-color: var(--paw-region-9);
 }
 
+.board-frame {
+  --frame-width: min(100%, max(12rem, calc(100dvh - 10rem)));
+  width: var(--frame-width);
+  padding: var(--frame-padding);
+  margin-inline: calc((100% - var(--frame-width)) / 2 - var(--frame-padding));
+  background: var(--paw-ivory);
+  border-radius: 12px;
+}
+
 .board[data-game-grid] {
+  width: 100%;
   gap: var(--paw-cell-gap);
   background: #fffdf8;
 }
@@ -149,21 +159,17 @@ p {
   box-sizing: border-box;
   border: 2px dashed var(--paw-trial);
 }
-/* Keep the original system-font line boxes as the board's layout anchors. */
 .game-stats {
-  font-family: system-ui, sans-serif;
-  block-size: max(1lh, 1.15rem);
-  align-items: center;
+  grid-area: 1 / 1;
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin: 0.65rem 0;
 }
-.game-stats > span {
-  font-family: 'Nunito Sans', system-ui, sans-serif;
-}
+
 .game {
+  --frame-padding: 5px;
   --command-row: 64px;
   --command-gap: 0.375rem;
 }
@@ -308,6 +314,9 @@ button:focus-visible {
   justify-items: center;
   gap: 2px;
   margin-block: 4px;
+  padding: var(--frame-padding);
+  background: var(--paw-ivory);
+  border-radius: 12px;
   font-size: 0.68rem;
   line-height: 1.3;
 }
@@ -323,26 +332,29 @@ button:focus-visible {
   max-width: 22px;
   aspect-ratio: 1;
 }
-.game-logo {
-  display: grid;
-  place-items: center;
-  font-family: system-ui, sans-serif;
-  height: 1lh;
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  background: var(--paw-ivory);
+  border-radius: 12px;
 }
+
 .game-logo img {
+  display: block;
   width: 112px;
-  max-height: 100%;
 }
 .home-logo {
   display: block;
   width: min(65vw, 240px);
 }
-.game-instructions {
-  font-size: 0.875rem;
-}
 .game-level {
-  margin: 0.125rem 0 0.5rem;
-  font-weight: 600;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 .game-mode {
   margin: 0;
@@ -386,15 +398,21 @@ button:focus-visible {
 
 /* Preserve the pre-victory board position at every viewport. */
 .game-board-context {
-  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  margin-block: 4px;
+  background: var(--paw-ivory);
+  border-radius: 12px;
 }
 
-.game[data-mode='won'] :is(.game-instructions, .game-stats) {
+.game[data-mode='won'] .game-stats {
   visibility: hidden;
 }
 
 .logical-hint {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   justify-items: center;
 }
@@ -465,10 +483,8 @@ button:focus-visible {
 }
 
 .game-board-context > .flow-stats {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  height: max-content;
+  grid-area: 1 / 1;
+  margin: 0;
   gap: 0 0.375rem;
 }
 
@@ -487,6 +503,16 @@ button:focus-visible {
   justify-content: center;
   gap: 0.25rem;
   font-size: 0.875rem;
+  line-height: 1.15;
+}
+
+.game-board-context dd[data-unknown-time] {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.game-board-context dd[data-unknown-time] span {
+  display: none;
 }
 
 .game-board-context > .flow-stats dd :is(span, img) {
@@ -496,22 +522,8 @@ button:focus-visible {
 }
 
 @media (max-height: 600px) {
-  .game h1 {
-    height: 1.1em;
-  }
-  .game-level {
-    margin: 0 0 0.25rem;
-    line-height: 1.2;
-  }
   .game-mode {
     padding-block: 0.25rem;
-  }
-  .game-instructions {
-    margin: 0.25rem 0;
-    line-height: 1.2;
-  }
-  .game-stats {
-    margin: 0.25rem 0;
   }
   /* Retain the scroll range when controls are replaced by the compact result. */
   .game .victory-details {
@@ -693,8 +705,7 @@ body:has(.flow-screen) #root {
 }
 
 .ambient-scene ~ .flow-screen,
-.ambient-scene ~ .game :is(.game-logo, .game-level, .game-board-context, .region-progress),
-.ambient-scene ~ .game .logical-hint > :not(.board),
+.ambient-scene ~ .game .logical-hint > :not(.board-frame),
 .ambient-scene ~ .game > [role='status'],
 .ambient-scene ~ .game .victory-details > [role='status'] {
   background: var(--paw-ivory);
@@ -807,4 +818,21 @@ body:has(.flow-screen) #root {
 
 .ambient-reward p {
   font-size: 0.85rem;
+}
+
+.settings-screen {
+  display: grid;
+  justify-items: center;
+  width: min(calc(100vw - 24px), 26rem);
+  gap: 10px;
+}
+.settings-screen section {
+  text-align: start;
+}
+.settings-screen h1,
+.settings-screen h2 {
+  margin: 0;
+}
+.settings-screen section p + p {
+  margin-top: 0.75rem;
 }

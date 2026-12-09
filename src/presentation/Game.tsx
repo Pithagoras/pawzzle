@@ -203,10 +203,12 @@ export function Game({
   return (
     <>
       <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
-        <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
-          <img src={logo} alt="Pawzzle" />
-        </h1>
-        <p className="game-level">Livello {puzzle.level}</p>
+        <header className="game-header">
+          <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
+            <img src={logo} alt="Pawzzle" />
+          </h1>
+          <p className="game-level">Livello {puzzle.level}</p>
+        </header>
         <div className="game-mode" aria-live="polite">
           <span className="game-mode-label" aria-hidden={won || undefined}>
             {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
@@ -224,10 +226,6 @@ export function Game({
           )}
         </div>
         <div className="game-board-context">
-          <p className="game-instructions" aria-hidden={won || undefined}>
-            Una impronta per riga, colonna e regione. Le impronte non possono toccarsi, nemmeno in
-            diagonale. Un tap per una croce, due tap per un’impronta.
-          </p>
           <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
             <span>
               Impronte{' '}

@@ -33,7 +33,7 @@ import {
 import { activeBackground, backgrounds, isAvailable } from '../data/backgrounds';
 import type { Background } from '../data/backgrounds';
 import { Collection, Preview, Rewards, Scene } from './Collection';
-import { Home, Result } from './Screens';
+import { Home, Result, Settings } from './Screens';
 
 export function App({
   catalog,
@@ -61,7 +61,9 @@ export function App({
   });
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
-  const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection'>('home');
+  const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection' | 'settings'>(
+    'home',
+  );
   const [preview, setPreview] = useState<Background | null>(null);
   const previewScroll = useRef<number | null>(null);
   const [rewards, setRewards] = useState<Background[]>([]);
@@ -309,7 +311,7 @@ export function App({
     else if (previewScroll.current !== null) {
       window.scrollTo(0, previewScroll.current);
       previewScroll.current = null;
-    } else if (screen === 'collection') window.scrollTo(0, 0);
+    } else if (screen === 'collection' || screen === 'settings') window.scrollTo(0, 0);
   }, [screen, preview]);
 
   function selectBackground(item: Background) {
@@ -451,6 +453,7 @@ export function App({
         />
       );
     }
+    if (screen === 'settings') return <Settings onHome={() => setScreen('home')} />;
     if (screen === 'collection') {
       return (
         <Collection
@@ -524,6 +527,7 @@ export function App({
         puzzle={nextPuzzle}
         completed={completed}
         onCollection={() => setScreen('collection')}
+        onSettings={() => setScreen('settings')}
         nextReward={backgrounds.find((item) => !isAvailable(item, completed))?.requiredCompleted}
         onContinue={continueGame}
         preparing={preparing}

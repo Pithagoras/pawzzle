@@ -198,7 +198,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
     await expect(cells.nth(index).locator('img')).toBeVisible();
   }
   await expect(page.getByLabel('Contatori')).toBeHidden();
-  await expect(page.locator('.game-instructions')).toBeHidden();
+  await expect(page.locator('.game-instructions')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ricomincia' })).toHaveCount(0);
   const next = page.getByRole('button', { name: 'Prossimo livello' });
   await next.dispatchEvent('click', { detail: 1 });
