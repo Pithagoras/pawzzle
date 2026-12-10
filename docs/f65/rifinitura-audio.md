@@ -52,3 +52,27 @@ Esempio Il rifugio, latenza visiva in ms come mediana / p95 / massimo.
 Lo scarto di coda nel drag del Rifugio non ricorre in Orizzonte orbitale, dove il p95 passa da 34,50 a 34,20 ms. Il p95 delle chiamate Web Audio di avvio in F6.5a resta entro 0,7 ms per condizione. È stata osservata una sola decodifica per WAV e contesto. Un long task di 81 ms è stato osservato all’avvio a freddo di F6.5 e nessuno nei sei contesti F6.5a. Il rilievo di avvio a freddo resta aperto con la variabilità WebKit, il timeout geometrico, il contrasto e il divario pre-restyling. [Backlog F6.6](../backlog-prestazionale.md)
 
 Per il collaudo artistico conclusivo su iPhone, ascoltare una singola croce inserita e rimossa, una serie di doppi tap e una rivelazione, poi ripetere una sequenza rapida e un drag dopo l’aggiornamento. Ripetere offline con gli effetti sonori attivi.
+
+## F6.5a.1 · Isolamento del test di rete
+
+La [pipeline di F6.5a](https://github.com/Pithagoras/pawzzle/actions/runs/48604988255) ha registrato 214 PASS, 1 FAIL e 1 SKIP. Il caso WebKit sull’asset mancante attendeva sei decodifiche e ne osservava sette.
+
+Il test registrava la route HTTP 404 per `01-croce-inserita.wav` prima della navigazione. Al momento di Continua, il service worker poteva già controllare il documento e rispondere dal precache. In quel caso la route non veniva invocata. La build F6.5a ha restituito HTTP 200 tramite il service worker dalla voce con revisione `0ceeb05830deabd555b6c4b36bf0f9fc`. Nessun WAV è stato decodificato due volte. Il settimo era proprio quello dell’inserimento della croce.
+
+Il confronto è stato eseguito sulle build di produzione `c6e6926` e `2a21cb6`, in contesti nuovi per ogni caso, su Chromium e WebKit. I risultati sono identici per build e browser.
+
+| Condizione prima di Continua | Chiamate alla route | Risposta del WAV di inserimento | WAV decodificati |
+|---|---:|---|---:|
+| Avvio diretto del test, controller non ancora attivo | 1 | HTTP 404 | 6 |
+| Attesa diagnostica del controller | 0 | HTTP 200 dal service worker | 7 |
+| Service worker bloccato nel contesto di prova | 1 | HTTP 404 | 6 |
+
+Con HTTP 404 si decodificano una volta ciascuno rimozione della croce, impronta corretta, impronta errata, perdita di vita, vittoria e sblocco. Con HTTP 200 si aggiunge l’inserimento della croce. La riproduzione su entrambe le versioni identifica una dipendenza del test dall’ordine di attivazione del service worker.
+
+`tests/e2e/audio.spec.ts` blocca il service worker nel solo contesto del test sul fallimento di rete. Il test esige la risposta HTTP 404, controlla il progresso funzionale e verifica per digest gli esatti sei WAV, prima e dopo l’aiuto. Controlla anche che il timbro rivelato venga riprodotto e che l’inserimento della croce resti silenzioso. I test di precache, aggiornamento e offline continuano a usare il service worker.
+
+La soluzione segue l’indicazione di Playwright per l’intercettazione di richieste controllate da un service worker. [Documentazione Playwright](https://playwright.dev/docs/network#missing-network-events-and-service-workers)
+
+Con `CI=true`, Node 24, Playwright 1.65.2 e i progetti del repository, il comando `npx playwright test tests/e2e/audio.spec.ts -g "asset assente" --repeat-each=10 --workers=2` ha registrato **10 PASS Chromium e 10 PASS WebKit**, con due worker concorrenti. Esecuzione locale su Windows. Il daemon del container Linux di CI non era disponibile.
+
+Foundation ha superato lint, formattazione, typecheck, audit, 228 unit test e build di produzione. `npm run test:e2e -- --workers=2` con `CI=true` e le baseline locali di aggiornamento ha registrato **225 PASS e 1 SKIP** previsto per il drag CDP su WebKit. Il caso geometrico WebKit a 1280×900 è passato in questa esecuzione. Il commit modifica il test audio e questo verbale.

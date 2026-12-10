@@ -6,7 +6,7 @@ import { profileKey } from '../../src/infrastructure/profile-storage';
 
 interface Trace {
   contexts: number;
-  decodes: number[];
+  decodes: string[];
   starts: { id: string; when: number }[];
   stops: string[];
   resumes: number;
@@ -90,7 +90,7 @@ async function observeAudio(page: Page, vibrate = false) {
         const id = Array.from(hash.slice(0, 6), (byte) => byte.toString(16).padStart(2, '0')).join(
           '',
         );
-        trace.decodes.push(bytes.byteLength);
+        trace.decodes.push(id);
         return { id, duration: (bytes.byteLength - 44) / 88200 };
       }
       createBufferSource() {
@@ -306,19 +306,39 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   expect(await played(page)).toEqual([]);
 });
 
-test('asset assente, timbro rivelato e nessuna nuova decodifica a caldo', async ({ page }) => {
-  await observeAudio(page);
-  await page.route('**/audio/01-croce-inserita.wav', (route) => route.fulfill({ status: 404 }));
-  await page.goto('./');
-  await open(page);
-  await decoded(page, 6);
-  await cells(page).first().tap();
-  await expect(cells(page).first()).toHaveAccessibleName(/croce$/);
-  expect(await played(page)).toEqual([]);
-  await command(page, /Aiuto \d+/).click();
-  await command(page, /Rivela impronta/).click();
-  await command(page, 'Utilizza aiuto').click();
-  await expect(page.getByRole('button', { name: /impronta rivelata$/ })).toBeVisible();
-  expect(await played(page)).toEqual([wave.paw]);
-  await decoded(page, 6);
+test.describe('errore di caricamento dalla rete', () => {
+  // A controlled page can receive this WAV from the precache before the route runs.
+  test.use({ serviceWorkers: 'block' });
+
+  test('asset assente, timbro rivelato e nessuna nuova decodifica a caldo', async ({ page }) => {
+    await observeAudio(page);
+    const missing = '/audio/01-croce-inserita.wav';
+    await page.route('**' + missing, (route) => route.fulfill({ status: 404 }));
+    await page.goto('./');
+    const [response] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith(missing)),
+      open(page),
+    ]);
+    expect(response.status()).toBe(404);
+
+    const available = [
+      wave.remove,
+      wave.paw,
+      wave.error,
+      wave.life,
+      wave.victory,
+      wave.unlock,
+    ].sort();
+    const decodedIds = () => page.evaluate(() => window.soundTrace.decodes.slice().sort());
+    await expect.poll(decodedIds).toEqual(available);
+    await cells(page).first().tap();
+    await expect(cells(page).first()).toHaveAccessibleName(/croce$/);
+    expect(await played(page)).toEqual([]);
+    await command(page, /Aiuto \d+/).click();
+    await command(page, /Rivela impronta/).click();
+    await command(page, 'Utilizza aiuto').click();
+    await expect(page.getByRole('button', { name: /impronta rivelata$/ })).toBeVisible();
+    expect(await played(page)).toEqual([wave.paw]);
+    expect(await decodedIds()).toEqual(available);
+  });
 });
