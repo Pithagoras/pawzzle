@@ -1,6 +1,6 @@
 # Pawzzle · F6.5 Effetti sonori e feedback aptico
 
-La fase resta aperta per la review e il collaudo del committente. Baseline di produzione F6.4 `0c8cd02`.
+F6.5 chiusa dopo il collaudo funzionale e artistico del committente. Baseline di produzione F6.4 `0c8cd02`.
 
 ## Piano seguito
 
@@ -87,3 +87,9 @@ Restano in backlog F6.6 il contrasto, il lieve divario rispetto al pre-restyling
 Il committente ha registrato **29 PASS su 30, 0 FAIL, 1 N/A e 0 non verificati**. L’unico N/A è il suono di sblocco, poiché la collezione era completa. La sequenza vittoria e sblocco è coperta dai test automatizzati. Sono passati comportamento, prestazioni, impostazioni, ciclo di vita PWA e offline. La reattività percepita è invariata rispetto a F6.4 e il contributo degli effetti sonori è stato giudicato un miglioramento significativo.
 
 La pipeline del commit `c6e6926` ha superato Foundation e deploy. Su richiesta del committente F6.5 resta aperta per la rifinitura di tre effetti e il collaudo artistico finale. [Pipeline F6.5](https://github.com/Pithagoras/pawzzle/actions/runs/48593267340) · [Rifinitura F6.5a](rifinitura-audio.md)
+
+## Chiusura F6.5
+
+Il committente ha approvato su iPhone reale i tre suoni sostituiti in F6.5a e confermato fluidità e funzionamento audio. Nel trascinamento rapido su nove celle ha osservato due o tre suoni e ha accettato questo effetto dell’intervallo di 100 ms. Restano agli atti i 29 PASS, 1 N/A e zero FAIL del precedente collaudo F6.5, con reattività invariata e miglioramento significativo dell’esperienza.
+
+La correzione F6.5a.1 isola il test di errore di rete. Il service worker poteva servire dal precache il WAV che la route Playwright intendeva rendere indisponibile. Il test esige il 404 nel solo contesto con service worker bloccato. La pipeline di `1d1be42` è riuscita. [Riproduzione e correzione](rifinitura-audio.md#f65a1--isolamento-del-test-di-rete) · [Pipeline](https://github.com/Pithagoras/pawzzle/actions/runs/48611689574)

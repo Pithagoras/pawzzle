@@ -1,6 +1,6 @@
 # Pawzzle · F6.5a Rifinitura degli effetti sonori
 
-La rifinitura attende il collaudo artistico conclusivo del committente. Il [verbale F6.5](consegna.md#collaudo-f65-su-iphone-reale) registra separatamente il collaudo iPhone della build precedente.
+Il committente ha approvato la rifinitura su iPhone reale. [Chiusura F6.5](consegna.md#chiusura-f65) Il [verbale F6.5](consegna.md#collaudo-f65-su-iphone-reale) registra separatamente il collaudo iPhone della build precedente.
 
 ## Inventario definitivo
 
