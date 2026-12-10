@@ -9,3 +9,5 @@ In F6.3, due confronti su WebKit desktop 7×7 con Worker attivo hanno rilevato u
 F6.3c su WebKit desktop mostra una coda più lenta nel trascinamento a Worker inattivo anche nel giro di ripetizione (p95 +13 ms sul 7×7, +10 ms sul 10×10, 15 campioni a caldo per condizione). Le mediane restano invariate nel giro di ripetizione. Ricontrollare il drag nel collaudo F6.3c su iPhone e mantenere il confronto nella rivalutazione F6.6. [Benchmark F6.3c](f63/semplificazione-gameplay.md#prestazioni)
 
 F6.4 mantiene invariata la reattività percepita su iPhone rispetto a F6.3. F6.6 dovrà conservare il confronto con la baseline pre-restyling e rivalutare la variabilità WebKit e il timeout ricorrente del test geometrico a 1280×900. Restano aperti anche i rilievi oggettivi di contrasto. [Misure F6.4](f64/consegna.md#benchmark-di-produzione) · [Contrasto](backlog-accessibilita.md)
+
+F6.5 ha confermato su iPhone una reattività percepita invariata rispetto a F6.4. Restano da rivalutare in F6.6 i long task osservati all’inizializzazione audio a freddo, insieme a variabilità WebKit e timeout del test geometrico a 1280×900. [Misure F6.5](f65/consegna.md#benchmark-di-produzione)

@@ -7,8 +7,8 @@ import { profileKey } from '../../src/infrastructure/profile-storage';
 interface Trace {
   contexts: number;
   decodes: number[];
-  starts: { bytes: number; when: number }[];
-  stops: number[];
+  starts: { id: string; when: number }[];
+  stops: string[];
   resumes: number;
   blocked: boolean;
   vibrations: number[];
@@ -23,18 +23,18 @@ declare global {
 }
 
 const wave = {
-  insert: 6660,
-  remove: 7542,
-  paw: 14156,
-  error: 18126,
-  life: 21654,
-  victory: 48114,
-  unlock: 37970,
+  insert: 'dd6a42417872',
+  remove: 'fae5214e21ec',
+  paw: '09a5ed572c59',
+  error: '3056a15936ff',
+  life: '07db7fb3bfee',
+  victory: '513d02bb4f1c',
+  unlock: 'cc10dacac765',
 };
 
 async function observeAudio(page: Page, vibrate = false) {
   await page.addInitScript((vibrate) => {
-    type Buffer = { bytes: number; duration: number };
+    type Buffer = { id: string; duration: number };
     class Source {
       buffer!: Buffer;
       onended: (() => void) | null = null;
@@ -42,11 +42,11 @@ async function observeAudio(page: Page, vibrate = false) {
       disconnect() {}
       start(when: number) {
         live.add(this);
-        trace.starts.push({ bytes: this.buffer.bytes, when });
+        trace.starts.push({ id: this.buffer.id, when });
       }
       stop() {
         live.delete(this);
-        trace.stops.push(this.buffer.bytes);
+        trace.stops.push(this.buffer.id);
       }
     }
     const live = new Set<Source>();
@@ -86,8 +86,12 @@ async function observeAudio(page: Page, vibrate = false) {
         if (!trace.blocked) this.state = 'running';
       }
       async decodeAudioData(bytes: ArrayBuffer) {
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const id = Array.from(hash.slice(0, 6), (byte) => byte.toString(16).padStart(2, '0')).join(
+          '',
+        );
         trace.decodes.push(bytes.byteLength);
-        return { bytes: bytes.byteLength, duration: (bytes.byteLength - 44) / 88200 };
+        return { id, duration: (bytes.byteLength - 44) / 88200 };
       }
       createBufferSource() {
         return new Source();
@@ -104,8 +108,7 @@ async function observeAudio(page: Page, vibrate = false) {
 const command = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
 const open = (page: Page) => command(page, /Continua Livello/).click();
 const cells = (page: Page) => page.locator('.board .cell');
-const played = (page: Page) =>
-  page.evaluate(() => window.soundTrace.starts.map(({ bytes }) => bytes));
+const played = (page: Page) => page.evaluate(() => window.soundTrace.starts.map(({ id }) => id));
 const finish = (page: Page) => page.evaluate(() => window.soundTrace.finish());
 const decoded = (page: Page, count = 7) =>
   expect.poll(() => page.evaluate(() => window.soundTrace.decodes.length)).toBe(count);

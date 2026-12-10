@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. F6.1 è chiusa con collaudo estetico 25/25. F6.2 e F6.2a sono chiuse con collaudo mirato 8/8 e accettazione del rilievo prestazionale residuo. F6.3 e le relative rifiniture sono chiuse. F6.4 è chiusa con collaudo su iPhone. È autorizzata F6.5 per effetti sonori e feedback aptico. F6.6 e le fasi successive richiedono autorizzazione esplicita.
+F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. F6.1 è chiusa con collaudo estetico 25/25. F6.2 e F6.2a sono chiuse con collaudo mirato 8/8 e accettazione del rilievo prestazionale residuo. F6.3 e le relative rifiniture sono chiuse. F6.4 è chiusa con collaudo su iPhone. F6.5 ha superato il collaudo funzionale su iPhone. È autorizzata F6.5a per la sostituzione di tre effetti sonori approvati. F6.5 resta aperta per il collaudo artistico conclusivo. F6.6 e le fasi successive richiedono autorizzazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

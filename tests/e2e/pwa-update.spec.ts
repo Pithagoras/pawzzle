@@ -445,9 +445,13 @@ if (collectionBaseline) {
   });
 }
 
-const audioBaseline = process.env.PAWZZLE_F65_BASELINE;
-if (audioBaseline) {
-  test('aggiorna F6.4 conservando preferenze e partita e scarica i sette WAV per l’offline', async ({
+for (const [phase, audioBaseline] of [
+  ['F6.4', process.env.PAWZZLE_F65_BASELINE],
+  ['F6.5', process.env.PAWZZLE_F65A_BASELINE],
+] as const) {
+  if (!audioBaseline) continue;
+  const previousAudio = phase === 'F6.5';
+  test(`aggiorna ${phase} conservando preferenze e partita e scarica i sette WAV per l’offline`, async ({
     page,
     context,
   }) => {
@@ -457,11 +461,31 @@ if (audioBaseline) {
     const { url, close } = await serveDeployment(() => files);
     const button = (name: string | RegExp) => page.getByRole('button', { name });
     try {
+      if (previousAudio) {
+        await page.addInitScript(
+          ({ key, completedLevelIds }) => {
+            if (localStorage.getItem(key)) return;
+            localStorage.setItem(
+              key,
+              JSON.stringify({
+                schemaVersion: 4,
+                catalogVersion: 2,
+                completedLevelIds,
+                availableHints: 7,
+                session: null,
+              }),
+            );
+          },
+          { key: profileKey, completedLevelIds: catalogV2.slice(0, 2).map(({ id }) => id) },
+        );
+      }
       await page.goto(url);
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
       await button('Impostazioni').click();
       await page.getByRole('checkbox', { name: 'Microanimazioni' }).uncheck();
-      await expect(page.getByRole('checkbox', { name: 'Effetti sonori' })).toHaveCount(0);
+      const sound = page.getByRole('checkbox', { name: 'Effetti sonori' });
+      if (previousAudio) await sound.uncheck();
+      else await expect(sound).toHaveCount(0);
       await button('Torna alla Home').click();
       await button(/Continua/).click();
       const cell = page.locator('.board .cell').first();
@@ -471,6 +495,23 @@ if (audioBaseline) {
       await page.reload();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 
+      const expectedAudio = [...current.entries()].filter(([path]) => path.includes('/audio/'));
+      expect(expectedAudio).toHaveLength(7);
+      const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+      if (previousAudio) {
+        const replaced = expectedAudio.filter(
+          ([path, body]) => hash(baseline.get(path)!) !== hash(body),
+        );
+        expect(replaced.map(([path]) => path.split('/').at(-1)).sort()).toEqual([
+          '01-croce-inserita.wav',
+          '02-croce-rimossa.wav',
+          '03-impronta-corretta.wav',
+        ]);
+      }
+      const progress = await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!).completedLevelIds,
+        profileKey,
+      );
       files = current;
       await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
       const update = button('Aggiorna Pawzzle');
@@ -495,16 +536,34 @@ if (audioBaseline) {
       expect(urls).toHaveLength(7);
       expect(urls.every((path) => /\/0[1-7]-[a-z-]+\.wav$/.test(path))).toBe(true);
       await context.setOffline(true);
-      const sizes = await page.evaluate(async (urls) => {
+      const cachedHashes = await page.evaluate(async (urls) => {
         return Promise.all(
-          urls.map(async (path) => (await (await fetch(path)).arrayBuffer()).byteLength),
+          urls.map(async (path) => {
+            const response = await fetch(path);
+            const digest = new Uint8Array(
+              await crypto.subtle.digest('SHA-256', await response.arrayBuffer()),
+            );
+            return [
+              path,
+              Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join(''),
+            ];
+          }),
         );
       }, urls);
-      expect(sizes.sort((a, b) => a - b)).toEqual([6660, 7542, 14156, 18126, 21654, 37970, 48114]);
+      expect(Object.fromEntries(cachedHashes)).toEqual(
+        Object.fromEntries(expectedAudio.map(([path, body]) => [path, hash(body)])),
+      );
       await page.reload();
       await button('Impostazioni').click();
       await expect(page.getByRole('checkbox', { name: 'Microanimazioni' })).not.toBeChecked();
-      await expect(page.getByRole('checkbox', { name: 'Effetti sonori' })).toBeChecked();
+      if (previousAudio) await expect(sound).not.toBeChecked();
+      else await expect(sound).toBeChecked();
+      expect(
+        await page.evaluate(
+          (key) => JSON.parse(localStorage.getItem(key)!).completedLevelIds,
+          profileKey,
+        ),
+      ).toEqual(progress);
       await button('Torna alla Home').click();
       await button(/Continua/).click();
       await expect(cell).toHaveAccessibleName(/croce$/);

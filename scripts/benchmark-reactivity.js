@@ -6,18 +6,26 @@ import { catalogV2 } from '../src/data/catalog-v2.ts';
 
 import { layoutFingerprint } from '../src/domain/procedural-puzzle.ts';
 
-const f65 = process.argv.includes('--f65');
+const f65a = process.argv.includes('--f65a');
+const f65 = f65a || process.argv.includes('--f65');
 const f64 = process.argv.includes('--f64');
 const compare = f64 || f65;
 const worker10 = compare && process.argv.includes('--worker-10');
 const directories = process.argv
   .slice(2)
-  .filter((argument) => argument !== '--f64' && argument !== '--f65' && argument !== '--worker-10');
+  .filter(
+    (argument) =>
+      argument !== '--f64' &&
+      argument !== '--f65' &&
+      argument !== '--f65a' &&
+      argument !== '--worker-10',
+  );
 if (directories.length < 2) throw new Error('Specificare almeno due build di produzione');
 const repetitions = Number(process.env.PAWZZLE_REACTIVITY_RUNS ?? 3);
 const engineFilter = process.env.PAWZZLE_REACTIVITY_ENGINE;
 const modes = ['insert', 'remove', 'double', 'drag', ...(compare ? ['confirm', 'victory'] : [])];
-if (compare && directories.length !== 3) throw new Error('Specificare le build A, B e C');
+if (compare && directories.length !== (f65a ? 2 : 3))
+  throw new Error(f65a ? 'Specificare le build F6.5 e F6.5a' : 'Specificare le build A, B e C');
 
 // A paired fixture keeps the same certified layout after the unlock threshold.
 function orbitalProfile(puzzle) {
@@ -480,7 +488,7 @@ try {
                     engine === chromium,
                     orbital,
                     f64 ? index !== 1 : f65 ? true : undefined,
-                    f65 ? index === 2 : undefined,
+                    f65 ? f65a || index === 2 : undefined,
                   ),
                 );
               }

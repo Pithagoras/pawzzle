@@ -9,7 +9,9 @@ La fase resta aperta per la review e il collaudo del committente. Baseline di pr
 3. Collegamento di audio e aptica agli eventi di gioco, verifica delle priorità e del ciclo di vita, preferenze indipendenti.
 4. Test di gameplay, profilo, aggiornamento e offline. Confronto di produzione A/B/C e checklist per dispositivi reali.
 
-## Inventario
+## Inventario F6.5 prima della rifinitura
+
+L’inventario corrente è nel [verbale F6.5a](rifinitura-audio.md).
 
 Il committente ha consegnato `pawzzle-audio-prototipi.zip` nella cartella `Documents/pawzzle/art-delivery`. SHA-256 `2908939210651b788a6a97931b1068a299c3d6aa5ec1e77918ce60ed42a396d3`. I sette effetti sono originali, generati mediante sintesi digitale e approvati dal committente. Ogni file in `public/audio/` corrisponde byte per byte alla voce dello ZIP. Formato WAV PCM lineare mono, 44.100 Hz, 16 bit. Il file dimostrativo cumulativo `00-ascolto-completo.wav` è escluso.
 
@@ -79,3 +81,9 @@ Restano in backlog F6.6 il contrasto, il lieve divario rispetto al pre-restyling
 - [ ] Provare vittoria, Prossimo livello o Home durante il suono e, se possibile con un profilo di collaudo separato, il primo sblocco con la sequenza vittoria e ricompensa. Annotare N/A se la soglia è già completata.
 - [ ] Disattivare e riattivare gli effetti sonori, poi riaprire offline. Verificare preferenze indipendenti, aggiornamento da F6.4 e lettura delle marcature persistite.
 - [ ] Su iPhone controllare la disponibilità effettiva del comando aptico. Su un dispositivo compatibile provare fisicamente i quattro impulsi e verificare che il drag e la disattivazione non producano vibrazioni.
+
+## Collaudo F6.5 su iPhone reale
+
+Il committente ha registrato **29 PASS su 30, 0 FAIL, 1 N/A e 0 non verificati**. L’unico N/A è il suono di sblocco, poiché la collezione era completa. La sequenza vittoria e sblocco è coperta dai test automatizzati. Sono passati comportamento, prestazioni, impostazioni, ciclo di vita PWA e offline. La reattività percepita è invariata rispetto a F6.4 e il contributo degli effetti sonori è stato giudicato un miglioramento significativo.
+
+La pipeline del commit `c6e6926` ha superato Foundation e deploy. Su richiesta del committente F6.5 resta aperta per la rifinitura di tre effetti e il collaudo artistico finale. [Pipeline F6.5](https://github.com/Pithagoras/pawzzle/actions/runs/48593267340) · [Rifinitura F6.5a](rifinitura-audio.md)
