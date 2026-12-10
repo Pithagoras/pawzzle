@@ -26,13 +26,13 @@ for (const viewport of [
   { width: 430, height: 932 },
   { width: 1280, height: 900 },
 ]) {
-  test(`kit e geometria 6–10 a ${viewport.width}×${viewport.height}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.clock.install();
-    for (const { size, solution } of layouts) {
+  for (const { size, solution } of layouts) {
+    test(`kit e geometria ${size}×${size} a ${viewport.width}×${viewport.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.clock.install();
       await page.goto(`${regression}?fixture=${size}`);
-      await page.evaluate(() => localStorage.clear());
-      await page.reload();
       await page.getByRole('button', { name: /Continua/ }).click();
       await page.evaluate(() => document.fonts.ready);
       const grid = page.getByRole('group', { name: `Tabellone ${size} per ${size}` });
@@ -140,8 +140,8 @@ for (const viewport of [
       if (viewport.height > 568) await expect(stats).toBeInViewport({ ratio: 1 });
       await expect(medals.locator('[data-state=complete]')).toHaveCount(size);
       expect(await medalColors()).toEqual(expected);
-    }
-  });
+    });
+  }
 }
 
 test('medaglioni certificati, ipotesi e vite sopravvivono al ripristino', async ({ page }) => {
@@ -287,6 +287,7 @@ test('le istruzioni sono in Impostazioni e la partita mantiene l’intestazione 
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await page.locator('summary').filter({ hasText: 'Come si gioca' }).click();
   const guide = page.getByRole('region', { name: 'Come si gioca' });
   await expect(guide).toContainText('riga, colonna e regione');
   await expect(guide).toContainText('250 ms');

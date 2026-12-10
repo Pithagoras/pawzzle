@@ -6,8 +6,10 @@ import { catalogV2 } from '../src/data/catalog-v2.ts';
 
 import { layoutFingerprint } from '../src/domain/procedural-puzzle.ts';
 
+const f66 = process.argv.includes('--f66');
+const effects = process.env.PAWZZLE_REACTIVITY_EFFECTS !== 'off';
 const f65a = process.argv.includes('--f65a');
-const f65 = f65a || process.argv.includes('--f65');
+const f65 = f66 || f65a || process.argv.includes('--f65');
 const f64 = process.argv.includes('--f64');
 const compare = f64 || f65;
 const worker10 = compare && process.argv.includes('--worker-10');
@@ -18,6 +20,7 @@ const directories = process.argv
       argument !== '--f64' &&
       argument !== '--f65' &&
       argument !== '--f65a' &&
+      argument !== '--f66' &&
       argument !== '--worker-10',
   );
 if (directories.length < 2) throw new Error('Specificare almeno due build di produzione');
@@ -92,6 +95,7 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       microanimations,
       measureMotion,
       measureAudio,
+      measureEntry,
       soundEffects,
     }) => {
       const key = 'pawzzle.savegame';
@@ -121,11 +125,13 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       let writes = 0;
       let pending;
       const samples = [];
+      const entries = {};
       const audio = {
         decodes: 0,
         decoded: 0,
         starts: 0,
         readyMs: null,
+        eightBuffersMs: null,
         entryTime: null,
         constructorMs: null,
         constructorError: null,
@@ -166,8 +172,9 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
           audio.decodes++;
           return decode.apply(this, args).then((buffer) => {
             audio.decoded++;
-            if (audio.decoded === 7 && audio.entryTime !== null) {
-              audio.readyMs = performance.now() - audio.entryTime;
+            if (audio.entryTime !== null) {
+              if (audio.decoded === 7) audio.readyMs = performance.now() - audio.entryTime;
+              if (audio.decoded === 8) audio.eightBuffersMs = performance.now() - audio.entryTime;
             }
             return buffer;
           });
@@ -198,6 +205,7 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       }
       window.reactivity = {
         samples,
+        entries,
         longTasks,
         longTaskSupported,
         audio,
@@ -282,6 +290,33 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
             ) {
               audio.entryTime = performance.now();
             }
+            if (measureEntry && type === 'click') {
+              const command = event.target.closest('button')?.textContent.trim();
+              const entry = command?.startsWith('Continua')
+                ? 'first'
+                : command === 'Prossimo livello'
+                  ? 'next'
+                  : null;
+              if (entry) {
+                const started = performance.now();
+                const board = document.querySelector('.board');
+                const observer = new MutationObserver(() => {
+                  const current = document.querySelector('.board');
+                  if (!current || current === board) return;
+                  observer.disconnect();
+                  const dom = performance.now() - started;
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() => {
+                      entries[entry] = { dom, frame: performance.now() - started };
+                    }),
+                  );
+                });
+                observer.observe(document.querySelector('#root'), {
+                  childList: true,
+                  subtree: true,
+                });
+              }
+            }
             if (!pending) return;
             const onTarget =
               pending.gesture === 'confirm'
@@ -312,6 +347,7 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       microanimations,
       measureMotion: compare,
       measureAudio: f65,
+      measureEntry: f66,
       soundEffects,
     },
   );
@@ -333,10 +369,12 @@ async function run(
     await setup(context, puzzle, workerFile, loaded, orbital, microanimations, soundEffects);
     const page = await context.newPage();
     await page.goto(url);
+    if (f66) await page.evaluate(() => window.reactivity.start());
     await page.getByRole('button', { name: /Continua/ }).click();
     await page.evaluate(() => document.fonts.ready);
     if (
       compare &&
+      (!f66 || orbital || (await page.locator('.ambient-scene').count())) &&
       !(await page.locator('.ambient-scene').getAttribute('src')).includes(
         orbital ? 'orizzonte-orbitale' : 'il-rifugio',
       )
@@ -363,7 +401,7 @@ async function run(
       );
     if (cdp) await cdp.send('Performance.enable');
     const before = cdp && (await metrics());
-    await page.evaluate(() => window.reactivity.start());
+    if (!f66) await page.evaluate(() => window.reactivity.start());
     let count = 0;
     async function gesture(name, cell, expected, action) {
       await page.evaluate(
@@ -423,9 +461,15 @@ async function run(
         throw new Error('Sfondo ricaricato durante le gesture');
     }
 
+    if (f66 && !orbital) {
+      await page.getByRole('button', { name: 'Prossimo livello' }).click();
+      await page.waitForFunction(() => window.reactivity.entries.next, undefined, {
+        timeout: 5000,
+      });
+    }
     const data = await page.evaluate(() => {
-      const { samples, jobs, longTasks, longTaskSupported, audio } = window.reactivity;
-      return { samples, jobs, longTasks, longTaskSupported, audio };
+      const { samples, jobs, longTasks, longTaskSupported, audio, entries } = window.reactivity;
+      return { samples, jobs, longTasks, longTaskSupported, audio, entries };
     });
     const first = new Set();
     for (const sample of data.samples) {
@@ -473,10 +517,13 @@ try {
       for (const orbital of compare ? [false, true] : [false]) {
         for (const puzzle of worker10 ? [catalogV2[8]] : [catalogV2[0], catalogV2[8]]) {
           for (const loaded of worker10 ? [true] : [false, true]) {
+            const activeSites = sites
+              .map((_, index) => index)
+              .filter((index) => !f66 || !orbital || index > 0);
             const runs = sites.map(() => []);
             for (let repetition = 0; repetition < repetitions; repetition++) {
-              for (let schedule = 0; schedule < sites.length; schedule++) {
-                const index = (repetition + schedule) % sites.length;
+              for (let schedule = 0; schedule < activeSites.length; schedule++) {
+                const index = activeSites[(repetition + schedule) % activeSites.length];
                 const { url, workerFile } = sites[index];
                 runs[index].push(
                   await run(
@@ -487,14 +534,15 @@ try {
                     loaded,
                     engine === chromium,
                     orbital,
-                    f64 ? index !== 1 : f65 ? true : undefined,
-                    f65 ? f65a || index === 2 : undefined,
+                    f66 ? effects : f64 ? index !== 1 : f65 ? true : undefined,
+                    f66 ? effects : f65 ? f65a || index === 2 : undefined,
                   ),
                 );
               }
             }
             for (const [index, { directory }] of sites.entries()) {
               const samples = runs[index];
+              if (!samples.length) continue;
               const byGesture = Object.fromEntries(
                 modes.map((gesture) => {
                   const entries = samples.flatMap((run) =>
@@ -541,6 +589,25 @@ try {
                   size: puzzle.size,
                   loaded,
                   byGesture,
+                  ...(f66
+                    ? {
+                        effects,
+                        entry: Object.fromEntries(
+                          ['first', 'next'].map((name) => {
+                            const values = samples.flatMap((run) =>
+                              run.entries[name] ? [run.entries[name]] : [],
+                            );
+                            return [
+                              name,
+                              {
+                                dom: distribution(values.map((item) => item.dom)),
+                                frame: distribution(values.map((item) => item.frame)),
+                              },
+                            ];
+                          }),
+                        ),
+                      }
+                    : {}),
                   jobs: samples.map((run) => run.jobs),
                   longTasks: samples[0].longTaskSupported
                     ? samples.flatMap((run) => run.longTasks)
