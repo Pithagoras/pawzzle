@@ -404,36 +404,36 @@ test('vince con l’ultimo aiuto, salva la statistica e conserva il saldo zero a
   expect((await saved(page)).completedLevelIds).toEqual([first.id]);
 });
 
-test('comandi a due colonne da almeno 44 px su 320×568', async ({ page }) => {
+test('comandi contestuali su una riga e Home accessibile nell’intestazione a 320×568', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
   await continueGame(page);
   const controls = page.locator('.game-actions button');
   const board = page.getByRole('group', { name: /Tabellone/ });
   const boardWidth = (await board.boundingBox())!.width;
-  async function checkControls() {
-    await expect(controls).toHaveCount(4);
-    const [a, b, c, d] = await Promise.all(
-      (await controls.all()).map((button) => button.boundingBox()),
-    );
-    if (!a || !b || !c || !d) throw new Error('Comandi mancanti');
-    for (const box of [a, b, c, d]) {
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(Math.abs(box.width - a.width)).toBeLessThan(0.1);
+  async function checkControls(names: RegExp[]) {
+    await expect(controls).toHaveCount(3);
+    const boxes = await Promise.all((await controls.all()).map((button) => button.boundingBox()));
+    const first = boxes[0]!;
+    for (const [index, box] of boxes.entries()) {
+      await expect(controls.nth(index)).toHaveAccessibleName(names[index]);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeCloseTo(first.width, 0);
+      expect(box!.y).toBe(first.y);
+      if (index > 0) expect(box!.x).toBeGreaterThan(boxes[index - 1]!.x);
     }
-    expect(a.height).toBeGreaterThanOrEqual(64);
-    expect(a.y).toBe(b.y);
-    expect(c.y).toBe(d.y);
-    expect(a.x).toBe(c.x);
-    expect(b.x).toBe(d.x);
-    expect(c.y).toBeGreaterThan(a.y);
-    expect(b.x + b.width - a.x).toBeCloseTo(boardWidth, 0);
+    expect(boxes[2]!.x + boxes[2]!.width - first.x).toBeCloseTo(boardWidth, 0);
   }
-  await checkControls();
+  await checkControls([/^Aiuto /, /^Prova$/, /^Ricomincia$/]);
   await page.getByRole('button', { name: 'Prova' }).click();
-  await checkControls();
-  await page.getByRole('button', { name: 'Home', exact: true }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeInViewport();
+  await checkControls([/^Undo$/, /^Conferma$/, /^Annulla$/]);
+  const home = page.locator('header').getByRole('button', { name: 'Home', exact: true });
+  await expect(home).toBeInViewport();
+  expect(await home.boundingBox()).toMatchObject({ width: 44, height: 44 });
+  await expect(home).toHaveText('');
+  await expect(home).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   expect((await board.boundingBox())!.width).toBe(boardWidth);
 });

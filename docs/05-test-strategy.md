@@ -579,7 +579,7 @@ La Home della build pubblicabile espone temporaneamente **Strumenti di collaudo*
 
 ### Accettazione della revisione F5.5
 
-Verificare palette e raggio visivo di 6 px in Normale e Prova su griglie 6×6–10×10, conservando geometria, gap e hit testing quadrato. In vittoria confrontare colori, posizione, dimensioni e marcature prima e dopo l’ultima mossa. Il tabellone resta visibile e disabilitato, con tutte le impronte, croci e celle vuote. Esercitare vittoria al tap, con aiuto e con conferma Prova, statistiche, assenza di avanzamento automatico e click residuo ignorato. Verificare anche la riserva mancante al livello 10, la navigazione esplicita e il puzzle procedurale. Su 320×568, 375×667, 390×844 e 414×896 verificare che le tre schede siano affiancate sopra la griglia nello spazio delle istruzioni e dei contatori. I comandi restano sotto il tabellone. L’altezza totale della vittoria resta entro quella del gioco in Normale. Su iPhone reale ripetere la verifica del layout e della stabilità del tabellone.
+Verificare palette e raggio visivo di 6 px in Normale e Prova su griglie 6×6–10×10, conservando geometria, gap e hit testing quadrato. In vittoria confrontare colori, posizione, dimensioni e marcature prima e dopo l’ultima mossa. Il tabellone resta visibile e disabilitato, con tutte le impronte, croci e celle vuote. Esercitare vittoria al tap, con aiuto e con conferma Prova, statistiche, assenza di avanzamento automatico e click residuo ignorato. Verificare anche la riserva mancante al livello 10, la navigazione esplicita e il puzzle procedurale. Verificare che il comando di esito preceda le tre statistiche sotto i medaglioni e che Home sia nell’intestazione. I contenuti in coda possono richiedere scorrimento. Su iPhone reale ripetere la verifica del layout e della stabilità del tabellone.
 
 ## E2E
 | ID | Scenario |
@@ -674,3 +674,7 @@ Confrontare posizione della griglia, distanza tra righe dei comandi e spazio inf
 ### Verifiche F6.3 e F6.6
 
 Per F6.3 verificare sblocco esatto a livello completato, retroattività, Il rifugio disponibile da subito e Orizzonte orbitale al completamento del livello 10. Verificare catalogo completo e progressione oltre il livello 10 senza soglie di contenuti futuri. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)
+
+### Verifica F6.3c
+
+Confrontare con `ae7ee03` su Chromium e WebKit a 320×568, 390×844, 430×932 e 1280×900, griglie 6×6–10×10 ed entrambe le ambientazioni. Controllare ordine dei tre comandi, Home da tastiera e touch, conservazione di partita e Prova, vite nel banner, medaglioni certificati e assenza di overflow orizzontale. Confrontare la geometria con Prova, aiuto, sconfitta, vittoria e ricompensa, anche con statistiche migrate. Verificare inset simulati, benchmark di produzione e collaudo estetico su iPhone reale. [Consegna F6.3c](f63/semplificazione-gameplay.md)

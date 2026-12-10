@@ -131,7 +131,7 @@ test('sblocco offline alla decima vittoria, persistente e senza ripetere l’avv
   );
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
   await expect(grid.locator('button:disabled')).toHaveCount(100);
-  await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Osserva' }).click();
   await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();

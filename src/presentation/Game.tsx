@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { countPaws, playTap } from '../application/game';
+import { playTap } from '../application/game';
 import type { GameState } from '../application/game';
 import {
   changeTrialBoard,
@@ -17,10 +17,11 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
 import { GameActions } from './GameActions';
 import { LogicalHintPanel } from './LogicalHintPanel';
-import { OutcomeStats, VictoryDetails } from './Screens';
-import type { VictoryDetailsProps } from './Screens';
+import { OutcomeDetails } from './Screens';
+import type { OutcomeDetailsProps } from './Screens';
 import heartFull from '../assets/hud/heart-full.svg';
 import heartEmpty from '../assets/hud/heart-empty.svg';
+import homeIcon from '../assets/commands/home.svg';
 import logo from '../assets/brand/logo-positive.svg';
 import { completedRegions, RegionMedals } from './RegionMedals';
 import './style.css';
@@ -39,7 +40,7 @@ interface GameProps {
   availableHints: number;
   updateButton: React.ReactNode;
   message: string;
-  victory?: VictoryDetailsProps;
+  outcome?: OutcomeDetailsProps;
 }
 
 export function Game({
@@ -55,7 +56,7 @@ export function Game({
   availableHints,
   updateButton,
   message,
-  victory,
+  outcome,
   reward,
 }: GameProps) {
   const [game, setGame] = useState(initialGame);
@@ -174,7 +175,7 @@ export function Game({
   }
 
   const visibleBoard = trial?.workingBoard ?? game.board;
-  const paws = countPaws(visibleBoard);
+  const lost = game.status === 'lost';
   const won = game.status === 'won';
   const canReveal =
     !trial &&
@@ -202,37 +203,30 @@ export function Game({
   }
   return (
     <>
-      <main className="game" data-mode={won ? 'won' : trial ? 'trial' : 'normal'}>
+      <main className="game" data-mode={won ? 'won' : lost ? 'lost' : trial ? 'trial' : 'normal'}>
         <header className="game-header">
+          {!logicalHint && (
+            <button type="button" className="game-home" aria-label="Home" onClick={onHome}>
+              <img src={homeIcon} alt="" />
+            </button>
+          )}
           <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
             <img src={logo} alt="Pawzzle" />
           </h1>
           <p className="game-level">Livello {puzzle.level}</p>
         </header>
         <div className="game-mode" aria-live="polite">
-          <span className="game-mode-label" aria-hidden={won || undefined}>
-            {trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}
-          </span>
-          {won && (
-            <span className="victory-banner">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
-              </svg>
+          {won || lost ? (
+            <span className="game-mode-label">
               <strong role="heading" aria-level={2}>
-                Ben fatto!
+                {won ? 'Ben fatto!' : 'Vite esaurite'}
               </strong>
-              <span>Livello completato</span>
+              {won && <span className="victory-caption">Livello completato</span>}
             </span>
+          ) : (
+            <span className="game-mode-label">{trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}</span>
           )}
-        </div>
-        <div className="game-board-context">
-          <div className="game-stats" aria-label="Contatori" aria-hidden={won || undefined}>
-            <span>
-              Impronte{' '}
-              <strong>
-                {paws}/{puzzle.size}
-              </strong>
-            </span>
+          {!won && (
             <span
               className="game-lives"
               role="img"
@@ -247,8 +241,7 @@ export function Game({
                 />
               ))}
             </span>
-          </div>
-          {won && victory && <OutcomeStats session={victory.session} />}
+          )}
         </div>
         {logicalHint ? (
           <LogicalHintPanel
@@ -261,8 +254,8 @@ export function Game({
           renderBoard()
         )}
         <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
-        {logicalHint ? null : won ? (
-          victory && <VictoryDetails {...victory} />
+        {logicalHint ? null : won || lost ? (
+          outcome && <OutcomeDetails {...outcome} size={puzzle.size} />
         ) : (
           <GameActions
             trial={trial !== null}
@@ -287,7 +280,6 @@ export function Game({
             onCancel={cancelTrial}
             onUndo={undo}
             onConfirm={confirm}
-            onHome={onHome}
             onReset={reset}
             onReveal={() => {
               const revealed = onHint();

@@ -125,12 +125,14 @@ function timeLabel(session: Session) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-type ResultProps = Omit<ScreenProps, 'puzzle'> & {
-  puzzle: PuzzleDefinition;
+export interface OutcomeDetailsProps {
   session: Session;
   nextPuzzle: PuzzleDefinition | undefined;
-  onHome: () => void;
-};
+  preparing?: ScreenProps['preparing'];
+  onContinue: () => void;
+  onRetry: () => void;
+  updateButton: ReactNode;
+}
 
 export function OutcomeStats({ session, size }: { session: Session; size?: number }) {
   const won = session.game.status === 'won';
@@ -168,9 +170,8 @@ function OutcomeActions({
   nextPuzzle,
   preparing,
   onContinue,
-  onHome,
   onRetry,
-}: Pick<ResultProps, 'nextPuzzle' | 'preparing' | 'onContinue' | 'onHome' | 'onRetry'> & {
+}: Pick<OutcomeDetailsProps, 'nextPuzzle' | 'preparing' | 'onContinue' | 'onRetry'> & {
   won: boolean;
 }) {
   const pressedButton = useRef<HTMLButtonElement>(null);
@@ -208,43 +209,22 @@ function OutcomeActions({
       ) : (
         <p>Hai completato tutti i livelli disponibili!</p>
       )}
-      <Command
-        icon={home}
-        onPointerDown={(event) => {
-          pressedButton.current = event.currentTarget;
-        }}
-        onClick={(event) => activate(event, onHome)}
-      >
-        Torna alla Home
-      </Command>
     </>
   );
 }
 
-export type VictoryDetailsProps = Omit<ResultProps, 'puzzle' | 'message'>;
-
-export function VictoryDetails({ updateButton, ...actions }: Omit<VictoryDetailsProps, 'session'>) {
+export function OutcomeDetails({
+  session,
+  size,
+  updateButton,
+  ...actions
+}: OutcomeDetailsProps & { size: number }) {
   return (
     <section className="victory-details" aria-label="Risultato del livello">
-      <OutcomeActions won {...actions} />
+      <OutcomeActions won={session.game.status === 'won'} {...actions} />
+      <OutcomeStats session={session} size={size} />
       {updateButton}
     </section>
-  );
-}
-
-export function Result({ puzzle, session, updateButton, message, ...actions }: ResultProps) {
-  return (
-    <main className="flow-screen">
-      <svg className="flow-icon flow-broken-heart" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M29 15c-10-10-24-3-24 10 0 12 13 22 24 31l-2-15 6-7-8-7zm9-1c10-8 21-1 21 11 0 12-13 22-24 31l-2-13 8-10-9-8z" />
-      </svg>
-      <h1>Vite esaurite</h1>
-      <p className="flow-subtitle">Livello {puzzle.level}</p>
-      <OutcomeStats session={session} size={puzzle.size} />
-      <OutcomeActions won={false} {...actions} />
-      {updateButton}
-      {message && <p role="status">{message}</p>}
-    </main>
   );
 }
 

@@ -59,7 +59,7 @@ test('riprende Prova dalla Home offline, avanza una sola volta e riprova dopo la
     for (const index of wrong) await pair(cells.nth(index));
     await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ricomincia' })).toBeInViewport();
-    await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeInViewport();
     if (attempt === 0) await page.getByRole('button', { name: 'Ricomincia' }).click();
   }
   await page.reload();
@@ -166,8 +166,8 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
     height: secondCard.height,
   });
   expect(Math.abs(firstCard.width - secondCard.width)).toBeLessThan(0.1);
-  expect(firstCard.y + firstCard.height).toBeLessThanOrEqual(bounds!.y);
-  await expect(page.locator('.victory-details .flow-stats')).toHaveCount(0);
+  expect(firstCard.y).toBeGreaterThanOrEqual(bounds!.y + bounds!.height);
+  await expect(page.locator('.victory-details .flow-stats')).toHaveCount(1);
   await expect(page.getByText('Preparazione del prossimo puzzle')).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem('resume-after-win', '1');
@@ -178,8 +178,8 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
     timeout: 15000,
   });
   expect(await grid.boundingBox()).toEqual(bounds);
-  await expect(page.getByRole('button', { name: 'Torna alla Home' })).toBeVisible();
-  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
   await page.reload();
   await expect(page.getByText('10 puzzle completati')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
@@ -212,20 +212,16 @@ for (const [size, width, height] of [
     await open(page);
     await page.getByRole('button', { name: /Continua/ }).click();
     const grid = page.getByRole('group', { name: /Tabellone/ });
-    const instructions = (await page.locator('.game-board-context').boundingBox())!;
     const before = await grid.boundingBox();
-    const screen = page.locator('main.game');
-    const normal = (await screen.boundingBox())!.height;
+    const medals = (await page.getByRole('region', { name: 'Stato delle regioni' }).boundingBox())!;
     await pair(board(page).nth(puzzle.solution.at(-1)!));
     await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
     expect(await grid.boundingBox()).toEqual(before);
     const stats = (await page.locator('.flow-stats').boundingBox())!;
-    expect(stats.y).toBeGreaterThanOrEqual(instructions.y);
-    expect(stats.y + stats.height).toBeLessThanOrEqual(instructions.y + instructions.height);
-    expect((await screen.boundingBox())!.height).toBeLessThanOrEqual(normal);
+    expect(stats.y).toBeGreaterThanOrEqual(medals.y + medals.height);
     await expect(grid.locator('button:disabled')).toHaveCount(size ** 2);
-    const home = page.getByRole('button', { name: 'Torna alla Home' });
-    expect((await home.boundingBox())!.y).toBeGreaterThanOrEqual(before!.y + before!.height);
+    const home = page.getByRole('button', { name: 'Home', exact: true });
+    expect((await home.boundingBox())!.y).toBeLessThan(before!.y);
     if (puzzle.level < catalog.length) {
       await expect(page.getByRole('button', { name: 'Prossimo livello' })).toBeVisible();
     }

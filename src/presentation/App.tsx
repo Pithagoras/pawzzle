@@ -33,7 +33,7 @@ import {
 import { activeBackground, backgrounds, isAvailable } from '../data/backgrounds';
 import type { Background } from '../data/backgrounds';
 import { Collection, Preview, Rewards, Scene } from './Collection';
-import { Home, Result, Settings } from './Screens';
+import { Home, Settings } from './Screens';
 
 export function App({
   catalog,
@@ -464,10 +464,10 @@ export function App({
         />
       );
     }
-    if (screen === 'game' && session && puzzle) {
+    if ((screen === 'game' || screen === 'result') && session && puzzle) {
       return (
         <Game
-          key={puzzle.id}
+          key={`${puzzle.id}:${screen}`}
           puzzle={puzzle}
           initialGame={session.game}
           initialTrial={session.trial}
@@ -491,34 +491,18 @@ export function App({
               />
             )
           }
-          victory={
-            session.game.status === 'won'
+          outcome={
+            session.game.status !== 'playing'
               ? {
                   session,
                   nextPuzzle,
                   preparing,
                   onRetry: retryPuzzle,
                   onContinue: continueGame,
-                  onHome: home,
                   updateButton,
                 }
               : undefined
           }
-        />
-      );
-    }
-    if (screen === 'result' && session && puzzle) {
-      return (
-        <Result
-          puzzle={puzzle}
-          session={session}
-          nextPuzzle={nextPuzzle}
-          preparing={preparing}
-          onRetry={retryPuzzle}
-          onContinue={continueGame}
-          onHome={home}
-          updateButton={updateButton}
-          message={message}
         />
       );
     }

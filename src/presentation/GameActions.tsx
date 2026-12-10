@@ -5,7 +5,6 @@ import hint from '../assets/commands/hint.svg';
 import trialIcon from '../assets/commands/trial.svg';
 import undo from '../assets/commands/undo.svg';
 import confirm from '../assets/commands/confirm.svg';
-import home from '../assets/commands/home.svg';
 import cancel from '../assets/commands/cancel.svg';
 import restart from '../assets/commands/restart.svg';
 
@@ -20,7 +19,6 @@ interface GameActionsProps {
   onCancel: () => void;
   onUndo: () => void;
   onConfirm: () => void;
-  onHome: () => void;
   onReset: () => void;
   onReveal: () => void;
   updateButton: ReactNode;
@@ -37,7 +35,6 @@ export function GameActions({
   onCancel,
   onUndo,
   onConfirm,
-  onHome,
   onReset,
   onReveal,
   updateButton,
@@ -69,9 +66,6 @@ export function GameActions({
           </>
         ) : (
           <>
-            <Command icon={trialIcon} onClick={onTrial}>
-              Prova
-            </Command>
             <Command
               icon={hint}
               disabled={!paidHint && availableHints <= 0}
@@ -83,11 +77,11 @@ export function GameActions({
             >
               Aiuto · {availableHints}
             </Command>
+            <Command icon={trialIcon} onClick={onTrial}>
+              Prova
+            </Command>
           </>
         )}
-        <Command icon={home} onClick={onHome}>
-          Home
-        </Command>
         {trial ? (
           <Command icon={cancel} onClick={onCancel}>
             Annulla

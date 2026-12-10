@@ -2,6 +2,10 @@
 
 Il committente ha approvato la rifinitura F6.3a su iPhone reale con **10/10 PASS**, **0 FAIL** e **0 non verificati**. Rimaneva l’osservazione sul margine inferiore inutilizzato. F6.3 resta aperta per il nuovo collaudo. [Verbale F6.3a](layout.md)
 
+## Collaudo F6.3b su iPhone reale
+
+Il committente ha registrato **4/6 PASS**, **2/6 FAIL** e **0 non verificati**. Superate distanza tra i comandi, visibilità dello sfondo, stabilità del tabellone e reattività di tap e trascinamento. Distribuzione verticale e margine inferiore insufficienti, con interfaccia ancora ammassata verso l’alto. Il committente ha richiesto la revisione strutturale F6.3c. [Consegna F6.3c](semplificazione-gameplay.md)
+
 ## Intervento
 
 Il CSS calcola lo spazio disponibile da `100dvh`, safe area, ingombro della griglia e spazio riservato ai gruppi compatti, compresi i comandi su due righe. L’incremento di base è limitato tra 0 e 18 CSS px. La stessa misura vale per Normale, Prova, aiuto e vittoria. La lunghezza dei contenuti e l’altezza delle spiegazioni non entrano nel calcolo.

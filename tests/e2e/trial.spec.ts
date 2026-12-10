@@ -142,7 +142,7 @@ test('la conferma completa il puzzle senza anticipare la vittoria', async ({ pag
   const start = page.getByRole('button', { name: 'Prova' });
   await start.click();
   for (const index of firstPuzzle.solution) await doubleTap(cells.nth(index));
-  await expect(page.getByText('Impronte 6/6')).toBeVisible();
+  await expect(page.getByText('0 / 6 regioni completate')).toBeVisible();
   await expect(page.getByText('Ben fatto!')).toHaveCount(0);
   await page.getByRole('button', { name: 'Conferma' }).click();
   await expect(page.getByText('Ben fatto!')).toBeVisible();
@@ -151,7 +151,7 @@ test('la conferma completa il puzzle senza anticipare la vittoria', async ({ pag
   await expect(
     page.getByRole('group', { name: /Tabellone/ }).locator('button:disabled'),
   ).toHaveCount(36);
-  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('button', { name: /Continua Livello 2/ })).toBeVisible();
 });
 
@@ -170,6 +170,8 @@ test('la conferma converte gli errori e applica la sconfitta in un solo passaggi
   for (const index of [2, 3, 4]) await doubleTap(cells.nth(index));
   await expect(page.getByText('Vite esaurite')).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
+  const grid = page.getByRole('group', { name: 'Tabellone 6 per 6' });
+  const placement = await grid.boundingBox();
   await confirm.click();
   await expect(page.getByText('Vite esaurite')).toBeVisible();
   await expect(page.getByText(`Livello ${firstPuzzle.level}`, { exact: true })).toBeVisible();
@@ -177,5 +179,12 @@ test('la conferma converte gli errori e applica la sconfitta in un solo passaggi
   expect(saved.session.game).toMatchObject({ status: 'lost', lives: 0, errors: 4 });
   for (const index of [1, 2, 3, 4]) expect(saved.session.game.board[index]).toBe('error-cross');
   expect(saved.session.trial).toBeNull();
-  await expect(cells).toHaveCount(0);
+  expect(await grid.boundingBox()).toEqual(placement);
+  await expect(grid.locator('button:disabled')).toHaveCount(36);
+  await expect(
+    page.locator('.game-mode').getByRole('img', { name: 'Vite residue: 0 su 3' }),
+  ).toBeVisible();
+  await expect(
+    page.locator('header').getByRole('button', { name: 'Home', exact: true }),
+  ).toBeVisible();
 });

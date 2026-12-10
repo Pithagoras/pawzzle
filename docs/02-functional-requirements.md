@@ -10,7 +10,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
 | RF06 | Validazione immediata dei tentativi di impronta in Normale sulla soluzione certificata. Le croci normali non attivano la validazione | O |
-| RF07 | Completamento automatico con tutte le N impronte corrette. La vittoria arresta il timer e salva il completamento, mantenendo il tabellone bloccato, con geometria e marcature intatte. Il banner compatto e le tre statistiche sono sopra il tabellone. I comandi sono sotto il tabellone e l’altezza della schermata compatta non supera quella del gioco in Normale. Un eventuale avviso F6.3 è collocato sotto i comandi, fuori dalla schermata compatta. La sconfitta blocca la partita e conserva la propria schermata | O |
+| RF07 | Completamento automatico con tutte le N impronte corrette. Vittoria e sconfitta arrestano il gioco mantenendo tabellone bloccato, geometria e marcature. Il banner indica l’esito. I comandi di esito precedono le statistiche finali sotto i medaglioni. Home resta nell’intestazione. L’eventuale avviso di ricompensa segue il risultato | O |
 | RF08 | Ricomincia con conferma in partita attiva e ogni nuovo tentativo dopo sconfitta mantengono puzzle e livello, svuotano il tabellone, scartano ipotesi e Undo e tornano in Normale con tre vite, errori e timer a zero | O |
 | RF09 | Salvataggio automatico | O |
 | RF10 | Ripristino sessione | O |
@@ -18,7 +18,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF12 | Progressione sequenziale senza salti o rigiocabilità. La vittoria registra il completamento in modo atomico; la sconfitta permette un nuovo tentativo illimitato. Dal livello 11 il profilo prosegue in ordine con i puzzle procedurali salvati | O |
 | RF13 | Generazione automatica locale e offline, deterministica per seed e versione, con persistenza e riutilizzo del puzzle dopo reset o sconfitta. Dal livello 11, certificazione indipendente dell’unicità e del profilo deduttivo, riserva sequenziale in Worker e sospensione a pagina nascosta | O |
 | RF14 | Sistema aiuti | O |
-| RF15 | Tre vite a inizio livello, indicatori a cuore, una vita persa per impronta errata, sconfitta a zero e contatore errori interno | O |
+| RF15 | Tre vite a inizio livello. Tre cuori a destra nel banner Normale e Prova, nome della modalità a sinistra. Un’impronta errata costa una vita. A zero vite la partita termina. Il contatore errori resta interno | O |
 | RF16 | Timer persistente del solo gioco visibile, incluse le ipotesi, sospeso in background e in Home. Azzerato al nuovo tentativo, fermato all’esito e mostrato solo nelle statistiche finali | O |
 | RF17 | Undo multiplo solo in Prova, con una sola operazione per doppio tap che ripristina lo stato precedente al primo | O |
 | RF18 | Audio | F |
@@ -62,7 +62,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF56 | Catalogo statico v2 di 10 puzzle. Due 7×7, tre 8×8, tre 9×9 e due 10×10. I primi livelli introducono le regole e la difficoltà è classificata dal Difficulty Engine v2 canonico | O |
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
-| RF59 | Regioni distinte con dieci colori della palette Vivace, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi da 2 px e area interattiva quadrata | O |
+| RF59 | Regioni distinte con dieci colori della palette Vivace, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi da 2 px e area interattiva quadrata. Intestazione con Home solo icona e bersaglio 44×44 px, logo e livello. Il riepilogo delle regioni certificate è l’unico contatore di avanzamento durante il gioco. Comandi su una riga, Aiuto, Prova, Ricomincia in Normale e Undo, Conferma, Annulla in Prova | O |
 | RF60 | In Normale la scelta tra rivelazione e suggerimento logico mostra saldo e costo. Entrambi usano lo stesso saldo globale e richiedono conferma. Un suggerimento valido costa un aiuto e include una spiegazione gratuita | O |
 | RF61 | Il suggerimento usa solo premesse certificate, evidenzia premesse e conseguenze con contorni distinti e lascia al giocatore ogni modifica del tabellone. Analisi incomplete e salvataggi non riusciti lasciano il saldo intatto | O |
 | RF62 | Il suggerimento acquistato resta consultabile offline sul medesimo stato. Un cambio di marcature, Prova o la fine del tentativo lo invalida. La statistica di vittoria somma rivelazioni e suggerimenti del tentativo | O |

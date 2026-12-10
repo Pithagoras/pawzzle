@@ -19,7 +19,7 @@ Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-t
 
 ## Fase autorizzata
 SPK, F1, F2, F3, F4, F5.1, F5.2, F5.2b, F5.3, F5.4, F5.5 e F5.6 sono conclusi.
-F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. F6.1 è chiusa con collaudo estetico 25/25. F6.2 e F6.2a sono chiuse con collaudo mirato 8/8 e accettazione del rilievo prestazionale residuo. È autorizzata soltanto F6.3 per ambientazioni, collezione e ricompense estetiche, inclusi F6.3a per la rifinitura del layout e F6.3b per la distribuzione verticale adattiva. F6.4 e le fasi successive richiedono autorizzazione esplicita.
+F5.7a–F5.7e e la macrofase F5.7 sono concluse con accettazione funzionale e prestazionale. La selezione A è la baseline distribuita. Le criticità qualitative rimangono nel backlog. F6.1 è chiusa con collaudo estetico 25/25. F6.2 e F6.2a sono chiuse con collaudo mirato 8/8 e accettazione del rilievo prestazionale residuo. È autorizzata soltanto F6.3 per ambientazioni, collezione e ricompense estetiche, inclusi F6.3a per la rifinitura del layout F6.3b per la distribuzione verticale adattiva e F6.3c per la semplificazione del gameplay. F6.4 e le fasi successive richiedono autorizzazione esplicita.
 Il workflow Pages pubblica dopo un push su `main` o un avvio manuale da `main`, a controlli superati. Le pull request e gli altri branch sono esclusi dalla pubblicazione.
 
 ## Controlli Foundation

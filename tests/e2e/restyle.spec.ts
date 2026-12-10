@@ -42,17 +42,16 @@ for (const viewport of [
       await expect(grid).toHaveCSS('gap', '2px');
       const geometry = await bounds(grid);
       const actions = page.locator('.game-actions');
-      const rowGap = await actions.evaluate((element) =>
-        parseFloat(getComputedStyle(element).rowGap),
+      const panel = await bounds(medals);
+      const controls = await bounds(actions);
+      expect(controls.y - panel.y - panel.height).toBeGreaterThanOrEqual(6);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+        viewport.height,
       );
-      expect(rowGap).toBeGreaterThanOrEqual(6);
-      expect(rowGap).toBeLessThanOrEqual(15);
-      if (viewport.height > 600) {
-        expect(rowGap).toBeGreaterThan(6);
-        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
-          viewport.height,
-        );
-      }
+      expect(viewport.height - controls.y - controls.height).toBeGreaterThanOrEqual(15);
+      expect(viewport.height - controls.y - controls.height).toBeLessThanOrEqual(
+        viewport.height === 568 ? 25 : 20,
+      );
       const frame = page.locator('.board-frame');
       const frameBounds = await bounds(frame);
       await expect(frame).toHaveCSS('padding-top', '5px');
@@ -118,7 +117,7 @@ for (const viewport of [
               .join(', ')})`,
         ),
       );
-      for (const name of ['Prova', 'Aiuto 10', 'Home', 'Ricomincia']) {
+      for (const name of ['Prova', 'Aiuto 10', 'Ricomincia']) {
         const button = command(page, name);
         await expect(button).toBeEnabled();
         await expect(button.locator('.command-disc')).toHaveCSS('border-radius', '50%');
@@ -293,8 +292,8 @@ test('le istruzioni sono in Impostazioni e la partita mantiene l’intestazione 
   await expect(game.locator('.game-header')).toContainText('Livello 1');
   await expect(game.locator('.game-header').getByRole('img', { name: 'Pawzzle' })).toBeVisible();
   await expect(game.getByText('MODALITÀ NORMALE')).toBeVisible();
-  await expect(game.getByText('Impronte')).toBeVisible();
-  await expect(game.getByRole('img', { name: /Vite residue/ })).toBeVisible();
+  await expect(game.getByLabel('Contatori')).toHaveCount(0);
+  await expect(game.locator('.game-mode').getByRole('img', { name: /Vite residue/ })).toBeVisible();
 });
 
 test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su schermi corti', async ({
@@ -307,20 +306,23 @@ test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su sc
   const actions = page.locator('.game-actions');
   const controls = actions.getByRole('button');
   const initial = await bounds(grid);
-  const gap = () => actions.evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
+  const gap = () =>
+    page
+      .locator('.game-mode')
+      .evaluate((element) => parseFloat(getComputedStyle(element).marginBottom));
   const initialGap = await gap();
   // Desktop engines expose zero device insets. Inject the resolved iOS paddings.
   await page.evaluate(() => {
     document.body.style.setProperty('--safe-top', '44px');
-    document.body.style.setProperty('--safe-bottom', '34px');
+    document.body.style.setProperty('--inset-bottom', '34px');
   });
   const withInsets = await bounds(grid);
   expect(withInsets.width).toBe(initial.width);
   expect(withInsets.height).toBe(initial.height);
   expect(await gap()).toBeLessThan(initialGap);
-  await expect(page.locator('body')).toHaveCSS('padding-bottom', '34px');
+  await expect(page.locator('body')).toHaveCSS('padding-bottom', '50px');
   const last = await controls.last().boundingBox();
-  expect(last!.y + last!.height).toBeLessThanOrEqual(844 - 34);
+  expect(last!.y + last!.height).toBeLessThanOrEqual(844 - 49);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844);
   await page.getByRole('button', { name: 'Prova' }).click();
   expect(await bounds(grid)).toEqual(withInsets);
@@ -330,5 +332,5 @@ test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su sc
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(568);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const bottom = await controls.last().boundingBox();
-  expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(568 - 34);
+  expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(568 - 49);
 });

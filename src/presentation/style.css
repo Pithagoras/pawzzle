@@ -21,7 +21,8 @@
 body {
   --safe-top: max(12px, env(safe-area-inset-top));
   --safe-right: max(12px, env(safe-area-inset-right));
-  --safe-bottom: max(12px, env(safe-area-inset-bottom));
+  --inset-bottom: env(safe-area-inset-bottom);
+  --safe-bottom: max(12px, var(--inset-bottom));
   --safe-left: max(12px, env(safe-area-inset-left));
   margin: 0;
   min-height: 100dvh;
@@ -39,6 +40,7 @@ main {
 
 body:has(.game) {
   align-items: start;
+  --safe-bottom: calc(var(--inset-bottom) + 16px);
 }
 
 body:has(.game) #root {
@@ -162,41 +164,26 @@ p {
   box-sizing: border-box;
   border: 2px dashed var(--paw-trial);
 }
-.game-stats {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
 .game {
   --frame-padding: 5px;
   --command-row: 64px;
-  --command-gap: 0.375rem;
-  --command-row-gap: calc(var(--command-gap) + var(--game-space) / 2);
   --board-side: min(
     26rem,
     calc(100vw - var(--safe-left) - var(--safe-right)),
     max(12rem, calc(100dvh - 10rem))
   );
-  /* Reserve the compact panels and both command rows before distributing space.
-     Use the same budget in every mode, even when the controls differ. */
-  --game-space: clamp(
-    0px,
-    calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--board-side) - 370px) / 6),
-    18px
+  /* Reserve the chrome independently of hints, statistics and rewards. */
+  --play-gap: max(
+    6px,
+    calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--board-side) - 224px) / 2)
   );
-  padding-block-start: calc(var(--game-space) / 2);
 }
 
 .game-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--command-row-gap) var(--command-gap);
-  width: min(100%, max(12rem, calc(100dvh - 10rem)));
-  margin: calc(0.5rem + var(--game-space)) auto 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block-start: var(--play-gap);
 }
 
 .board[data-game-grid] .cell img {
@@ -274,7 +261,7 @@ button:focus-visible {
   padding-inline: 0.625rem;
 }
 
-.game-actions > :nth-child(5) {
+.game-actions > button:not(.command) {
   grid-column: 1 / -1;
 }
 
@@ -324,13 +311,14 @@ button:focus-visible {
   gap: 0.25rem;
 }
 .game-lives img {
-  width: 1.15rem;
+  width: 1rem;
+  height: 1rem;
 }
 .region-progress {
   display: grid;
   justify-items: center;
   gap: 2px;
-  margin-block: calc(4px + var(--game-space)) 4px;
+  margin-block-start: 4px;
   padding: var(--frame-padding);
   background: var(--paw-ivory);
   border-radius: 12px;
@@ -350,14 +338,46 @@ button:focus-visible {
   aspect-ratio: 1;
 }
 .game-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 0.875rem;
+  min-height: 44px;
   padding: 5px 8px;
   margin-bottom: 4px;
   background: var(--paw-ivory);
   border-radius: 12px;
+}
+
+.game-home,
+.game-logo,
+.game-level {
+  grid-row: 1;
+}
+
+.game-home {
+  grid-column: 1;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.game-home img {
+  width: 23px;
+  height: 23px;
+}
+
+.game-home:active {
+  opacity: 0.7;
+}
+
+.game-logo {
+  grid-column: 2;
 }
 
 .game-logo img {
@@ -369,13 +389,20 @@ button:focus-visible {
   width: min(65vw, 240px);
 }
 .game-level {
+  grid-column: 3;
+  justify-self: end;
   margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
 }
 .game-mode {
-  margin: 0;
-  padding: 0.375rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0 0 var(--play-gap);
+  padding-inline: 8px;
   border-radius: 0.25rem;
   background: #e7e1d6;
   color: var(--paw-text);
@@ -389,42 +416,12 @@ button:focus-visible {
 }
 
 .game[data-mode='won'] .game-mode {
-  position: relative;
   background: #e4eedf;
   color: #35523d;
 }
 
-.game[data-mode='won'] .game-mode-label {
-  visibility: hidden;
-}
-
-.victory-banner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-}
-
-.victory-banner svg {
-  width: 1em;
-  height: 1em;
-  fill: currentColor;
-}
-
-/* Preserve the pre-victory board position at every viewport. */
-.game-board-context {
-  display: grid;
-  place-items: center;
-  min-height: 56px;
-  margin-block: calc(4px + var(--game-space) / 2) calc(4px + var(--game-space));
-  background: var(--paw-ivory);
-  border-radius: 12px;
-}
-
-.game[data-mode='won'] .game-stats {
-  visibility: hidden;
+.victory-caption {
+  margin-inline-start: 6px;
 }
 
 .logical-hint {
@@ -499,56 +496,6 @@ button:focus-visible {
   outline-offset: -4px;
 }
 
-.game-board-context > .flow-stats {
-  grid-area: 1 / 1;
-  margin: 0;
-  gap: 0 0.375rem;
-}
-
-.game-board-context > .flow-stats div {
-  padding: 0.25rem 0.125rem;
-}
-
-.game-board-context > .flow-stats dt {
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.game-board-context > .flow-stats dd {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-  line-height: 1.15;
-}
-
-.game-board-context dd[data-unknown-time] {
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.game-board-context dd[data-unknown-time] span {
-  display: none;
-}
-
-.game-board-context > .flow-stats dd :is(span, img) {
-  height: 0.875rem;
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-@media (max-height: 600px) {
-  .game-mode {
-    padding-block: 0.25rem;
-  }
-  /* Retain the scroll range when controls are replaced by the compact result. */
-  .game .victory-details {
-    min-height: calc(2 * var(--command-row) + var(--command-row-gap));
-    align-content: start;
-  }
-}
-
 .board:not([data-game-grid]) .cell[data-hypothesis] {
   box-shadow: inset 0 0 0 2px #783ba0;
 }
@@ -581,25 +528,12 @@ body:has(.flow-screen) #root {
 }
 
 .victory-details {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.375rem;
-  width: min(100%, max(12rem, calc(100dvh - 10rem)));
-  margin: 0.5rem auto;
+  margin-block-start: var(--play-gap);
   padding: 0;
-  align-items: center;
 }
 
-.game .victory-details {
-  margin-block-start: calc(0.5rem + var(--game-space));
-}
-
-.flow-icon {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-
-.flow-broken-heart {
-  fill: var(--paw-brand);
+.victory-details > .command {
+  min-height: var(--command-row);
 }
 
 .flow-subtitle {
@@ -633,11 +567,6 @@ body:has(.flow-screen) #root {
   border: 1px solid #d5c3b4;
   background: var(--paw-ivory);
   color: inherit;
-}
-
-.victory-details > :nth-child(3),
-.victory-details > p {
-  grid-column: 1 / -1;
 }
 
 .home-continue .command-label span {

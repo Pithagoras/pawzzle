@@ -67,13 +67,16 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(cells.nth(1)).toHaveAccessibleName(/croce di errore$/);
   await doubleTap(1);
   await expect(lives(2)).toBeVisible();
-  await expect(page.getByText('Impronte 1/6')).toBeVisible();
+  await expect(page.getByText('1 / 6 regioni completate')).toBeVisible();
   await doubleTap(2);
   await expect(lives(1)).toBeVisible();
   await expect(page.getByRole('status')).toHaveCount(0);
   await expect(cells.nth(3)).toBeEnabled();
+  const geometry = await page.locator('.board').boundingBox();
   await doubleTap(3);
   await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
+  expect(await page.locator('.board').boundingBox()).toEqual(geometry);
+  await expect(lives(0)).toBeVisible();
   await expect(page.getByText('1/6', { exact: true })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
   expect(saved.session.game).toMatchObject({ status: 'lost', lives: 0, errors: 3 });
@@ -197,7 +200,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   for (const index of [0, 1, 2, firstPuzzle.solution.at(-1)!]) {
     await expect(cells.nth(index).locator('img')).toBeVisible();
   }
-  await expect(page.getByLabel('Contatori')).toBeHidden();
+  await expect(page.getByLabel('Contatori')).toHaveCount(0);
   await expect(page.locator('.game-instructions')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ricomincia' })).toHaveCount(0);
   const next = page.getByRole('button', { name: 'Prossimo livello' });
