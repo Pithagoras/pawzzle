@@ -6,6 +6,8 @@ import { profileKey } from '../../src/infrastructure/profile-storage';
 
 interface Trace {
   contexts: number;
+  maxSources: number;
+  liveSources: () => number;
   decodes: string[];
   starts: { id: string; when: number }[];
   stops: string[];
@@ -43,6 +45,7 @@ async function observeAudio(page: Page, vibrate = false) {
       disconnect() {}
       start(when: number) {
         live.add(this);
+        trace.maxSources = Math.max(trace.maxSources, live.size);
         trace.starts.push({ id: this.buffer.id, when });
       }
       stop() {
@@ -54,6 +57,8 @@ async function observeAudio(page: Page, vibrate = false) {
     let context: Audio | undefined;
     const trace: Trace = {
       contexts: 0,
+      maxSources: 0,
+      liveSources: () => live.size,
       decodes: [],
       starts: [],
       stops: [],
@@ -173,16 +178,16 @@ test('preferenze indipendenti e audio in precache dopo riapertura offline', asyn
   await page.goto('./');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await command(page, 'Impostazioni').click();
-  const audio = page.getByRole('checkbox', { name: 'Effetti sonori' });
+  const audio = page.getByRole('switch', { name: 'Effetti sonori' });
   await expect(audio).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'Feedback aptico' })).toHaveCount(0);
-  await page.getByRole('checkbox', { name: 'Microanimazioni' }).uncheck();
+  await expect(page.getByRole('switch', { name: 'Feedback aptico' })).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Microanimazioni' }).uncheck();
   await audio.uncheck();
   await context.setOffline(true);
   await page.reload();
   await command(page, 'Impostazioni').click();
   await expect(audio).not.toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'Microanimazioni' })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Microanimazioni' })).not.toBeChecked();
   await command(page, 'Torna alla Home').click();
   await open(page);
   await cells(page).first().tap();
@@ -237,7 +242,7 @@ test('drag limita i suoni senza limitare le celle, aptica solo per tap', async (
   await page.clock.install();
   await page.goto('./');
   await command(page, 'Impostazioni').click();
-  await page.getByRole('checkbox', { name: 'Feedback aptico' }).check();
+  await page.getByRole('switch', { name: 'Feedback aptico' }).check();
   await command(page, 'Torna alla Home').click();
   await page.reload();
   await open(page);
@@ -375,4 +380,77 @@ test('Risveglio parte sul nuovo tentativo e cede al primo tap', async ({ page })
   await open(page);
   await decoded(page);
   expect(await openings()).toBe(0);
+});
+
+test('sessione offline attraverso tre livelli con sorgenti audio limitate', async ({
+  page,
+  context,
+}) => {
+  await observeAudio(page);
+  await page.clock.install();
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await open(page);
+  await decoded(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await context.setOffline(true);
+  for (const [index, puzzle] of catalogV2.slice(0, 3).entries()) {
+    await expect(page.getByText('Livello ' + puzzle.level, { exact: true })).toBeVisible();
+    const spare = puzzle.regions.findIndex((_, cell) => !puzzle.solution.includes(cell));
+    for (let turn = 0; turn < 4; turn++) {
+      await cells(page).nth(spare).tap();
+      await page.clock.runFor(251);
+    }
+    await command(page, 'Prova').click();
+    await cells(page).nth(spare).tap();
+    await command(page, 'Undo').click();
+    await command(page, 'Annulla').click();
+    for (const cell of puzzle.solution) {
+      await cells(page).nth(cell).tap();
+      await cells(page).nth(cell).tap();
+    }
+    await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+    if (index < 2) await command(page, 'Prossimo livello').click();
+  }
+  await command(page, /^Home$/).click();
+  const audio = await page.evaluate(() => ({
+    contexts: window.soundTrace.contexts,
+    decodes: window.soundTrace.decodes.length,
+    starts: window.soundTrace.starts.length,
+    max: window.soundTrace.maxSources,
+    live: window.soundTrace.liveSources(),
+  }));
+  expect(audio).toMatchObject({ contexts: 1, decodes: 8, max: 1, live: 0 });
+  expect(audio.starts).toBeGreaterThan(30);
+  expect(
+    await page.evaluate(
+      (id) => window.soundTrace.starts.filter((source) => source.id === id).length,
+      wave.opening,
+    ),
+  ).toBe(3);
+  await page.reload();
+  await expect(page.getByText('3 puzzle completati')).toBeVisible();
+  expect(await played(page)).toEqual([]);
+});
+
+test.describe('buffer del jingle tardivo', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('entrare in Prova cancella il jingle ancora in caricamento', async ({ page }) => {
+    await observeAudio(page);
+    const { promise: release, resolve } = Promise.withResolvers<void>();
+    await page.route('**/audio/A-risveglio.wav', async (route) => {
+      await release;
+      await route.continue();
+    });
+    try {
+      await page.goto('./');
+      await open(page);
+      await command(page, 'Prova').click();
+    } finally {
+      resolve();
+    }
+    await decoded(page);
+    expect(await page.evaluate(() => window.soundTrace.starts)).toEqual([]);
+  });
 });

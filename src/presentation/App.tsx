@@ -361,6 +361,7 @@ export function App({
     if (terminal) inGame.current = false;
     const current = checkpoint(canCount());
     if (!current.session) return;
+    if (Boolean(trial) !== Boolean(current.session.trial)) audio.cancelOpening();
     const next = saveSession(current, catalog, {
       ...current.session,
       game,

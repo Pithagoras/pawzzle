@@ -113,9 +113,13 @@ export function createGameAudio() {
     playOpening();
   }
 
-  function play(sound: Sound, drag?: boolean, unlock = false) {
+  function cancelOpening() {
     openingUntil = -Infinity;
     if (sources.size && activePriority === priority.opening) stop();
+  }
+
+  function play(sound: Sound, drag?: boolean, unlock = false) {
+    cancelOpening();
     if (drag !== undefined) {
       const now = performance.now();
       if (drag && now - lastDrag < DRAG_INTERVAL_MS) return;
@@ -136,5 +140,5 @@ export function createGameAudio() {
     if (reward) schedule(reward, start + (buffer?.duration ?? 0));
   }
 
-  return { prepare, play, startLevel, stop };
+  return { prepare, play, startLevel, cancelOpening, stop };
 }
