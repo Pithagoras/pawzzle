@@ -451,7 +451,7 @@ for (const [phase, audioBaseline] of [
 ] as const) {
   if (!audioBaseline) continue;
   const previousAudio = phase === 'F6.5';
-  test(`aggiorna ${phase} conservando preferenze e partita e scarica i sette WAV per l’offline`, async ({
+  test(`aggiorna ${phase} conservando preferenze e partita e scarica gli otto WAV per l’offline`, async ({
     page,
     context,
   }) => {
@@ -496,16 +496,17 @@ for (const [phase, audioBaseline] of [
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 
       const expectedAudio = [...current.entries()].filter(([path]) => path.includes('/audio/'));
-      expect(expectedAudio).toHaveLength(7);
+      expect(expectedAudio).toHaveLength(8);
       const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
       if (previousAudio) {
         const replaced = expectedAudio.filter(
-          ([path, body]) => hash(baseline.get(path)!) !== hash(body),
+          ([path, body]) => !baseline.has(path) || hash(baseline.get(path)!) !== hash(body),
         );
         expect(replaced.map(([path]) => path.split('/').at(-1)).sort()).toEqual([
           '01-croce-inserita.wav',
           '02-croce-rimossa.wav',
           '03-impronta-corretta.wav',
+          'A-risveglio.wav',
         ]);
       }
       const progress = await page.evaluate(
@@ -533,8 +534,8 @@ for (const [phase, audioBaseline] of [
           (path) => path.includes('/audio/'),
         );
       });
-      expect(urls).toHaveLength(7);
-      expect(urls.every((path) => /\/0[1-7]-[a-z-]+\.wav$/.test(path))).toBe(true);
+      expect(urls).toHaveLength(8);
+      expect(urls.every((path) => /\/(?:0[1-7]-[a-z-]+|A-risveglio)\.wav$/.test(path))).toBe(true);
       await context.setOffline(true);
       const cachedHashes = await page.evaluate(async (urls) => {
         return Promise.all(

@@ -274,7 +274,10 @@ export function App({
     if (canCount()) clock.start();
     setRewards([]);
     stopFeedback();
-    if (next.soundEffects !== false) audio.prepare();
+    if (next.soundEffects !== false) {
+      if (session === prior) audio.prepare();
+      else audio.startLevel();
+    }
     setAttempt((number) => number + 1);
     setScreen('game');
   }
@@ -383,6 +386,7 @@ export function App({
     setShowMigration(false);
     publish(saveSession(current, catalog, session));
     if (canCount()) clock.start();
+    if (current.soundEffects !== false) audio.startLevel();
     return session.game;
   }
 

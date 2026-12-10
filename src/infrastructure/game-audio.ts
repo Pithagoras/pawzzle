@@ -6,6 +6,7 @@ const assets = {
   life: '05-vita-persa.wav',
   victory: '06-vittoria.wav',
   unlock: '07-sfondo-sbloccato.wav',
+  opening: 'A-risveglio.wav',
 } as const;
 
 export type Sound = keyof typeof assets;
@@ -18,6 +19,7 @@ const priority: Record<Sound, number> = {
   life: 2,
   victory: 3,
   unlock: 3,
+  opening: -1,
 };
 
 const DRAG_INTERVAL_MS = 100;
@@ -29,6 +31,7 @@ export function createGameAudio() {
   let unavailable = false;
   let lastDrag = -Infinity;
   let activePriority = -1;
+  let openingUntil = -Infinity;
   const buffers = new Map<Sound, AudioBuffer>();
   const sources = new Set<AudioBufferSourceNode>();
 
@@ -41,7 +44,8 @@ export function createGameAudio() {
         gain.gain.value = 0.75;
         gain.connect(context.destination);
         context.onstatechange = () => {
-          if (context?.state !== 'running') stop();
+          if (context?.state === 'running') playOpening();
+          else stop();
         };
       } catch {
         unavailable = true;
@@ -55,7 +59,10 @@ export function createGameAudio() {
             return response.arrayBuffer();
           })
           .then((bytes) => decoder.decodeAudioData(bytes))
-          .then((buffer) => buffers.set(sound as Sound, buffer))
+          .then((buffer) => {
+            buffers.set(sound as Sound, buffer);
+            if (sound === 'opening') playOpening();
+          })
           .catch(() => undefined);
       }
     }
@@ -71,6 +78,7 @@ export function createGameAudio() {
   }
 
   function stop() {
+    openingUntil = -Infinity;
     for (const source of sources) {
       source.onended = null;
       source.stop();
@@ -91,7 +99,23 @@ export function createGameAudio() {
     sources.add(source);
   }
 
+  function playOpening() {
+    const buffer = buffers.get('opening');
+    if (performance.now() > openingUntil || !buffer || context?.state !== 'running') return;
+    openingUntil = -Infinity;
+    activePriority = priority.opening;
+    schedule(buffer, context.currentTime);
+  }
+
+  function startLevel() {
+    openingUntil = performance.now() + 350;
+    prepare();
+    playOpening();
+  }
+
   function play(sound: Sound, drag?: boolean, unlock = false) {
+    openingUntil = -Infinity;
+    if (sources.size && activePriority === priority.opening) stop();
     if (drag !== undefined) {
       const now = performance.now();
       if (drag && now - lastDrag < DRAG_INTERVAL_MS) return;
@@ -112,5 +136,5 @@ export function createGameAudio() {
     if (reward) schedule(reward, start + (buffer?.duration ?? 0));
   }
 
-  return { prepare, play, stop };
+  return { prepare, play, startLevel, stop };
 }

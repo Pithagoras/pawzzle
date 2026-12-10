@@ -30,6 +30,7 @@ const wave = {
   life: '07db7fb3bfee',
   victory: '513d02bb4f1c',
   unlock: 'cc10dacac765',
+  opening: 'd73d23101ed5',
 };
 
 async function observeAudio(page: Page, vibrate = false) {
@@ -108,9 +109,12 @@ async function observeAudio(page: Page, vibrate = false) {
 const command = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
 const open = (page: Page) => command(page, /Continua Livello/).click();
 const cells = (page: Page) => page.locator('.board .cell');
-const played = (page: Page) => page.evaluate(() => window.soundTrace.starts.map(({ id }) => id));
+const played = (page: Page) =>
+  page.evaluate(() =>
+    window.soundTrace.starts.map(({ id }) => id).filter((id) => id !== 'd73d23101ed5'),
+  );
 const finish = (page: Page) => page.evaluate(() => window.soundTrace.finish());
-const decoded = (page: Page, count = 7) =>
+const decoded = (page: Page, count = 8) =>
   expect.poll(() => page.evaluate(() => window.soundTrace.decodes.length)).toBe(count);
 
 test('tap, doppio tap, errore e ripresa del contesto senza riprodurre effetti arretrati', async ({
@@ -294,14 +298,14 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   await expect(page.getByText('Nuovo sfondo sbloccato!')).toBeVisible();
   await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
   expect(await played(page)).toEqual([wave.insert, wave.victory, wave.unlock]);
-  const times = await page.evaluate(() => window.soundTrace.starts.map(({ when }) => when));
+  const times = await page.evaluate(() =>
+    window.soundTrace.starts.filter(({ id }) => id !== 'd73d23101ed5').map(({ when }) => when),
+  );
   expect(times[2] - times[1]).toBeCloseTo(0.545, 3);
   await command(page, 'Osserva').click();
-  expect(await page.evaluate(() => window.soundTrace.stops)).toEqual([
-    wave.insert,
-    wave.victory,
-    wave.unlock,
-  ]);
+  expect(
+    await page.evaluate(() => window.soundTrace.stops.filter((id) => id !== 'd73d23101ed5')),
+  ).toEqual([wave.insert, wave.victory, wave.unlock]);
   await page.reload();
   expect(await played(page)).toEqual([]);
 });
@@ -328,6 +332,7 @@ test.describe('errore di caricamento dalla rete', () => {
       wave.life,
       wave.victory,
       wave.unlock,
+      wave.opening,
     ].sort();
     const decodedIds = () => page.evaluate(() => window.soundTrace.decodes.slice().sort());
     await expect.poll(decodedIds).toEqual(available);
@@ -341,4 +346,33 @@ test.describe('errore di caricamento dalla rete', () => {
     expect(await played(page)).toEqual([wave.paw]);
     expect(await decodedIds()).toEqual(available);
   });
+});
+
+test('Risveglio parte sul nuovo tentativo e cede al primo tap', async ({ page }) => {
+  await observeAudio(page);
+  await page.goto('./');
+  const openings = () =>
+    page.evaluate(
+      (id) => window.soundTrace.starts.filter((source) => source.id === id).length,
+      wave.opening,
+    );
+  expect(await openings()).toBe(0);
+  await open(page);
+  await decoded(page);
+  expect(await openings()).toBe(1);
+  await cells(page).first().tap();
+  expect(await page.evaluate(() => window.soundTrace.stops)).toEqual([wave.opening]);
+  await command(page, /^Home$/).click();
+  await open(page);
+  expect(await openings()).toBe(1);
+  await command(page, 'Prova').click();
+  await command(page, 'Annulla').click();
+  expect(await openings()).toBe(1);
+  page.once('dialog', (dialog) => dialog.accept());
+  await command(page, 'Ricomincia').click();
+  expect(await openings()).toBe(2);
+  await page.reload();
+  await open(page);
+  await decoded(page);
+  expect(await openings()).toBe(0);
 });
