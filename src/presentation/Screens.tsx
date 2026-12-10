@@ -222,10 +222,18 @@ export function OutcomeDetails({ session, updateButton, ...actions }: OutcomeDet
 export function Settings({
   microanimations,
   onMicroanimations,
+  soundEffects,
+  onSoundEffects,
+  hapticFeedback,
+  onHapticFeedback,
   onHome,
 }: {
   microanimations: boolean;
   onMicroanimations: (enabled: boolean) => void;
+  soundEffects: boolean;
+  onSoundEffects: (enabled: boolean) => void;
+  hapticFeedback?: boolean;
+  onHapticFeedback: (enabled: boolean) => void;
   onHome: () => void;
 }) {
   return (
@@ -240,6 +248,28 @@ export function Settings({
           />{' '}
           Microanimazioni
         </label>
+        <div>
+          <label>
+            <input
+              type="checkbox"
+              checked={soundEffects}
+              onChange={(event) => onSoundEffects(event.currentTarget.checked)}
+            />{' '}
+            Effetti sonori
+          </label>
+        </div>
+        {hapticFeedback !== undefined && (
+          <div>
+            <label>
+              <input
+                type="checkbox"
+                checked={hapticFeedback}
+                onChange={(event) => onHapticFeedback(event.currentTarget.checked)}
+              />{' '}
+              Feedback aptico
+            </label>
+          </div>
+        )}
       </section>
       <section className="ambient-panel" aria-labelledby="how-to-play">
         <h2 id="how-to-play">Come si gioca</h2>

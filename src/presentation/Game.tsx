@@ -13,6 +13,7 @@ import { findRevealableCells } from '../application/hints';
 import type { LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
 import { isPaw } from '../domain/board';
+import type { Sound } from '../infrastructure/game-audio';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
@@ -33,6 +34,7 @@ interface GameProps {
   puzzle: PuzzleDefinition;
   initialGame: GameState;
   initialTrial: TrialState | null;
+  onFeedback: (sound: Sound, drag?: boolean, hapticOnly?: boolean) => void;
   onChange: (game: GameState, trial: TrialState | null) => void;
   onReset: () => GameState;
   onHome: () => void;
@@ -50,6 +52,7 @@ export function Game({
   initialGame,
   initialTrial,
   onChange,
+  onFeedback,
   onReset,
   onHome,
   onHint,
@@ -128,15 +131,16 @@ export function Game({
     }
   }
 
-  function changeBoard(cells: CellState[], extendDrag = false) {
+  function changeBoard(cells: CellState[], extendDrag = false, dragSound?: 'insert' | 'remove') {
     if (latest.current.status !== 'playing') return;
     const hypothesis = latestTrial.current;
     if (hypothesis) {
       changedSingle.current = false;
       commit(latest.current, changeTrialBoard(hypothesis, cells, extendDrag));
-      return;
+    } else {
+      commit({ ...latest.current, board: cells });
     }
-    commit({ ...latest.current, board: cells });
+    if (dragSound) onFeedback(dragSound, extendDrag);
   }
 
   function tapCell(index: number, tap: Tap) {
@@ -146,13 +150,25 @@ export function Game({
     if (hypothesis) {
       const next = tapTrial(hypothesis, index, tap, tap === 'double' && changedSingle.current);
       changedSingle.current = tap === 'single' && next !== hypothesis;
-      if (next !== hypothesis) commit(current, next);
+      if (next !== hypothesis) {
+        commit(current, next);
+        if (tap === 'single') {
+          onFeedback(next.workingBoard[index] === 'cross' ? 'insert' : 'remove');
+        }
+      }
       return;
     }
     const next = playTap(puzzle, current, index, tap);
     if (next !== current) {
       if (tap === 'double') animateValidation(next);
       commit(next);
+      if (tap === 'single') onFeedback(next.board[index] === 'cross' ? 'insert' : 'remove');
+      else
+        onFeedback(
+          next.board[index] === 'error-cross' ? 'error' : 'paw',
+          undefined,
+          next.status === 'won',
+        );
     }
   }
 
@@ -188,10 +204,15 @@ export function Game({
   function confirm() {
     const hypothesis = latestTrial.current;
     if (!hypothesis) return;
-    const confirmed = confirmTrial(puzzle, latest.current, hypothesis);
+    const previous = latest.current;
+    const confirmed = confirmTrial(puzzle, previous, hypothesis);
     if (confirmed.status !== 'won') clearInput();
     animateValidation(confirmed);
     commit(confirmed);
+    if (confirmed.lives < previous.lives && confirmed.status !== 'won') onFeedback('life');
+    else if (confirmed.board.some((cell, index) => isPaw(cell) && !isPaw(previous.board[index]))) {
+      onFeedback('paw', undefined, confirmed.status === 'won');
+    }
   }
 
   function reset() {
@@ -336,6 +357,7 @@ export function Game({
               if (revealed.status !== 'won') clearInput();
               animateValidation(revealed);
               show(revealed, null);
+              onFeedback('paw', undefined, revealed.status === 'won');
             }}
             updateButton={updateButton}
           />

@@ -49,6 +49,8 @@ function parseProfile(
     ...(typeof value.microanimations === 'boolean'
       ? { microanimations: value.microanimations }
       : {}),
+    ...(typeof value.soundEffects === 'boolean' ? { soundEffects: value.soundEffects } : {}),
+    ...(typeof value.hapticFeedback === 'boolean' ? { hapticFeedback: value.hapticFeedback } : {}),
     completedLevelIds,
     availableHints,
     ...(procedural ? { procedural } : {}),

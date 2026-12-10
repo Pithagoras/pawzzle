@@ -23,6 +23,8 @@ export interface Session {
 export interface Profile {
   backgroundId?: string;
   microanimations?: boolean;
+  soundEffects?: boolean;
+  hapticFeedback?: boolean;
   completedLevelIds: string[];
   session: Session | null;
   availableHints: number;

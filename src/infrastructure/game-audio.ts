@@ -1,0 +1,116 @@
+const assets = {
+  insert: '01-croce-inserita.wav',
+  remove: '02-croce-rimossa.wav',
+  paw: '03-impronta-corretta.wav',
+  error: '04-impronta-errata.wav',
+  life: '05-vita-persa.wav',
+  victory: '06-vittoria.wav',
+  unlock: '07-sfondo-sbloccato.wav',
+} as const;
+
+export type Sound = keyof typeof assets;
+
+const priority: Record<Sound, number> = {
+  insert: 0,
+  remove: 0,
+  paw: 1,
+  error: 2,
+  life: 2,
+  victory: 3,
+  unlock: 3,
+};
+
+const DRAG_INTERVAL_MS = 100;
+
+export function createGameAudio() {
+  let context: AudioContext | undefined;
+  let gain: GainNode | undefined;
+  let resuming = false;
+  let unavailable = false;
+  let lastDrag = -Infinity;
+  let activePriority = -1;
+  const buffers = new Map<Sound, AudioBuffer>();
+  const sources = new Set<AudioBufferSourceNode>();
+
+  function prepare() {
+    if (unavailable) return;
+    if (!context) {
+      try {
+        context = new AudioContext();
+        gain = context.createGain();
+        gain.gain.value = 0.75;
+        gain.connect(context.destination);
+        context.onstatechange = () => {
+          if (context?.state !== 'running') stop();
+        };
+      } catch {
+        unavailable = true;
+        return;
+      }
+      const decoder = context;
+      for (const [sound, file] of Object.entries(assets)) {
+        void fetch(import.meta.env.BASE_URL + 'audio/' + file)
+          .then((response) => {
+            if (!response.ok) throw new Error('Effetto non disponibile');
+            return response.arrayBuffer();
+          })
+          .then((bytes) => decoder.decodeAudioData(bytes))
+          .then((buffer) => buffers.set(sound as Sound, buffer))
+          .catch(() => undefined);
+      }
+    }
+    if (context.state !== 'running' && !resuming) {
+      resuming = true;
+      void context
+        .resume()
+        .catch(() => undefined)
+        .finally(() => {
+          resuming = false;
+        });
+    }
+  }
+
+  function stop() {
+    for (const source of sources) {
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    }
+    sources.clear();
+  }
+
+  function schedule(buffer: AudioBuffer, when: number) {
+    const source = context!.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain!);
+    source.onended = () => {
+      sources.delete(source);
+      source.disconnect();
+    };
+    source.start(when);
+    sources.add(source);
+  }
+
+  function play(sound: Sound, drag?: boolean, unlock = false) {
+    if (drag !== undefined) {
+      const now = performance.now();
+      if (drag && now - lastDrag < DRAG_INTERVAL_MS) return;
+      lastDrag = now;
+    }
+    if (context?.state !== 'running') {
+      prepare();
+      return;
+    }
+    const buffer = buffers.get(sound);
+    const reward = unlock ? buffers.get('unlock') : undefined;
+    if (!buffer && !reward) return;
+    if (sources.size && activePriority > priority[sound]) return;
+    stop();
+    activePriority = priority[sound];
+    const start = context.currentTime;
+    if (buffer) schedule(buffer, start);
+    if (reward) schedule(reward, start + (buffer?.duration ?? 0));
+  }
+
+  return { prepare, play, stop };
+}

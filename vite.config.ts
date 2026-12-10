@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp,wav}'],
       },
       includeManifestIcons: false,
       includeAssets: ['fonts/nunito-sans-OFL.txt', 'backgrounds-manifest.json'],

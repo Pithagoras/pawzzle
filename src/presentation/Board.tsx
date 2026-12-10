@@ -42,7 +42,7 @@ interface BoardProps {
   size: number;
   regions: readonly number[];
   label: string;
-  onChange: (board: CellState[], extendDrag?: boolean) => void;
+  onChange: (board: CellState[], extendDrag?: boolean, dragSound?: 'insert' | 'remove') => void;
   gameGrid?: boolean;
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
@@ -209,7 +209,7 @@ export function Board({
     if (updated) {
       const extendDrag = active.dragChanged;
       active.dragChanged = true;
-      onChange(updated, extendDrag);
+      onChange(updated, extendDrag, to === 'cross' ? 'insert' : 'remove');
     }
   }
 

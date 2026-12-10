@@ -34,6 +34,10 @@ import { activeBackground, backgrounds, isAvailable } from '../data/backgrounds'
 import type { Background } from '../data/backgrounds';
 import { Collection, Preview, Rewards, Scene } from './Collection';
 import { Home, Settings } from './Screens';
+import { createGameAudio } from '../infrastructure/game-audio';
+import type { Sound } from '../infrastructure/game-audio';
+
+const impulses: Partial<Record<Sound, number>> = { insert: 8, remove: 8, paw: 12, error: 20 };
 
 export function App({
   catalog,
@@ -59,6 +63,8 @@ export function App({
       } satisfies Profile,
     };
   });
+  const [audio] = useState(createGameAudio);
+  const canVibrate = typeof navigator.vibrate === 'function';
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
   const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection' | 'settings'>(
@@ -101,6 +107,20 @@ export function App({
       setError('Salvataggio non riuscito. Le modifiche restano in memoria.');
       return false;
     }
+  }
+
+  function feedback(sound: Sound, drag?: boolean, hapticOnly = false) {
+    if (!pagePresent.current || document.hidden) return;
+    if (!hapticOnly && latest.current.soundEffects !== false) audio.play(sound, drag);
+    const duration = impulses[sound];
+    if (drag === undefined && duration && canVibrate && latest.current.hapticFeedback) {
+      navigator.vibrate(duration);
+    }
+  }
+
+  function stopFeedback() {
+    audio.stop();
+    if (canVibrate && latest.current.hapticFeedback) navigator.vibrate(0);
   }
 
   function canCount() {
@@ -198,6 +218,7 @@ export function App({
       if (canCount()) clock.start();
     }
     function onVisibilityChange() {
+      if (!pagePresent.current || document.hidden) stopFeedback();
       saveTime();
       syncQueue();
     }
@@ -214,6 +235,7 @@ export function App({
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
     return () => {
+      stopFeedback();
       window.clearInterval(timer);
       queue.current?.update(false);
       queue.current = null;
@@ -251,6 +273,8 @@ export function App({
     }
     if (canCount()) clock.start();
     setRewards([]);
+    stopFeedback();
+    if (next.soundEffects !== false) audio.prepare();
     setAttempt((number) => number + 1);
     setScreen('game');
   }
@@ -265,6 +289,7 @@ export function App({
   }
 
   function home() {
+    stopFeedback();
     inGame.current = false;
     publish(checkpoint(false));
     setShowMigration(false);
@@ -273,6 +298,7 @@ export function App({
   }
 
   function resetProfile() {
+    stopFeedback();
     queue.current?.update(false);
     const previous = latest.current;
     const wasReadable = readable.current;
@@ -296,14 +322,17 @@ export function App({
   function showUnlocks(previous: Profile, next: Profile) {
     const before = completedCount(previous);
     const after = completedCount(next);
-    if (after > before) {
-      setRewards(
-        backgrounds.filter((item) => !isAvailable(item, before) && isAvailable(item, after)),
-      );
+    const unlocked = backgrounds.filter(
+      (item) => !isAvailable(item, before) && isAvailable(item, after),
+    );
+    if (after > before) setRewards(unlocked);
+    if (next.soundEffects !== false && pagePresent.current && !document.hidden) {
+      audio.play('victory', undefined, unlocked.length > 0);
     }
   }
 
   function openPreview(item: Background) {
+    stopFeedback();
     previewScroll.current = window.scrollY;
     setPreview(item);
   }
@@ -346,6 +375,7 @@ export function App({
   }
 
   function reset(puzzle: PuzzleDefinition) {
+    stopFeedback();
     clock.checkpoint(false);
     const current = latest.current;
     const session = newSession(puzzle);
@@ -416,6 +446,7 @@ export function App({
 
   async function applyUpdate() {
     if (!persist(checkpoint(canCount()))) return;
+    stopFeedback();
     try {
       await update.current?.(true);
     } catch {
@@ -460,6 +491,16 @@ export function App({
         <Settings
           microanimations={profile.microanimations !== false}
           onMicroanimations={(microanimations) => publish({ ...latest.current, microanimations })}
+          soundEffects={profile.soundEffects !== false}
+          onSoundEffects={(soundEffects) => {
+            if (!soundEffects) audio.stop();
+            publish({ ...latest.current, soundEffects });
+          }}
+          hapticFeedback={canVibrate ? Boolean(profile.hapticFeedback) : undefined}
+          onHapticFeedback={(hapticFeedback) => {
+            if (!hapticFeedback && canVibrate) navigator.vibrate(0);
+            publish({ ...latest.current, hapticFeedback });
+          }}
           onHome={() => setScreen('home')}
         />
       );
@@ -483,6 +524,7 @@ export function App({
           initialGame={session.game}
           initialTrial={session.trial}
           onChange={change}
+          onFeedback={feedback}
           onReset={() => reset(puzzle)}
           onHome={home}
           availableHints={profile.availableHints}

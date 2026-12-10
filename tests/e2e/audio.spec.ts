@@ -1,0 +1,321 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { catalogV2 } from '../../src/data/catalog-v2';
+import { newSession } from '../../src/application/progression';
+import { profileKey } from '../../src/infrastructure/profile-storage';
+
+interface Trace {
+  contexts: number;
+  decodes: number[];
+  starts: { bytes: number; when: number }[];
+  stops: number[];
+  resumes: number;
+  blocked: boolean;
+  vibrations: number[];
+  finish: () => void;
+  suspend: () => void;
+}
+
+declare global {
+  interface Window {
+    soundTrace: Trace;
+  }
+}
+
+const wave = {
+  insert: 6660,
+  remove: 7542,
+  paw: 14156,
+  error: 18126,
+  life: 21654,
+  victory: 48114,
+  unlock: 37970,
+};
+
+async function observeAudio(page: Page, vibrate = false) {
+  await page.addInitScript((vibrate) => {
+    type Buffer = { bytes: number; duration: number };
+    class Source {
+      buffer!: Buffer;
+      onended: (() => void) | null = null;
+      connect() {}
+      disconnect() {}
+      start(when: number) {
+        live.add(this);
+        trace.starts.push({ bytes: this.buffer.bytes, when });
+      }
+      stop() {
+        live.delete(this);
+        trace.stops.push(this.buffer.bytes);
+      }
+    }
+    const live = new Set<Source>();
+    let context: Audio | undefined;
+    const trace: Trace = {
+      contexts: 0,
+      decodes: [],
+      starts: [],
+      stops: [],
+      resumes: 0,
+      blocked: false,
+      vibrations: [],
+      finish() {
+        for (const source of live) source.onended?.();
+        live.clear();
+      },
+      suspend() {
+        if (!context) throw Error('Contesto assente');
+        context.state = 'interrupted';
+        context.onstatechange?.();
+      },
+    };
+    class Audio {
+      state = 'suspended';
+      currentTime = 10;
+      destination = {};
+      onstatechange: (() => void) | null = null;
+      constructor() {
+        context = this;
+        trace.contexts++;
+      }
+      createGain() {
+        return { gain: { value: 1 }, connect() {} };
+      }
+      async resume() {
+        trace.resumes++;
+        if (!trace.blocked) this.state = 'running';
+      }
+      async decodeAudioData(bytes: ArrayBuffer) {
+        trace.decodes.push(bytes.byteLength);
+        return { bytes: bytes.byteLength, duration: (bytes.byteLength - 44) / 88200 };
+      }
+      createBufferSource() {
+        return new Source();
+      }
+    }
+    window.soundTrace = trace;
+    Object.defineProperty(window, 'AudioContext', { value: Audio });
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrate ? (duration: number) => (trace.vibrations.push(duration), true) : undefined,
+    });
+  }, vibrate);
+}
+
+const command = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+const open = (page: Page) => command(page, /Continua Livello/).click();
+const cells = (page: Page) => page.locator('.board .cell');
+const played = (page: Page) =>
+  page.evaluate(() => window.soundTrace.starts.map(({ bytes }) => bytes));
+const finish = (page: Page) => page.evaluate(() => window.soundTrace.finish());
+const decoded = (page: Page, count = 7) =>
+  expect.poll(() => page.evaluate(() => window.soundTrace.decodes.length)).toBe(count);
+
+test('tap, doppio tap, errore e ripresa del contesto senza riprodurre effetti arretrati', async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.clock.install();
+  await page.goto('./');
+  expect(await played(page)).toEqual([]);
+  await open(page);
+  await decoded(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const solution = catalogV2[0].solution;
+  const cell = cells(page).nth(solution[0]);
+  const wrong = cells(page).nth(solution[0] === 0 ? 1 : 0);
+  await cell.tap();
+  await expect(cell).toHaveAccessibleName(/croce$/);
+  expect(await played(page)).toEqual([wave.insert]);
+  await cell.tap();
+  await expect(cell).toHaveAccessibleName(/impronta$/);
+  expect(await played(page)).toEqual([wave.insert, wave.paw]);
+  await cell.tap();
+  expect(await played(page)).toEqual([wave.insert, wave.paw]);
+  await finish(page);
+  await wrong.tap();
+  await wrong.tap();
+  await expect(wrong).toHaveAccessibleName(/croce di errore$/);
+  expect(await played(page)).toEqual([wave.insert, wave.paw, wave.insert, wave.error]);
+  await page.evaluate(() => {
+    window.soundTrace.blocked = true;
+    window.soundTrace.suspend();
+  });
+  const next = cells(page).nth(solution[1]);
+  await next.tap();
+  await expect(next).toHaveAccessibleName(/croce$/);
+  expect(await played(page)).toHaveLength(4);
+  await page.evaluate(() => {
+    window.soundTrace.blocked = false;
+  });
+  await page.clock.runFor(251);
+  await next.tap();
+  await expect(next).toHaveAccessibleName(/vuota$/);
+  expect(await played(page)).toHaveLength(4);
+  await page.clock.runFor(251);
+  await next.tap();
+  expect(await played(page)).toEqual([wave.insert, wave.paw, wave.insert, wave.error, wave.insert]);
+  expect(await page.evaluate(() => window.soundTrace.contexts)).toBe(1);
+  await decoded(page);
+});
+
+test('preferenze indipendenti e audio in precache dopo riapertura offline', async ({
+  page,
+  context,
+}) => {
+  await observeAudio(page);
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await command(page, 'Impostazioni').click();
+  const audio = page.getByRole('checkbox', { name: 'Effetti sonori' });
+  await expect(audio).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Feedback aptico' })).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Microanimazioni' }).uncheck();
+  await audio.uncheck();
+  await context.setOffline(true);
+  await page.reload();
+  await command(page, 'Impostazioni').click();
+  await expect(audio).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Microanimazioni' })).not.toBeChecked();
+  await command(page, 'Torna alla Home').click();
+  await open(page);
+  await cells(page).first().tap();
+  expect(await played(page)).toEqual([]);
+  expect(await page.evaluate(() => window.soundTrace.contexts)).toBe(0);
+  await command(page, /^Home$/).click();
+  await command(page, 'Impostazioni').click();
+  await audio.check();
+  await command(page, 'Torna alla Home').click();
+  await open(page);
+  await decoded(page);
+  expect(await played(page)).toEqual([]);
+  await cells(page).first().tap();
+  expect(await played(page)).toEqual([wave.remove]);
+});
+
+test('Prova neutra e conferma con un solo riepilogo per due errori', async ({ page }) => {
+  await observeAudio(page);
+  await page.clock.install();
+  await page.goto('./');
+  await open(page);
+  await decoded(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await command(page, 'Prova').click();
+  const layout = catalogV2[0];
+  const wrong = layout.regions.map((_, i) => i).filter((i) => !layout.solution.includes(i));
+  for (const index of [layout.solution[0], ...wrong.slice(0, 2)]) {
+    await cells(page).nth(index).tap();
+    await cells(page).nth(index).tap();
+  }
+  expect(await played(page)).toEqual([wave.insert, wave.insert, wave.insert]);
+  await command(page, 'Undo').click();
+  expect(await played(page)).toHaveLength(3);
+  await cells(page).nth(wrong[1]).tap();
+  await cells(page).nth(wrong[1]).tap();
+  await command(page, 'Conferma').click();
+  expect(await played(page)).toEqual([
+    wave.insert,
+    wave.insert,
+    wave.insert,
+    wave.insert,
+    wave.life,
+  ]);
+  await expect(page.getByRole('img', { name: 'Vite residue: 1 su 3' })).toBeVisible();
+  await command(page, 'Prova').click();
+  await command(page, 'Annulla').click();
+  expect(await played(page)).toHaveLength(5);
+});
+
+test('drag limita i suoni senza limitare le celle, aptica solo per tap', async ({ page }) => {
+  await observeAudio(page, true);
+  await page.clock.install();
+  await page.goto('./');
+  await command(page, 'Impostazioni').click();
+  await page.getByRole('checkbox', { name: 'Feedback aptico' }).check();
+  await command(page, 'Torna alla Home').click();
+  await page.reload();
+  await open(page);
+  await decoded(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const points = await cells(page).evaluateAll((buttons) =>
+    buttons.slice(0, 5).map((button) => {
+      const area = button.getBoundingClientRect();
+      return { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+    }),
+  );
+  await page.mouse.move(points[0].x, points[0].y);
+  await page.mouse.down();
+  for (const index of [1, 2, 3]) await page.mouse.move(points[index].x, points[index].y);
+  await page.clock.runFor(100);
+  await page.mouse.move(points[4].x, points[4].y);
+  await page.mouse.up();
+  for (let index = 0; index < 5; index++) {
+    await expect(cells(page).nth(index)).toHaveAccessibleName(/croce$/);
+  }
+  expect(await played(page)).toEqual([wave.insert, wave.insert]);
+  expect(await page.evaluate(() => window.soundTrace.vibrations.filter(Boolean))).toEqual([]);
+  await cells(page).first().tap();
+  expect(await played(page)).toEqual([wave.insert, wave.insert, wave.remove]);
+  expect(await page.evaluate(() => window.soundTrace.vibrations.filter(Boolean))).toEqual([8]);
+});
+
+test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la schermata', async ({
+  page,
+}) => {
+  await observeAudio(page);
+  const puzzle = catalogV2[9];
+  const session = newSession(puzzle);
+  for (const index of puzzle.solution.slice(0, -1)) session.game.board[index] = 'paw';
+  await page.addInitScript(
+    ({ key, profile }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(profile));
+    },
+    {
+      key: profileKey,
+      profile: {
+        schemaVersion: 4,
+        catalogVersion: 2,
+        availableHints: 3,
+        completedLevelIds: catalogV2.slice(0, 9).map(({ id }) => id),
+        session,
+      },
+    },
+  );
+  await page.clock.install();
+  await page.goto('./');
+  await open(page);
+  await decoded(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const last = cells(page).nth(puzzle.solution.at(-1)!);
+  await last.tap();
+  await last.tap();
+  await expect(page.getByText('Nuovo sfondo sbloccato!')).toBeVisible();
+  await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
+  expect(await played(page)).toEqual([wave.insert, wave.victory, wave.unlock]);
+  const times = await page.evaluate(() => window.soundTrace.starts.map(({ when }) => when));
+  expect(times[2] - times[1]).toBeCloseTo(0.545, 3);
+  await command(page, 'Osserva').click();
+  expect(await page.evaluate(() => window.soundTrace.stops)).toEqual([
+    wave.insert,
+    wave.victory,
+    wave.unlock,
+  ]);
+  await page.reload();
+  expect(await played(page)).toEqual([]);
+});
+
+test('asset assente, timbro rivelato e nessuna nuova decodifica a caldo', async ({ page }) => {
+  await observeAudio(page);
+  await page.route('**/audio/01-croce-inserita.wav', (route) => route.fulfill({ status: 404 }));
+  await page.goto('./');
+  await open(page);
+  await decoded(page, 6);
+  await cells(page).first().tap();
+  await expect(cells(page).first()).toHaveAccessibleName(/croce$/);
+  expect(await played(page)).toEqual([]);
+  await command(page, /Aiuto \d+/).click();
+  await command(page, /Rivela impronta/).click();
+  await command(page, 'Utilizza aiuto').click();
+  await expect(page.getByRole('button', { name: /impronta rivelata$/ })).toBeVisible();
+  expect(await played(page)).toEqual([wave.paw]);
+  await decoded(page, 6);
+});

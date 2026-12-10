@@ -444,3 +444,72 @@ if (collectionBaseline) {
     }
   });
 }
+
+const audioBaseline = process.env.PAWZZLE_F65_BASELINE;
+if (audioBaseline) {
+  test('aggiorna F6.4 conservando preferenze e partita e scarica i sette WAV per l’offline', async ({
+    page,
+    context,
+  }) => {
+    const baseline = await deployment(audioBaseline);
+    const current = await deployment('dist');
+    let files = baseline;
+    const { url, close } = await serveDeployment(() => files);
+    const button = (name: string | RegExp) => page.getByRole('button', { name });
+    try {
+      await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await button('Impostazioni').click();
+      await page.getByRole('checkbox', { name: 'Microanimazioni' }).uncheck();
+      await expect(page.getByRole('checkbox', { name: 'Effetti sonori' })).toHaveCount(0);
+      await button('Torna alla Home').click();
+      await button(/Continua/).click();
+      const cell = page.locator('.board .cell').first();
+      await cell.tap();
+      await expect(cell).toHaveAccessibleName(/croce$/);
+      await button(/^Home$/).click();
+      await page.reload();
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+
+      files = current;
+      await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+      const update = button('Aggiorna Pawzzle');
+      await expect(update).toBeVisible();
+      await page.waitForFunction(
+        async () =>
+          (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+      );
+      await Promise.all([
+        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+        update.click(),
+      ]);
+      await page.waitForLoadState('load');
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      const urls = await page.evaluate(async () => {
+        const keys = await caches.keys();
+        const lists = await Promise.all(keys.map(async (key) => (await caches.open(key)).keys()));
+        return [...new Set(lists.flat().map((entry) => new URL(entry.url).pathname))].filter(
+          (path) => path.includes('/audio/'),
+        );
+      });
+      expect(urls).toHaveLength(7);
+      expect(urls.every((path) => /\/0[1-7]-[a-z-]+\.wav$/.test(path))).toBe(true);
+      await context.setOffline(true);
+      const sizes = await page.evaluate(async (urls) => {
+        return Promise.all(
+          urls.map(async (path) => (await (await fetch(path)).arrayBuffer()).byteLength),
+        );
+      }, urls);
+      expect(sizes.sort((a, b) => a - b)).toEqual([6660, 7542, 14156, 18126, 21654, 37970, 48114]);
+      await page.reload();
+      await button('Impostazioni').click();
+      await expect(page.getByRole('checkbox', { name: 'Microanimazioni' })).not.toBeChecked();
+      await expect(page.getByRole('checkbox', { name: 'Effetti sonori' })).toBeChecked();
+      await button('Torna alla Home').click();
+      await button(/Continua/).click();
+      await expect(cell).toHaveAccessibleName(/croce$/);
+    } finally {
+      await close();
+    }
+  });
+}
