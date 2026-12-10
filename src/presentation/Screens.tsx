@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { countPaws } from '../application/game';
 import type { Session } from '../application/progression';
@@ -219,6 +219,47 @@ export function OutcomeDetails({ session, updateButton, ...actions }: OutcomeDet
   );
 }
 
+function SettingsSwitch({
+  title,
+  description,
+  icon,
+  enabled,
+  change,
+}: {
+  title: string;
+  description: string;
+  icon: string;
+  enabled: boolean;
+  change: (enabled: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <label className="settings-row">
+      <SettingsIcon path={icon} />
+      <span className="settings-copy">
+        <strong id={id}>{title}</strong>
+        <span id={id + '-description'}>{description}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        aria-labelledby={id}
+        aria-describedby={id + '-description'}
+        checked={enabled}
+        onChange={(event) => change(event.currentTarget.checked)}
+      />
+    </label>
+  );
+}
+
+function SettingsIcon({ path }: { path: string }) {
+  return (
+    <svg className="settings-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
 export function Settings({
   microanimations,
   onMicroanimations,
@@ -238,59 +279,65 @@ export function Settings({
 }) {
   return (
     <main className="settings-screen">
-      <h1>Impostazioni</h1>
-      <section className="ambient-panel">
-        <label>
-          <input
-            type="checkbox"
-            checked={microanimations}
-            onChange={(event) => onMicroanimations(event.currentTarget.checked)}
-          />{' '}
-          Microanimazioni
-        </label>
-        <div>
-          <label>
-            <input
-              type="checkbox"
-              checked={soundEffects}
-              onChange={(event) => onSoundEffects(event.currentTarget.checked)}
-            />{' '}
-            Effetti sonori
-          </label>
-        </div>
+      <header className="settings-header">
+        <img className="home-logo" src={logo} alt="Pawzzle" />
+        <h1>Impostazioni</h1>
+      </header>
+      <section className="ambient-panel settings-panel" aria-labelledby="game-experience">
+        <h2 id="game-experience">Esperienza di gioco</h2>
+        <SettingsSwitch
+          title="Effetti sonori"
+          description="Suoni e motivi musicali."
+          icon="M3 9h4l5-4v14l-5-4H3z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"
+          enabled={soundEffects}
+          change={onSoundEffects}
+        />
+        <SettingsSwitch
+          title="Microanimazioni"
+          description="Feedback visivi durante il gioco."
+          icon="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"
+          enabled={microanimations}
+          change={onMicroanimations}
+        />
         {hapticFeedback !== undefined && (
-          <div>
-            <label>
-              <input
-                type="checkbox"
-                checked={hapticFeedback}
-                onChange={(event) => onHapticFeedback(event.currentTarget.checked)}
-              />{' '}
-              Feedback aptico
-            </label>
-          </div>
+          <SettingsSwitch
+            title="Feedback aptico"
+            description="Vibrazioni durante il gioco."
+            icon="M8 5h8v14H8z M5 8v8 M19 8v8 M2 10v4 M22 10v4"
+            enabled={hapticFeedback}
+            change={onHapticFeedback}
+          />
         )}
       </section>
-      <section className="ambient-panel" aria-labelledby="how-to-play">
-        <h2 id="how-to-play">Come si gioca</h2>
-        <p>
-          Metti un’impronta in ogni riga, colonna e regione. Le impronte non possono toccarsi,
-          nemmeno in diagonale.
-        </p>
-        <p>
-          Un tap aggiunge o rimuove una croce. Due tap sulla stessa casella entro 250 ms tentano
-          un’impronta. In Normale, un’impronta errata costa una vita.
-        </p>
-        <p>
-          Trascina da una casella vuota per aggiungere croci, oppure da una croce per rimuoverle. La
-          modalità resta la stessa per tutto il gesto.
-        </p>
-        <p>
-          In modalità Prova puoi sperimentare, annullare una mossa con Undo e poi confermare o
-          scartare le ipotesi.
-        </p>
-      </section>
-      <Command icon={home} onClick={onHome}>
+      <details className="ambient-panel settings-panel settings-guide">
+        <summary className="settings-row">
+          <SettingsIcon path="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z M12 6v13" />
+          <span className="settings-copy">
+            <strong id="how-to-play">Come si gioca</strong>
+            <span>Regole e comandi di Pawzzle.</span>
+          </span>
+          <img className="settings-arrow" src={next} alt="" />
+        </summary>
+        <section className="settings-guide-copy" aria-labelledby="how-to-play">
+          <p>
+            Metti un’impronta in ogni riga, colonna e regione. Le impronte non possono toccarsi,
+            nemmeno in diagonale.
+          </p>
+          <p>
+            Un tap aggiunge o rimuove una croce. Due tap sulla stessa casella entro 250 ms tentano
+            un’impronta. In Normale, un’impronta errata costa una vita.
+          </p>
+          <p>
+            Trascina da una casella vuota per aggiungere croci, oppure da una croce per rimuoverle.
+            La modalità resta la stessa per tutto il gesto.
+          </p>
+          <p>
+            In modalità Prova puoi sperimentare, annullare una mossa con Undo e poi confermare o
+            scartare le ipotesi.
+          </p>
+        </section>
+      </details>
+      <Command className="ambient-panel settings-panel settings-home" icon={home} onClick={onHome}>
         Torna alla Home
       </Command>
     </main>

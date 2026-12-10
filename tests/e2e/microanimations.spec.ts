@@ -81,7 +81,7 @@ test('preferenza persistente, stato immediato e ripristino offline', async ({ pa
   await page.goto('./');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await command(page, 'Impostazioni').click();
-  const preference = page.getByRole('checkbox', { name: 'Microanimazioni' });
+  const preference = page.getByRole('switch', { name: 'Microanimazioni' });
   await expect(preference).toBeChecked();
   await preference.uncheck();
   await context.setOffline(true);

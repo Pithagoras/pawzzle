@@ -812,19 +812,116 @@ body:has(.flow-screen) #root {
 
 .settings-screen {
   display: grid;
-  justify-items: center;
-  width: min(calc(100vw - 24px), 26rem);
-  gap: 10px;
+  width: min(100%, 26rem);
+  gap: 12px;
 }
-.settings-screen section {
-  text-align: start;
+
+.settings-header .home-logo {
+  width: min(8rem, 55%);
 }
+
 .settings-screen h1,
 .settings-screen h2 {
   margin: 0;
 }
-.settings-screen section p + p {
+
+.settings-panel {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #d5c3b4;
+  text-align: start;
+}
+
+.settings-panel h2 {
+  padding: 4px 4px 8px;
+  font-size: 1rem;
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 56px;
+  gap: 10px;
+  padding: 5px 4px;
+  cursor: pointer;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid #d5c3b4;
+}
+
+.settings-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.settings-copy span {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.settings-icon,
+.settings-arrow {
+  width: 24px;
+  height: 24px;
+}
+
+.settings-icon {
+  fill: none;
+  stroke: var(--paw-brand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-row input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid #76665e;
+  border-radius: 100px;
+  background: radial-gradient(circle, var(--paw-ivory) 0 8px, transparent 8.5px) left 2px center /
+    20px 20px no-repeat #76665e;
+  cursor: pointer;
+}
+
+.settings-row input:checked {
+  border-color: var(--paw-brand);
+  background-color: var(--paw-brand);
+  background-position: right 2px center;
+}
+
+.settings-panel :focus-visible,
+.settings-home:focus-visible {
+  outline: 2px solid var(--paw-trial);
+  outline-offset: 3px;
+}
+
+.settings-guide summary {
+  list-style: none;
+}
+
+.settings-guide summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-guide[open] .settings-arrow {
+  transform: rotate(90deg);
+}
+
+.settings-guide-copy {
+  border-top: 1px solid #d5c3b4;
+  padding: 10px 4px 2px;
+}
+
+.settings-guide-copy p + p {
   margin-top: 0.75rem;
+}
+
+.settings-home {
+  justify-content: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
