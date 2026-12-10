@@ -678,3 +678,7 @@ Per F6.3 verificare sblocco esatto a livello completato, retroattività, Il rifu
 ### Verifica F6.3c
 
 Confrontare con `ae7ee03` su Chromium e WebKit a 320×568, 390×844, 430×932 e 1280×900, griglie 6×6–10×10 ed entrambe le ambientazioni. Controllare ordine dei tre comandi, Home da tastiera e touch, conservazione di partita e Prova, vite nel banner, medaglioni certificati e assenza di overflow orizzontale. Confrontare la geometria con Prova, aiuto, sconfitta, vittoria e ricompensa, anche con statistiche migrate. Verificare inset simulati, benchmark di produzione e collaudo estetico su iPhone reale. [Consegna F6.3c](f63/semplificazione-gameplay.md)
+
+### Verifica F6.3e
+
+Controllare nella Collezione il pannello con 0, 4 e 9 livelli completati, il singolare a un livello dalla soglia e il riepilogo completo con 10 e 11 livelli. Verificare su Chromium e WebKit le viewport 320×568, 390×844, 430×932 e 1280×900. Ripetere dopo reset e offline. Usare un manifesto simulato con soglie fuori ordine per verificare la riapertura dello stato incompleto e la scelta della soglia mancante più bassa. [Consegna F6.3e](f63/prossima-ricompensa.md)

@@ -164,3 +164,7 @@ La tavola sorgente e le illustrazioni vivono sotto `docs/f61`. F6.2 distribuisce
 F6.3 deriva gli sblocchi dai livelli completati e dal manifesto v1 versionato. Il profilo usa il campo opzionale `backgroundId` con le versioni di schema correnti. Il fallback conserva la preferenza e lascia il gioco disponibile. Il precache comprende manifesto, due scene WebP e due miniature. L’illustrazione in gioco è un’immagine fissa e isolata dai render delle celle. La collezione carica solo miniature e l’anteprima mostra una singola scena a pieno formato. [Consegna F6.3](f63/consegna.md)
 
 In F6.2 il pattern di precache scandisce la stessa cartella `dist` con estensioni fisse. La verifica ha rilevato 19 file attesi e 17 voci in precache. Gli input di build restano quelli del repository. `npm ls glob --all` e `npm explain glob` confermano la catena di sviluppo autorizzata. `npm audit --omit=dev` riporta zero vulnerabilità e il gate Foundation conferma le sole eccezioni moderate già approvate.
+
+### Riepilogo della Collezione
+
+Il pannello della Collezione calcola il totale sbloccato e la soglia mancante più bassa dal manifesto e dal conteggio dei livelli completati. La barra usa il conteggio effettivo e la soglia come massimo. Il pannello usa la miniatura già disponibile offline e si aggiorna anche se una versione futura del manifesto amplia il catalogo. Il riepilogo è derivato al rendering, senza campi del profilo dedicati.

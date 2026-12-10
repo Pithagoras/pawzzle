@@ -407,7 +407,7 @@ if (collectionBaseline) {
       await context.setOffline(true);
       await page.reload();
       await openCollection();
-      await expect(page.getByText('2 su 2 sbloccati')).toBeVisible();
+      await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
       await page
         .getByRole('button', { name: 'Anteprima · Orizzonte orbitale', exact: true })
         .click();

@@ -512,7 +512,6 @@ export function App({
         completed={completed}
         onCollection={() => setScreen('collection')}
         onSettings={() => setScreen('settings')}
-        nextReward={backgrounds.find((item) => !isAvailable(item, completed))?.requiredCompleted}
         onContinue={continueGame}
         preparing={preparing}
         onRetry={retryPuzzle}

@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { backgrounds, backgroundUrl, isAvailable } from '../data/backgrounds';
+import { backgrounds, backgroundUrl, collectionProgress, isAvailable } from '../data/backgrounds';
 import type { Background } from '../data/backgrounds';
 import { Command } from './Command';
 import logo from '../assets/brand/logo-positive.svg';
@@ -49,6 +49,8 @@ export function Collection({
   onPreview: (item: Background) => void;
   onHome: () => void;
 }) {
+  const { unlocked, next } = collectionProgress(backgrounds, completed);
+  const remaining = next ? next.requiredCompleted - completed : 0;
   return (
     <main className="collection-screen">
       <header className="ambient-panel">
@@ -57,9 +59,33 @@ export function Collection({
       <section className="ambient-panel">
         <h1>La mia collezione</h1>
         <p>
-          {backgrounds.filter((item) => isAvailable(item, completed)).length} su{' '}
-          {backgrounds.length} sbloccati
+          Sfondi sbloccati: {unlocked}/{backgrounds.length}
         </p>
+        {next ? (
+          <div className="collection-next" data-locked>
+            <h2>Prossima ricompensa</h2>
+            <div className="collection-next-body">
+              <Thumbnail key={next.id} item={next} />
+              <div>
+                <strong>{next.title}</strong>
+                <p>{remaining === 1 ? 'Manca 1 livello' : `Mancano ${remaining} livelli`}</p>
+                <progress
+                  aria-label="Progresso verso la prossima ricompensa"
+                  value={completed}
+                  max={next.requiredCompleted}
+                />
+                <p>
+                  {completed}/{next.requiredCompleted} livelli completati
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="collection-complete">
+            <h2>Collezione completa!</h2>
+            <p>Hai sbloccato tutti gli sfondi disponibili.</p>
+          </div>
+        )}
       </section>
       <div className="ambient-cards">
         {backgrounds.map((item) => {

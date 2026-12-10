@@ -45,6 +45,10 @@ async function documentBounds(locator: Locator) {
 
 async function selectOrbital(page: Page) {
   await catalogButton(page).click();
+  await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Collezione completa!' })).toBeVisible();
+  await expect(page.getByText('Hai sbloccato tutti gli sfondi disponibili.')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   await preview(page, 'Orizzonte orbitale').click();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
   await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
@@ -58,16 +62,22 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
 }) => {
   await page.goto('./');
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
-  await expect(page.getByText('Prossimo sfondo al livello 10')).toBeVisible();
+  await expect(page.getByText('Prossimo sfondo al livello 10')).toHaveCount(0);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload();
   await catalogButton(page).click();
   await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
-  await expect(page.getByText('1 su 2 sbloccati')).toBeVisible();
+  await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
+  await expect(page.getByText('Mancano 10 livelli')).toBeVisible();
+  await expect(page.getByText('0/10 livelli completati')).toBeVisible();
+  const lockedThumbnail = page.locator('.collection-next .ambient-thumb');
+  await expect(lockedThumbnail).toHaveAttribute('src', /orizzonte-orbitale/);
+  await expect(lockedThumbnail).toHaveCSS('filter', 'brightness(0.62)');
+  await lockedThumbnail.evaluate((image: HTMLImageElement) => image.decode());
   await expect(page.getByText('Bloccato · Completa il livello 10')).toBeVisible();
   await expect(preview(page, 'Orizzonte orbitale')).toHaveCount(0);
-  await expect(page.locator('[data-locked] .ambient-thumb')).toHaveCSS(
+  await expect(page.locator('.ambient-card[data-locked] .ambient-thumb')).toHaveCSS(
     'filter',
     'brightness(0.62)',
   );
@@ -197,7 +207,50 @@ for (const done of [10, 11]) {
     await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
     await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
     await catalogButton(page).click();
-    await expect(page.getByText('1 su 2 sbloccati')).toBeVisible();
+    await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
+    await expect(page.getByText('Mancano 10 livelli')).toBeVisible();
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [430, 932],
+  [1280, 900],
+]) {
+  for (const [done, remaining] of [
+    [4, 'Mancano 6 livelli'],
+    [9, 'Manca 1 livello'],
+  ] as const) {
+    test(`prossima ricompensa dopo ${done} livelli a ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await seed(page, previousProfile(done));
+      await page.goto('./');
+      await expect(page.getByRole('heading', { name: 'Prossima ricompensa' })).toHaveCount(0);
+      await catalogButton(page).click();
+      const panel = page.locator('.collection-next');
+      await expect(panel.getByText('Orizzonte orbitale')).toBeVisible();
+      await expect(panel.getByText(remaining, { exact: true })).toBeVisible();
+      await expect(panel.getByText(`${done}/10 livelli completati`)).toBeVisible();
+      const progress = panel.getByRole('progressbar', {
+        name: 'Progresso verso la prossima ricompensa',
+      });
+      await expect(progress).toHaveAttribute('value', String(done));
+      await expect(progress).toHaveAttribute('max', '10');
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+
+  test(`collezione completa a ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await seed(page, previousProfile(10));
+    await page.goto('./');
+    await catalogButton(page).click();
+    await expect(page.locator('.collection-complete')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
 

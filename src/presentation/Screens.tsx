@@ -34,13 +34,11 @@ export function Home({
   onResetProfile,
   onCollection,
   onSettings,
-  nextReward,
 }: ScreenProps & {
   completed: number;
   onResetProfile?: () => void;
   onCollection: () => void;
   onSettings: () => void;
-  nextReward?: number;
 }) {
   const resetDialog = useRef<HTMLDialogElement>(null);
   return (
@@ -72,7 +70,6 @@ export function Home({
           {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
         </span>
       </p>
-      {nextReward !== undefined && <p>Prossimo sfondo al livello {nextReward}</p>}
       <Command icon={collection} onClick={onCollection}>
         La mia collezione
       </Command>
