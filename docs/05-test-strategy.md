@@ -682,3 +682,7 @@ Confrontare con `ae7ee03` su Chromium e WebKit a 320×568, 390×844, 430×932 e 
 ### Verifica F6.3e
 
 Controllare nella Collezione il pannello con 0, 4 e 9 livelli completati, il singolare a un livello dalla soglia e il riepilogo completo con 10 e 11 livelli. Verificare su Chromium e WebKit le viewport 320×568, 390×844, 430×932 e 1280×900. Ripetere dopo reset e offline. Usare un manifesto simulato con soglie fuori ordine per verificare la riapertura dello stato incompleto e la scelta della soglia mancante più bassa. [Consegna F6.3e](f63/prossima-ricompensa.md)
+
+### Verifica F6.4
+
+La suite mirata controlla gli effetti sugli eventi certificati, la preferenza e il ripristino offline, il movimento ridotto, la geometria nelle quattro viewport e la ripresa del gioco durante gli effetti. Il confronto di produzione usa F6.3 `3a20c64` come baseline e misura gli effetti F6.4 sia disattivati sia attivi. [Consegna e checklist](f64/consegna.md)
