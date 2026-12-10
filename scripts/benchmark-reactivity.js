@@ -9,7 +9,7 @@ import { layoutFingerprint } from '../src/domain/procedural-puzzle.ts';
 const f65 = process.argv.includes('--f65');
 const f64 = process.argv.includes('--f64');
 const compare = f64 || f65;
-const worker10 = f64 && process.argv.includes('--worker-10');
+const worker10 = compare && process.argv.includes('--worker-10');
 const directories = process.argv
   .slice(2)
   .filter((argument) => argument !== '--f64' && argument !== '--f65' && argument !== '--worker-10');
@@ -113,8 +113,46 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       let writes = 0;
       let pending;
       const samples = [];
-      const audio = { decodes: 0, decoded: 0, starts: 0, readyMs: null, entryTime: null };
+      const audio = {
+        decodes: 0,
+        decoded: 0,
+        starts: 0,
+        readyMs: null,
+        entryTime: null,
+        constructorMs: null,
+        constructorError: null,
+        available: typeof AudioContext === 'function',
+        resumes: [],
+        longTasks: [],
+      };
       if (measureAudio && typeof AudioContext === 'function') {
+        const BrowserAudioContext = AudioContext;
+        window.AudioContext = class extends BrowserAudioContext {
+          constructor(...args) {
+            const start = performance.now();
+            try {
+              super(...args);
+              audio.constructorMs = performance.now() - start;
+            } catch (error) {
+              audio.constructorError = String(error);
+              throw error;
+            }
+          }
+        };
+        const resume = AudioContext.prototype.resume;
+        AudioContext.prototype.resume = function () {
+          const attempt = { before: this.state, after: null };
+          audio.resumes.push(attempt);
+          return resume.call(this).then(
+            () => {
+              attempt.after = this.state;
+            },
+            (error) => {
+              attempt.after = String(error);
+              throw error;
+            },
+          );
+        };
         const decode = AudioContext.prototype.decodeAudioData;
         AudioContext.prototype.decodeAudioData = function (...args) {
           audio.decodes++;
@@ -143,7 +181,11 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
       const longTaskSupported = PerformanceObserver.supportedEntryTypes?.includes('longtask');
       if (longTaskSupported) {
         new PerformanceObserver((list) => {
-          longTasks.push(...list.getEntries().map((entry) => entry.duration));
+          for (const entry of list.getEntries()) {
+            longTasks.push(entry.duration);
+            if (measureAudio)
+              audio.longTasks.push({ at: entry.startTime, duration: entry.duration });
+          }
         }).observe({ type: 'longtask', buffered: true });
       }
       window.reactivity = {
@@ -354,6 +396,8 @@ async function run(
       );
       const lives = await page.locator('.game-lives').getAttribute('aria-label');
       if (lives !== 'Vite residue: 1 su 3') throw new Error('Conferma senza due errori');
+      // Let the higher-priority 245 ms life sound finish before sampling the first stamp.
+      if (f65 && worker10) await page.waitForTimeout(260);
     }
     for (const cell of puzzle.solution.slice(0, -1)) {
       await gesture('double', cell, ': impronta', () => page.mouse.dblclick(...points[cell]));

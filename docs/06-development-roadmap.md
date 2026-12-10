@@ -236,7 +236,7 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 | F6.2 – Tabellone, componenti grafiche e HUD | Griglia, marcature, vite, comandi, Prova e medaglioni per regione nei soli stati irrisolta e completata. Rivelata equivale a confermata e Prova conserva lo stato certificato. Conservare geometria e aree interattive. |
 | F6.3 – Sfondi, temi e collezione | Integrare Il rifugio e Orizzonte orbitale, soglie 0 e 10 da progressione completata, Home, collezione, anteprime, scelta, persistenza, migrazione e offline. |
 | F6.4 – Feedback grafico e microanimazioni | Feedback per croci, impronte, errori, perdita di vite, regioni, vittoria e sblocco. Trascinamento immediato. Preferenza persistente e movimento ridotto di sistema. [Consegna per la review](f64/consegna.md) |
-| F6.5 – Feedback sonoro e aptico | Suoni distinti per marcature, errori, vita, vittoria e ricompensa. Audio locale, riproduzione dopo interazione, eventi rapidi, aptica solo dove supportata e impostazioni indipendenti. Verificare le limitazioni PWA su iPhone. |
+| F6.5 – Feedback sonoro e aptico | Suoni distinti per marcature, errori, vita, vittoria e ricompensa. Audio locale, riproduzione dopo interazione, eventi rapidi, aptica solo dove supportata e impostazioni indipendenti. Verificare le limitazioni PWA su iPhone. [Consegna per la review](f65/consegna.md) |
 | F6.6 – Rifinitura e collaudo | Coerenza, accessibilità, performance, cache, persistenza, migrazione, regressione, aggiornamento PWA e collaudo iPhone reale. Preservare fluidità di tap, doppio tap e drag. |
 
 ## F7 — Release candidate PWA
