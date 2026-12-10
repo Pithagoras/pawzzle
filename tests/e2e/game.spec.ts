@@ -77,6 +77,8 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
   expect(await page.locator('.board').boundingBox()).toEqual(geometry);
   await expect(lives(0)).toBeVisible();
+  const stats = await page.locator('.game-result-slot .flow-stats').boundingBox();
+  expect(stats!.y + stats!.height).toBeLessThan(geometry!.y);
   await expect(page.getByText('1/6', { exact: true })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
   expect(saved.session.game).toMatchObject({ status: 'lost', lives: 0, errors: 3 });

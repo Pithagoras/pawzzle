@@ -401,7 +401,7 @@ button:focus-visible {
   justify-content: space-between;
   box-sizing: border-box;
   height: 40px;
-  margin: 0 0 var(--play-gap);
+  margin: 0;
   padding-inline: 8px;
   border-radius: 0.25rem;
   background: #e7e1d6;
@@ -597,21 +597,24 @@ body:has(.flow-screen) #root {
   color: #49765d;
 }
 
+.game-result-slot {
+  height: max(46px, var(--play-gap));
+}
+
 .flow-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  width: min(100%, 20rem);
-  margin: 0.25rem 0;
+  gap: 4px;
+  margin: 0;
+  padding-block: 4px;
 }
 
 .flow-stats div {
   display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 2;
+  align-content: center;
+  min-height: 38px;
   background: #f8ede2;
   border-radius: 0.65rem;
-  padding: 0.5rem;
 }
 
 .flow-stats[data-hints] {
@@ -619,23 +622,32 @@ body:has(.flow-screen) #root {
 }
 
 .flow-stats dt {
-  grid-row: 2;
-  font-size: 0.875rem;
-}
-
-.flow-stats dd span,
-.flow-stats dd img {
-  display: block;
-  height: 1.25rem;
-  margin: 0 auto 0.25rem;
-  font-size: 1.25rem;
-  line-height: 1;
+  font-size: 0.75rem;
+  line-height: 1.15;
 }
 
 .flow-stats dd {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
   grid-row: 1;
   margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.15;
   font-weight: 700;
+}
+
+.flow-stats dd img {
+  height: 0.875rem;
+}
+
+.flow-stats dd[data-unknown-time] {
+  font-size: 0.75rem;
+}
+
+.flow-stats dd[data-unknown-time] span {
+  display: none;
 }
 
 /* The illustration is a fixed sibling of the screen and never participates in layout. */

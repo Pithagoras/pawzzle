@@ -17,7 +17,7 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
 import { GameActions } from './GameActions';
 import { LogicalHintPanel } from './LogicalHintPanel';
-import { OutcomeDetails } from './Screens';
+import { OutcomeDetails, OutcomeStats } from './Screens';
 import type { OutcomeDetailsProps } from './Screens';
 import heartFull from '../assets/hud/heart-full.svg';
 import heartEmpty from '../assets/hud/heart-empty.svg';
@@ -243,6 +243,9 @@ export function Game({
             </span>
           )}
         </div>
+        <div className="game-result-slot">
+          {outcome && <OutcomeStats session={outcome.session} size={puzzle.size} />}
+        </div>
         {logicalHint ? (
           <LogicalHintPanel
             hint={logicalHint}
@@ -255,7 +258,7 @@ export function Game({
         )}
         <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
         {logicalHint ? null : won || lost ? (
-          outcome && <OutcomeDetails {...outcome} size={puzzle.size} />
+          outcome && <OutcomeDetails {...outcome} />
         ) : (
           <GameActions
             trial={trial !== null}

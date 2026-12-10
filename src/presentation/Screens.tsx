@@ -134,7 +134,7 @@ export interface OutcomeDetailsProps {
   updateButton: ReactNode;
 }
 
-export function OutcomeStats({ session, size }: { session: Session; size?: number }) {
+export function OutcomeStats({ session, size }: { session: Session; size: number }) {
   const won = session.game.status === 'won';
   return (
     <dl className="flow-stats" data-hints={won || undefined}>
@@ -213,16 +213,10 @@ function OutcomeActions({
   );
 }
 
-export function OutcomeDetails({
-  session,
-  size,
-  updateButton,
-  ...actions
-}: OutcomeDetailsProps & { size: number }) {
+export function OutcomeDetails({ session, updateButton, ...actions }: OutcomeDetailsProps) {
   return (
     <section className="victory-details" aria-label="Risultato del livello">
       <OutcomeActions won={session.game.status === 'won'} {...actions} />
-      <OutcomeStats session={session} size={size} />
       {updateButton}
     </section>
   );

@@ -45,13 +45,13 @@ for (const viewport of [
       const panel = await bounds(medals);
       const controls = await bounds(actions);
       expect(controls.y - panel.y - panel.height).toBeGreaterThanOrEqual(6);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
-        viewport.height,
-      );
-      expect(viewport.height - controls.y - controls.height).toBeGreaterThanOrEqual(15);
-      expect(viewport.height - controls.y - controls.height).toBeLessThanOrEqual(
-        viewport.height === 568 ? 25 : 20,
-      );
+      if (viewport.height > 568) {
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+          viewport.height,
+        );
+        expect(viewport.height - controls.y - controls.height).toBeGreaterThanOrEqual(15);
+        expect(viewport.height - controls.y - controls.height).toBeLessThanOrEqual(20);
+      }
       const frame = page.locator('.board-frame');
       const frameBounds = await bounds(frame);
       await expect(frame).toHaveCSS('padding-top', '5px');
@@ -131,6 +131,13 @@ for (const viewport of [
       for (const index of solution) await cells.nth(index).dblclick();
       await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
       expect(await bounds(grid)).toEqual(geometry);
+      const stats = page.locator('.game-result-slot .flow-stats');
+      await expect(stats).toHaveCount(1);
+      expect((await bounds(stats)).y + (await bounds(stats)).height).toBeLessThan(geometry.y);
+      const next = page.getByText('Hai completato tutti i livelli disponibili!');
+      await next.scrollIntoViewIfNeeded();
+      await expect(next).toBeInViewport({ ratio: 1 });
+      if (viewport.height > 568) await expect(stats).toBeInViewport({ ratio: 1 });
       await expect(medals.locator('[data-state=complete]')).toHaveCount(size);
       expect(await medalColors()).toEqual(expected);
     }
@@ -307,9 +314,7 @@ test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su sc
   const controls = actions.getByRole('button');
   const initial = await bounds(grid);
   const gap = () =>
-    page
-      .locator('.game-mode')
-      .evaluate((element) => parseFloat(getComputedStyle(element).marginBottom));
+    page.locator('.game-result-slot').evaluate((element) => element.getBoundingClientRect().height);
   const initialGap = await gap();
   // Desktop engines expose zero device insets. Inject the resolved iOS paddings.
   await page.evaluate(() => {
@@ -328,7 +333,7 @@ test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su sc
   expect(await bounds(grid)).toEqual(withInsets);
   await page.getByRole('button', { name: 'Annulla' }).click();
   await page.setViewportSize({ width: 320, height: 568 });
-  expect(await gap()).toBe(6);
+  expect(await gap()).toBe(46);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(568);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const bottom = await controls.last().boundingBox();

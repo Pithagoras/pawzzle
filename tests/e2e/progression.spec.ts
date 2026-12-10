@@ -166,8 +166,8 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
     height: secondCard.height,
   });
   expect(Math.abs(firstCard.width - secondCard.width)).toBeLessThan(0.1);
-  expect(firstCard.y).toBeGreaterThanOrEqual(bounds!.y + bounds!.height);
-  await expect(page.locator('.victory-details .flow-stats')).toHaveCount(1);
+  expect(firstCard.y + firstCard.height).toBeLessThanOrEqual(bounds!.y);
+  await expect(page.locator('.flow-stats')).toHaveCount(1);
   await expect(page.getByText('Preparazione del prossimo puzzle')).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem('resume-after-win', '1');
@@ -213,12 +213,11 @@ for (const [size, width, height] of [
     await page.getByRole('button', { name: /Continua/ }).click();
     const grid = page.getByRole('group', { name: /Tabellone/ });
     const before = await grid.boundingBox();
-    const medals = (await page.getByRole('region', { name: 'Stato delle regioni' }).boundingBox())!;
     await pair(board(page).nth(puzzle.solution.at(-1)!));
     await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
     expect(await grid.boundingBox()).toEqual(before);
     const stats = (await page.locator('.flow-stats').boundingBox())!;
-    expect(stats.y).toBeGreaterThanOrEqual(medals.y + medals.height);
+    expect(stats.y + stats.height).toBeLessThanOrEqual(before!.y);
     await expect(grid.locator('button:disabled')).toHaveCount(size ** 2);
     const home = page.getByRole('button', { name: 'Home', exact: true });
     expect((await home.boundingBox())!.y).toBeLessThan(before!.y);

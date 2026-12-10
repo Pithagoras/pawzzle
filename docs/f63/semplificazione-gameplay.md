@@ -2,6 +2,8 @@
 
 Il committente ha collaudato F6.3b su iPhone reale con **4/6 PASS**, **2/6 FAIL** e **0 non verificati**. Distanza tra i comandi, visibilità dello sfondo, stabilità del tabellone e reattività sono state approvate. Distribuzione verticale e margine inferiore sono risultati insufficienti. Il committente ha quindi richiesto di riorganizzare l’interfaccia. [Verbale F6.3b](distribuzione-verticale.md#collaudo-f63b-su-iphone-reale)
 
+Il committente ha valutato positivamente i nuovi comandi su iPhone. Ha rilevato che le statistiche della vittoria terminavano oltre la viewport. La correzione F6.3d colloca il riepilogo sopra il tabellone. [Consegna F6.3d](layout-vittoria.md)
+
 ## Intervento
 
 Il piano seguito ha confrontato il layout di `ae7ee03`, riunito Home, logo e livello nell’intestazione e trasferito le vite nel banner. I medaglioni certificati sostituiscono il contatore separato delle impronte. I comandi di partita occupano una riga di tre colonne. In consultazione l’intestazione conserva la geometria e il ritorno segue i comandi dedicati al suggerimento. Vittoria e sconfitta usano la stessa struttura di gioco con tabellone bloccato. Azioni di esito, statistiche e ricompensa possono estendere il documento dopo la plancia.
