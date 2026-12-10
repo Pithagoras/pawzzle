@@ -1,6 +1,6 @@
 # Pawzzle · F6.4 Microanimazioni e feedback visivi
 
-Fase aperta per la review e il collaudo del committente. Il commit `3a20c64` è la baseline di produzione F6.3.
+F6.4 chiusa dopo il collaudo del committente. Il commit `3a20c64` è la baseline di produzione F6.3.
 
 ## Piano seguito
 
@@ -77,10 +77,16 @@ Le build B e C usano gli stessi file, con valori diversi della preferenza. Il to
 
 ## Rilievi aperti
 
-Il collaudo F6.3e su iPhone riguarda la ricompensa. F6.4 resta in attesa di un riscontro su fluidità e leggibilità degli effetti su iPhone reale. Restano registrati i rapporti di contrasto, il lieve divario rispetto al pre-restyling e il timeout occasionale della geometria WebKit a 1280×900. [Accessibilità](../backlog-accessibilita.md) · [Prestazioni](../backlog-prestazionale.md) · [Verifiche F6.3e](../f63/prossima-ricompensa.md)
+Il collaudo F6.3e su iPhone riguarda la ricompensa. Il collaudo F6.4 su iPhone ha confermato una reattività percepita invariata rispetto a F6.3. Restano registrati i rapporti di contrasto, il lieve divario rispetto al pre-restyling e il timeout occasionale della geometria WebKit a 1280×900. [Accessibilità](../backlog-accessibilita.md) · [Prestazioni](../backlog-prestazionale.md) · [Verifiche F6.3e](../f63/prossima-ricompensa.md)
 
 ## File della consegna
 
 - Preferenza e schermate in `src/application/progression.ts`, `src/infrastructure/profile-storage.ts`, `src/presentation/App.tsx` e `src/presentation/Screens.tsx`.
 - Feedback in `src/presentation/Game.tsx`, `Board.tsx`, `RegionMedals.tsx`, `Collection.tsx` e `style.css`.
 - Verifiche in `tests/e2e/microanimations.spec.ts` e `scripts/benchmark-reactivity.js`. Misure e checklist in `docs/f64/`, con riferimenti in strategia di test e roadmap.
+
+## Collaudo e chiusura F6.4
+
+Il committente ha registrato **21 PASS su 22, 0 FAIL, 1 N/A e 0 non verificati** su iPhone reale. Ha verificato disattivazione, riattivazione, persistenza della preferenza e rispetto di Riduci movimento di iOS. L’animazione di sblocco dell’ambientazione è N/A su iPhone perché la collezione era completa. La prova automatizzata della decima vittoria su Chromium e WebKit verifica l’animazione della ricompensa, la posizione di Osserva e l’assenza di ripetizione.
+
+La reattività percepita è invariata rispetto a F6.3. Il committente giudica gradevoli e poco percepibili le sei animazioni e le approva con intensità e durate attuali. Inserimento e rimozione delle croci restano istantanei. Build, Foundation e deploy del commit `0c8cd02` sono passati. [Pipeline F6.4](https://github.com/Pithagoras/pawzzle/actions/runs/48582834774)
