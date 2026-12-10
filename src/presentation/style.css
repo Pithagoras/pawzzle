@@ -818,6 +818,7 @@ body:has(.flow-screen) #root {
 
 .settings-header .home-logo {
   width: min(8rem, 55%);
+  margin-inline: auto;
 }
 
 .settings-screen h1,
