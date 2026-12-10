@@ -292,9 +292,9 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
             }
             if (measureEntry && type === 'click') {
               const command = event.target.closest('button')?.textContent.trim();
-              const entry = command?.startsWith('Continua')
+              const entry = command?.includes('Continua')
                 ? 'first'
-                : command === 'Prossimo livello'
+                : command?.endsWith('Prossimo livello')
                   ? 'next'
                   : null;
               if (entry) {
@@ -321,7 +321,7 @@ async function setup(context, puzzle, workerFile, loaded, orbital, microanimatio
             const onTarget =
               pending.gesture === 'confirm'
                 ? type === 'click' &&
-                  event.target.closest('button')?.textContent.trim() === 'Conferma'
+                  event.target.closest('button')?.textContent.trim().endsWith('Conferma')
                 : event.target.closest('.board .cell');
             if (!onTarget) return;
             if (

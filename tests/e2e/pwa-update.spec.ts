@@ -190,10 +190,13 @@ for (const procedural of [false, true]) {
   });
 }
 
-const baselineDirectory = process.env.PAWZZLE_F62_BASELINE;
-if (baselineDirectory) {
+for (const [phase, baselineDirectory] of [
+  ['F6.1', process.env.PAWZZLE_F62_BASELINE],
+  ['F6.5a.1', process.env.PAWZZLE_F66_BASELINE],
+] as const) {
+  if (!baselineDirectory) continue;
   for (const trial of [true, false]) {
-    test(`aggiorna la build F6.1 con ${trial ? 'Prova e Undo' : 'suggerimento acquistato'} e riapre offline`, async ({
+    test(`aggiorna la build ${phase} con ${trial ? 'Prova e Undo' : 'suggerimento acquistato'} e riapre offline`, async ({
       page,
       context,
     }) => {
@@ -208,7 +211,7 @@ if (baselineDirectory) {
       const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
       try {
         await page.addInitScript(
-          ({ key, ids }) => {
+          ({ key, ids, phase }) => {
             if (localStorage.getItem(key)) return;
             localStorage.setItem(
               key,
@@ -217,6 +220,13 @@ if (baselineDirectory) {
                 catalogVersion: 2,
                 completedLevelIds: ids,
                 availableHints: 10,
+                ...(phase === 'F6.5a.1'
+                  ? {
+                      backgroundId: 'orizzonte-orbitale',
+                      soundEffects: false,
+                      microanimations: false,
+                    }
+                  : {}),
                 session: null,
                 procedural: {
                   curveVersion: 3,
@@ -230,13 +240,13 @@ if (baselineDirectory) {
               }),
             );
           },
-          { key: profileKey, ids: catalogV2.map(({ id }) => id) },
+          { key: profileKey, ids: catalogV2.map(({ id }) => id), phase },
         );
         await page.goto(url);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
           'href',
-          /apple-touch-icon\.png$/,
+          phase === 'F6.1' ? /apple-touch-icon\.png$/ : /app-icon-180\.png$/,
         );
         await resume();
         const active = (await save()).procedural!.active!;
@@ -246,6 +256,9 @@ if (baselineDirectory) {
         await button('Utilizza aiuto').click();
         const revealed = page.getByRole('button', { name: /impronta rivelata$/ });
         await expect(revealed).toHaveCount(1);
+        if (phase === 'F6.5a.1') {
+          await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /orizzonte-orbitale/);
+        }
         if (trial) {
           await button('Prova').click();
           await cells.nth(active.solution[0]).click();
@@ -267,14 +280,31 @@ if (baselineDirectory) {
         expect(before.availableHints).toBe(trial ? 9 : 8);
         expect(before.completedLevelIds).toHaveLength(10);
         expect(before.session!.trial?.undoHistory.length ?? 0).toBe(trial ? 1 : 0);
+        const old = phase === 'F6.5a.1' ? await context.newPage() : undefined;
+        if (old) {
+          await old.goto(url);
+          await old.waitForFunction(() => !!navigator.serviceWorker.controller);
+          await old.getByRole('button', { name: 'Impostazioni' }).click();
+          await expect(old.getByRole('checkbox', { name: 'Effetti sonori' })).not.toBeChecked();
+        }
         files = current;
         await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
         await expect(button('Aggiorna Pawzzle')).toBeVisible();
         await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
           'href',
-          /apple-touch-icon\.png$/,
+          phase === 'F6.1' ? /apple-touch-icon\.png$/ : /app-icon-180\.png$/,
         );
-        await button('Aggiorna Pawzzle').click();
+        await Promise.all([
+          page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+          button('Aggiorna Pawzzle').click(),
+        ]);
+        if (old) {
+          await old.waitForFunction(
+            (key) => JSON.parse(localStorage.getItem(key)!).soundEffects === false,
+            profileKey,
+          );
+          await old.close();
+        }
         await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute(
           'href',
           /app-icon-180\.png$/,
@@ -448,9 +478,10 @@ if (collectionBaseline) {
 for (const [phase, audioBaseline] of [
   ['F6.4', process.env.PAWZZLE_F65_BASELINE],
   ['F6.5', process.env.PAWZZLE_F65A_BASELINE],
+  ['F6.5a.1', process.env.PAWZZLE_F66_BASELINE],
 ] as const) {
   if (!audioBaseline) continue;
-  const previousAudio = phase === 'F6.5';
+  const previousAudio = phase !== 'F6.4';
   test(`aggiorna ${phase} conservando preferenze e partita e scarica gli otto WAV per l’offline`, async ({
     page,
     context,
@@ -502,12 +533,16 @@ for (const [phase, audioBaseline] of [
         const replaced = expectedAudio.filter(
           ([path, body]) => !baseline.has(path) || hash(baseline.get(path)!) !== hash(body),
         );
-        expect(replaced.map(([path]) => path.split('/').at(-1)).sort()).toEqual([
-          '01-croce-inserita.wav',
-          '02-croce-rimossa.wav',
-          '03-impronta-corretta.wav',
-          'A-risveglio.wav',
-        ]);
+        expect(replaced.map(([path]) => path.split('/').at(-1)).sort()).toEqual(
+          phase === 'F6.5a.1'
+            ? ['A-risveglio.wav']
+            : [
+                '01-croce-inserita.wav',
+                '02-croce-rimossa.wav',
+                '03-impronta-corretta.wav',
+                'A-risveglio.wav',
+              ],
+        );
       }
       const progress = await page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key)!).completedLevelIds,
@@ -556,9 +591,10 @@ for (const [phase, audioBaseline] of [
       );
       await page.reload();
       await button('Impostazioni').click();
-      await expect(page.getByRole('checkbox', { name: 'Microanimazioni' })).not.toBeChecked();
-      if (previousAudio) await expect(sound).not.toBeChecked();
-      else await expect(sound).toBeChecked();
+      await expect(page.getByRole('switch', { name: 'Microanimazioni' })).not.toBeChecked();
+      const updatedSound = page.getByRole('switch', { name: 'Effetti sonori' });
+      if (previousAudio) await expect(updatedSound).not.toBeChecked();
+      else await expect(updatedSound).toBeChecked();
       expect(
         await page.evaluate(
           (key) => JSON.parse(localStorage.getItem(key)!).completedLevelIds,

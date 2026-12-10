@@ -316,6 +316,27 @@ try {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.context().setOffline(true);
   const transitions = 10;
+  const memory =
+    process.env.PAWZZLE_BENCHMARK_MEMORY === '1' ? await page.context().newCDPSession(page) : null;
+  const resourceSamples = [];
+  async function sampleResources(transition) {
+    if (!memory) return;
+    await memory.send('HeapProfiler.collectGarbage');
+    const { usedSize } = await memory.send('Runtime.getHeapUsage');
+    const { documents, nodes, jsEventListeners } = await memory.send('Memory.getDOMCounters');
+    const progress = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('pawzzle.savegame')).procedural,
+    );
+    resourceSamples.push({
+      transition,
+      usedSize,
+      documents,
+      nodes,
+      jsEventListeners,
+      reserve: progress.reserve.length,
+    });
+  }
+  await sampleResources(0);
   for (let index = 0; index < transitions; index++) {
     const solution = await page.evaluate(
       () => JSON.parse(localStorage.getItem('pawzzle.savegame')).procedural.active.solution,
@@ -329,11 +350,13 @@ try {
     await next.click({ timeout: 15000 });
     await page.getByRole('group', { name: /Tabellone/ }).waitFor();
     assignmentMs.push(performance.now() - start);
+    await sampleResources(index + 1);
   }
   const progression = await page.evaluate(() => structuredClone(window.pawzzleMeasurements));
   console.log(
     JSON.stringify({
       transitions,
+      ...(memory ? { resourceSamples } : {}),
       emptyAtWin,
       assignmentMs: distribution(assignmentMs),
       initialReserve: 5,
