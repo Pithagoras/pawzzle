@@ -4,10 +4,61 @@ import { chromium, webkit } from '@playwright/test';
 import { preview } from 'vite';
 import { catalogV2 } from '../src/data/catalog-v2.ts';
 
-const directories = process.argv.slice(2);
+import { layoutFingerprint } from '../src/domain/procedural-puzzle.ts';
+
+const f64 = process.argv.includes('--f64');
+const worker10 = f64 && process.argv.includes('--worker-10');
+const directories = process.argv
+  .slice(2)
+  .filter((argument) => argument !== '--f64' && argument !== '--worker-10');
 if (directories.length < 2) throw new Error('Specificare almeno due build di produzione');
 const repetitions = Number(process.env.PAWZZLE_REACTIVITY_RUNS ?? 3);
-const modes = ['insert', 'remove', 'double', 'drag'];
+const engineFilter = process.env.PAWZZLE_REACTIVITY_ENGINE;
+const modes = ['insert', 'remove', 'double', 'drag', ...(f64 ? ['confirm', 'victory'] : [])];
+if (f64 && directories.length !== 3) throw new Error('Specificare le build A, B e C');
+
+// A paired fixture keeps the same certified layout after the unlock threshold.
+function orbitalProfile(puzzle) {
+  const active = {
+    ...puzzle,
+    id: 'PROC_11',
+    level: 11,
+    seed: 20261204,
+    generatorVersion: 1,
+    difficultyVersion: 2,
+    selectionVersion: 2,
+    fingerprint: layoutFingerprint(puzzle),
+  };
+  active.requested = active.effective = {
+    size: active.size,
+    category: active.difficulty,
+    recovery: false,
+    maxContradictions: 0,
+    maxProofEffects: 0,
+    techniques: ['T1'],
+  };
+  return {
+    completedLevelIds: catalogV2.map(({ id }) => id),
+    backgroundId: 'orizzonte-orbitale',
+    procedural: {
+      curveVersion: 3,
+      seed: active.seed,
+      completed: 0,
+      active,
+      reserve: [],
+      recent: [],
+      search: null,
+    },
+    session: {
+      puzzleId: active.id,
+      game: { board: active.regions.map(() => 'empty'), lives: 3, errors: 0, status: 'playing' },
+      trial: null,
+      elapsedMs: 0,
+      hasUnknownPriorTime: false,
+      hintsUsed: 0,
+    },
+  };
+}
 
 function distribution(values) {
   const sorted = values.slice().sort((a, b) => a - b);
@@ -21,9 +72,9 @@ function distribution(values) {
   };
 }
 
-async function setup(context, puzzle, workerFile, loaded) {
+async function setup(context, puzzle, workerFile, loaded, orbital, microanimations) {
   await context.addInitScript(
-    ({ level, workerFile, loaded }) => {
+    ({ level, workerFile, loaded, profile, microanimations, measureMotion }) => {
       const key = 'pawzzle.savegame';
       localStorage.setItem(
         key,
@@ -32,10 +83,12 @@ async function setup(context, puzzle, workerFile, loaded) {
           catalogVersion: 2,
           availableHints: 10,
           session: null,
+          microanimations,
           completedLevelIds: Array.from(
             { length: level - 1 },
             (_, i) => 'LEVEL_' + String(i + 1).padStart(3, '0'),
           ),
+          ...profile,
         }),
       );
       const BrowserWorker = Worker;
@@ -88,14 +141,17 @@ async function setup(context, puzzle, workerFile, loaded) {
           next();
         },
         arm(gesture, cell, expected) {
-          const target = document.querySelectorAll('.board .cell')[cell];
+          const target = () => document.querySelectorAll('.board .cell')[cell];
+          const container = document.querySelector('main.game');
           const observer = new MutationObserver(() => {
-            if (!pending.event || !target.getAttribute('aria-label').endsWith(expected)) return;
+            if (!pending.event || !target().getAttribute('aria-label').endsWith(expected)) return;
+            if (gesture === 'victory' && !container.querySelector('.flow-stats')) return;
             observer.disconnect();
             const sample = pending;
             const committed = performance.now();
             const persisted = writes - sample.writes;
-            const image = target.querySelector('img');
+            const image = target().querySelector('img');
+            pending = undefined;
             function observeFrame() {
               if (image && (!image.complete || !image.naturalWidth)) {
                 requestAnimationFrame(observeFrame);
@@ -105,6 +161,7 @@ async function setup(context, puzzle, workerFile, loaded) {
                 samples.push({
                   gesture,
                   busy: sample.busy,
+                  duringMotion: sample.duringMotion,
                   dom: committed - sample.event,
                   frame: performance.now() - sample.event,
                   writes: persisted,
@@ -113,19 +170,37 @@ async function setup(context, puzzle, workerFile, loaded) {
             }
             requestAnimationFrame(observeFrame);
           });
-          pending = { gesture };
-          observer.observe(target, { attributes: true, attributeFilter: ['aria-label'] });
+          pending = {
+            gesture,
+            duringMotion:
+              measureMotion &&
+              container
+                .getAnimations({ subtree: true })
+                .some((animation) => animation.playState === 'running'),
+          };
+          observer.observe(gesture === 'confirm' ? container : target(), {
+            childList: gesture === 'confirm',
+            subtree: gesture === 'confirm',
+            attributes: true,
+            attributeFilter: ['aria-label'],
+          });
         },
       };
-      for (const type of ['pointerup', 'pointermove']) {
+      for (const type of ['pointerup', 'pointermove', 'click']) {
         document.addEventListener(
           type,
           (event) => {
-            if (!pending || !event.target.closest('.board .cell')) return;
+            if (!pending) return;
+            const onTarget =
+              pending.gesture === 'confirm'
+                ? type === 'click' &&
+                  event.target.closest('button')?.textContent.trim() === 'Conferma'
+                : event.target.closest('.board .cell');
+            if (!onTarget) return;
             if (
               pending.gesture === 'drag'
                 ? type !== 'pointermove' || !event.buttons
-                : type !== 'pointerup'
+                : type !== (pending.gesture === 'confirm' ? 'click' : 'pointerup')
             )
               return;
             pending.event = performance.now();
@@ -136,18 +211,42 @@ async function setup(context, puzzle, workerFile, loaded) {
         );
       }
     },
-    { level: puzzle.level, workerFile, loaded },
+    {
+      level: puzzle.level,
+      workerFile,
+      loaded,
+      profile: orbital ? orbitalProfile(puzzle) : null,
+      microanimations,
+      measureMotion: f64,
+    },
   );
 }
 
-async function run(browser, url, puzzle, workerFile, loaded, traceLayout) {
+async function run(
+  browser,
+  url,
+  puzzle,
+  workerFile,
+  loaded,
+  traceLayout,
+  orbital,
+  microanimations,
+) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
-    await setup(context, puzzle, workerFile, loaded);
+    await setup(context, puzzle, workerFile, loaded, orbital, microanimations);
     const page = await context.newPage();
     await page.goto(url);
     await page.getByRole('button', { name: /Continua/ }).click();
     await page.evaluate(() => document.fonts.ready);
+    if (
+      f64 &&
+      !(await page.locator('.ambient-scene').getAttribute('src')).includes(
+        orbital ? 'orizzonte-orbitale' : 'il-rifugio',
+      )
+    ) {
+      throw new Error('Ambientazione della prova non applicata');
+    }
     const [scene] = await page.locator('.ambient-scene').elementHandles();
     const sceneRequests =
       scene &&
@@ -200,8 +299,22 @@ async function run(browser, url, puzzle, workerFile, loaded, traceLayout) {
       );
       await page.mouse.up();
     }
+    if (f64) {
+      const wrong = points.map((_, cell) => cell).filter((cell) => !puzzle.solution.includes(cell));
+      await page.getByRole('button', { name: 'Prova', exact: true }).click();
+      for (const cell of wrong.slice(0, 2)) await page.mouse.dblclick(...points[cell]);
+      await gesture('confirm', wrong[0], ': croce di errore', () =>
+        page.getByRole('button', { name: 'Conferma', exact: true }).click(),
+      );
+      const lives = await page.locator('.game-lives').getAttribute('aria-label');
+      if (lives !== 'Vite residue: 1 su 3') throw new Error('Conferma senza due errori');
+    }
     for (const cell of puzzle.solution.slice(0, -1)) {
       await gesture('double', cell, ': impronta', () => page.mouse.dblclick(...points[cell]));
+    }
+    if (f64) {
+      const last = puzzle.solution.at(-1);
+      await gesture('victory', last, ': impronta', () => page.mouse.dblclick(...points[last]));
     }
     const after = cdp && (await metrics());
     if (scene) {
@@ -256,57 +369,73 @@ try {
     sites.push({ directory, site, workerFile, url: `http://127.0.0.1:${port}/pawzzle/` });
   }
   for (const engine of [chromium, webkit]) {
+    if (engineFilter && engine.name() !== engineFilter) continue;
     const browser = await engine.launch();
     try {
-      for (const puzzle of [catalogV2[0], catalogV2[8]]) {
-        for (const loaded of [false, true]) {
-          const runs = sites.map(() => []);
-          for (let repetition = 0; repetition < repetitions; repetition++) {
-            for (let schedule = 0; schedule < sites.length; schedule++) {
-              const index = (repetition + schedule) % sites.length;
-              const { url, workerFile } = sites[index];
-              runs[index].push(
-                await run(browser, url, puzzle, workerFile, loaded, engine === chromium),
+      for (const orbital of f64 ? [false, true] : [false]) {
+        for (const puzzle of worker10 ? [catalogV2[8]] : [catalogV2[0], catalogV2[8]]) {
+          for (const loaded of worker10 ? [true] : [false, true]) {
+            const runs = sites.map(() => []);
+            for (let repetition = 0; repetition < repetitions; repetition++) {
+              for (let schedule = 0; schedule < sites.length; schedule++) {
+                const index = (repetition + schedule) % sites.length;
+                const { url, workerFile } = sites[index];
+                runs[index].push(
+                  await run(
+                    browser,
+                    url,
+                    puzzle,
+                    workerFile,
+                    loaded,
+                    engine === chromium,
+                    orbital,
+                    f64 ? index !== 1 : undefined,
+                  ),
+                );
+              }
+            }
+            for (const [index, { directory }] of sites.entries()) {
+              const samples = runs[index];
+              const byGesture = Object.fromEntries(
+                modes.map((gesture) => {
+                  const entries = samples.flatMap((run) =>
+                    run.samples.filter((sample) => sample.gesture === gesture),
+                  );
+                  const warm = f64 ? entries : entries.filter((entry) => !entry.first);
+                  return [
+                    gesture,
+                    {
+                      dom: distribution(warm.map((entry) => entry.dom)),
+                      frame: distribution(warm.map((entry) => entry.frame)),
+                      first: distribution(
+                        entries.filter((entry) => entry.first).map((entry) => entry.frame),
+                      ),
+                      busy: entries.filter((entry) => entry.busy).length,
+                      ...(f64
+                        ? { duringMotion: entries.filter((entry) => entry.duringMotion).length }
+                        : {}),
+                      writes: [...new Set(entries.map((entry) => entry.writes))],
+                    },
+                  ];
+                }),
+              );
+              console.log(
+                JSON.stringify({
+                  engine: engine.name(),
+                  version: browser.version(),
+                  directory,
+                  ...(f64 ? { configuration: ['A', 'B', 'C'][index], orbital } : {}),
+                  size: puzzle.size,
+                  loaded,
+                  byGesture,
+                  jobs: samples.map((run) => run.jobs),
+                  longTasks: samples[0].longTaskSupported
+                    ? samples.flatMap((run) => run.longTasks)
+                    : null,
+                  renderMetrics: samples.map((run) => run.renderMetrics),
+                }),
               );
             }
-          }
-          for (const [index, { directory }] of sites.entries()) {
-            const samples = runs[index];
-            const byGesture = Object.fromEntries(
-              modes.map((gesture) => {
-                const entries = samples.flatMap((run) =>
-                  run.samples.filter((sample) => sample.gesture === gesture),
-                );
-                const warm = entries.filter((entry) => !entry.first);
-                return [
-                  gesture,
-                  {
-                    dom: distribution(warm.map((entry) => entry.dom)),
-                    frame: distribution(warm.map((entry) => entry.frame)),
-                    first: distribution(
-                      entries.filter((entry) => entry.first).map((entry) => entry.frame),
-                    ),
-                    busy: entries.filter((entry) => entry.busy).length,
-                    writes: [...new Set(entries.map((entry) => entry.writes))],
-                  },
-                ];
-              }),
-            );
-            console.log(
-              JSON.stringify({
-                engine: engine.name(),
-                version: browser.version(),
-                directory,
-                size: puzzle.size,
-                loaded,
-                byGesture,
-                jobs: samples.map((run) => run.jobs),
-                longTasks: samples[0].longTaskSupported
-                  ? samples.flatMap((run) => run.longTasks)
-                  : null,
-                renderMetrics: samples.map((run) => run.renderMetrics),
-              }),
-            );
           }
         }
       }

@@ -20,9 +20,11 @@ export function completedRegions(board: readonly CellState[], regions: readonly 
 export const RegionMedals = memo(function RegionMedals({
   size,
   mask,
+  motionMask = 0,
 }: {
   size: number;
   mask: number;
+  motionMask?: number;
 }) {
   let completed = 0;
   const images = Array.from({ length: size }, (_, region) => {
@@ -37,6 +39,7 @@ export const RegionMedals = memo(function RegionMedals({
         alt={`Regione ${region + 1} ${complete ? 'completata' : 'irrisolta'}`}
         data-region={region}
         data-state={state}
+        data-motion={motionMask & (1 << region) ? 'medal' : undefined}
       />
     );
   });

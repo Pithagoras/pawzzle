@@ -219,10 +219,28 @@ export function OutcomeDetails({ session, updateButton, ...actions }: OutcomeDet
   );
 }
 
-export function Settings({ onHome }: { onHome: () => void }) {
+export function Settings({
+  microanimations,
+  onMicroanimations,
+  onHome,
+}: {
+  microanimations: boolean;
+  onMicroanimations: (enabled: boolean) => void;
+  onHome: () => void;
+}) {
   return (
     <main className="settings-screen">
       <h1>Impostazioni</h1>
+      <section className="ambient-panel">
+        <label>
+          <input
+            type="checkbox"
+            checked={microanimations}
+            onChange={(event) => onMicroanimations(event.currentTarget.checked)}
+          />{' '}
+          Microanimazioni
+        </label>
+      </section>
       <section className="ambient-panel" aria-labelledby="how-to-play">
         <h2 id="how-to-play">Come si gioca</h2>
         <p>

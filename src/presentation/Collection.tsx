@@ -175,15 +175,18 @@ export function Preview({
 
 export function Rewards({
   items,
+  microanimations,
   onPreview,
 }: {
   items: readonly Background[];
+  microanimations: boolean;
   onPreview: (item: Background) => void;
 }) {
   return items.map((item) => (
     <section
       key={item.id}
       className="ambient-panel ambient-reward"
+      data-motion={microanimations ? 'reward' : undefined}
       aria-label="Ricompensa estetica"
     >
       <Thumbnail item={item} />

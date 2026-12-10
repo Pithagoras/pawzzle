@@ -46,6 +46,9 @@ function parseProfile(
     ...(typeof value.backgroundId === 'string' && value.backgroundId
       ? { backgroundId: value.backgroundId }
       : {}),
+    ...(typeof value.microanimations === 'boolean'
+      ? { microanimations: value.microanimations }
+      : {}),
     completedLevelIds,
     availableHints,
     ...(procedural ? { procedural } : {}),

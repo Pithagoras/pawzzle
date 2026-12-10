@@ -64,6 +64,7 @@ export function App({
   const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection' | 'settings'>(
     'home',
   );
+  const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Background | null>(null);
   const previewScroll = useRef<number | null>(null);
   const [rewards, setRewards] = useState<Background[]>([]);
@@ -250,6 +251,7 @@ export function App({
     }
     if (canCount()) clock.start();
     setRewards([]);
+    setAttempt((number) => number + 1);
     setScreen('game');
   }
 
@@ -453,7 +455,15 @@ export function App({
         />
       );
     }
-    if (screen === 'settings') return <Settings onHome={() => setScreen('home')} />;
+    if (screen === 'settings') {
+      return (
+        <Settings
+          microanimations={profile.microanimations !== false}
+          onMicroanimations={(microanimations) => publish({ ...latest.current, microanimations })}
+          onHome={() => setScreen('home')}
+        />
+      );
+    }
     if (screen === 'collection') {
       return (
         <Collection
@@ -467,8 +477,9 @@ export function App({
     if ((screen === 'game' || screen === 'result') && session && puzzle) {
       return (
         <Game
-          key={`${puzzle.id}:${screen}`}
+          key={`${puzzle.id}:${attempt}`}
           puzzle={puzzle}
+          microanimations={profile.microanimations !== false}
           initialGame={session.game}
           initialTrial={session.trial}
           onChange={change}
@@ -484,6 +495,7 @@ export function App({
             rewards.length > 0 && (
               <Rewards
                 items={rewards}
+                microanimations={profile.microanimations !== false}
                 onPreview={(item) => {
                   setRewards([]);
                   openPreview(item);

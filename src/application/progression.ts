@@ -22,6 +22,7 @@ export interface Session {
 
 export interface Profile {
   backgroundId?: string;
+  microanimations?: boolean;
   completedLevelIds: string[];
   session: Session | null;
   availableHints: number;

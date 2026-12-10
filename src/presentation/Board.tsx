@@ -37,6 +37,7 @@ function pointOf(event: globalThis.PointerEvent): Point {
 
 interface BoardProps {
   board: CellState[];
+  validationMotion?: ReadonlyMap<number, 'stamp' | 'error'>;
   savedBoard: RefObject<CellState[]>;
   size: number;
   regions: readonly number[];
@@ -52,6 +53,7 @@ interface BoardProps {
 
 export function Board({
   board,
+  validationMotion,
   savedBoard,
   size,
   regions,
@@ -235,6 +237,7 @@ export function Board({
         <button
           className={`cell region-${regions[index]}`}
           data-region={regions[index]}
+          data-motion={validationMotion?.get(index)}
           data-hint-role={
             hintEffects?.has(index) ? 'effect' : hintPremises?.has(index) ? 'premise' : undefined
           }

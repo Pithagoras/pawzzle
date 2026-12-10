@@ -12,6 +12,7 @@ import type { TrialState } from '../application/trial';
 import { findRevealableCells } from '../application/hints';
 import type { LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
+import { isPaw } from '../domain/board';
 import { INITIAL_LIVES } from '../domain/puzzle';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import { Board } from './Board';
@@ -28,6 +29,7 @@ import './style.css';
 
 interface GameProps {
   reward?: React.ReactNode;
+  microanimations?: boolean;
   puzzle: PuzzleDefinition;
   initialGame: GameState;
   initialTrial: TrialState | null;
@@ -58,7 +60,14 @@ export function Game({
   message,
   outcome,
   reward,
+  microanimations = false,
 }: GameProps) {
+  const [validation, setValidation] = useState<{
+    cells: ReadonlyMap<number, 'stamp' | 'error'>;
+    regions: number;
+    hearts: number;
+    won: boolean;
+  }>();
   const [game, setGame] = useState(initialGame);
   const [trial, setTrial] = useState(initialTrial);
   const latest = useRef(game);
@@ -99,6 +108,26 @@ export function Game({
     onChange(state, hypothesis);
   }
 
+  function animateValidation(next: GameState) {
+    if (!microanimations) return;
+    const previous = latest.current;
+    const cells = new Map<number, 'stamp' | 'error'>();
+    let regions = 0;
+    let hearts = 0;
+    next.board.forEach((cell, index) => {
+      if (cell === previous.board[index]) return;
+      if (isPaw(cell)) {
+        cells.set(index, 'stamp');
+        regions |= 1 << puzzle.regions[index];
+      }
+      if (cell === 'error-cross') cells.set(index, 'error');
+    });
+    for (let index = next.lives; index < previous.lives; index++) hearts |= 1 << index;
+    if (cells.size || hearts || next.status === 'won') {
+      setValidation({ cells, regions, hearts, won: next.status === 'won' });
+    }
+  }
+
   function changeBoard(cells: CellState[], extendDrag = false) {
     if (latest.current.status !== 'playing') return;
     const hypothesis = latestTrial.current;
@@ -121,11 +150,15 @@ export function Game({
       return;
     }
     const next = playTap(puzzle, current, index, tap);
-    if (next !== current) commit(next);
+    if (next !== current) {
+      if (tap === 'double') animateValidation(next);
+      commit(next);
+    }
   }
 
   function clearInput() {
     changedSingle.current = false;
+    setValidation(undefined);
     setBoardVersion((version) => version + 1);
   }
 
@@ -157,6 +190,7 @@ export function Game({
     if (!hypothesis) return;
     const confirmed = confirmTrial(puzzle, latest.current, hypothesis);
     if (confirmed.status !== 'won') clearInput();
+    animateValidation(confirmed);
     commit(confirmed);
   }
 
@@ -187,6 +221,7 @@ export function Game({
       <Board
         key={boardVersion}
         board={visibleBoard}
+        validationMotion={validation?.cells}
         baseBoard={trial ? game.board : undefined}
         savedBoard={board}
         size={puzzle.size}
@@ -215,7 +250,11 @@ export function Game({
           </h1>
           <p className="game-level">Livello {puzzle.level}</p>
         </header>
-        <div className="game-mode" aria-live="polite">
+        <div
+          className="game-mode"
+          aria-live="polite"
+          data-motion={validation?.won ? 'victory' : undefined}
+        >
           {won || lost ? (
             <span className="game-mode-label">
               <strong role="heading" aria-level={2}>
@@ -237,6 +276,7 @@ export function Game({
                   key={index}
                   src={index < game.lives ? heartFull : heartEmpty}
                   alt=""
+                  data-motion={validation && validation.hearts & (1 << index) ? 'heart' : undefined}
                   data-spent={index >= game.lives || undefined}
                 />
               ))}
@@ -256,7 +296,11 @@ export function Game({
         ) : (
           renderBoard()
         )}
-        <RegionMedals size={puzzle.size} mask={completedRegions(game.board, puzzle.regions)} />
+        <RegionMedals
+          size={puzzle.size}
+          mask={completedRegions(game.board, puzzle.regions)}
+          motionMask={validation?.regions}
+        />
         {logicalHint ? null : won || lost ? (
           outcome && <OutcomeDetails {...outcome} />
         ) : (
@@ -276,6 +320,7 @@ export function Game({
               }
               setHintMessage('');
               setPaidHint(true);
+              setValidation(undefined);
               gameScroll.current = window.scrollY;
               setLogicalHint(hint);
             }}
@@ -289,6 +334,7 @@ export function Game({
               if (!revealed) return;
               invalidateHint();
               if (revealed.status !== 'won') clearInput();
+              animateValidation(revealed);
               show(revealed, null);
             }}
             updateButton={updateButton}
