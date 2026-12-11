@@ -690,3 +690,7 @@ La suite mirata controlla gli effetti sugli eventi certificati, la preferenza e 
 ### Verifica F6.5
 
 La suite browser osserva le chiamate Web Audio e Vibration API per verificare eventi, priorità, recupero, preferenze e soppressione nel drag. L’aggiornamento dalla baseline F6.4 verifica i sette file offline e il profilo precedente. Il confronto di produzione separa la conferma visiva dalla chiamata di partenza del suono. La checklist su hardware reale copre ascolto, interruzioni iOS e vibrazione fisica. [Consegna F6.5](f65/consegna.md)
+
+### Verifica F6.6
+
+La matrice geometrica usa un caso per viewport e griglia. Il collaudo comprende i trigger di Risveglio, la ripresa silenziosa e le preferenze accessibili nelle quattro viewport. Le prove PWA usano anche la build F6.5a.1, due finestre, una partita procedurale con riserva e gli otto WAV verificati offline. [Consegna F6.6](f66/consegna.md)

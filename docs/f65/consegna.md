@@ -86,7 +86,7 @@ Restano in backlog F6.6 il contrasto, il lieve divario rispetto al pre-restyling
 
 Il committente ha registrato **29 PASS su 30, 0 FAIL, 1 N/A e 0 non verificati**. L’unico N/A è il suono di sblocco, poiché la collezione era completa. La sequenza vittoria e sblocco è coperta dai test automatizzati. Sono passati comportamento, prestazioni, impostazioni, ciclo di vita PWA e offline. La reattività percepita è invariata rispetto a F6.4 e il contributo degli effetti sonori è stato giudicato un miglioramento significativo.
 
-La pipeline del commit `c6e6926` ha superato Foundation e deploy. Su richiesta del committente F6.5 resta aperta per la rifinitura di tre effetti e il collaudo artistico finale. [Pipeline F6.5](https://github.com/Pithagoras/pawzzle/actions/runs/48593267340) · [Rifinitura F6.5a](rifinitura-audio.md)
+La pipeline del commit `c6e6926` ha superato Foundation e deploy. Il committente ha richiesto la rifinitura di tre effetti prima della chiusura. [Pipeline F6.5](https://github.com/Pithagoras/pawzzle/actions/runs/48593267340) · [Rifinitura F6.5a](rifinitura-audio.md)
 
 ## Chiusura F6.5
 
