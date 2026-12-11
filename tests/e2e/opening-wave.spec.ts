@@ -128,10 +128,12 @@ test('il passaggio di livello e il riavvio dopo sconfitta avviano una nuova onda
   for (const index of first.solution.slice(0, -1)) session.game.board[index] = 'paw';
   await page.addInitScript(
     ({ key, profile }) => localStorage.setItem(key, JSON.stringify(profile)),
-    { key: profileKey, profile: { ...freshProfile(20261204, true), session } },
+    { key: profileKey, profile: { schemaVersion: 4, ...freshProfile(20261204, true), session } },
   );
   await freezeWave(page);
+  const workerReady = page.waitForEvent('worker');
   await page.goto('./');
+  await workerReady;
   await start(page);
   const cells = grid(page).getByRole('button');
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');

@@ -407,4 +407,21 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
   await page.reload();
   await catalogButton(page).click();
   await expect(select).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await continueGame(page);
+  const grid = page.locator('[data-game-grid]');
+  await expect(grid.getByRole('button').first()).toHaveAccessibleName(/croce$/);
+  await expect(grid).not.toHaveAttribute('data-opening-wave');
+
+  await page.evaluate(() => {
+    document.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'opening-wave') {
+        document.documentElement.dataset.observedOpening = 'true';
+      }
+    });
+  });
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-observed-opening', 'true');
+  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
 });
