@@ -694,3 +694,8 @@ La suite browser osserva le chiamate Web Audio e Vibration API per verificare ev
 ### Verifica F6.6
 
 La matrice geometrica usa un caso per viewport e griglia. Il collaudo comprende i trigger di Risveglio, la ripresa silenziosa e le preferenze accessibili nelle quattro viewport. Le prove PWA usano anche la build F6.5a.1, due finestre, una partita procedurale con riserva e gli otto WAV verificati offline. [Consegna F6.6](f66/consegna.md)
+
+
+### Verifica F6.7
+
+La suite dell’onda verifica le diagonali sulle griglie da 6×6 a 10×10, nelle quattro viewport di riferimento e nei due motori. Gli eventi sono verificati durante ripresa, transizione, riavvio, Prova e interazioni sul tabellone. Per la Collezione si controllano la scelta diretta, l’anteprima separata e il mantenimento della partita offline. [Consegna, benchmark e collaudo F6.7](f67/consegna.md)

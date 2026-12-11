@@ -53,3 +53,10 @@ F6.2 introduce un medaglione cromatico per regione, irrisolto o completato. Impr
 ### Collezione cosmetica approvata per F6.3
 
 Home rende accessibile «La mia collezione». La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, sbloccato dopo il livello 10. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti e retroattivi sulla progressione completata. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
+
+
+### Rifiniture F6.7
+
+L’onda Risveglio accompagna l’avvio di un nuovo tentativo, il passaggio al livello successivo e il riavvio. La pulsazione cromatica attraversa soltanto le celle per diagonali e si interrompe al primo gesto sul tabellone. Segue la preferenza Microanimazioni e Riduci movimento di sistema. Il jingle segue la preferenza Effetti sonori.
+
+Nella Collezione si attiva uno sfondo sbloccato toccando la carta. L’indicatore «In uso» e l’ambientazione cambiano nella stessa schermata. Il comando con l’occhio apre l’anteprima indipendente, dalla quale è ancora possibile effettuare la selezione. Gli sfondi bloccati mantengono le soglie e il comportamento esistenti. [Consegna F6.7](f67/consegna.md)
