@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -13,6 +14,7 @@ interface Trace {
   stops: string[];
   resumes: number;
   blocked: boolean;
+  notifyInterruptedOnResume: boolean;
   vibrations: number[];
   finish: () => void;
   suspend: () => void;
@@ -64,6 +66,7 @@ async function observeAudio(page: Page, vibrate = false) {
       stops: [],
       resumes: 0,
       blocked: false,
+      notifyInterruptedOnResume: false,
       vibrations: [],
       finish() {
         for (const source of live) source.onended?.();
@@ -89,7 +92,13 @@ async function observeAudio(page: Page, vibrate = false) {
       }
       async resume() {
         trace.resumes++;
-        if (!trace.blocked) this.state = 'running';
+        if (trace.notifyInterruptedOnResume) {
+          trace.notifyInterruptedOnResume = false;
+          await Promise.resolve();
+          this.onstatechange?.();
+          this.state = 'running';
+          this.onstatechange?.();
+        } else if (!trace.blocked) this.state = 'running';
       }
       async decodeAudioData(bytes: ArrayBuffer) {
         const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -121,6 +130,97 @@ const played = (page: Page) =>
 const finish = (page: Page) => page.evaluate(() => window.soundTrace.finish());
 const decoded = (page: Page, count = 8) =>
   expect.poll(() => page.evaluate(() => window.soundTrace.decodes.length)).toBe(count);
+
+for (const [soundEffects, microanimations] of [
+  [true, true],
+  [false, true],
+  [true, false],
+]) {
+  test(`dodici riavvii con audio ${soundEffects} e onda ${microanimations}`, async ({ page }) => {
+    await page.clock.install();
+    await observeAudio(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(
+      ({ key, soundEffects, microanimations }) => {
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            schemaVersion: 4,
+            catalogVersion: 2,
+            completedLevelIds: [],
+            session: null,
+            availableHints: 10,
+            soundEffects,
+            microanimations,
+          }),
+        );
+        document.addEventListener('animationstart', (event) => {
+          if (
+            event.animationName !== 'opening-wave' ||
+            !(event.target as Element).matches('.cell:first-child')
+          )
+            return;
+          const root = document.documentElement;
+          root.dataset.waveStarts = String(Number(root.dataset.waveStarts ?? 0) + 1);
+        });
+      },
+      { key: profileKey, soundEffects, microanimations },
+    );
+    await page.goto('./');
+    await open(page);
+    if (soundEffects) await decoded(page);
+    const count = () =>
+      page.evaluate(
+        (id) => ({
+          waves: Number(document.documentElement.dataset.waveStarts ?? 0),
+          jingles: window.soundTrace.starts.filter((source) => source.id === id).length,
+        }),
+        wave.opening,
+      );
+    let attempts = 1;
+    const expectEffects = () =>
+      expect.poll(count).toEqual({
+        waves: microanimations ? attempts : 0,
+        jingles: soundEffects ? attempts : 0,
+      });
+    await expectEffects();
+    for (let index = 0; index < 11; index++) {
+      if (index % 2 === 0) {
+        await expect(page.locator('[data-game-grid]')).not.toHaveAttribute('data-opening-wave');
+        await finish(page);
+      }
+      if (soundEffects && index === 4) {
+        await page.evaluate(() => {
+          window.soundTrace.suspend();
+          window.soundTrace.notifyInterruptedOnResume = true;
+        });
+      }
+      await confirmRestart(page);
+      attempts++;
+      await expectEffects();
+    }
+
+    await cells(page).first().tap();
+    await confirmRestart(page, false);
+    await expect(cells(page).first()).toHaveAccessibleName(/croce$/);
+    await expectEffects();
+    const puzzle = catalogV2[0];
+    const wrong = puzzle.regions
+      .map((_, index) => index)
+      .filter((index) => !puzzle.solution.includes(index) && index !== 0);
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    for (const index of wrong.slice(0, 3)) {
+      await cells(page).nth(index).tap();
+      await cells(page).nth(index).tap();
+    }
+    await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
+    await command(page, 'Ricomincia').tap();
+    attempts++;
+    await expectEffects();
+    await expect(cells(page).first()).toHaveAccessibleName(/vuota$/);
+    expect(await page.evaluate(() => window.soundTrace.maxSources)).toBeLessThanOrEqual(1);
+  });
+}
 
 test('tap, doppio tap, errore e ripresa del contesto senza riprodurre effetti arretrati', async ({
   page,
@@ -373,8 +473,7 @@ test('Risveglio parte sul nuovo tentativo e cede al primo tap', async ({ page })
   await command(page, 'Prova').click();
   await command(page, 'Annulla').click();
   expect(await openings()).toBe(1);
-  page.once('dialog', (dialog) => dialog.accept());
-  await command(page, 'Ricomincia').click();
+  await confirmRestart(page);
   expect(await openings()).toBe(2);
   await page.reload();
   await open(page);

@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -12,6 +13,38 @@ const catalogButton = (page: Page) => page.getByRole('button', { name: 'La mia c
 const preview = (page: Page, name: string) =>
   page.getByRole('button', { name: `Anteprima · ${name}` });
 const scene = (page: Page) => page.locator('.ambient-scene');
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 1280, height: 900 },
+]) {
+  test(`ritorno dall’anteprima sempre visibile a ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await seed(page, previousProfile(10));
+    await page.goto('./');
+    await catalogButton(page).click();
+    for (const name of ['Il rifugio', 'Orizzonte orbitale']) {
+      await preview(page, name).tap();
+      const back = page.getByRole('button', { name: 'Torna alla Collezione', exact: true });
+      const art = page.locator('.ambient-art');
+      const box = (await back.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual((await art.boundingBox())!.y);
+      await page.getByRole('link', { name: 'Apri a piena risoluzione' }).scrollIntoViewIfNeeded();
+      await expect(back).toBeInViewport({ ratio: 1 });
+      expect(await back.boundingBox()).toEqual(box);
+      await back.tap();
+      await expect(page.getByRole('button', { name: 'Usa sfondo · Il rifugio' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    }
+  });
+}
 const continueGame = (page: Page) => page.getByRole('button', { name: /Continua/ }).click();
 
 async function seed(page: Page, profile: unknown, legacy = false) {
@@ -52,7 +85,7 @@ async function selectOrbital(page: Page) {
   await preview(page, 'Orizzonte orbitale').click();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
   await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
 }
 
@@ -201,8 +234,7 @@ for (const done of [10, 11]) {
     await continueGame(page);
     const board = page.getByRole('group', { name: /Tabellone/ });
     await expect(board).toBeVisible();
-    page.once('dialog', (dialog) => dialog.accept());
-    await page.getByRole('button', { name: 'Ricomincia' }).click();
+    await confirmRestart(page);
     await expect(board.locator('button').first()).toHaveAccessibleName(/vuota$/);
     await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
     await page.getByRole('button', { name: 'Home', exact: true }).click();
@@ -271,7 +303,7 @@ test.describe('risorse mancanti senza intervento della cache', () => {
     await expect(page.getByText('In uso', { exact: true })).toBeVisible();
     await preview(page, 'Il rifugio').click();
     await expect(page.getByText('Illustrazione non disponibile.')).toBeVisible();
-    await page.getByRole('button', { name: 'Indietro' }).click();
+    await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
     await page.getByRole('button', { name: 'Torna alla Home' }).click();
     await continueGame(page);
     await expect(page.getByRole('group', { name: /Tabellone/ })).toBeVisible();
@@ -354,7 +386,7 @@ test('una scrittura fallita conserva la selezione precedente', async ({ page }) 
     page.getByText('Salvataggio non riuscito. Le modifiche restano in memoria.'),
   ).toBeVisible();
   await expect(command).toBeEnabled();
-  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
 });
@@ -388,7 +420,7 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
   expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
   await eye.tap();
   await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
-  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
   const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
   await select.tap();
@@ -420,8 +452,7 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
       }
     });
   });
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   await expect(page.locator('html')).toHaveAttribute('data-observed-opening', 'true');
   await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
 });

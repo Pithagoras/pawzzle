@@ -274,14 +274,18 @@ export function App({
     }
     if (canCount()) clock.start();
     setRewards([]);
+    enterAttempt(session !== prior, next.soundEffects !== false);
+  }
+
+  function enterAttempt(fresh: boolean, soundEnabled: boolean) {
     stopFeedback();
-    if (next.soundEffects !== false) {
-      if (session === prior) audio.prepare();
-      else audio.startLevel();
-    }
-    setOpeningWave(session !== prior);
+    setOpeningWave(fresh);
     setAttempt((number) => number + 1);
     setScreen('game');
+    if (soundEnabled) {
+      if (fresh) audio.startLevel();
+      else audio.prepare();
+    }
   }
 
   function retryPuzzle() {
@@ -381,16 +385,16 @@ export function App({
   }
 
   function reset(puzzle: PuzzleDefinition) {
-    stopFeedback();
-    clock.checkpoint(false);
     const current = latest.current;
-    const session = newSession(puzzle);
+    const next = saveSession(current, catalog, newSession(puzzle));
+    if (next === current) return;
+    clock.checkpoint(false);
     readable.current = true;
+    inGame.current = true;
     setShowMigration(false);
-    publish(saveSession(current, catalog, session));
+    publish(next);
     if (canCount()) clock.start();
-    if (current.soundEffects !== false) audio.startLevel();
-    return session.game;
+    enterAttempt(true, next.soundEffects !== false);
   }
 
   function useHint() {
@@ -488,6 +492,7 @@ export function App({
           item={preview}
           selected={active.id === preview.id}
           onSelect={() => selectBackground(preview)}
+          backLabel={screen === 'collection' ? 'Torna alla Collezione' : 'Indietro'}
           onBack={() => setPreview(null)}
           message={error}
         />

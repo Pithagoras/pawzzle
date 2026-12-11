@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -330,8 +331,7 @@ test('riparte offline da zero dopo reset e sconfitta e conta solo gli aiuti del 
   );
   expect(beforeReset).toMatchObject({ hintsUsed: 1, game: { lives: 2, errors: 1 } });
   expect(beforeReset.elapsedMs).toBeGreaterThanOrEqual(1200);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   await expectFreshAttempt(9);
 
   await useHelp(page);

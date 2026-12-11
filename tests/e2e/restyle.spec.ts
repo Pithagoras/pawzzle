@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -191,8 +192,7 @@ test('medaglioni certificati, ipotesi e vite sopravvivono al ripristino', async 
   await command(page, 'Conferma').click();
   await expect(medal(third)).toHaveAttribute('data-state', 'complete');
   await expect(complete).toHaveCount(3);
-  page.once('dialog', (dialog) => dialog.accept());
-  await command(page, 'Ricomincia').click();
+  await confirmRestart(page);
   await expect(complete).toHaveCount(0);
   await expect(hearts.last()).toHaveAttribute('src', full!);
   await cells.nth(first).dblclick();

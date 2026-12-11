@@ -687,6 +687,23 @@ body:has(.flow-screen) #root {
   justify-items: stretch;
 }
 
+body:has(.ambient-preview) {
+  align-items: start;
+}
+
+.ambient-preview {
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.ambient-preview-content {
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 3px;
+  margin: -3px;
+}
+
 .collection-screen > .command,
 .ambient-preview footer > .command {
   justify-self: center;
@@ -967,7 +984,7 @@ body:has(.flow-screen) #root {
 
 @media (prefers-reduced-motion: no-preference) {
   .board[data-opening-wave] .cell {
-    animation: opening-wave 210ms ease-in-out var(--wave-delay);
+    animation: opening-wave 240ms ease-in-out var(--wave-delay);
   }
 
   .cell[data-motion='stamp'] > img {

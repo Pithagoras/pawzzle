@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import { firstPuzzle } from '../../src/data/first-puzzle';
@@ -59,8 +60,7 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await expect(cells.nth(3)).toHaveAccessibleName(/vuota$/);
   await expect(lives(2)).toBeVisible();
 
-  page.once('dialog', (dialog) => dialog.dismiss());
-  await reset.click();
+  await confirmRestart(page, false);
   await page.reload();
   await page.getByRole('button', { name: /Continua/ }).click();
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta$/);
@@ -91,8 +91,7 @@ test('croci normali, errore permanente, ripristino, sconfitta e reset', async ({
   await cells.nth(4).tap();
   await expect(cells.nth(4)).toHaveAccessibleName(/croce$/);
   await expect(lives(3)).toBeVisible();
-  page.once('dialog', (dialog) => dialog.accept());
-  await reset.click();
+  await confirmRestart(page);
   await expect(cells.nth(4)).toHaveAccessibleName(/vuota$/);
 });
 

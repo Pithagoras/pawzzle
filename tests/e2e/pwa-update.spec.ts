@@ -442,7 +442,7 @@ if (collectionBaseline) {
         .getByRole('button', { name: 'Anteprima · Orizzonte orbitale', exact: true })
         .click();
       await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
-      await page.getByRole('button', { name: 'Indietro' }).click();
+      await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
       await page.getByRole('button', { name: 'Torna alla Home' }).click();
       await expect(asset).toHaveAttribute('src', /orizzonte-orbitale/);
       await context.setOffline(false);

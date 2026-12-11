@@ -38,7 +38,7 @@ interface GameProps {
   initialTrial: TrialState | null;
   onFeedback: (sound: Sound, drag?: boolean, hapticOnly?: boolean) => void;
   onChange: (game: GameState, trial: TrialState | null) => void;
-  onReset: () => GameState;
+  onReset: () => void;
   onHome: () => void;
   onHint: () => GameState | null;
   onLogicalHint: () => LogicalHint | null;
@@ -220,21 +220,6 @@ export function Game({
     }
   }
 
-  function reset() {
-    if (latestTrial.current) return;
-    if (
-      latest.current.status === 'playing' &&
-      !window.confirm(
-        'Vuoi ricominciare il puzzle? Le marcature verranno azzerate e le vite ripristinate.',
-      )
-    )
-      return;
-    clearInput();
-    invalidateHint();
-    show(onReset(), null);
-    setOpeningWave(true);
-  }
-
   const visibleBoard = trial?.workingBoard ?? game.board;
   const lost = game.status === 'lost';
   const won = game.status === 'won';
@@ -360,7 +345,7 @@ export function Game({
             onCancel={cancelTrial}
             onUndo={undo}
             onConfirm={confirm}
-            onReset={reset}
+            onReset={onReset}
             onReveal={() => {
               setOpeningWave(false);
               const revealed = onHint();

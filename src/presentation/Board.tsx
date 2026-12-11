@@ -265,7 +265,7 @@ export function Board({
           style={
             openingWave
               ? ({
-                  '--wave-delay': `${(330 * (Math.floor(index / size) + (index % size))) / (2 * (size - 1))}ms`,
+                  '--wave-delay': `${(460 * (Math.floor(index / size) + (index % size))) / (2 * (size - 1))}ms`,
                 } as CSSProperties)
               : undefined
           }

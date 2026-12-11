@@ -241,7 +241,7 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 
 ### F6.7 — Rifiniture emerse durante il blind test
 
-F6.7a aggiunge l’onda Risveglio per i nuovi tentativi. F6.7b rende diretta la selezione degli sfondi sbloccati in Collezione. Il confronto usa la baseline consolidata `2a4ca57`. La fase resta aperta per la review del committente. [Consegna e checklist F6.7](f67/consegna.md)
+F6.7a aggiunge l’onda Risveglio per i nuovi tentativi. F6.7b rende diretta la selezione degli sfondi sbloccati in Collezione. F6.7c recepisce il collaudo su iPhone con una pulsazione più lenta, un riavvio condiviso e il ritorno esplicito dall’anteprima. [Rifiniture F6.7c](f67c/consegna.md) Il confronto usa la baseline consolidata `2a4ca57`. La fase resta aperta per la review del committente. [Consegna e checklist F6.7](f67/consegna.md)
 
 ## F7 — Release candidate PWA
 Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.

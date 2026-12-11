@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -247,8 +248,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(first.size ** 2);
   expect((await saved(page)).procedural?.active).toEqual(first);
   await cells.nth(wrong[0]).click();
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   expect((await saved(page)).procedural?.active).toEqual(first);
   await grid.scrollIntoViewIfNeeded();
   const placement = await grid.boundingBox();

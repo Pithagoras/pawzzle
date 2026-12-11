@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { freshProfile, newSession } from '../../src/application/progression';
@@ -50,7 +51,7 @@ for (const [width, height] of [
       );
       expect(delays[0]).toBe(0);
       expect(delays[1]).toBeCloseTo(delays[size], 6);
-      expect(delays.at(-1)).toBe(330);
+      expect(delays.at(-1)).toBe(460);
       await cells.first().tap();
       await expect(cells.first()).toHaveAccessibleName(/croce$/);
       await expect(cells.first()).toHaveCSS('animation-name', 'none');
@@ -68,8 +69,7 @@ test('nuovo tentativo, ripresa, riavvio e annullamento entrando in Prova', async
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await start(page);
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   await expect(grid(page)).toHaveAttribute('data-opening-wave', 'true');
   await page.getByRole('button', { name: 'Prova', exact: true }).click();
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');
@@ -96,8 +96,7 @@ test('doppio tap e drag iniziali preservano il gesto; audio e movimento indipend
   await expect(cells.first()).toHaveAccessibleName(/impronta$/);
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');
 
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   await expect(cells.first()).toHaveCSS('animation-name', 'opening-wave');
   const first = (await cells.first().boundingBox())!;
   const third = (await cells.nth(2).boundingBox())!;
@@ -116,8 +115,7 @@ test('doppio tap e drag iniziali preservano il gesto; audio e movimento indipend
   await page.getByRole('switch', { name: 'Microanimazioni' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await start(page);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Ricomincia' }).click();
+  await confirmRestart(page);
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');
 });
 test('il passaggio di livello e il riavvio dopo sconfitta avviano una nuova onda', async ({

@@ -40,6 +40,9 @@ export function GameActions({
   updateButton,
 }: GameActionsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const restartDialog = useRef<HTMLDialogElement>(null);
+  const restartTitleId = useId();
+  const restartDescriptionId = useId();
   const titleId = useId();
   const descriptionId = useId();
   const [selected, setSelected] = useState<'reveal' | 'logical' | null>(null);
@@ -87,12 +90,40 @@ export function GameActions({
             Annulla
           </Command>
         ) : (
-          <Command icon={restart} onClick={onReset}>
+          <Command icon={restart} onClick={() => restartDialog.current?.showModal()}>
             Ricomincia
           </Command>
         )}
         {updateButton}
       </div>
+      <dialog
+        ref={restartDialog}
+        className="hint-dialog"
+        aria-labelledby={restartTitleId}
+        aria-describedby={restartDescriptionId}
+      >
+        <img src={restart} alt="" />
+        <h2 id={restartTitleId}>Ricominciare il puzzle?</h2>
+        <p id={restartDescriptionId}>Le marcature verranno azzerate e le vite ripristinate.</p>
+        <button
+          type="button"
+          className="flow-secondary"
+          onClick={() => restartDialog.current?.close()}
+        >
+          Annulla
+        </button>
+        <button
+          type="button"
+          className="flow-primary"
+          onClick={() => {
+            if (!restartDialog.current?.open) return;
+            restartDialog.current.close();
+            onReset();
+          }}
+        >
+          Ricomincia
+        </button>
+      </dialog>
       <dialog
         ref={dialog}
         className="hint-dialog"

@@ -151,45 +151,49 @@ export function Preview({
   selected,
   onSelect,
   onBack,
+  backLabel,
   message,
 }: {
   item: Background;
   selected: boolean;
   onSelect: () => void;
   onBack: () => void;
+  backLabel: string;
   message: string;
 }) {
   const [unavailable, setUnavailable] = useState(false);
   return (
     <main className="ambient-preview">
       <Command icon={back} onClick={onBack}>
-        Indietro
+        {backLabel}
       </Command>
-      {unavailable ? (
-        <p role="status">Illustrazione non disponibile.</p>
-      ) : (
-        <img
-          className="ambient-art"
-          src={backgroundUrl(item.scene)}
-          width={item.width}
-          height={item.height}
-          alt={item.alt}
-          onError={() => setUnavailable(true)}
-        />
-      )}
-      <footer className="ambient-panel">
-        <h1>{item.title}</h1>
-        <p>{item.description}</p>
-        {!unavailable && (
-          <a href={backgroundUrl(item.scene)} target="_blank" rel="noopener">
-            Apri a piena risoluzione
-          </a>
+      <div className="ambient-preview-content">
+        {unavailable ? (
+          <p role="status">Illustrazione non disponibile.</p>
+        ) : (
+          <img
+            className="ambient-art"
+            src={backgroundUrl(item.scene)}
+            width={item.width}
+            height={item.height}
+            alt={item.alt}
+            onError={() => setUnavailable(true)}
+          />
         )}
-        <Command icon={confirm} disabled={selected || unavailable} onClick={onSelect}>
-          {selected ? 'Sfondo in uso' : 'Usa questo sfondo'}
-        </Command>
-        {message && <p role="status">{message}</p>}
-      </footer>
+        <footer className="ambient-panel">
+          <h1>{item.title}</h1>
+          <p>{item.description}</p>
+          {!unavailable && (
+            <a href={backgroundUrl(item.scene)} target="_blank" rel="noopener">
+              Apri a piena risoluzione
+            </a>
+          )}
+          <Command icon={confirm} disabled={selected || unavailable} onClick={onSelect}>
+            {selected ? 'Sfondo in uso' : 'Usa questo sfondo'}
+          </Command>
+          {message && <p role="status">{message}</p>}
+        </footer>
+      </div>
     </main>
   );
 }

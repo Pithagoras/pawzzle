@@ -45,7 +45,7 @@ export function createGameAudio() {
         gain.connect(context.destination);
         context.onstatechange = () => {
           if (context?.state === 'running') playOpening();
-          else stop();
+          else stopSources();
         };
       } catch {
         unavailable = true;
@@ -70,6 +70,7 @@ export function createGameAudio() {
       resuming = true;
       void context
         .resume()
+        .then(playOpening)
         .catch(() => undefined)
         .finally(() => {
           resuming = false;
@@ -77,14 +78,18 @@ export function createGameAudio() {
     }
   }
 
-  function stop() {
-    openingUntil = -Infinity;
+  function stopSources() {
     for (const source of sources) {
       source.onended = null;
       source.stop();
       source.disconnect();
     }
     sources.clear();
+  }
+
+  function stop() {
+    openingUntil = -Infinity;
+    stopSources();
   }
 
   function schedule(buffer: AudioBuffer, when: number) {

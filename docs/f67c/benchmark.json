@@ -1,0 +1,3463 @@
+[
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 122.7242,
+    "open": {
+      "dom": 65.80000001192093,
+      "frame": 86,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.300000011920929,
+      "frame": 26.600000023841858,
+      "duringWave": true
+    },
+    "tasks": [
+      [
+        175.2999999821186,
+        82
+      ]
+    ]
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 100.7641000000001,
+    "open": {
+      "dom": 10.5,
+      "frame": 33.70000001788139,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5999999940395355,
+      "frame": 21.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 96.78570000000013,
+    "open": {
+      "dom": 15.099999994039536,
+      "frame": 39.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 27.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 97.81919999999991,
+    "open": {
+      "dom": 13.099999994039536,
+      "frame": 37.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.100000023841858,
+      "frame": 30.900000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 97.75950000000012,
+    "open": {
+      "dom": 9.900000005960464,
+      "frame": 37.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.0999999940395355,
+      "frame": 32.69999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 95.09580000000005,
+    "open": {
+      "dom": 11.5,
+      "frame": 34.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.4000000059604645,
+      "frame": 33.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 95.5308,
+    "open": {
+      "dom": 10.5,
+      "frame": 36.20000001788139,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.9000000059604645,
+      "frame": 31.900000005960464,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 126.56600000000026,
+    "open": {
+      "dom": 9.800000011920929,
+      "frame": 29.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.800000011920929,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 122.33569999999963,
+    "open": {
+      "dom": 12.299999982118607,
+      "frame": 35.29999998211861,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5999999940395355,
+      "frame": 24.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 117.96990000000005,
+    "open": {
+      "dom": 12,
+      "frame": 39.10000002384186,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5,
+      "frame": 24.600000023841858,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 119.6863000000003,
+    "open": {
+      "dom": 9.199999988079071,
+      "frame": 36,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.399999976158142,
+      "frame": 29.399999976158142,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 131.6884,
+    "open": {
+      "dom": 12.400000005960464,
+      "frame": 40.79999998211861,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.2000000178813934,
+      "frame": 18,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 126.66779999999926,
+    "open": {
+      "dom": 10.400000005960464,
+      "frame": 35.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.800000011920929,
+      "frame": 32.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 118.15239999999994,
+    "open": {
+      "dom": 11,
+      "frame": 34.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.800000011920929,
+      "frame": 34.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 124.4327000000003,
+    "open": {
+      "dom": 11.400000005960464,
+      "frame": 39.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.4000000059604645,
+      "frame": 33.69999998807907,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 122.3763999999992,
+    "open": {
+      "dom": 11.299999982118607,
+      "frame": 37.29999998211861,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.100000023841858,
+      "frame": 33.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 113.8094000000001,
+    "open": {
+      "dom": 10.700000017881393,
+      "frame": 31.200000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 15,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 117.07300000000032,
+    "open": {
+      "dom": 12.699999988079071,
+      "frame": 30.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 21.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 122.04010000000017,
+    "open": {
+      "dom": 12.300000011920929,
+      "frame": 35.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 0.800000011920929,
+      "frame": 21.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 126.45049999999901,
+    "open": {
+      "dom": 8.800000011920929,
+      "frame": 26.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 17,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 120.95559999999932,
+    "open": {
+      "dom": 10.400000005960464,
+      "frame": 31.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5,
+      "frame": 34,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 119.90299999999843,
+    "open": {
+      "dom": 10.699999988079071,
+      "frame": 32.79999998211861,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5999999940395355,
+      "frame": 31.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 115.90649999999914,
+    "open": {
+      "dom": 9.700000017881393,
+      "frame": 31.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 34.29999998211861,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 117.19610000000102,
+    "open": {
+      "dom": 11.400000005960464,
+      "frame": 29.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.0999999940395355,
+      "frame": 33.30000001192093,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 125.05429999999978,
+    "open": {
+      "dom": 9.599999994039536,
+      "frame": 35.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.300000011920929,
+      "frame": 27,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 119.07250000000022,
+    "open": {
+      "dom": 12.5,
+      "frame": 35.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.2000000178813934,
+      "frame": 14.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 123.89879999999903,
+    "open": {
+      "dom": 9.599999994039536,
+      "frame": 35.599999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.0999999940395355,
+      "frame": 25,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 119.96169999999984,
+    "open": {
+      "dom": 11.5,
+      "frame": 37.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 19.299999982118607,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 139.49099999999999,
+    "open": {
+      "dom": 10,
+      "frame": 36.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5.699999988079071,
+      "frame": 33.900000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 121.44599999999991,
+    "open": {
+      "dom": 9.299999982118607,
+      "frame": 36.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.7000000178813934,
+      "frame": 33.70000001788139,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 114.75760000000082,
+    "open": {
+      "dom": 13.599999994039536,
+      "frame": 35.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 34.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 119.8773000000001,
+    "open": {
+      "dom": 9.599999994039536,
+      "frame": 33.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 33,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 124.34599999999773,
+    "open": {
+      "dom": 8.900000005960464,
+      "frame": 30.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.2999999821186066,
+      "frame": 17.299999982118607,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 115.30210000000079,
+    "open": {
+      "dom": 12.700000017881393,
+      "frame": 32,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5999999940395355,
+      "frame": 14.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 116.82410000000164,
+    "open": {
+      "dom": 9.699999988079071,
+      "frame": 27.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.199999988079071,
+      "frame": 31.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 120.89429999999993,
+    "open": {
+      "dom": 9.200000017881393,
+      "frame": 28.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 0.8999999761581421,
+      "frame": 16.299999982118607,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 117.09879999999976,
+    "open": {
+      "dom": 8.699999988079071,
+      "frame": 28.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5,
+      "frame": 34.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 116.36369999999806,
+    "open": {
+      "dom": 10.599999994039536,
+      "frame": 31.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.899999976158142,
+      "frame": 33.39999997615814,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 118.38119999999981,
+    "open": {
+      "dom": 13.199999988079071,
+      "frame": 32.599999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5999999940395355,
+      "frame": 32.900000005960464,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 127.71909999999843,
+    "open": {
+      "dom": 8.599999994039536,
+      "frame": 27.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 33.900000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 144.69120000000112,
+    "open": {
+      "dom": 10.5,
+      "frame": 34.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.7999999821186066,
+      "frame": 16.799999982118607,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 115.15350000000035,
+    "open": {
+      "dom": 12.300000011920929,
+      "frame": 39.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 17.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 116.1994999999988,
+    "open": {
+      "dom": 10.600000023841858,
+      "frame": 39.60000002384186,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 18.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 126.97540000000299,
+    "open": {
+      "dom": 11.199999988079071,
+      "frame": 42.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 27.69999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 129.37980000000243,
+    "open": {
+      "dom": 10.299999982118607,
+      "frame": 40.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.100000023841858,
+      "frame": 33.10000002384186,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 123.04230000000098,
+    "open": {
+      "dom": 10.699999988079071,
+      "frame": 36,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.100000023841858,
+      "frame": 32.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 122.24020000000019,
+    "open": {
+      "dom": 9.099999994039536,
+      "frame": 36.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.899999976158142,
+      "frame": 33.5,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 123.1186000000016,
+    "open": {
+      "dom": 12.700000017881393,
+      "frame": 45.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.0999999940395355,
+      "frame": 32.30000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 130.06329999999798,
+    "open": {
+      "dom": 9.700000017881393,
+      "frame": 27.200000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.0999999940395355,
+      "frame": 18.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 124.10299999999916,
+    "open": {
+      "dom": 8.599999994039536,
+      "frame": 28.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 26.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 115.16529999999693,
+    "open": {
+      "dom": 9.200000017881393,
+      "frame": 27.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.199999988079071,
+      "frame": 21.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 124.35959999999977,
+    "open": {
+      "dom": 9.199999988079071,
+      "frame": 25.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.300000011920929,
+      "frame": 21.30000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 111.63350000000355,
+    "open": {
+      "dom": 9.900000005960464,
+      "frame": 32.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5999999940395355,
+      "frame": 33.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 122.46649999999863,
+    "open": {
+      "dom": 13.5,
+      "frame": 32.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.800000011920929,
+      "frame": 32.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 118.46810000000187,
+    "open": {
+      "dom": 9.700000017881393,
+      "frame": 31.700000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.300000011920929,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 123.15869999999995,
+    "open": {
+      "dom": 9.200000017881393,
+      "frame": 28.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.699999988079071,
+      "frame": 32.099999994039536,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 118.33139999999912,
+    "open": {
+      "dom": 11.799999982118607,
+      "frame": 38,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 28.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 115.92209999999977,
+    "open": {
+      "dom": 9,
+      "frame": 34.70000001788139,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5,
+      "frame": 24.399999976158142,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 116.02590000000055,
+    "open": {
+      "dom": 9.799999982118607,
+      "frame": 38.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 27.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 118.50680000000284,
+    "open": {
+      "dom": 9.900000005960464,
+      "frame": 32.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.199999988079071,
+      "frame": 20.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 120.47660000000178,
+    "open": {
+      "dom": 10.399999976158142,
+      "frame": 36.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.5999999940395355,
+      "frame": 33.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 123.23619999999937,
+    "open": {
+      "dom": 9.300000011920929,
+      "frame": 35.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.7000000178813934,
+      "frame": 33.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 115.41849999999977,
+    "open": {
+      "dom": 10.900000005960464,
+      "frame": 33.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.5,
+      "frame": 33.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 120.22090000000026,
+    "open": {
+      "dom": 9.5,
+      "frame": 32.39999997615814,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5999999940395355,
+      "frame": 33.400000005960464,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 118.33529999999882,
+    "open": {
+      "dom": 11.400000005960464,
+      "frame": 32.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.199999988079071,
+      "frame": 17.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 122.1336999999985,
+    "open": {
+      "dom": 10.400000005960464,
+      "frame": 33.30000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 23.100000023841858,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 120.0737999999983,
+    "open": {
+      "dom": 9,
+      "frame": 27.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 30.69999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 120.14429999999993,
+    "open": {
+      "dom": 12.099999994039536,
+      "frame": 35.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.0999999940395355,
+      "frame": 16.899999976158142,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 127.15780000000086,
+    "open": {
+      "dom": 10.100000023841858,
+      "frame": 31.200000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.699999988079071,
+      "frame": 32.79999998211861,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 127.99989999999525,
+    "open": {
+      "dom": 9.700000017881393,
+      "frame": 28.599999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.200000017881393,
+      "frame": 32.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 122.54500000000553,
+    "open": {
+      "dom": 10.100000023841858,
+      "frame": 33,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.4000000059604645,
+      "frame": 33.79999998211861,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 113.91530000000057,
+    "open": {
+      "dom": 10.799999982118607,
+      "frame": 32.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.899999976158142,
+      "frame": 33.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 119.09070000000065,
+    "open": {
+      "dom": 13.5,
+      "frame": 38.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5999999940395355,
+      "frame": 24.099999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 124.19659999999567,
+    "open": {
+      "dom": 11,
+      "frame": 33.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.4000000059604645,
+      "frame": 13,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 113.04940000000352,
+    "open": {
+      "dom": 11.099999994039536,
+      "frame": 35.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.0999999940395355,
+      "frame": 17.399999976158142,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 123.71010000000388,
+    "open": {
+      "dom": 10.300000011920929,
+      "frame": 35.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.699999988079071,
+      "frame": 18.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 123.96719999999914,
+    "open": {
+      "dom": 10.799999982118607,
+      "frame": 40.79999998211861,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4.899999976158142,
+      "frame": 33.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 140.94580000000133,
+    "open": {
+      "dom": 12.299999982118607,
+      "frame": 36.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.7999999821186066,
+      "frame": 32.19999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 122.37219999999797,
+    "open": {
+      "dom": 12.699999988079071,
+      "frame": 38.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.800000011920929,
+      "frame": 32.70000001788139,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 117.93530000000464,
+    "open": {
+      "dom": 12.099999994039536,
+      "frame": 37.20000001788139,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.0999999940395355,
+      "frame": 31.899999976158142,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 119.33789999999863,
+    "open": {
+      "dom": 10.800000011920929,
+      "frame": 28.700000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.300000011920929,
+      "frame": 24.400000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 120.3929000000062,
+    "open": {
+      "dom": 12.099999994039536,
+      "frame": 36,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.199999988079071,
+      "frame": 16.69999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 131.32640000000538,
+    "open": {
+      "dom": 9.199999988079071,
+      "frame": 26.19999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.9000000059604645,
+      "frame": 27.599999994039536,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 131.31890000000567,
+    "open": {
+      "dom": 13.099999994039536,
+      "frame": 33.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.0999999940395355,
+      "frame": 27.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 119.1788000000015,
+    "open": {
+      "dom": 9.5,
+      "frame": 31.200000017881393,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.5999999940395355,
+      "frame": 32.5,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 133.66470000000118,
+    "open": {
+      "dom": 12.099999994039536,
+      "frame": 32.69999998807907,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.0999999940395355,
+      "frame": 33.900000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 128.83000000000175,
+    "open": {
+      "dom": 10.200000017881393,
+      "frame": 31.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 117.18970000000263,
+    "open": {
+      "dom": 12.5,
+      "frame": 31,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2.5999999940395355,
+      "frame": 34.19999998807907,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 122.54379999999946,
+    "open": {
+      "dom": 10.200000017881393,
+      "frame": 40.099999994039536,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5999999940395355,
+      "frame": 24.900000005960464,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 125.10749999999825,
+    "open": {
+      "dom": 10.400000005960464,
+      "frame": 35.400000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.5,
+      "frame": 13.199999988079071,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 110.9120999999941,
+    "open": {
+      "dom": 10.800000011920929,
+      "frame": 37.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1.300000011920929,
+      "frame": 20.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 113.68359999999666,
+    "open": {
+      "dom": 9,
+      "frame": 30.299999982118607,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 1,
+      "frame": 28.200000017881393,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 121.38890000000538,
+    "open": {
+      "dom": 11.599999994039536,
+      "frame": 41.80000001192093,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 33.30000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 128.49429999999847,
+    "open": {
+      "dom": 12.699999988079071,
+      "frame": 37,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.399999976158142,
+      "frame": 33.69999998807907,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 130.85629999999946,
+    "open": {
+      "dom": 11.199999988079071,
+      "frame": 41.900000005960464,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.100000023841858,
+      "frame": 33.80000001192093,
+      "duringWave": true
+    },
+    "tasks": []
+  },
+  {
+    "name": "chromium",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 115.83269999999902,
+    "open": {
+      "dom": 11.400000005960464,
+      "frame": 39.5,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3.2000000178813934,
+      "frame": 32.70000001788139,
+      "duringWave": false
+    },
+    "tasks": []
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 170.74240000000282,
+    "open": {
+      "dom": 11,
+      "frame": 62,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 195.44279999999708,
+    "open": {
+      "dom": 13,
+      "frame": 103,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 40,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 191.28319999999803,
+    "open": {
+      "dom": 11,
+      "frame": 64,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 192.23359999999957,
+    "open": {
+      "dom": 12,
+      "frame": 65,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 197.20709999999963,
+    "open": {
+      "dom": 11,
+      "frame": 72,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 205.7112999999954,
+    "open": {
+      "dom": 12,
+      "frame": 72,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 31,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 156.48769999999786,
+    "open": {
+      "dom": 14,
+      "frame": 65,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 11,
+      "frame": 49,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 185.36560000000463,
+    "open": {
+      "dom": 16,
+      "frame": 83,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 36,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 207.6854999999996,
+    "open": {
+      "dom": 12,
+      "frame": 76,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 22,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 185.51499999999942,
+    "open": {
+      "dom": 15,
+      "frame": 89,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 51,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 190.39630000000034,
+    "open": {
+      "dom": 11,
+      "frame": 87,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 50,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 196.8793000000005,
+    "open": {
+      "dom": 14,
+      "frame": 105,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 58,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 195.77040000000125,
+    "open": {
+      "dom": 12,
+      "frame": 78,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 37,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 197.93879999999626,
+    "open": {
+      "dom": 14,
+      "frame": 89,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 27,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 223.17389999999432,
+    "open": {
+      "dom": 12,
+      "frame": 93,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 23,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 225.54790000000503,
+    "open": {
+      "dom": 16,
+      "frame": 91,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 35,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 214.1024999999936,
+    "open": {
+      "dom": 13,
+      "frame": 74,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 32,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 212.18959999999788,
+    "open": {
+      "dom": 11,
+      "frame": 48,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 207.82330000000366,
+    "open": {
+      "dom": 13,
+      "frame": 68,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 26,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 240.63390000000072,
+    "open": {
+      "dom": 14,
+      "frame": 80,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 36,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 216.5069999999978,
+    "open": {
+      "dom": 12,
+      "frame": 69,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 63,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 197.8570999999938,
+    "open": {
+      "dom": 9,
+      "frame": 61,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 48,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 214.7372999999934,
+    "open": {
+      "dom": 11,
+      "frame": 77,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 192.15810000000056,
+    "open": {
+      "dom": 13,
+      "frame": 78,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 41,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 238.45870000000286,
+    "open": {
+      "dom": 15,
+      "frame": 65,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 24,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 166.07649999999558,
+    "open": {
+      "dom": 16,
+      "frame": 91,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 48,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 201.9771000000037,
+    "open": {
+      "dom": 16,
+      "frame": 81,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 35,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 207.80869999999413,
+    "open": {
+      "dom": 17,
+      "frame": 98,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 32,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 228.0619000000006,
+    "open": {
+      "dom": 11,
+      "frame": 64,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 45,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 230.57120000000577,
+    "open": {
+      "dom": 19,
+      "frame": 119,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 10,
+      "frame": 46,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 237.1716999999917,
+    "open": {
+      "dom": 14,
+      "frame": 123,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 38,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 190.0463000000018,
+    "open": {
+      "dom": 21,
+      "frame": 88,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 59,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 215.9499999999971,
+    "open": {
+      "dom": 14,
+      "frame": 105,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 28,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 197.00359999999637,
+    "open": {
+      "dom": 14,
+      "frame": 73,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 31,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 213.94300000001385,
+    "open": {
+      "dom": 12,
+      "frame": 76,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 51,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 205.744200000001,
+    "open": {
+      "dom": 13,
+      "frame": 72,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 26,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 161.3246999999974,
+    "open": {
+      "dom": 11,
+      "frame": 76,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 161.7606999999989,
+    "open": {
+      "dom": 12,
+      "frame": 70,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 207.35970000000088,
+    "open": {
+      "dom": 11,
+      "frame": 73,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 42,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 192.81440000000293,
+    "open": {
+      "dom": 27,
+      "frame": 96,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 25,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 181.05160000000615,
+    "open": {
+      "dom": 15,
+      "frame": 95,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 33,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 173.42919999999867,
+    "open": {
+      "dom": 16,
+      "frame": 85,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 49,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 197.20709999999963,
+    "open": {
+      "dom": 17,
+      "frame": 103,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 53,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 201.7603999999992,
+    "open": {
+      "dom": 13,
+      "frame": 91,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 36,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 194.16210000000137,
+    "open": {
+      "dom": 13,
+      "frame": 84,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 47,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 206.1319999999978,
+    "open": {
+      "dom": 12,
+      "frame": 82,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 45,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 197.6747000000032,
+    "open": {
+      "dom": 11,
+      "frame": 76,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 43,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 184.46809999999823,
+    "open": {
+      "dom": 13,
+      "frame": 82,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 34,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 181.1256999999896,
+    "open": {
+      "dom": 15,
+      "frame": 71,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 215.09339999999793,
+    "open": {
+      "dom": 11,
+      "frame": 90,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 36,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 223.814200000008,
+    "open": {
+      "dom": 11,
+      "frame": 73,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 47,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 202.09339999999793,
+    "open": {
+      "dom": 14,
+      "frame": 90,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 41,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 209.2884000000049,
+    "open": {
+      "dom": 12,
+      "frame": 65,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 50,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 166.1993999999977,
+    "open": {
+      "dom": 12,
+      "frame": 91,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 47,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 223.9091000000044,
+    "open": {
+      "dom": 15,
+      "frame": 128,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 30,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 189.0527000000002,
+    "open": {
+      "dom": 11,
+      "frame": 68,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 83,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 169.48480000000563,
+    "open": {
+      "dom": 12,
+      "frame": 80,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 30,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 181.37450000000536,
+    "open": {
+      "dom": 16,
+      "frame": 85,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 51,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 186.26900000000023,
+    "open": {
+      "dom": 12,
+      "frame": 86,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 55,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 235.6574999999866,
+    "open": {
+      "dom": 21,
+      "frame": 124,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 42,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 293.0942000000068,
+    "open": {
+      "dom": 32,
+      "frame": 156,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 11,
+      "frame": 78,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 236.82670000000508,
+    "open": {
+      "dom": 16,
+      "frame": 100,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 45,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 259.1875,
+    "open": {
+      "dom": 18,
+      "frame": 104,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 58,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 180.6415999999881,
+    "open": {
+      "dom": 16,
+      "frame": 88,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 24,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 186.08340000000317,
+    "open": {
+      "dom": 13,
+      "frame": 77,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 39,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 203.89479999999458,
+    "open": {
+      "dom": 14,
+      "frame": 80,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 27,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 164.66250000000582,
+    "open": {
+      "dom": 14,
+      "frame": 80,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 55,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 213.8756999999896,
+    "open": {
+      "dom": 12,
+      "frame": 75,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 31,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 198.0619999999908,
+    "open": {
+      "dom": 14,
+      "frame": 74,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 46,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 196.58000000000175,
+    "open": {
+      "dom": 12,
+      "frame": 79,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 31,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 201.1027000000031,
+    "open": {
+      "dom": 16,
+      "frame": 88,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 27,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 194.68429999999353,
+    "open": {
+      "dom": 14,
+      "frame": 65,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 56,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 190.4951000000001,
+    "open": {
+      "dom": 14,
+      "frame": 106,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 35,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 205.5118999999977,
+    "open": {
+      "dom": 12,
+      "frame": 64,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 43,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 201.9314000000013,
+    "open": {
+      "dom": 15,
+      "frame": 95,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 49,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 213.1313999999984,
+    "open": {
+      "dom": 19,
+      "frame": 106,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 56,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 207.2997000000032,
+    "open": {
+      "dom": 15,
+      "frame": 108,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 39,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 208.27610000000277,
+    "open": {
+      "dom": 15,
+      "frame": 88,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 41,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 254.21169999999984,
+    "open": {
+      "dom": 17,
+      "frame": 98,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 44,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 192.72349999999278,
+    "open": {
+      "dom": 17,
+      "frame": 82,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 49,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "tap",
+    "ready": 185.89109999999346,
+    "open": {
+      "dom": 12,
+      "frame": 64,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 20,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "tap",
+    "ready": 202.77019999999902,
+    "open": {
+      "dom": 12,
+      "frame": 72,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 29,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 209.78859999999986,
+    "open": {
+      "dom": 12,
+      "frame": 92,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 41,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "doppio",
+    "ready": 192.20249999999942,
+    "open": {
+      "dom": 12,
+      "frame": 72,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 27,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag",
+    "ready": 199.65469999999914,
+    "open": {
+      "dom": 17,
+      "frame": 75,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 31,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag",
+    "ready": 200.01339999999618,
+    "open": {
+      "dom": 14,
+      "frame": 103,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 6,
+      "frame": 32,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 200.55890000000363,
+    "open": {
+      "dom": 13,
+      "frame": 68,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 33,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 7,
+    "mode": "drag-dopo",
+    "ready": 194.9360000000015,
+    "open": {
+      "dom": 10,
+      "frame": 70,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 5,
+      "frame": 63,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "tap",
+    "ready": 216.47369999998773,
+    "open": {
+      "dom": 14,
+      "frame": 82,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 23,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "tap",
+    "ready": 183.6180000000022,
+    "open": {
+      "dom": 16,
+      "frame": 88,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 3,
+      "frame": 26,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 195.84339999999793,
+    "open": {
+      "dom": 16,
+      "frame": 82,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 49,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "doppio",
+    "ready": 220.76010000001406,
+    "open": {
+      "dom": 17,
+      "frame": 94,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 2,
+      "frame": 37,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag",
+    "ready": 205.74030000000494,
+    "open": {
+      "dom": 18,
+      "frame": 109,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 9,
+      "frame": 40,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag",
+    "ready": 223.91310000000522,
+    "open": {
+      "dom": 12,
+      "frame": 63,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 4,
+      "frame": 35,
+      "duringWave": true
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "F6.7c",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 202.36119999998482,
+    "open": {
+      "dom": 13,
+      "frame": 85,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 8,
+      "frame": 35,
+      "duringWave": false
+    },
+    "tasks": null
+  },
+  {
+    "name": "webkit",
+    "build": "7b36d26",
+    "size": 10,
+    "mode": "drag-dopo",
+    "ready": 206.29589999999735,
+    "open": {
+      "dom": 14,
+      "frame": 87,
+      "duringWave": false
+    },
+    "interaction": {
+      "dom": 7,
+      "frame": 65,
+      "duringWave": false
+    },
+    "tasks": null
+  }
+]
