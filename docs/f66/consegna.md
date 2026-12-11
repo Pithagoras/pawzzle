@@ -1,6 +1,6 @@
 # Pawzzle · F6.6 Rifinitura e consolidamento
 
-La fase resta aperta per la review e il collaudo del committente. [Chiusura F6.5](../f65/consegna.md#chiusura-f65)
+F6.6 e F6 sono chiuse dopo il collaudo del committente su iPhone reale. [Chiusura F6.5](../f65/consegna.md#chiusura-f65)
 
 ## Piano seguito
 
@@ -106,3 +106,23 @@ Sono passati `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm r
 ## Rifinitura F6.6d
 
 Il committente ha approvato il contorno marrone sottile delle marcature e il nuovo contorno del cuore vuoto in Normale. I campioni di riferimento precedenti rimangono nella proposta. [Confronti e verifiche su palette e tabelloni](contrasto.md)
+
+
+## Chiusura F6.6 e F6
+
+La baseline applicativa consolidata è `2a4ca57`. La pipeline GitHub della build collaudata si è conclusa con successo. [CI e GitHub Pages](https://github.com/Pithagoras/pawzzle/actions/runs/48879967136)
+
+Il committente ha registrato 45 verifiche su iPhone reale, con 43 PASS, 0 FAIL e 2 non eseguite.
+
+| Area | PASS |
+| --- | ---: |
+| Aggiornamento e persistenza | 5/5 |
+| Jingle Risveglio | 8/8 |
+| Impostazioni | 6/6 |
+| Contrasto e grafica | 9/9 |
+| Reattività e sessione prolungata | 9/9 |
+| Offline e accessibilità | 6/8 |
+
+Le due verifiche non eseguite riguardano esclusivamente VoiceOver e sono state considerate non bloccanti dal committente. Rimangono da verificare su dispositivo e il collaudo non attesta la conformità WCAG.
+
+Sono approvati il contrasto definitivo, il jingle, il restyling delle Impostazioni e il consolidamento prestazionale. Il committente accetta lo scarto cumulativo rispetto alla baseline precedente al restyling, il costo di apertura in WebKit, il costo di inizializzazione dell’AudioContext a freddo e la variabilità WebKit documentati nel rapporto. Le misurazioni desktop conservano i limiti indicati sopra.
