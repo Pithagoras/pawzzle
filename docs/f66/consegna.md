@@ -102,3 +102,7 @@ Sono passati `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm r
 - [ ] Aggiornare da F6.5a.1 con una seconda finestra aperta. Controllare timer, preferenze, riserva, marcature, ambientazione attiva e gli otto suoni dopo riapertura offline.
 - [ ] Con VoiceOver verificare i nomi e gli stati degli switch, il focus, la guida, le marcature e il conteggio vite. Con Riduci movimento verificare che gli effetti siano soppressi.
 - [ ] Valutare i campioni grafici a dimensione reale e annotare i casi di leggibilità. Registrare eventuali ritardi di avvio, variazioni termiche o consumo percepito durante la sessione.
+
+## Rifinitura F6.6d
+
+Il committente ha approvato il contorno marrone sottile delle marcature e il nuovo contorno del cuore vuoto in Normale. I campioni di riferimento precedenti rimangono nella proposta. [Confronti e verifiche su palette e tabelloni](contrasto.md)

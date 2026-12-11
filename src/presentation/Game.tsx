@@ -23,6 +23,7 @@ import { OutcomeDetails, OutcomeStats } from './Screens';
 import type { OutcomeDetailsProps } from './Screens';
 import heartFull from '../assets/hud/heart-full.svg';
 import heartEmpty from '../assets/hud/heart-empty.svg';
+import heartEmptyNormal from '../assets/hud/heart-empty-normal.svg';
 import homeIcon from '../assets/commands/home.svg';
 import logo from '../assets/brand/logo-positive.svg';
 import { completedRegions, RegionMedals } from './RegionMedals';
@@ -295,7 +296,9 @@ export function Game({
               {Array.from({ length: INITIAL_LIVES }, (_, index) => (
                 <img
                   key={index}
-                  src={index < game.lives ? heartFull : heartEmpty}
+                  src={
+                    index < game.lives ? heartFull : trial || lost ? heartEmpty : heartEmptyNormal
+                  }
                   alt=""
                   data-motion={validation && validation.hearts & (1 << index) ? 'heart' : undefined}
                   data-spent={index >= game.lives || undefined}
