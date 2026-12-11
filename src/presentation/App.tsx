@@ -352,7 +352,7 @@ export function App({
 
   function selectBackground(item: Background) {
     const current = latest.current;
-    if (!isAvailable(item, completedCount(current))) return;
+    if (item.id === active.id || !isAvailable(item, completedCount(current))) return;
     const next = { ...current, backgroundId: item.id };
     if (persist(next)) setProfile(next);
     else latest.current = current;
@@ -517,6 +517,7 @@ export function App({
         <Collection
           completed={completed}
           activeId={active.id}
+          onSelect={selectBackground}
           onPreview={openPreview}
           onHome={() => setScreen('home')}
         />
@@ -586,7 +587,7 @@ export function App({
 
   return (
     <>
-      {!preview && (screen === 'home' || screen === 'game') && (
+      {!preview && (screen === 'home' || screen === 'game' || screen === 'collection') && (
         <Scene key={active.id} item={active} />
       )}
       {renderScreen()}

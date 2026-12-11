@@ -749,6 +749,7 @@ body:has(.flow-screen) #root {
 }
 
 .ambient-card {
+  position: relative;
   padding: 8px;
 }
 
@@ -761,8 +762,41 @@ body:has(.flow-screen) #root {
   font-size: 0.76rem;
 }
 
-.ambient-card .command {
-  margin: 6px auto 0;
+.ambient-select,
+.ambient-preview-button {
+  position: absolute;
+  cursor: pointer;
+}
+
+.ambient-select {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.ambient-preview-button {
+  inset: 12px 12px auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--paw-brand);
+  border-radius: 50%;
+  color: var(--paw-brand);
+  background: #fff9ef;
+}
+
+.ambient-preview-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ambient-select:focus-visible,
+.ambient-preview-button:focus-visible {
+  outline: 2px solid #68402c;
+  outline-offset: 2px;
 }
 
 .ambient-thumb {

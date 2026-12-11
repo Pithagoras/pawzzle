@@ -41,11 +41,13 @@ function Thumbnail({ item, described = false }: { item: Background; described?: 
 export function Collection({
   completed,
   activeId,
+  onSelect,
   onPreview,
   onHome,
 }: {
   completed: number;
   activeId: string;
+  onSelect: (item: Background) => void;
   onPreview: (item: Background) => void;
   onHome: () => void;
 }) {
@@ -106,13 +108,32 @@ export function Collection({
                   : `Bloccato · Completa il livello ${item.requiredCompleted}`}
               </p>
               {available && (
-                <Command
-                  icon={collection}
-                  aria-label={`Anteprima · ${item.title}`}
-                  onClick={() => onPreview(item)}
-                >
-                  Anteprima
-                </Command>
+                <>
+                  <button
+                    className="ambient-select"
+                    type="button"
+                    aria-label={`Usa sfondo · ${item.title}`}
+                    aria-pressed={item.id === activeId}
+                    onClick={() => onSelect(item)}
+                  />
+                  <button
+                    className="ambient-preview-button"
+                    type="button"
+                    aria-label={`Anteprima · ${item.title}`}
+                    onClick={() => onPreview(item)}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                  </button>
+                </>
               )}
             </article>
           );

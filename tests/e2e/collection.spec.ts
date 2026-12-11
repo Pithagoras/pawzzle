@@ -77,6 +77,9 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   await lockedThumbnail.evaluate((image: HTMLImageElement) => image.decode());
   await expect(page.getByText('Bloccato · Completa il livello 10')).toBeVisible();
   await expect(preview(page, 'Orizzonte orbitale')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Usa sfondo · Orizzonte orbitale' })).toHaveCount(
+    0,
+  );
   await expect(page.locator('.ambient-card[data-locked] .ambient-thumb')).toHaveCSS(
     'filter',
     'brightness(0.62)',
@@ -354,4 +357,54 @@ test('una scrittura fallita conserva la selezione precedente', async ({ page }) 
   await page.getByRole('button', { name: 'Indietro' }).click();
   await page.getByRole('button', { name: 'Torna alla Home' }).click();
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+});
+test('selezione diretta offline e anteprima indipendente conservano la partita', async ({
+  page,
+  context,
+}) => {
+  const profile = previousProfile(10);
+  const ready = selectProceduralPuzzle({
+    id: 1,
+    level: 11,
+    seed: 20261204,
+    round: 0,
+    excluded: [],
+    selectionVersion: 2,
+  });
+  if (ready.kind !== 'ready') throw new Error('Fixture procedurale attesa');
+  const session = newSession(ready.puzzle);
+  session.game.board[0] = 'cross';
+  Object.assign(profile, { session, procedural: { ...profile.procedural, active: ready.puzzle } });
+  await seed(page, profile);
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await catalogButton(page).click();
+  const select = page.getByRole('button', { name: 'Usa sfondo · Orizzonte orbitale' });
+  const eye = preview(page, 'Orizzonte orbitale');
+  const cards = page.locator('.ambient-cards');
+  const geometry = await documentBounds(cards);
+  const box = await eye.boundingBox();
+  expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+  await eye.tap();
+  await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
+  await select.tap();
+  await expect(select).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
+  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+  expect(await documentBounds(cards)).toEqual(geometry);
+  const after = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
+  expect(after).toEqual({ ...before, backgroundId: 'orizzonte-orbitale' });
+  await select.focus();
+  await expect(select).toBeFocused();
+  await select.press('Space');
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey)).toEqual(
+    after,
+  );
+  await page.reload();
+  await catalogButton(page).click();
+  await expect(select).toHaveAttribute('aria-pressed', 'true');
 });
