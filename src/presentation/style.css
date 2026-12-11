@@ -925,7 +925,17 @@ body:has(.flow-screen) #root {
   justify-content: center;
 }
 
+@keyframes opening-wave {
+  50% {
+    filter: brightness(1.09) saturate(1.1);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .board[data-opening-wave] .cell {
+    animation: opening-wave 210ms ease-in-out var(--wave-delay);
+  }
+
   .cell[data-motion='stamp'] > img {
     animation: stamp 180ms ease-out;
   }

@@ -44,6 +44,8 @@ interface BoardProps {
   label: string;
   onChange: (board: CellState[], extendDrag?: boolean, dragSound?: 'insert' | 'remove') => void;
   gameGrid?: boolean;
+  openingWave?: boolean;
+  onCancelOpening?: () => void;
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
   baseBoard?: readonly CellState[];
@@ -60,6 +62,8 @@ export function Board({
   label,
   onChange,
   gameGrid,
+  openingWave,
+  onCancelOpening,
   onTap,
   locked,
   baseBoard,
@@ -69,6 +73,10 @@ export function Board({
   const pointer = useRef<ActivePointer | null>(null);
   const [pressedCell, setPressedCell] = useState<number | null>(null);
   const boardElement = useRef<HTMLDivElement>(null);
+  const cancelOpening = useRef(onCancelOpening);
+  useEffect(() => {
+    cancelOpening.current = onCancelOpening;
+  }, [onCancelOpening]);
   const pressed = useRef(new Set<number>());
   const overlappingPointers = useRef(false);
 
@@ -110,16 +118,23 @@ export function Board({
       pressed.current.clear();
       overlappingPointers.current = false;
       gesture.reset();
+      if (boardElement.current?.hasAttribute('data-opening-wave')) cancelOpening.current?.();
     };
     const visibility = () => {
       if (document.hidden) background();
     };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionChange = () => {
+      if (boardElement.current?.hasAttribute('data-opening-wave')) cancelOpening.current?.();
+    };
+    reducedMotion.addEventListener('change', motionChange);
     window.addEventListener('pointerdown', down, true);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     window.addEventListener('pagehide', background);
     document.addEventListener('visibilitychange', visibility);
     return () => {
+      reducedMotion.removeEventListener('change', motionChange);
       window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
@@ -140,6 +155,7 @@ export function Board({
       return;
     const element = boardElement.current;
     if (!element) return;
+    if (openingWave) onCancelOpening?.();
     gesture.press(index);
     const start = pointOf(event.nativeEvent);
     const startCell = savedBoard.current[index];
@@ -232,11 +248,27 @@ export function Board({
       aria-label={label}
       style={{ '--size': size } as CSSProperties}
       data-game-grid={gameGrid || undefined}
+      data-opening-wave={openingWave || undefined}
+      onAnimationEnd={(event) => {
+        if (
+          event.animationName === 'opening-wave' &&
+          event.target === boardElement.current?.lastElementChild
+        ) {
+          onCancelOpening?.();
+        }
+      }}
     >
       {board.map((cell, index) => (
         <button
           className={`cell region-${regions[index]}`}
           data-region={regions[index]}
+          style={
+            openingWave
+              ? ({
+                  '--wave-delay': `${(330 * (Math.floor(index / size) + (index % size))) / (2 * (size - 1))}ms`,
+                } as CSSProperties)
+              : undefined
+          }
           data-motion={validationMotion?.get(index)}
           data-hint-role={
             hintEffects?.has(index) ? 'effect' : hintPremises?.has(index) ? 'premise' : undefined
@@ -260,6 +292,7 @@ export function Board({
             if (locked) return;
             const native = event.nativeEvent;
             if (event.detail === 0 && !('pointerType' in native && native.pointerType)) {
+              if (openingWave) onCancelOpening?.();
               gesture.tap(index);
             }
           }}

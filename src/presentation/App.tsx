@@ -70,6 +70,7 @@ export function App({
   const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection' | 'settings'>(
     'home',
   );
+  const [openingWave, setOpeningWave] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Background | null>(null);
   const previewScroll = useRef<number | null>(null);
@@ -278,6 +279,7 @@ export function App({
       if (session === prior) audio.prepare();
       else audio.startLevel();
     }
+    setOpeningWave(session !== prior);
     setAttempt((number) => number + 1);
     setScreen('game');
   }
@@ -526,6 +528,7 @@ export function App({
           key={`${puzzle.id}:${attempt}`}
           puzzle={puzzle}
           microanimations={profile.microanimations !== false}
+          initialOpeningWave={openingWave}
           initialGame={session.game}
           initialTrial={session.trial}
           onChange={change}

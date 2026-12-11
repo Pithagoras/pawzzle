@@ -33,6 +33,7 @@ interface GameProps {
   reward?: React.ReactNode;
   microanimations?: boolean;
   puzzle: PuzzleDefinition;
+  initialOpeningWave: boolean;
   initialGame: GameState;
   initialTrial: TrialState | null;
   onFeedback: (sound: Sound, drag?: boolean, hapticOnly?: boolean) => void;
@@ -50,6 +51,7 @@ interface GameProps {
 
 export function Game({
   puzzle,
+  initialOpeningWave,
   initialGame,
   initialTrial,
   onChange,
@@ -72,6 +74,7 @@ export function Game({
     hearts: number;
     won: boolean;
   }>();
+  const [openingWave, setOpeningWave] = useState(initialOpeningWave);
   const [game, setGame] = useState(initialGame);
   const [trial, setTrial] = useState(initialTrial);
   const latest = useRef(game);
@@ -174,6 +177,7 @@ export function Game({
   }
 
   function clearInput() {
+    setOpeningWave(false);
     changedSingle.current = false;
     setValidation(undefined);
     setBoardVersion((version) => version + 1);
@@ -228,6 +232,7 @@ export function Game({
     clearInput();
     invalidateHint();
     show(onReset(), null);
+    setOpeningWave(true);
   }
 
   const visibleBoard = trial?.workingBoard ?? game.board;
@@ -243,6 +248,8 @@ export function Game({
       <Board
         key={boardVersion}
         board={visibleBoard}
+        openingWave={microanimations && openingWave && !highlights && !trial && !won && !lost}
+        onCancelOpening={() => setOpeningWave(false)}
         validationMotion={validation?.cells}
         baseBoard={trial ? game.board : undefined}
         savedBoard={board}
@@ -335,6 +342,7 @@ export function Game({
             canReveal={canReveal}
             paidHint={paidHint}
             onLogicalHint={() => {
+              setOpeningWave(false);
               const hint = onLogicalHint();
               if (!hint) {
                 setHintMessage(
@@ -354,6 +362,7 @@ export function Game({
             onConfirm={confirm}
             onReset={reset}
             onReveal={() => {
+              setOpeningWave(false);
               const revealed = onHint();
               if (!revealed) return;
               invalidateHint();
