@@ -699,3 +699,5 @@ La matrice geometrica usa un caso per viewport e griglia. Il collaudo comprende 
 ### Verifica F6.7
 
 La suite dell’onda verifica le diagonali sulle griglie da 6×6 a 10×10, nelle quattro viewport di riferimento e nei due motori. Gli eventi sono verificati durante ripresa, transizione, riavvio, Prova e interazioni sul tabellone. Per la Collezione si controllano la scelta diretta, l’anteprima separata e il mantenimento della partita offline. [Consegna, benchmark e collaudo F6.7](f67/consegna.md)
+
+Per F6.7c, Foundation registra 228 unit test superati e 337 E2E superati su Chromium e WebKit, con uno skip previsto per il drag CDP su WebKit. Il ricollaudo del committente su iPhone reale ha ottenuto 13/13 PASS. Restano da documentare il collaudo su Android reale e il completamento dei blind test. [Verbale di chiusura F6.7 e pipeline](f67c/consegna.md#chiusura-f67)

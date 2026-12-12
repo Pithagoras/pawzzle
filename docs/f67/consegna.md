@@ -1,6 +1,6 @@
 # F6.7 · Rifiniture dell’esperienza di gioco
 
-F6.7 resta aperta per review e collaudo su iPhone e Android reali. Il confronto usa la build di produzione `2a4ca57`. Il [verbale di chiusura F6.6 e F6](../f66/consegna.md#chiusura-f66-e-f6) conserva i risultati del collaudo precedente e le due verifiche VoiceOver ancora da eseguire.
+F6.7 è chiusa dopo il ricollaudo F6.7c su iPhone reale. Il confronto iniziale usa la build di produzione `2a4ca57`. Il collaudo su Android reale resta da documentare. [Verbale di chiusura](../f67c/consegna.md#chiusura-f67) Il [verbale di chiusura F6.6 e F6](../f66/consegna.md#chiusura-f66-e-f6) conserva i risultati del collaudo precedente e le due verifiche VoiceOver ancora da eseguire.
 
 Il collaudo su iPhone ha registrato 14 PASS e 2 FAIL. La rifinitura successiva porta l’onda a 700 ms e interviene su riavvio e ritorno dall’anteprima. [Consegna F6.7c](../f67c/consegna.md)
 
