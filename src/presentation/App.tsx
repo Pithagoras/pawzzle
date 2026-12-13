@@ -11,7 +11,7 @@ import {
 import type { Profile } from '../application/progression';
 import type { GameState } from '../application/game';
 import type { TrialState } from '../application/trial';
-import { revealHint } from '../application/hints';
+import { balanceAfterHint, canUseHint, revealHint } from '../application/hints';
 import { findLogicalHint } from '../application/logical-hint';
 import type { PuzzleDefinition } from '../domain/puzzle';
 import {
@@ -430,7 +430,7 @@ export function App({
       !session ||
       session.trial ||
       session.game.status !== 'playing' ||
-      (!session.logicalHint && current.availableHints <= 0)
+      (!session.logicalHint && !canUseHint(current.availableHints))
     )
       return null;
     const { size, regions } = puzzle;
@@ -439,7 +439,7 @@ export function App({
     const timed = checkpoint(canCount());
     const next = {
       ...timed,
-      availableHints: timed.availableHints - 1,
+      availableHints: balanceAfterHint(timed.availableHints),
       session: {
         ...timed.session!,
         hintsUsed: session.hintsUsed + 1,

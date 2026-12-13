@@ -1,3 +1,4 @@
+import { canUseHint, HINT_CONSUMPTION_ENABLED } from '../application/hints';
 import { useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Command } from './Command';
@@ -52,7 +53,7 @@ export function GameActions({
     if (!current?.open || !selected) return;
     current.close();
     if (selected === 'reveal' && canReveal) onReveal();
-    if (selected === 'logical' && (paidHint || availableHints > 0)) onLogicalHint();
+    if (selected === 'logical' && (paidHint || canUseHint(availableHints))) onLogicalHint();
   }
 
   return (
@@ -71,7 +72,7 @@ export function GameActions({
           <>
             <Command
               icon={hint}
-              disabled={!paidHint && availableHints <= 0}
+              disabled={!paidHint && !canUseHint(availableHints)}
               onClick={() => {
                 setSelected(null);
                 dialog.current?.showModal();
@@ -145,7 +146,8 @@ export function GameActions({
               {selected === 'reveal'
                 ? 'Rivela la posizione di un’impronta.'
                 : 'Ottieni un indizio e la sua spiegazione.'}{' '}
-              {selected === 'logical' && paidHint ? 'Già acquistato.' : 'Costo: 1 aiuto.'}
+              {HINT_CONSUMPTION_ENABLED &&
+                (selected === 'logical' && paidHint ? 'Già acquistato.' : 'Costo: 1 aiuto.')}
             </p>
             <button type="button" className="flow-primary" onClick={confirmHint}>
               {selected === 'logical' && paidHint ? 'Riapri suggerimento' : 'Utilizza aiuto'}
@@ -154,14 +156,15 @@ export function GameActions({
         ) : (
           <>
             <button type="button" disabled={!canReveal} onClick={() => setSelected('reveal')}>
-              Rivela impronta <small>1 aiuto</small>
+              Rivela impronta {HINT_CONSUMPTION_ENABLED && <small>1 aiuto</small>}
             </button>
             <button
               type="button"
-              disabled={!paidHint && availableHints <= 0}
+              disabled={!paidHint && !canUseHint(availableHints)}
               onClick={() => setSelected('logical')}
             >
-              Suggerimento logico <small>{paidHint ? 'Già acquistato' : '1 aiuto'}</small>
+              Suggerimento logico{' '}
+              {HINT_CONSUMPTION_ENABLED && <small>{paidHint ? 'Già acquistato' : '1 aiuto'}</small>}
             </button>
           </>
         )}

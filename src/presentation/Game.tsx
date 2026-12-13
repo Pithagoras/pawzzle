@@ -9,7 +9,7 @@ import {
   undoTrial,
 } from '../application/trial';
 import type { TrialState } from '../application/trial';
-import { findRevealableCells } from '../application/hints';
+import { canUseHint, findRevealableCells } from '../application/hints';
 import type { LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
 import { isPaw } from '../domain/board';
@@ -226,7 +226,7 @@ export function Game({
   const canReveal =
     !trial &&
     game.status === 'playing' &&
-    availableHints > 0 &&
+    canUseHint(availableHints) &&
     findRevealableCells(puzzle, game).length > 0;
   function renderBoard(highlights?: { premises: readonly number[]; effects: readonly number[] }) {
     return (

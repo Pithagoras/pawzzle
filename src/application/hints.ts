@@ -4,6 +4,17 @@ import { currentPuzzle, saveSession } from './progression';
 import type { Profile } from './progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
 
+// Playtest temporaneo: riportare a true prima della release definitiva.
+export const HINT_CONSUMPTION_ENABLED = false;
+
+export function canUseHint(balance: number) {
+  return !HINT_CONSUMPTION_ENABLED || balance > 0;
+}
+
+export function balanceAfterHint(balance: number) {
+  return HINT_CONSUMPTION_ENABLED ? balance - 1 : balance;
+}
+
 export function findRevealableCells(puzzle: PuzzleDefinition, game: GameState) {
   return puzzle.solution.filter((index) => {
     const cell = game.board[index];
@@ -23,7 +34,7 @@ export function revealHint(
     puzzle?.id !== session.puzzleId ||
     session.trial ||
     session.game.status !== 'playing' ||
-    availableHints <= 0
+    !canUseHint(availableHints)
   )
     return profile;
 
@@ -38,7 +49,7 @@ export function revealHint(
     board,
     status: gameStatus(puzzle.size, board, session.game.lives),
   };
-  return saveSession({ ...profile, availableHints: availableHints - 1 }, catalog, {
+  return saveSession({ ...profile, availableHints: balanceAfterHint(availableHints) }, catalog, {
     ...session,
     game,
     hintsUsed: session.hintsUsed + 1,

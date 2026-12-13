@@ -1,3 +1,4 @@
+import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
@@ -30,6 +31,47 @@ async function useHelp(page: Page) {
   await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
 }
+
+test('saldo zero, riapertura e statistiche persistenti dei due aiuti', async ({ page }) => {
+  await page.addInitScript(
+    ({ key, session }) => {
+      if (!localStorage.getItem(key))
+        localStorage.setItem(
+          key,
+          JSON.stringify({ schemaVersion: 2, availableHints: 0, completedLevelIds: [], session }),
+        );
+    },
+    { key: profileKey, session: newSession(first) },
+  );
+  await page.goto('./');
+  await continueGame(page);
+  await cells(page).nth(first.solution[0]).dblclick();
+  await expect(help(page)).toHaveAccessibleName('Aiuto 0');
+  if (consumes) {
+    await expect(help(page)).toBeDisabled();
+    return;
+  }
+  for (const action of ['Utilizza aiuto', 'Riapri suggerimento']) {
+    await help(page).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).not.toContainText('1 aiuto');
+    await dialog.getByRole('button', { name: /^Suggerimento logico/ }).click();
+    await expect(dialog).not.toContainText('Costo');
+    await dialog.getByRole('button', { name: action }).click();
+    await page.getByRole('button', { name: /^Ho capito/ }).click();
+    expect(await saved(page)).toMatchObject({
+      availableHints: 0,
+      session: { hintsUsed: 1, logicalHintsUsed: 1 },
+    });
+  }
+  await useHelp(page);
+  await page.reload();
+  await continueGame(page);
+  expect(await saved(page)).toMatchObject({
+    availableHints: 0,
+    session: { hintsUsed: 2, logicalHintsUsed: 1 },
+  });
+});
 
 test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo stesso saldo per rivelare', async ({
   page,
@@ -68,7 +110,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
   await expect(page.getByRole('navigation', { name: 'Passaggi della spiegazione' })).toHaveCount(0);
   expect(await saved(page)).toMatchObject({
-    availableHints: 9,
+    availableHints: consumes ? 9 : 10,
     session: { game: before, hintsUsed: 1, logicalHintsUsed: 1, logicalHint: 1 },
   });
   await page.reload();
@@ -77,7 +119,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
   await page.getByRole('button', { name: 'Spiegazione completa' }).click();
   await expect(page.getByText(/L’impronta in/)).toBeVisible();
-  expect((await saved(page)).availableHints).toBe(9);
+  expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
   await page.getByRole('button', { name: 'Ho capito, continua' }).click();
   await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();
   await expect(grid.locator('button:disabled')).toHaveCount(0);
@@ -91,7 +133,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await page.getByRole('button', { name: 'Annulla' }).click();
   await useHelp(page);
   expect(await saved(page)).toMatchObject({
-    availableHints: 8,
+    availableHints: consumes ? 8 : 10,
     session: { hintsUsed: 2, logicalHintsUsed: 1 },
   });
   const marks = (await saved(page)).session!.game.board;
@@ -192,7 +234,7 @@ for (const viewport of [
       height: bounds!.height,
     });
     expect(await saved(page)).toMatchObject({
-      availableHints: 9,
+      availableHints: consumes ? 9 : 10,
       session: { game: session.game, logicalHint: 1 },
     });
   });
@@ -252,7 +294,7 @@ test('annulla, chiude e consuma una sola volta offline anche con doppia conferma
   const revealed = cells(page).nth(0);
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
   await expect(revealed.locator('img')).toHaveAttribute('src', /revealed-paw|^data:/);
-  expect((await saved(page)).availableHints).toBe(9);
+  expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
   expect((await saved(page)).session?.hintsUsed).toBe(1);
   await revealed.tap();
   await revealed.tap();
@@ -286,7 +328,7 @@ test('annulla, chiude e consuma una sola volta offline anche con doppia conferma
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
   await page.getByRole('button', { name: 'Annulla' }).click();
   expect(await saved(page)).toMatchObject({
-    availableHints: 9,
+    availableHints: consumes ? 9 : 10,
     session: { hintsUsed: 1 },
   });
 });
@@ -332,7 +374,7 @@ test('riparte offline da zero dopo reset e sconfitta e conta solo gli aiuti del 
   expect(beforeReset).toMatchObject({ hintsUsed: 1, game: { lives: 2, errors: 1 } });
   expect(beforeReset.elapsedMs).toBeGreaterThanOrEqual(1200);
   await confirmRestart(page);
-  await expectFreshAttempt(9);
+  await expectFreshAttempt(consumes ? 9 : 10);
 
   await useHelp(page);
   for (const index of [1, 2, 3]) {
@@ -342,12 +384,12 @@ test('riparte offline da zero dopo reset e sconfitta e conta solo gli aiuti del 
   await expect(page.getByText('Aiuti utilizzati', { exact: true })).toHaveCount(0);
   const finished = await saved(page);
   expect(finished).toMatchObject({
-    availableHints: 8,
+    availableHints: consumes ? 8 : 10,
     session: { hintsUsed: 1, game: { lives: 0, errors: 3, status: 'lost' } },
   });
   expect(finished.session?.game.board[first.solution[0]]).toBe('revealed-paw');
   await page.getByRole('button', { name: 'Ricomincia' }).click();
-  await expectFreshAttempt(8);
+  await expectFreshAttempt(consumes ? 8 : 10);
 
   await useHelp(page);
   await expect(revealed).toHaveAccessibleName(/impronta rivelata$/);
@@ -357,13 +399,13 @@ test('riparte offline da zero dopo reset e sconfitta e conta solo gli aiuti del 
     'Aiuti utilizzati1',
   );
   expect(await saved(page)).toMatchObject({
-    availableHints: 7,
+    availableHints: consumes ? 7 : 10,
     completedLevelIds: [first.id],
     session: { hintsUsed: 1, game: { lives: 3, errors: 0, status: 'won' } },
   });
 });
 
-test('vince con l’ultimo aiuto, salva la statistica e conserva il saldo zero al livello successivo', async ({
+test('vince con un aiuto residuo, salva la statistica e conserva il saldo al livello successivo', async ({
   page,
 }) => {
   const session = newSession(first);
@@ -392,15 +434,15 @@ test('vince con l’ultimo aiuto, salva la statistica e conserva il saldo zero a
   await expect(help(page)).toHaveCount(0);
   expect(await saved(page)).toMatchObject({
     completedLevelIds: [first.id],
-    availableHints: 0,
+    availableHints: consumes ? 0 : 1,
     session: { hintsUsed: 2, game: { status: 'won', lives: 3, errors: 0 } },
   });
   await page.getByRole('button', { name: 'Prossimo livello' }).click();
-  await expect(help(page)).toBeDisabled();
-  await expect(help(page)).toHaveAccessibleName('Aiuto 0');
+  await expect(help(page)).toBeEnabled({ enabled: !consumes });
+  await expect(help(page)).toHaveAccessibleName(consumes ? 'Aiuto 0' : 'Aiuto 1');
   await page.reload();
   await continueGame(page);
-  await expect(help(page)).toBeDisabled();
+  await expect(help(page)).toBeEnabled({ enabled: !consumes });
   expect((await saved(page)).completedLevelIds).toEqual([first.id]);
 });
 

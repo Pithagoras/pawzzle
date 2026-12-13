@@ -1,3 +1,4 @@
+import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
@@ -233,7 +234,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   await page.getByRole('button', { name: 'Aiuto 7' }).click();
   await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
-  await expect(page.getByRole('button', { name: 'Aiuto 6' })).toBeVisible();
+  await expect(page.getByRole('button', { name: consumes ? 'Aiuto 6' : 'Aiuto 7' })).toBeVisible();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Continua Livello 11' }).click();
@@ -244,7 +245,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   for (const cell of wrong) await cells.nth(cell).dblclick();
   await expect(page.getByRole('heading', { name: 'Vite esaurite' })).toBeVisible();
   await page.getByRole('button', { name: 'Ricomincia' }).click();
-  await expect(page.getByRole('button', { name: 'Aiuto 6' })).toBeVisible();
+  await expect(page.getByRole('button', { name: consumes ? 'Aiuto 6' : 'Aiuto 7' })).toBeVisible();
   await expect(page.getByRole('button', { name: /: vuota$/ })).toHaveCount(first.size ** 2);
   expect((await saved(page)).procedural?.active).toEqual(first);
   await cells.nth(wrong[0]).click();
@@ -259,13 +260,13 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   await page.getByRole('button', { name: 'Prossimo livello' }).click();
   await expect(page.getByText('Livello 12', { exact: true })).toBeVisible();
   expect(await saved(page)).toMatchObject({
-    availableHints: 6,
+    availableHints: consumes ? 6 : 7,
     completedLevelIds: catalog.map(({ id }) => id),
     procedural: { completed: 1, active: before.reserve[1] },
   });
   const second = before.reserve[1];
   await cells.nth(second.solution[0]).dblclick();
-  await page.getByRole('button', { name: 'Aiuto 6' }).click();
+  await page.getByRole('button', { name: consumes ? 'Aiuto 6' : 'Aiuto 7' }).click();
   await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).click();
   await expect(page.getByRole('region', { name: 'Suggerimento logico' })).toBeVisible();

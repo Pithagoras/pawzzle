@@ -1,3 +1,5 @@
+import { findLogicalHint } from '../../src/application/logical-hint';
+import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { expect, it, vi } from 'vitest';
 import { catalog } from '../../src/data/catalog';
 import { INITIAL_HINTS, newSession } from '../../src/application/progression';
@@ -22,7 +24,7 @@ it('inizializza la dotazione e rivela solo una candidata, anche sopra una croce'
   game.errors = 1;
   game.lives = 2;
   const next = revealHint(profile, catalog, () => 0);
-  expect(next.availableHints).toBe(9);
+  expect(next.availableHints).toBe(consumes ? 9 : 10);
   expect(next.session?.hintsUsed).toBe(1);
   expect(next.session?.game).toEqual({
     ...game,
@@ -31,9 +33,9 @@ it('inizializza la dotazione e rivela solo una candidata, anche sopra una croce'
   expect(game.board[first.solution[1]]).toBe('cross');
 });
 
-it('ignora uso fuori partita, in Prova, a saldo zero o senza candidati', () => {
+it('ignora uso fuori partita, in Prova, o senza candidati', () => {
   const sample = vi.fn(() => 0);
-  const empty = fresh(0);
+
   const inactive = { ...fresh(), session: null };
   const lost = fresh();
   lost.session!.game.status = 'lost';
@@ -43,10 +45,33 @@ it('ignora uso fuori partita, in Prova, a saldo zero o senza candidati', () => {
   first.solution.forEach((i) => {
     noCandidates.session!.game.board[i] = 'paw';
   });
-  for (const profile of [empty, inactive, lost, trial, noCandidates]) {
+  for (const profile of [inactive, lost, trial, noCandidates]) {
     expect(revealHint(profile, catalog, sample)).toBe(profile);
   }
   expect(sample).not.toHaveBeenCalled();
+});
+
+it('rispetta la configurazione a saldo zero', () => {
+  const empty = fresh(0);
+  const sample = vi.fn(() => 0);
+  const result = revealHint(empty, catalog, sample);
+  if (consumes) {
+    expect(result).toBe(empty);
+    expect(sample).not.toHaveBeenCalled();
+  } else {
+    expect(result).toMatchObject({ availableHints: 0, session: { hintsUsed: 1 } });
+    expect(result.session?.game.board[first.solution[0]]).toBe('revealed-paw');
+  }
+});
+
+it.each([6, 7, 8, 9, 10])('mantiene entrambi gli aiuti sulla griglia %i', (size) => {
+  const puzzle = catalog.find((p) => p.size === size)!;
+  const session = newSession(puzzle);
+  expect(findLogicalHint(puzzle, session.game.board)).not.toBeNull();
+  const result = revealHint({ ...fresh(1), session }, [puzzle], () => 0);
+  expect(result.availableHints).toBe(consumes ? 0 : 1);
+  expect(result.session?.hintsUsed).toBe(1);
+  expect(result.session?.game.board[puzzle.solution[0]]).toBe('revealed-paw');
 });
 
 it('protegge le impronte rivelate in Normale, Prova e Undo', () => {
@@ -68,7 +93,7 @@ it('l’ultima impronta vince in un’unica transizione e non consuma di nuovo',
   });
   const won = revealHint(profile, catalog, () => 0);
   expect(won.completedLevelIds).toEqual([first.id]);
-  expect(won.availableHints).toBe(0);
+  expect(won.availableHints).toBe(consumes ? 0 : 1);
   expect(won.session).toMatchObject({ hintsUsed: 1, game: { status: 'won', errors: 0, lives: 3 } });
   expect(revealHint(won, catalog, () => 0)).toBe(won);
 });

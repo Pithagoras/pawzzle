@@ -1,3 +1,4 @@
+import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { catalogV2 } from '../../src/data/catalog-v2';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
@@ -180,7 +181,9 @@ for (const procedural of [false, true]) {
       await expect(
         reopened.getByRole('button', { name: revealedLabel!, exact: true }),
       ).toBeVisible();
-      await expect(reopened.getByRole('button', { name: 'Aiuto 9' })).toBeVisible();
+      await expect(
+        reopened.getByRole('button', { name: consumes ? 'Aiuto 9' : 'Aiuto 10' }),
+      ).toBeVisible();
       await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
       await restored.nth(wrong).dblclick();
       await expect(reopened.getByRole('img', { name: 'Vite residue: 2 su 3' })).toBeVisible();
