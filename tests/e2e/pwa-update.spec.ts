@@ -194,6 +194,7 @@ for (const procedural of [false, true]) {
 }
 
 for (const [phase, baselineDirectory] of [
+  ['F6.7', process.env.PAWZZLE_F67_BASELINE],
   ['F6.1', process.env.PAWZZLE_F62_BASELINE],
   ['F6.5a.1', process.env.PAWZZLE_F66_BASELINE],
 ] as const) {
@@ -203,6 +204,7 @@ for (const [phase, baselineDirectory] of [
       page,
       context,
     }) => {
+      const initial = phase === 'F6.7' ? (trial ? 1 : 2) : 10;
       const baseline = await deployment(baselineDirectory);
       const current = await deployment('dist');
       let files = baseline;
@@ -214,7 +216,7 @@ for (const [phase, baselineDirectory] of [
       const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
       try {
         await page.addInitScript(
-          ({ key, ids, phase }) => {
+          ({ key, ids, phase, initial }) => {
             if (localStorage.getItem(key)) return;
             localStorage.setItem(
               key,
@@ -222,8 +224,8 @@ for (const [phase, baselineDirectory] of [
                 schemaVersion: 4,
                 catalogVersion: 2,
                 completedLevelIds: ids,
-                availableHints: 10,
-                ...(phase === 'F6.5a.1'
+                availableHints: initial,
+                ...(phase !== 'F6.1'
                   ? {
                       backgroundId: 'orizzonte-orbitale',
                       soundEffects: false,
@@ -243,7 +245,7 @@ for (const [phase, baselineDirectory] of [
               }),
             );
           },
-          { key: profileKey, ids: catalogV2.map(({ id }) => id), phase },
+          { key: profileKey, ids: catalogV2.map(({ id }) => id), phase, initial },
         );
         await page.goto(url);
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -254,12 +256,12 @@ for (const [phase, baselineDirectory] of [
         await resume();
         const active = (await save()).procedural!.active!;
         await cells.nth(active.solution[0]).dblclick();
-        await button('Aiuto 10').click();
+        await button(`Aiuto ${initial}`).click();
         await page.getByRole('button', { name: /^Rivela impronta/ }).click();
         await button('Utilizza aiuto').click();
         const revealed = page.getByRole('button', { name: /impronta rivelata$/ });
         await expect(revealed).toHaveCount(1);
-        if (phase === 'F6.5a.1') {
+        if (phase !== 'F6.1') {
           await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /orizzonte-orbitale/);
         }
         if (trial) {
@@ -267,7 +269,7 @@ for (const [phase, baselineDirectory] of [
           await cells.nth(active.solution[0]).click();
           await expect(button('Undo')).toBeEnabled();
         } else {
-          await button('Aiuto 9').click();
+          await button(`Aiuto ${initial - 1}`).click();
           await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
           await button('Utilizza aiuto').click();
           await button('Ho capito, continua').click();
@@ -280,15 +282,17 @@ for (const [phase, baselineDirectory] of [
         await page.waitForFunction(() => !!navigator.serviceWorker.controller);
         await resume();
         const before = await save();
-        expect(before.availableHints).toBe(trial ? 9 : 8);
+        expect(before.availableHints).toBe(initial - (trial ? 1 : 2));
         expect(before.completedLevelIds).toHaveLength(10);
         expect(before.session!.trial?.undoHistory.length ?? 0).toBe(trial ? 1 : 0);
-        const old = phase === 'F6.5a.1' ? await context.newPage() : undefined;
+        const old = phase !== 'F6.1' ? await context.newPage() : undefined;
         if (old) {
           await old.goto(url);
           await old.waitForFunction(() => !!navigator.serviceWorker.controller);
           await old.getByRole('button', { name: 'Impostazioni' }).click();
-          await expect(old.getByRole('checkbox', { name: 'Effetti sonori' })).not.toBeChecked();
+          await expect(
+            old.getByRole(phase === 'F6.7' ? 'switch' : 'checkbox', { name: 'Effetti sonori' }),
+          ).not.toBeChecked();
         }
         files = current;
         await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
@@ -332,11 +336,23 @@ for (const [phase, baselineDirectory] of [
           await button('Undo').click();
           await expect(cells.nth(active.solution[0])).toHaveAccessibleName(/impronta$/);
         } else {
-          await button('Aiuto 8').click();
+          await button(`Aiuto ${initial - 2}`).click();
           await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
           await button('Riapri suggerimento').click();
           await expect(page.getByRole('heading', { name: 'Suggerimento logico' })).toBeVisible();
-          expect((await save()).availableHints).toBe(8);
+          expect((await save()).availableHints).toBe(initial - 2);
+          expect((await save()).session!.hintsUsed).toBe(before.session!.hintsUsed);
+          if (phase === 'F6.7' && !consumes) {
+            await button('Ho capito, continua').click();
+            await button('Aiuto 0').click();
+            await page.getByRole('button', { name: /^Rivela impronta/ }).click();
+            await button('Utilizza aiuto').click();
+            await expect(revealed).toHaveCount(2);
+            expect(await save()).toMatchObject({
+              availableHints: 0,
+              session: { hintsUsed: before.session!.hintsUsed + 1 },
+            });
+          }
         }
       } finally {
         await close();

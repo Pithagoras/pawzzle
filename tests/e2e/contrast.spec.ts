@@ -120,3 +120,46 @@ for (const puzzle of [catalogV2[0], catalogV2[8]]) {
     expect(await documentBounds(board)).toEqual(before);
   });
 }
+
+test('Vivace su viewport Android 360×800, medaglie e anello universale', async ({ page }) => {
+  const puzzle = catalogV2[8];
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(
+    ({ key, profile }) => localStorage.setItem(key, JSON.stringify(profile)),
+    {
+      key: profileKey,
+      profile: {
+        schemaVersion: 4,
+        catalogVersion: 2,
+        completedLevelIds: catalogV2.slice(0, 8).map((p) => p.id),
+        availableHints: 0,
+        session: newSession(puzzle),
+      },
+    },
+  );
+  await page.goto('./');
+  await page.locator('.home-continue').click();
+  const cells = page.locator('.cell');
+  await expect(cells).toHaveCount(100);
+  const background = (region: number) =>
+    page
+      .locator('.cell.region-' + region)
+      .first()
+      .evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
+  expect(await background(9)).toBe('rgb(217, 87, 101)');
+  expect(await background(5)).toBe('rgb(223, 131, 194)');
+  const medal = page.locator('.region-medals img[data-region="9"]');
+  const svg = (image: Locator) =>
+    image.evaluate(async (el: HTMLImageElement) => (await fetch(el.src)).text());
+  await expect(medal).toHaveAttribute('data-state', 'pending');
+  expect(await svg(medal)).toContain('#D95765');
+  await cells.nth(puzzle.solution.find((i) => puzzle.regions[i] === 9)!).dblclick();
+  await expect(medal).toHaveAttribute('data-state', 'complete');
+  expect(await svg(medal)).toContain('#D95765');
+  const wrong = puzzle.regions.findIndex((_, i) => !puzzle.solution.includes(i));
+  await cells.nth(wrong).dblclick();
+  const error = await svg(cells.nth(wrong).locator('img'));
+  expect(error.match(/stroke=["']#641B36["']/g)).toHaveLength(2);
+  expect(error).toContain('#FFF9EF');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

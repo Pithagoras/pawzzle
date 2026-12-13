@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 import { catalog } from '../../src/data/catalog';
 import { layouts } from '../fixtures/layouts';
 
-const { regionPalette } = JSON.parse(
+const { regionPalette: originalPalette } = JSON.parse(
   readFileSync('docs/f61/art/ui-kit/tokens/palette.json', 'utf8'),
 ) as { regionPalette: string[] };
+const regionPalette = originalPalette.map((hex, index) => (index === 9 ? '#D95765' : hex));
 const regression = 'http://127.0.0.1:4174/pawzzle/';
 
 async function bounds(locator: Locator) {
@@ -340,3 +341,29 @@ test('la spaziatura rispetta le safe area e lascia raggiungibili i comandi su sc
   const bottom = await controls.last().boundingBox();
   expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(568 - 49);
 });
+
+for (const { size, solution } of layouts) {
+  test(`anello bordeaux su tutte le regioni ${size}×${size}`, async ({ page }) => {
+    await page.goto(`${regression}?fixture=${size}`);
+    await page.getByRole('button', { name: /Continua/ }).click();
+    for (let region = 0; region < size; region++) {
+      if (region > 0 && region % 2 === 0) await confirmRestart(page);
+      const index = region * size + ((solution[region] + 1) % size);
+      const cell = page.locator('.cell').nth(index);
+      await cell.dblclick();
+      await expect(cell).toHaveAccessibleName(/croce di errore$/);
+      const rings = await cell.locator('img').evaluate(async (img: HTMLImageElement) => {
+        const xml = await (await fetch(img.src)).text();
+        const doc = new DOMParser().parseFromString(xml, 'image/svg+xml');
+        return Array.from(doc.querySelectorAll('circle'), (circle) => [
+          circle.getAttribute('stroke'),
+          circle.getAttribute('stroke-width'),
+        ]);
+      });
+      expect(rings).toEqual([
+        ['#641B36', '5'],
+        ['#641B36', '3'],
+      ]);
+    }
+  });
+}
