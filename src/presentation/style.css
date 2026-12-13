@@ -118,6 +118,9 @@ p {
 .region-8 {
   --region-color: var(--paw-region-8);
 }
+.region-10 {
+  --region-color: var(--paw-region-10);
+}
 .region-9 {
   --region-color: var(--paw-region-9);
 }
