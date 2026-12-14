@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { catalog } from '../../src/data/catalog';
 import { it, expect } from 'vitest';
 import { assigned, samples } from '../fixtures/grid11';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -11,7 +13,7 @@ import { classifyDifficultyV2 } from '../../src/domain/experimental-difficulty';
 import { solvePuzzle } from '../../src/domain/puzzle-solver';
 
 import { readProfile, writeProfile, profileKey } from '../../src/infrastructure/profile-storage';
-import { newSession, saveSession } from '../../src/application/progression';
+import { freshProfile, newSession, saveSession } from '../../src/application/progression';
 import { startTrial, undoTrial, changeTrialBoard, confirmTrial } from '../../src/application/trial';
 import { completedRegions } from '../../src/presentation/RegionMedals';
 const p = samples.D58,
@@ -84,7 +86,11 @@ it('consumo misto, Prova e Undo, corruzione e scrittura negata', () => {
 });
 
 it('schema 4 conserva assegnazioni, cronologia, ricerca e saldo zero', () => {
+  const early = freshProfile(2026121301, true);
+  early.completedLevelIds = catalogV2.slice(0, 3).map((x) => x.id);
+  early.session = newSession(catalogV2[3]);
   for (const a of [
+    early,
     assigned('A51'),
     assigned('A54', ['A55', 'A56', 'A57', 'A58', 'A59'], ['A51', 'A52', 'A53', 'A54']),
     assigned('A62', ['A63', 'A64'], ['A62'], { level: 65, round: 1, blocked: true }),
@@ -96,7 +102,7 @@ it('schema 4 conserva assegnazioni, cronologia, ricerca e saldo zero', () => {
       assigned('D57', [], ['D57'], { level: 58, round: 1, blocked }),
     ),
   ]) {
-    if (a.procedural!.active!.size === 11)
+    if (a.procedural!.active?.size === 11)
       Object.assign(a.session!, { logicalHint: 1, logicalHintsUsed: 1, hintsUsed: 1 });
     let data = '';
     writeProfile(a, {
@@ -107,4 +113,11 @@ it('schema 4 conserva assegnazioni, cronologia, ricerca e saldo zero', () => {
     expect(JSON.parse(data).schemaVersion).toBe(4);
     expect(readProfile(catalogV2, { getItem: () => data }, true).profile).toEqual(a);
   }
+});
+
+it('impronte dei due cataloghi 6–10 identiche a 532b9ae', () => {
+  const keys = [...catalog, ...catalogV2].map(layoutFingerprint);
+  expect(createHash('sha256').update(JSON.stringify(keys)).digest('hex')).toBe(
+    '7317e84c26ef3394f0efc816896e6ac6e888a6b6519b97ea5c11dc4ae1256fd3',
+  );
 });

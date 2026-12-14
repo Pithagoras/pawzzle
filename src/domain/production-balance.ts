@@ -6,7 +6,7 @@ import type { PuzzleLayout } from './puzzle';
 import type { GeneratorStrategy } from './puzzle-generator';
 
 // Build switch for new assignments only. Saved puzzles always remain readable.
-export const GRID_11_GENERATION_ENABLED = false;
+export const GRID_11_GENERATION_ENABLED = true;
 export const STATIC_CATALOG_VERSION = 2;
 export const SELECTION_VERSION = 2;
 export const PROGRESSION_VERSION = 3;
@@ -30,13 +30,8 @@ export function productionProfile(level: number, seed: number) {
   const ordinary = profileForLevel(level, seed, { lateWeights });
   if (!ordinary) return null;
   let { category, recovery } = ordinary;
-  let state =
-    (seed ^
-      Math.imul(level, 0x9e3779b1) ^
-      Math.imul(Math.floor(level / 0x100000000), 0x85ebca77)) >>>
-    0;
-  state = Math.imul(state ^ (state >>> 16), 0x7feb352d) >>> 0;
-  const draw = (state ^ (state >>> 13)) >>> 0;
+  const draw = dimensionDraw(level, seed);
+
   const fraction = (draw % 1000) / 1000;
   let size: number;
   if (level <= 10) {
@@ -54,11 +49,32 @@ export function productionProfile(level: number, seed: number) {
     size = fraction < 0.3 ? 9 : 10;
     if (!recovery && category === 'NORMAL') category = 'HARD';
   } else {
-    size = fraction < 0.2 ? 9 : 10;
+    size = lateSize(draw);
   }
   return { ...difficultyTarget(size, category, recovery)!, level, version: PROGRESSION_VERSION };
 }
 
+function dimensionDraw(level: number, seed: number) {
+  let state =
+    (seed ^
+      Math.imul(level, 0x9e3779b1) ^
+      Math.imul(Math.floor(level / 0x100000000), 0x85ebca77)) >>>
+    0;
+  state = Math.imul(state ^ (state >>> 16), 0x7feb352d) >>> 0;
+  return (state ^ (state >>> 13)) >>> 0;
+}
+
+function lateSize(draw: number) {
+  return draw % 1000 < 200 ? 9 : 10;
+}
+export function policyDProfile(level: number, seed: number) {
+  const base = productionProfile(level, seed);
+  if (!base || level < 51 || base.size !== 10 || base.category === 'EASY') return base;
+  // Each late ordinary profile uses this same draw, even during recovery.
+  let count = 0;
+  for (let i = 51; i <= level; i++) if (lateSize(dimensionDraw(i, seed)) === 10) count++;
+  return count % 7 === 0 ? { ...base, size: 11 } : base;
+}
 export function canonicalDifficultyLayout(layout: PuzzleLayout): PuzzleLayout {
   return { size: layout.size, regions: canonicalRegions(layout) };
 }

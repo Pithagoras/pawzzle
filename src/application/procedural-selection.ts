@@ -12,7 +12,9 @@ import { classifyDifficultyV2 } from '../domain/experimental-difficulty';
 import {
   canonicalDifficultyLayout,
   MIN_ASSIGNABLE_SIZE,
+  policyDProfile,
   productionProfile,
+  GRID_11_GENERATION_ENABLED,
   productionStrategy,
   SELECTION_VERSION,
   shapeSignature,
@@ -42,7 +44,10 @@ export const CANDIDATES_PER_TARGET = 12;
 export const MAX_SELECTION_CANDIDATES = 48;
 export const MAX_EASY_SELECTION_CANDIDATES = 64;
 
-export function fallbackTargets(requested: DifficultyTarget, production = false) {
+export function fallbackTargets(
+  requested: DifficultyTarget,
+  production = false,
+): DifficultyTarget[] {
   const targets: DifficultyTarget[] = [];
   const add = (size: number, category: DifficultyTarget['category']) => {
     if (targets.some((target) => target.size === size && target.category === category)) return;
@@ -51,6 +56,13 @@ export function fallbackTargets(requested: DifficultyTarget, production = false)
   };
   const { size, category } = requested;
   if (production) {
+    if (size === 11) {
+      const base = difficultyTarget(10, category, requested.recovery)!;
+      return [
+        difficultyTarget(11, category, requested.recovery)!,
+        ...fallbackTargets(base, true).slice(0, 3),
+      ];
+    }
     if (size < MIN_ASSIGNABLE_SIZE) return targets;
     const smaller = Math.max(MIN_ASSIGNABLE_SIZE, size - 1);
     add(size, category);
@@ -99,7 +111,7 @@ export function selectProceduralPuzzle(
 ): PuzzleOutcome {
   const production = job.selectionVersion === SELECTION_VERSION;
   const requested = production
-    ? productionProfile(job.level, job.seed)
+    ? (GRID_11_GENERATION_ENABLED ? policyDProfile : productionProfile)(job.level, job.seed)
     : profileForLevel(job.level, job.seed, progression);
   let attempts = 0;
   if (!requested) return { kind: 'error', id: job.id, attempts };
