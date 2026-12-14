@@ -223,6 +223,8 @@ La build PWA provata con `node scripts/benchmark-integration.js 2` su Chromium 1
 
 ### F5.6 · Aiuti deduttivi
 
+> Nota storica. Per selezione e presentazione prevalgono [F6.8b](f68b/consegna.md) e [F6.8c](f68c/consegna.md). La precedenza contestuale vale solo per gli aiuti. Le prove restano interne. La UI presenta un solo passo, senza istruzioni specifiche per le X manuali.
+
 `findLogicalHint(layout, board, options?)` usa il layout, le impronte già confermate e le croci rosse certificate. Le croci manuali entrano nel ragionamento solo quando una deduzione le dimostra. Il selettore usa l’ordine T1–T7 del motore e salta un passo se tutte le sue conseguenze sono esclusioni già segnate. Conserva i passi ricostruiti per motivare le premesse. Una conferma utile resta tale anche quando la cella contiene una croce manuale. Ad esempio, «In riga 4 resta un solo candidato: riga 4, colonna 3» è seguito dall’indicazione di sostituire l’eventuale croce. Per T7 si mostrano l’ipotesi, la sequenza che porta al conflitto e la conseguenza opposta.
 
 La ricerca ha un budget condiviso di 50.000 unità tra tutti i passi e accetta cancellazione cooperativa. L’interfaccia la esegue nella conferma dell’aiuto, in modo sincrono, sullo stato corrente. Assenza di una deduzione, esaurimento del budget o errore di persistenza lasciano intatto il saldo.
