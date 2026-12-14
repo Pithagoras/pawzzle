@@ -1,3 +1,4 @@
+import { spotlight } from './spotlight';
 import type { HintSuggestion } from '../application/logical-hint';
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
@@ -248,6 +249,7 @@ export function Board({
     }
   }
 
+  const lit = hint && spotlight(hint);
   const grid = (
     <div
       ref={boardElement}
@@ -279,18 +281,7 @@ export function Board({
               : undefined
           }
           data-motion={validationMotion?.get(index)}
-          data-hint-role={
-            hint &&
-            (hint.actions.includes(index)
-              ? 'effect'
-              : hint.candidates.includes(index)
-                ? 'candidate'
-                : hint.premises.includes(index) || hint.directSupport?.paw === index
-                  ? 'premise'
-                  : hint.represented.includes(index)
-                    ? 'represented'
-                    : undefined)
-          }
+          data-spotlight={lit?.has(index) || undefined}
           data-hint-action={hint?.actions.includes(index) ? hint.action : undefined}
           disabled={locked}
           data-pressed={pressedCell === index || undefined}

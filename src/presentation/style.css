@@ -453,6 +453,7 @@ button:focus-visible {
   line-height: 1.15;
 }
 .logical-hint p {
+  text-wrap: pretty;
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.25;
@@ -479,33 +480,14 @@ button:focus-visible {
     gap: 6px;
   }
 }
-.board[data-consulting] .cell:not([data-hint-role])::before {
-  opacity: 0.65;
-}
-.board .cell:where([data-hint-role]:not([data-hint-role='represented']))::after {
+.board[data-consulting] .cell:not([data-spotlight])::after {
   content: '';
   pointer-events: none;
   position: absolute;
-  inset: 1px;
-  border: 2px dashed var(--paw-text);
+  inset: 0;
+  z-index: 1;
   border-radius: var(--paw-cell-radius);
-}
-.board .cell[data-hint-role='candidate']::after {
-  border: 3px solid var(--paw-text);
-  mask:
-    linear-gradient(black 0 0) 0 0 / 32% 32% no-repeat,
-    linear-gradient(black 0 0) 100% 0 / 32% 32% no-repeat,
-    linear-gradient(black 0 0) 0 100% / 32% 32% no-repeat,
-    linear-gradient(black 0 0) 100% 100% / 32% 32% no-repeat;
-}
-.board .cell[data-hint-role='effect']::after {
-  border: 3px solid var(--paw-text);
-  box-shadow:
-    inset 0 0 0 1px var(--paw-ivory),
-    0 0 0 1px var(--paw-ivory);
-}
-.board .cell[data-hint-action='place']::after {
-  border-radius: 50%;
+  background: rgb(0 0 0 / var(--spotlight-shade, 50%));
 }
 
 .board:not([data-game-grid]) .cell[data-hypothesis] {

@@ -86,6 +86,29 @@ function geometry(page: Page) {
     ),
   ]);
 }
+async function compare(page: Page, path: string, labels: string[], shots: Buffer[]) {
+  const strip = await page.context().newPage();
+  try {
+    await strip.setViewportSize({ width: 1170, height: 884 });
+    await strip.setContent(
+      '<style>body{display:flex;margin:0;font:600 18px/40px system-ui;text-align:center;background:#fff9ef;color:#49332b}img{display:block}</style>' +
+        shots
+          .map(
+            (shot, i) =>
+              '<div>' +
+              labels[i] +
+              '<img src="data:image/png;base64,' +
+              shot.toString('base64') +
+              '"></div>',
+          )
+          .join(''),
+    );
+    await strip.screenshot({ path, fullPage: true });
+  } finally {
+    await strip.close();
+  }
+}
+
 for (const [index, [id, name, shot]] of examples.entries()) {
   test('geometria e ruoli ' + name, async ({ page, browserName }) => {
     const data = example(id, name);
@@ -102,10 +125,17 @@ for (const [index, [id, name, shot]] of examples.entries()) {
     const marks = () =>
       cells.evaluateAll((items) => items.map((el) => el.querySelector('img')?.src));
     const original = await marks();
+    const originalColors = await cells.evaluateAll((items) =>
+      items.map((el) => getComputedStyle(el, '::before').backgroundColor),
+    );
     for (const [i, [width, height]] of sizes.entries()) {
       if (index >= 6 && i !== shot) continue;
       await page.setViewportSize({ width, height });
       await page.evaluate(() => window.scrollTo(0, 0));
+      const folder = browserName === 'chromium' && process.env.PAWZZLE_HINT_SCREENSHOTS;
+      const capture = folder && i === shot && name === 'T3';
+      const shotOptions = { fullPage: true, animations: 'disabled' } as const;
+      const initial = capture ? await page.screenshot(shotOptions) : null;
       const before = await geometry(page);
       expect(before).toHaveLength(5);
       const click = (name: RegExp) =>
@@ -127,21 +157,31 @@ for (const [index, [id, name, shot]] of examples.entries()) {
           items.map((e, i) => (e.hasAttribute('data-hint-action') ? i : -1)).filter((i) => i >= 0),
         ),
       ).toEqual([...h.actions].sort((a, b) => a - b));
-      expect(
-        await cells.evaluateAll((items) => items.map((e) => e.getAttribute('data-hint-role'))),
-      ).toEqual(
-        data.board.map((_, j) =>
-          h.actions.includes(j)
-            ? 'effect'
-            : h.candidates.includes(j)
-              ? 'candidate'
-              : h.premises.includes(j) || j === h.directSupport?.paw
-                ? 'premise'
-                : h.represented.includes(j)
-                  ? 'represented'
-                  : null,
-        ),
+      const expected = new Set([...h.actions, ...h.candidates]);
+      if (h.technique === 'T1' || h.technique === 'T7') h.premises.forEach((i) => expected.add(i));
+      if (h.directSupport) expected.add(h.directSupport.paw);
+      const appearance = () =>
+        cells.evaluateAll((items) =>
+          items.map((el) => {
+            const overlay = getComputedStyle(el, '::after');
+            return [
+              el.hasAttribute('data-spotlight'),
+              overlay.content === 'none' ? null : overlay.backgroundColor,
+              getComputedStyle(el, '::before').backgroundColor,
+            ];
+          }),
+        );
+      const shades = await appearance();
+      expect(shades).toEqual(
+        data.board.map((_, j) => [
+          expected.has(j),
+          expected.has(j) ? null : 'rgba(0, 0, 0, 0.5)',
+          originalColors[j],
+        ]),
       );
+      await expect(page.locator('[data-hint-role]')).toHaveCount(0);
+      await expect(page.locator('.logical-hint p')).toHaveCount(1);
+      await expect(page.locator('.logical-hint button')).toHaveCount(1);
       expect(
         await page.evaluate(
           () =>
@@ -151,12 +191,29 @@ for (const [index, [id, name, shot]] of examples.entries()) {
         ),
       ).toBe(true);
       expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      if (i === shot && browserName === 'chromium' && process.env.PAWZZLE_HINT_SCREENSHOTS)
-        await page.screenshot({
-          path: process.env.PAWZZLE_HINT_SCREENSHOTS + '/' + name + '.png',
-          fullPage: true,
-          animations: 'disabled',
-        });
+      const picture =
+        folder && (i === shot || (name === 'T3-11' && width === 414))
+          ? await page.screenshot({
+              ...shotOptions,
+              path: folder + '/' + name + (i === shot ? '' : '-414') + '.png',
+            })
+          : null;
+      if (capture) {
+        const shots: Buffer[] = [];
+        for (const opacity of [35, 50, 65]) {
+          await page
+            .locator('.board')
+            .evaluate(
+              (el, n) => (el as HTMLElement).style.setProperty('--spotlight-shade', n + '%'),
+              opacity,
+            );
+          shots.push(await page.screenshot(shotOptions));
+        }
+        await page
+          .locator('.board')
+          .evaluate((el) => (el as HTMLElement).style.removeProperty('--spotlight-shade'));
+        await compare(page, folder + '/intensita.png', ['35%', '50%', '65%'], shots);
+      }
       await close.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect
         .poll(() =>
@@ -180,7 +237,19 @@ for (const [index, [id, name, shot]] of examples.entries()) {
       await expect(page.locator('.game-actions')).toBeVisible();
       expect(await geometry(page)).toEqual(before);
       expect(await marks()).toEqual(original);
-      await expect(page.locator('[data-hint-role],.cell:disabled')).toHaveCount(0);
+      await expect(
+        page.locator(
+          '[data-hint-role],[data-spotlight],[data-consulting],[data-hint-action],.cell:disabled',
+        ),
+      ).toHaveCount(0);
+      expect(await appearance()).toEqual(originalColors.map((color) => [false, null, color]));
+      if (capture && initial && picture)
+        await compare(
+          page,
+          folder + '/stabilita.png',
+          ['Prima', 'Durante', 'Dopo'],
+          [initial, picture, await page.screenshot(shotOptions)],
+        );
     }
   });
 }

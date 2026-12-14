@@ -69,10 +69,7 @@ if (previousHints) {
       await open('Riapri suggerimento');
       await expect(page.getByText(/resta un solo posto/)).toBeVisible();
       await expect(page.locator('.logical-hint button')).toHaveCount(1);
-      await expect(page.locator('.board .cell').nth(38)).toHaveAttribute(
-        'data-hint-role',
-        'effect',
-      );
+      await expect(page.locator('.board .cell').nth(38)).toHaveAttribute('data-spotlight', 'true');
       expect(await saved()).toMatchObject({
         availableHints: 0,
         session: { game: before.session!.game, logicalHint: 1, hintsUsed: 1, logicalHintsUsed: 1 },

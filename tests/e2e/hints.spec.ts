@@ -108,7 +108,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   const cell = (await cells(page).nth(1).boundingBox())!;
   await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
 
-  await expect(grid.locator('[data-hint-role="effect"]')).not.toHaveCount(0);
+  await expect(grid.locator('[data-spotlight]')).not.toHaveCount(0);
   expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
   await expect(page.getByRole('navigation', { name: 'Passaggi della spiegazione' })).toHaveCount(0);
   expect(await saved(page)).toMatchObject({
@@ -121,13 +121,13 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
 
   await expect(page.getByText(/resta un solo posto/)).toBeVisible();
-  await expect(cells(page).nth(31)).toHaveAttribute('data-hint-role', 'effect');
+  await expect(cells(page).nth(31)).toHaveAttribute('data-spotlight', 'true');
   expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
   await page.getByRole('button', { name: 'Ho capito' }).click();
   await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();
   await expect(grid.locator('button:disabled')).toHaveCount(0);
   await page.getByRole('button', { name: 'Prova' }).click();
-  await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
+  await expect(grid.locator('[data-spotlight]')).toHaveCount(0);
   await expect(help(page)).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: /^Suggerimento logico|^Rivela impronta/ }),
@@ -147,7 +147,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await expect(
     page.locator('.flow-stats > div').filter({ hasText: 'Aiuti utilizzati' }).locator('strong'),
   ).toHaveText('2');
-  await expect(grid.locator('[data-hint-role]')).toHaveCount(0);
+  await expect(grid.locator('[data-spotlight]')).toHaveCount(0);
 });
 
 for (const viewport of [
@@ -207,8 +207,7 @@ for (const viewport of [
       hint.suggestion.action,
     );
     for (const i of hint.step.proof.conflict.cells)
-      if (i !== effect)
-        await expect(cells(page).nth(i)).toHaveAttribute('data-hint-role', 'premise');
+      if (i !== effect) await expect(cells(page).nth(i)).toHaveAttribute('data-spotlight', 'true');
     expect(await grid.boundingBox()).toMatchObject({
       width: bounds!.width,
       height: bounds!.height,
