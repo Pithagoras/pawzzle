@@ -1,0 +1,1265 @@
+{
+  "candidate": "2181e7b",
+  "builds": [
+    "532b9ae",
+    "2181e7b OFF",
+    "2181e7b ON",
+    "adbae9c"
+  ],
+  "inventory": [
+    {
+      "i": 0,
+      "entry": 323250,
+      "js": 373254,
+      "worker": 26096,
+      "total": 1958401,
+      "files": 32,
+      "precache": 1940146,
+      "entries": 30,
+      "sw": "00738a648863cb813f89ac2f85b7069cc3ed5d65fd9dae46b5976bc990f6ffa3"
+    },
+    {
+      "i": 1,
+      "entry": 325473,
+      "js": 375771,
+      "worker": 26390,
+      "total": 1961004,
+      "files": 32,
+      "precache": 1942749,
+      "entries": 30,
+      "sw": "61942a4533924eccf1d7292f223e393823c8697653e4e42a99a9d6b92a57879c"
+    },
+    {
+      "i": 2,
+      "entry": 325473,
+      "js": 375938,
+      "worker": 26557,
+      "total": 1961171,
+      "files": 32,
+      "precache": 1942916,
+      "entries": 30,
+      "sw": "2fbe33f178f198125baa9752d0fcd35220d97aac4833cd723a63964884f9d50d"
+    },
+    {
+      "i": 3,
+      "entry": 347537,
+      "js": 397846,
+      "worker": 26557,
+      "total": 1983495,
+      "files": 32,
+      "precache": 1965396,
+      "entries": 30,
+      "sw": "0b8096001c5c76e6cb321521203c430b70944e67d8e9e8a3f9c1ee7079f7f742"
+    }
+  ],
+  "timings": [
+    {
+      "browserName": "chromium",
+      "index": 0,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          972
+        ],
+        [
+          56,
+          68
+        ],
+        [
+          57,
+          965
+        ],
+        [
+          58,
+          1812
+        ],
+        [
+          59,
+          759
+        ]
+      ],
+      "fill": 4577,
+      "L66": 250,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 1,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          989
+        ],
+        [
+          56,
+          77
+        ],
+        [
+          57,
+          938
+        ],
+        [
+          58,
+          1863
+        ],
+        [
+          59,
+          680
+        ]
+      ],
+      "fill": 4549,
+      "L66": 247,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 2,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          1058
+        ],
+        [
+          56,
+          71
+        ],
+        [
+          57,
+          966
+        ],
+        [
+          58,
+          523
+        ],
+        [
+          59,
+          841
+        ]
+      ],
+      "fill": 3459,
+      "L66": 4521,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 1,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          1009
+        ],
+        [
+          56,
+          66
+        ],
+        [
+          57,
+          974
+        ],
+        [
+          58,
+          1827
+        ],
+        [
+          59,
+          689
+        ]
+      ],
+      "fill": 4566,
+      "L66": 241,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 2,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          1018
+        ],
+        [
+          56,
+          69
+        ],
+        [
+          57,
+          998
+        ],
+        [
+          58,
+          526
+        ],
+        [
+          59,
+          867
+        ]
+      ],
+      "fill": 3480,
+      "L66": 4404,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 0,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          949
+        ],
+        [
+          56,
+          68
+        ],
+        [
+          57,
+          927
+        ],
+        [
+          58,
+          1787
+        ],
+        [
+          59,
+          698
+        ]
+      ],
+      "fill": 4430,
+      "L66": 245,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 2,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          1048
+        ],
+        [
+          56,
+          72
+        ],
+        [
+          57,
+          948
+        ],
+        [
+          58,
+          540
+        ],
+        [
+          59,
+          927
+        ]
+      ],
+      "fill": 3535,
+      "L66": 4450,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 0,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          969
+        ],
+        [
+          56,
+          71
+        ],
+        [
+          57,
+          1010
+        ],
+        [
+          58,
+          1802
+        ],
+        [
+          59,
+          753
+        ]
+      ],
+      "fill": 4605,
+      "L66": 239,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "chromium",
+      "index": 1,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          978
+        ],
+        [
+          56,
+          71
+        ],
+        [
+          57,
+          931
+        ],
+        [
+          58,
+          1739
+        ],
+        [
+          59,
+          688
+        ]
+      ],
+      "fill": 4409,
+      "L66": 250,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 0,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          1160
+        ],
+        [
+          56,
+          74
+        ],
+        [
+          57,
+          1042
+        ],
+        [
+          58,
+          1992
+        ],
+        [
+          59,
+          783
+        ]
+      ],
+      "fill": 5069,
+      "L66": 297,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 1,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          1122
+        ],
+        [
+          56,
+          78
+        ],
+        [
+          57,
+          1067
+        ],
+        [
+          58,
+          2004
+        ],
+        [
+          59,
+          765
+        ]
+      ],
+      "fill": 5059,
+      "L66": 314,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 2,
+      "rep": 0,
+      "jobs": [
+        [
+          55,
+          1220
+        ],
+        [
+          56,
+          87
+        ],
+        [
+          57,
+          1085
+        ],
+        [
+          58,
+          577
+        ],
+        [
+          59,
+          996
+        ]
+      ],
+      "fill": 4001,
+      "L66": 4723,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 1,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          1102
+        ],
+        [
+          56,
+          77
+        ],
+        [
+          57,
+          1019
+        ],
+        [
+          58,
+          1945
+        ],
+        [
+          59,
+          751
+        ]
+      ],
+      "fill": 4931,
+      "L66": 323,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 2,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          1118
+        ],
+        [
+          56,
+          92
+        ],
+        [
+          57,
+          1095
+        ],
+        [
+          58,
+          543
+        ],
+        [
+          59,
+          940
+        ]
+      ],
+      "fill": 3805,
+      "L66": 4691,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 0,
+      "rep": 1,
+      "jobs": [
+        [
+          55,
+          879
+        ],
+        [
+          56,
+          104
+        ],
+        [
+          57,
+          1135
+        ],
+        [
+          58,
+          2076
+        ],
+        [
+          59,
+          805
+        ]
+      ],
+      "fill": 5026,
+      "L66": 303,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 2,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          1188
+        ],
+        [
+          56,
+          77
+        ],
+        [
+          57,
+          1040
+        ],
+        [
+          58,
+          603
+        ],
+        [
+          59,
+          957
+        ]
+      ],
+      "fill": 3904,
+      "L66": 4827,
+      "attempts": 18,
+      "target": 11,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 0,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          1166
+        ],
+        [
+          56,
+          82
+        ],
+        [
+          57,
+          1102
+        ],
+        [
+          58,
+          1966
+        ],
+        [
+          59,
+          787
+        ]
+      ],
+      "fill": 5153,
+      "L66": 344,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    },
+    {
+      "browserName": "webkit",
+      "index": 1,
+      "rep": 2,
+      "jobs": [
+        [
+          55,
+          1150
+        ],
+        [
+          56,
+          82
+        ],
+        [
+          57,
+          1054
+        ],
+        [
+          58,
+          2016
+        ],
+        [
+          59,
+          797
+        ]
+      ],
+      "fill": 5144,
+      "L66": 315,
+      "attempts": 4,
+      "target": 10,
+      "size": 10
+    }
+  ],
+  "concurrency": [
+    {
+      "browserName": "chromium",
+      "scenario": "baseline",
+      "beforeAction": "./assets/index-BSLu0Q3V.js",
+      "scripts": [
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-BSLu0Q3V.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            10
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "chromium",
+      "scenario": "candidate",
+      "beforeAction": "./assets/index-DCgoztVf.js",
+      "scripts": [
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            11
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "chromium",
+      "scenario": "upgrade",
+      "beforeAction": "./assets/index-DCgoztVf.js",
+      "scripts": [
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            11
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "chromium",
+      "scenario": "frozen",
+      "beforeAction": "./assets/index-DCgoztVf.js",
+      "scripts": [
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            11
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "webkit",
+      "scenario": "baseline",
+      "beforeAction": "./assets/index-BSLu0Q3V.js",
+      "scripts": [
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-BSLu0Q3V.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            10
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "webkit",
+      "scenario": "candidate",
+      "beforeAction": "./assets/index-DCgoztVf.js",
+      "scripts": [
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            11
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "browserName": "webkit",
+      "scenario": "upgrade",
+      "beforeAction": "./assets/index-DCgoztVf.js",
+      "scripts": [
+        "./assets/index-BSLu0Q3V.js",
+        "./assets/index-DCgoztVf.js",
+        "./assets/index-DCgoztVf.js"
+      ],
+      "advanced": [
+        42,
+        53,
+        [
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ],
+          [
+            58,
+            11
+          ]
+        ]
+      ],
+      "after": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ],
+      "reopened": [
+        41,
+        52,
+        [
+          [
+            53,
+            10
+          ],
+          [
+            54,
+            10
+          ],
+          [
+            55,
+            10
+          ],
+          [
+            56,
+            10
+          ],
+          [
+            57,
+            10
+          ]
+        ]
+      ]
+    }
+  ],
+  "activation": [
+    "ACTIVATE chromium [\"58\",\"pending\"] [42,53,[[54,10],[55,10],[56,10],[57,10],[58,11]]]",
+    "ACTIVATE webkit [\"58\",\"pending\"] [42,53,[[54,10],[55,10],[56,10],[57,10],[58,11]]]"
+  ],
+  "checks": [
+    "BOUNDARY [40,51,[[52,9],[53,10],[54,10],[55,10],[56,10]]]",
+    "BOUNDARY [44,55,[[56,10],[57,10],[58,10],[59,10],[60,10]]]",
+    "BOUNDARY [40,51,[[52,9],[53,10],[54,10],[55,10],[56,10]]]",
+    "BOUNDARY [44,55,[[56,10],[57,10],[58,10],[59,10],[60,10]]]",
+    "RETURN chromium 0 [46,57,[[58,10],[59,10],[60,10],[61,10],[62,10]]]",
+    "RETURN chromium 1 [46,57,[[58,10],[59,10],[60,10],[61,10],[62,10]]]",
+    "RETURN webkit 0 [46,57,[[58,10],[59,10],[60,10],[61,10],[62,10]]]",
+    "RETURN webkit 1 [46,57,[[58,10],[59,10],[60,10],[61,10],[62,10]]]"
+  ]
+}
