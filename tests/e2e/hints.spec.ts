@@ -94,18 +94,20 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await page.getByRole('button', { name: 'Annulla' }).click();
   expect((await saved(page)).availableHints).toBe(10);
   await choose();
+  const beforeConfirm = await grid.boundingBox();
   await page.getByRole('button', { name: 'Utilizza aiuto' }).evaluate((node: HTMLButtonElement) => {
     node.click();
     node.click();
   });
-  await expect(grid.locator('[data-hint-role="premise"]')).not.toHaveCount(0);
+  await expect(cells(page).nth(31)).toHaveAttribute('data-hint-action', 'place');
+  expect(await grid.boundingBox()).toEqual(beforeConfirm);
   expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
-  await expect(page.getByRole('heading', { name: 'Pawzzle' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();
   await expect(help(page)).toHaveCount(0);
   await expect(grid.locator('button:disabled')).toHaveCount(first.size ** 2);
   const cell = (await cells(page).nth(1).boundingBox())!;
   await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
-  await page.getByRole('button', { name: 'Spiegazione completa' }).click();
+
   await expect(grid.locator('[data-hint-role="effect"]')).not.toHaveCount(0);
   expect(await grid.boundingBox()).toMatchObject({ width: bounds!.width, height: bounds!.height });
   await expect(page.getByRole('navigation', { name: 'Passaggi della spiegazione' })).toHaveCount(0);
@@ -117,11 +119,11 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await continueGame(page);
   await choose();
   await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
-  await page.getByRole('button', { name: 'Spiegazione completa' }).click();
-  await expect(page.getByText(/resta un solo candidato: \(riga 6, colonna 2\)/)).toBeVisible();
+
+  await expect(page.getByText(/resta un solo posto/)).toBeVisible();
   await expect(cells(page).nth(31)).toHaveAttribute('data-hint-role', 'effect');
   expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
-  await page.getByRole('button', { name: 'Ho capito, continua' }).click();
+  await page.getByRole('button', { name: 'Ho capito' }).click();
   await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();
   await expect(grid.locator('button:disabled')).toHaveCount(0);
   await page.getByRole('button', { name: 'Prova' }).click();
@@ -195,38 +197,23 @@ for (const viewport of [
     expect(await grid.evaluate((board) => board.getBoundingClientRect().top + scrollY)).toBe(
       boardTop,
     );
-    await page.getByRole('button', { name: 'Spiegazione completa' }).click();
+
     const panel = page.getByRole('region', { name: 'Suggerimento logico' });
-    await expect(panel).toHaveCSS('overflow-y', 'visible');
-    expect(await panel.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
-      viewport.width,
+    await expect(panel.getByRole('button')).toHaveCount(1);
+    await expect(panel.locator('p')).toContainText('dopo altre deduzioni');
+    const effect = hint.step.proof.assumption.cell;
+    await expect(cells(page).nth(effect)).toHaveAttribute(
+      'data-hint-action',
+      hint.suggestion.action,
     );
-    await expect(panel.getByRole('list', { name: 'Legenda' })).toBeVisible();
-    const back = page.getByRole('button', { name: 'Indietro' });
-    const next = page.getByRole('button', { name: 'Avanti' });
-    await expect(back).toBeDisabled();
-    const firstHeading = await panel.getByRole('heading', { level: 2 }).textContent();
-    await next.click();
-    await back.click();
-    await expect(panel.getByRole('heading', { level: 2 })).toHaveText(firstHeading!);
-    for (let count = 0; (await next.isEnabled()) && count < 100; count++) {
-      if ((await panel.getByRole('heading', { level: 2 }).textContent()) === 'Ipotesi') {
-        await expect(cells(page).nth(hint.step.proof.assumption.cell)).toHaveAttribute(
-          'data-hint-role',
-          'premise',
-        );
-      }
-      await next.click();
-    }
-    await expect(panel.getByRole('heading', { name: 'Deduzione conclusiva' })).toBeVisible();
-    const effect = [...hint.step.confirmed, ...hint.step.excluded][0];
-    await expect(cells(page).nth(effect)).toHaveAttribute('data-hint-role', 'effect');
-    await expect(next).toBeDisabled();
+    for (const i of hint.step.proof.conflict.cells)
+      if (i !== effect)
+        await expect(cells(page).nth(i)).toHaveAttribute('data-hint-role', 'premise');
     expect(await grid.boundingBox()).toMatchObject({
       width: bounds!.width,
       height: bounds!.height,
     });
-    await page.getByRole('button', { name: 'Ho capito, continua' }).click();
+    await page.getByRole('button', { name: 'Ho capito' }).click();
     expect(await grid.evaluate((board) => board.getBoundingClientRect().top + scrollY)).toBe(
       boardTop,
     );
@@ -479,4 +466,42 @@ test('comandi contestuali su una riga e Home accessibile nell’intestazione a 3
   await expect(home).toHaveText('');
   await expect(home).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   expect((await board.boundingBox())!.width).toBe(boardWidth);
+});
+
+test('sospende e riapre lo stesso aiuto, poi dà precedenza al conflitto', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  await other.goto('./icons/app-icon.svg');
+  await page.goto('./');
+  await continueGame(page);
+  const open = async (name: string) => {
+    await help(page).click();
+    await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+    await page.getByRole('button', { name }).click();
+    await expect(page.locator('.logical-hint')).toBeVisible();
+  };
+  await open('Utilizza aiuto');
+  const before = await saved(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await expect(page.locator('#root')).toHaveJSProperty('inert', true);
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(page.locator('#root')).toHaveJSProperty('inert', false);
+  await page.getByRole('button', { name: 'Ho capito' }).click();
+  await page.locator('.game-home').click();
+  await continueGame(page);
+  await open('Riapri suggerimento');
+  expect(await saved(page)).toMatchObject({
+    availableHints: before.availableHints,
+    session: { game: before.session!.game, hintsUsed: 1, logicalHintsUsed: 1 },
+  });
+  const external = await other.evaluate((key) => {
+    const value = JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), availableHints: 7 });
+    localStorage.setItem(key, value);
+    return value;
+  }, profileKey);
+  await expect(page.getByText('Partita aggiornata altrove')).toBeVisible();
+  await expect(page.locator('.logical-hint')).toHaveCount(0);
+  expect(await page.evaluate((key) => localStorage.getItem(key), profileKey)).toBe(external);
 });

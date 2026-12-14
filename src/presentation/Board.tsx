@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import type { HintSuggestion } from '../application/logical-hint';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import cross from '../assets/cross.svg';
 import paw from '../assets/paw.svg';
@@ -49,8 +50,7 @@ interface BoardProps {
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
   baseBoard?: readonly CellState[];
-  hintPremises?: ReadonlySet<number>;
-  hintEffects?: ReadonlySet<number>;
+  hint?: HintSuggestion;
 }
 
 export function Board({
@@ -67,8 +67,7 @@ export function Board({
   onTap,
   locked,
   baseBoard,
-  hintPremises,
-  hintEffects,
+  hint,
 }: BoardProps) {
   const pointer = useRef<ActivePointer | null>(null);
   const [pressedCell, setPressedCell] = useState<number | null>(null);
@@ -94,6 +93,13 @@ export function Board({
       onChange(updated);
     }),
   );
+
+  useLayoutEffect(() => {
+    if (!hint) return;
+    pointer.current = null;
+    setPressedCell(null);
+    gesture.reset();
+  }, [hint, gesture]);
 
   useEffect(() => {
     const down = (event: globalThis.PointerEvent) => {
@@ -176,6 +182,7 @@ export function Board({
   }
 
   function trace(event: PointerEvent<HTMLButtonElement>) {
+    if (locked) return;
     const active = pointer.current;
     if (active?.id !== event.pointerId) return;
 
@@ -230,6 +237,7 @@ export function Board({
   }
 
   function finish(event: PointerEvent<HTMLButtonElement>) {
+    if (locked) return;
     trace(event);
     const active = pointer.current;
     if (active?.id !== event.pointerId) return;
@@ -244,6 +252,7 @@ export function Board({
     <div
       ref={boardElement}
       className="board"
+      data-consulting={hint ? true : undefined}
       role="group"
       aria-label={label}
       style={{ '--size': size } as CSSProperties}
@@ -271,8 +280,18 @@ export function Board({
           }
           data-motion={validationMotion?.get(index)}
           data-hint-role={
-            hintEffects?.has(index) ? 'effect' : hintPremises?.has(index) ? 'premise' : undefined
+            hint &&
+            (hint.actions.includes(index)
+              ? 'effect'
+              : hint.candidates.includes(index)
+                ? 'candidate'
+                : hint.premises.includes(index) || hint.directSupport?.paw === index
+                  ? 'premise'
+                  : hint.represented.includes(index)
+                    ? 'represented'
+                    : undefined)
           }
+          data-hint-action={hint?.actions.includes(index) ? hint.action : undefined}
           disabled={locked}
           data-pressed={pressedCell === index || undefined}
           data-hypothesis={baseBoard && baseBoard[index] !== cell ? true : undefined}

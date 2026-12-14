@@ -1,224 +1,113 @@
-import { useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import type { LogicalHint } from '../application/logical-hint';
-import type { DeductionStep, LogicalUnit } from '../domain/puzzle-deduction';
-
-const names = {
-  T1: 'Celle incompatibili',
-  T2: 'Candidato unico',
-  T3: 'Regione confinata',
-  T4: 'Riga o colonna confinata',
-  T5: 'Adiacenza inevitabile',
-  T6: 'Gruppi vincolati',
-  T7: 'Prova per contraddizione',
-};
+import { useLayoutEffect, useRef } from 'react';
+import type { HintSuggestion } from '../application/logical-hint';
+import type { LogicalUnit } from '../domain/puzzle-deduction';
 
 function unit({ kind, index }: LogicalUnit) {
-  return `${{ row: 'riga', column: 'colonna', region: 'regione' }[kind]} ${index + 1}`;
+  if (kind === 'region') return 'regione indicata';
+  return (kind === 'row' ? 'riga ' : 'colonna ') + (index + 1);
 }
 
-function position(cell: number, size: number) {
-  return `riga ${Math.floor(cell / size) + 1}, colonna ${(cell % size) + 1}`;
-}
+const plurals = { region: 'regioni', row: 'righe', column: 'colonne' };
 
-function cells(indices: readonly number[], size: number) {
-  const distinct = [...new Set(indices)].sort((a, b) => a - b);
-  if (distinct.length <= 4) return distinct.map((cell) => `(${position(cell, size)})`).join(', ');
-  const columnsByRow = new Map<number, number[]>();
-  for (const cell of distinct) {
-    const row = Math.floor(cell / size) + 1;
-    const columns = columnsByRow.get(row) ?? [];
-    columns.push((cell % size) + 1);
-    columnsByRow.set(row, columns);
-  }
-  return [...columnsByRow]
-    .map(
-      ([row, columns]) =>
-        `riga ${row} (${columns.length === 1 ? 'colonna' : 'colonne'} ${columns.join(', ')})`,
-    )
-    .join(', ');
-}
-
-type DirectStep = Exclude<DeductionStep, { technique: 'T7' }>;
-
-function reason(step: DirectStep, size: number) {
-  const candidates = cells(step.premises, size);
-  const units = step.units.map(unit).join(', ');
-  switch (step.technique) {
+function reason(h: HintSuggestion) {
+  const [source, target] = h.units;
+  switch (h.technique) {
     case 'T1':
-      return `L’impronta in ${candidates} occupa già ${units} ed esclude anche le celle adiacenti, comprese le diagonali.`;
+      return source
+        ? 'C’è già un’impronta nella ' + unit(source)
+        : (h.actions.length === 1 ? 'La cella tocca' : 'Le celle toccano') +
+            ' l’impronta tratteggiata';
     case 'T2':
-      return `In ${units} resta un solo candidato: ${candidates}.`;
+      return (
+        'Nella ' +
+        unit(source) +
+        (h.directSupport ? ', grazie all’impronta tratteggiata,' : '') +
+        ' resta un solo posto'
+      );
     case 'T3':
+      return 'Il gatto di questa regione deve stare nella ' + unit(target);
     case 'T4':
-      return `I candidati di ${unit(step.units[0])}, ${candidates}, appartengono tutti a ${unit(step.units[1])}. L’impronta comune esclude le altre celle di questa seconda unità.`;
+      return 'Il gatto della ' + unit(source) + ' deve stare nella regione indicata dagli angoli';
     case 'T5':
-      return `Le celle da escludere sono adiacenti a ogni candidato di ${units}: ${candidates}. Qualunque candidato ospiti l’impronta, quelle celle devono restare vuote.`;
+      return (
+        (h.actions.length === 1 ? 'La cella incorniciata tocca' : 'Le celle incorniciate toccano') +
+        ' tutte le posizioni possibili nella ' +
+        unit(source)
+      );
     case 'T6': {
-      const count = step.sourceUnitCount ?? 1;
-      const source = step.units.slice(0, count).map(unit).join(', ');
-      const target = step.units.slice(count).map(unit).join(', ');
-      return `I candidati di ${source} (${candidates}) sono tutti in ${target}. Le ${count} impronte occupano tutte queste unità, quindi le altre celle sono escluse.`;
+      const n = h.sourceUnitCount;
+      const count = n === 2 ? 'due' : 'tre';
+      return (
+        'I gatti delle ' +
+        count +
+        ' ' +
+        plurals[source.kind] +
+        ' indicate dagli angoli devono occupare ' +
+        count +
+        ' ' +
+        plurals[h.units[n].kind]
+      );
+    }
+    case 'T7': {
+      const { assumption, conflict, indirect } = h.contradiction!;
+      const start =
+        (assumption.value === 'confirmed' ? 'Con' : 'Senza') +
+        ' un’impronta qui, ' +
+        (indirect ? 'dopo altre deduzioni ' : '');
+      if (conflict.kind === 'adjacent-paws') return start + 'due impronte si toccherebbero';
+      return (
+        start +
+        'la ' +
+        unit(conflict.unit) +
+        (conflict.kind === 'empty-unit' ? ' resterebbe senza candidati' : ' avrebbe due impronte')
+      );
     }
   }
 }
 
-function consequences({ confirmed, excluded }: DeductionStep, size: number, hypothetical = false) {
-  return [
-    confirmed.length
-      ? `${hypothetical ? 'Ne seguirebbe un’impronta' : 'Posiziona un’impronta'} in ${cells(confirmed, size)}.`
-      : '',
-    excluded.length
-      ? `${hypothetical ? 'Resterebbero escluse le celle' : 'Escludi'} ${cells(excluded, size)}.`
-      : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+export function hintText(h: HintSuggestion) {
+  if (h.technique === 'T5')
+    return reason(h) + (h.actions.length === 1 ? '. Escludila.' : '. Escludile.');
+  const action =
+    h.action === 'place'
+      ? 'Metti l’impronta nel cerchio.'
+      : h.actions.length === 1
+        ? 'Escludi la cella incorniciata.'
+        : 'Escludi le celle incorniciate.';
+  return reason(h) + '. ' + action;
 }
 
-interface HintPage {
-  title: string;
-  text: string;
-  premises: readonly number[];
-  effects: readonly number[];
-}
-
-function directPage(step: DirectStep, size: number, hypothetical = false): HintPage {
-  const exclusions = step.premiseExclusions.length
-    ? `Celle già escluse nelle premesse: ${cells(step.premiseExclusions, size)}.`
-    : '';
-  return {
-    title: hypothetical
-      ? `Conseguenza dell’ipotesi · ${names[step.technique]}`
-      : names[step.technique],
-    text: [reason(step, size), exclusions, consequences(step, size, hypothetical)]
-      .filter(Boolean)
-      .join(' '),
-    premises: [...step.premises, ...step.premiseExclusions],
-    effects: [...step.confirmed, ...step.excluded],
-  };
-}
-
-function pagesFor(step: DeductionStep, size: number): HintPage[] {
-  if (step.technique !== 'T7') return [directPage(step, size)];
-  const { assumption, conflict, trace } = step.proof;
-  const outcome =
-    conflict.kind === 'empty-unit'
-      ? `${unit(conflict.unit)} rimane senza candidati.`
-      : conflict.kind === 'multiple-in-unit'
-        ? `${unit(conflict.unit)} avrebbe due impronte.`
-        : 'Le due impronte evidenziate sarebbero adiacenti.';
-  return [
-    {
-      title: 'Ipotesi',
-      text: `Supponi che ${position(assumption.cell, size)} ${assumption.value === 'confirmed' ? 'contenga' : 'non contenga'} un’impronta.`,
-      premises: [assumption.cell],
-      effects: [],
-    },
-    ...trace.map((deduction) => directPage(deduction, size, true)),
-    { title: 'Contraddizione', text: outcome, premises: conflict.cells, effects: [] },
-    {
-      title: 'Deduzione conclusiva',
-      text: `L’ipotesi in ${position(assumption.cell, size)} porta a una contraddizione. Vale quindi l’ipotesi opposta. ${consequences(step, size)}`,
-      premises: [],
-      effects: [...step.confirmed, ...step.excluded],
-    },
-  ];
-}
-
-export function LogicalHintPanel({
-  hint,
-  size,
-  renderBoard,
-  onClose,
-}: {
-  hint: LogicalHint;
+interface Props {
+  hint: HintSuggestion;
   size: number;
-  renderBoard: (page: Pick<HintPage, 'premises' | 'effects'>) => ReactNode;
   onClose: () => void;
-}) {
-  const [index, setIndex] = useState<number | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const { step, reconstructed } = hint;
-  const pages =
-    index === null
-      ? []
-      : [
-          ...reconstructed.flatMap((previous) =>
-            pagesFor(previous, size).map((page) => ({
-              ...page,
-              title: `Esclusione ricostruita · ${page.title}`,
-            })),
-          ),
-          ...pagesFor(step, size),
-        ];
-  const page = index === null ? null : pages[index];
+}
 
-  function show(next: number) {
-    setIndex(next);
-    heading.current?.focus();
-  }
-
+export function LogicalHintPanel({ hint, size, onClose }: Props) {
+  const close = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => close.current?.focus({ preventScroll: true }), []);
+  const positions = hint.actions.map(
+    (i) => 'riga ' + (Math.floor(i / size) + 1) + ', colonna ' + ((i % size) + 1),
+  );
   return (
-    <section className="logical-hint" aria-labelledby="logical-hint-title">
-      {renderBoard(page ?? { premises: step.premises, effects: [] })}
-      <h1 id="logical-hint-title" ref={heading} tabIndex={-1}>
-        Suggerimento logico
-      </h1>
-      <p className="logical-technique">{names[step.technique]}</p>
-      <div aria-live="polite">
-        {page ? (
-          <>
-            {pages.length > 1 && <h2>{page.title}</h2>}
-            <p>{page.text}</p>
-            {index === pages.length - 1 &&
-              hint.crossedConfirmations.map((cell) => (
-                <p key={cell}>
-                  La croce manuale in {position(cell, size)} va sostituita con un’impronta quando
-                  torni alla partita.
-                </p>
-              ))}
-          </>
-        ) : (
-          <p>
-            {step.units.length
-              ? `Osserva ${step.units.slice(0, 3).map(unit).join(', ')}.`
-              : 'Osserva le celle evidenziate.'}
-          </p>
-        )}
-      </div>
-      <ul className="logical-legend" aria-label="Legenda">
-        <li className="logical-premise">Premesse</li>
-        <li className="logical-effect">Conseguenze</li>
-      </ul>
-      <div className="logical-hint-actions">
-        {index === null ? (
-          <button type="button" onClick={() => show(0)}>
-            Spiegazione completa
-          </button>
-        ) : (
-          pages.length > 1 && (
-            <nav aria-label="Passaggi della spiegazione">
-              <button type="button" disabled={index === 0} onClick={() => show(index - 1)}>
-                Indietro
-              </button>
-              <span aria-live="polite">
-                Passaggio {index + 1} di {pages.length}
-              </span>
-              <button
-                type="button"
-                disabled={index === pages.length - 1}
-                onClick={() => show(index + 1)}
-              >
-                Avanti
-              </button>
-            </nav>
-          )
-        )}
-        <button type="button" onClick={onClose}>
-          Ho capito, continua
+    <div className="hint-slot">
+      <section className="logical-hint" aria-labelledby="hint-title">
+        <div>
+          <h2 id="hint-title">Suggerimento logico</h2>
+          <p id="hint-text">{hintText(hint)}</p>
+          <span hidden id="hint-targets">
+            {positions.join('; ')}
+          </span>
+        </div>
+        <button
+          type="button"
+          ref={close}
+          aria-describedby="hint-text hint-targets"
+          onClick={onClose}
+        >
+          Ho capito
         </button>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from '../application/trial';
 import type { TrialState } from '../application/trial';
 import { canUseHint, findRevealableCells } from '../application/hints';
-import type { LogicalHint } from '../application/logical-hint';
+import type { HintSuggestion, LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
 import { isPaw } from '../domain/board';
 import type { Sound } from '../infrastructure/game-audio';
@@ -41,7 +41,7 @@ interface GameProps {
   onReset: () => void;
   onHome: () => void;
   onHint: () => GameState | null;
-  onLogicalHint: () => LogicalHint | null;
+  onLogicalHint: () => Pick<LogicalHint, 'suggestion'> | null;
   initialPaidLogicalHint: boolean;
   availableHints: number;
   updateButton: React.ReactNode;
@@ -83,16 +83,17 @@ export function Game({
   const changedSingle = useRef(false);
   const [boardVersion, setBoardVersion] = useState(0);
   const [paidHint, setPaidHint] = useState(initialPaidLogicalHint);
-  const [logicalHint, setLogicalHint] = useState<LogicalHint | null>(null);
-  const gameScroll = useRef<number | null>(null);
+  const [logicalHint, setLogicalHint] = useState<HintSuggestion | null>(null);
+  const restoringHelp = useRef(false);
   const [hintMessage, setHintMessage] = useState('');
 
   useLayoutEffect(() => {
-    if (logicalHint) window.scrollTo(0, 0);
-    else if (gameScroll.current !== null) {
-      window.scrollTo(0, gameScroll.current);
-      gameScroll.current = null;
+    if (!logicalHint && restoringHelp.current) {
+      document
+        .querySelector<HTMLButtonElement>('.game-actions button[aria-label^="Aiuto"]')
+        ?.focus({ preventScroll: true });
     }
+    restoringHelp.current = Boolean(logicalHint);
   }, [logicalHint]);
 
   function invalidateHint() {
@@ -228,12 +229,12 @@ export function Game({
     game.status === 'playing' &&
     canUseHint(availableHints) &&
     findRevealableCells(puzzle, game).length > 0;
-  function renderBoard(highlights?: { premises: readonly number[]; effects: readonly number[] }) {
+  function renderBoard() {
     return (
       <Board
         key={boardVersion}
         board={visibleBoard}
-        openingWave={microanimations && openingWave && !highlights && !trial && !won && !lost}
+        openingWave={microanimations && openingWave && !logicalHint && !trial && !won && !lost}
         onCancelOpening={() => setOpeningWave(false)}
         validationMotion={validation?.cells}
         baseBoard={trial ? game.board : undefined}
@@ -244,9 +245,8 @@ export function Game({
         onChange={changeBoard}
         onTap={tapCell}
         gameGrid
-        locked={Boolean(highlights) || game.status !== 'playing'}
-        hintPremises={highlights && new Set(highlights.premises)}
-        hintEffects={highlights && new Set(highlights.effects)}
+        locked={Boolean(logicalHint) || game.status !== 'playing'}
+        hint={logicalHint ?? undefined}
       />
     );
   }
@@ -254,12 +254,16 @@ export function Game({
     <>
       <main className="game" data-mode={won ? 'won' : lost ? 'lost' : trial ? 'trial' : 'normal'}>
         <header className="game-header">
-          {!logicalHint && (
-            <button type="button" className="game-home" aria-label="Home" onClick={onHome}>
-              <img src={homeIcon} alt="" />
-            </button>
-          )}
-          <h1 className="game-logo" aria-hidden={Boolean(logicalHint) || undefined}>
+          <button
+            type="button"
+            className="game-home"
+            aria-label="Home"
+            disabled={Boolean(logicalHint)}
+            onClick={onHome}
+          >
+            <img src={homeIcon} alt="" />
+          </button>
+          <h1 className="game-logo">
             <img src={logo} alt="Pawzzle" />
           </h1>
           <p className="game-level">Livello {puzzle.level}</p>
@@ -302,22 +306,19 @@ export function Game({
         <div className="game-result-slot">
           {outcome && <OutcomeStats session={outcome.session} size={puzzle.size} />}
         </div>
-        {logicalHint ? (
-          <LogicalHintPanel
-            hint={logicalHint}
-            size={puzzle.size}
-            renderBoard={renderBoard}
-            onClose={() => setLogicalHint(null)}
-          />
-        ) : (
-          renderBoard()
-        )}
+        {renderBoard()}
         <RegionMedals
           size={puzzle.size}
           mask={completedRegions(game.board, puzzle.regions)}
           motionMask={validation?.regions}
         />
-        {logicalHint ? null : won || lost ? (
+        {logicalHint ? (
+          <LogicalHintPanel
+            hint={logicalHint}
+            size={puzzle.size}
+            onClose={() => setLogicalHint(null)}
+          />
+        ) : won || lost ? (
           outcome && <OutcomeDetails {...outcome} />
         ) : (
           <GameActions
@@ -338,8 +339,8 @@ export function Game({
               setHintMessage('');
               setPaidHint(true);
               setValidation(undefined);
-              gameScroll.current = window.scrollY;
-              setLogicalHint(hint);
+
+              setLogicalHint(hint.suggestion);
             }}
             onTrial={enterTrial}
             onCancel={cancelTrial}

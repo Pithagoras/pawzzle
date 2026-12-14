@@ -67,8 +67,8 @@ if (previousHints) {
       await page.reload();
       await page.locator('.home-continue').click();
       await open('Riapri suggerimento');
-      await expect(page.getByText('Candidato unico', { exact: true })).toBeVisible();
-      await button('Spiegazione completa').click();
+      await expect(page.getByText(/resta un solo posto/)).toBeVisible();
+      await expect(page.locator('.logical-hint button')).toHaveCount(1);
       await expect(page.locator('.board .cell').nth(38)).toHaveAttribute(
         'data-hint-role',
         'effect',
@@ -365,7 +365,7 @@ for (const [phase, baselineDirectory] of [
           expect((await save()).availableHints).toBe(initial - 2);
           expect((await save()).session!.hintsUsed).toBe(before.session!.hintsUsed);
           if (phase === 'F6.7' && !consumes) {
-            await button('Ho capito, continua').click();
+            await button('Ho capito').click();
             await button('Aiuto 0').click();
             await page.getByRole('button', { name: /^Rivela impronta/ }).click();
             await button('Utilizza aiuto').click();
@@ -802,6 +802,63 @@ if (previous && rollback && sibling) {
       await home.waitFor();
       expect((await read()).procedural.reserve[3]).toEqual(queue[4]);
       expect(await snapshot()).toEqual(before);
+    } finally {
+      await close();
+    }
+  });
+}
+
+const paidHints = process.env.PAWZZLE_PAID_HINTS;
+if (paidHints && !consumes) {
+  test('aggiornamento in attesa durante il suggerimento e riapertura gratuita con consumo attivo', async ({
+    page,
+    context,
+  }) => {
+    let files = await deployment('dist');
+    const { url, close } = await serveDeployment(() => files);
+    try {
+      const saved = () =>
+        page.evaluate((k) => JSON.parse(localStorage.getItem(k)!) as Profile, profileKey);
+      const button = (name: string | RegExp) => page.getByRole('button', { name });
+      const open = async (action: string) => {
+        await page.locator('.home-continue').click();
+        await button(/^Aiuto /).click();
+        await button(/^Suggerimento logico/).click();
+        await button(action).click();
+        await expect(page.locator('.logical-hint')).toBeVisible();
+      };
+      await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.reload();
+      await open('Utilizza aiuto');
+      const before = await saved();
+      const bounds = await page.locator('.board').boundingBox();
+      const text = await page.locator('.logical-hint p').innerText();
+      files = await deployment(paidHints);
+      await page.evaluate(async () => {
+        await (await navigator.serviceWorker.ready).update();
+      });
+      await page.waitForFunction(
+        async () =>
+          (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+      );
+      await expect(button('Aggiorna Pawzzle')).toHaveCount(0);
+      await expect(page.locator('.logical-hint p')).toHaveText(text);
+      expect(await page.locator('.board').boundingBox()).toEqual(bounds);
+      await button('Ho capito').click();
+      await Promise.all([
+        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+        button('Aggiorna Pawzzle').click(),
+      ]);
+      await page.locator('.home-continue').waitFor();
+      await context.setOffline(true);
+      await page.reload();
+      await open('Riapri suggerimento');
+      await expect(page.locator('.logical-hint p')).toHaveText(text);
+      expect(await saved()).toMatchObject({
+        availableHints: before.availableHints,
+        session: { game: before.session!.game, logicalHint: 1, hintsUsed: 1, logicalHintsUsed: 1 },
+      });
     } finally {
       await close();
     }
