@@ -1,10 +1,12 @@
 import { profileForLevel } from './difficulty-progression';
 import { difficultyTarget } from './puzzle-difficulty';
 import type { DifficultyCategory } from './puzzle-difficulty';
-import { layoutFingerprint } from './procedural-puzzle';
+import { canonicalRegions } from './procedural-puzzle';
 import type { PuzzleLayout } from './puzzle';
 import type { GeneratorStrategy } from './puzzle-generator';
 
+// Build switch for new assignments only. Saved puzzles always remain readable.
+export const GRID_11_GENERATION_ENABLED = false;
 export const STATIC_CATALOG_VERSION = 2;
 export const SELECTION_VERSION = 2;
 export const PROGRESSION_VERSION = 3;
@@ -58,7 +60,7 @@ export function productionProfile(level: number, seed: number) {
 }
 
 export function canonicalDifficultyLayout(layout: PuzzleLayout): PuzzleLayout {
-  return { size: layout.size, regions: [...layoutFingerprint(layout)].map(Number) };
+  return { size: layout.size, regions: canonicalRegions(layout) };
 }
 
 const strategyPools: Record<DifficultyCategory, readonly GeneratorStrategy[]> = {

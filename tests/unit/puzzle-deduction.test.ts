@@ -186,7 +186,8 @@ it('T7 conferma una cella se escluderla svuoterebbe un’unità', () => {
 });
 
 it('separa input invalidi, premesse incompatibili, cancellazione e stallo', () => {
-  expect(analyzeDeduction(stripes(11)).status).toBe('INVALID');
+  expect(analyzeDeduction(stripes(11)).status).toBe('STALLED');
+  expect(analyzeDeduction(stripes(12)).status).toBe('INVALID');
   expect(analyzeDeduction({ size: 2, regions: [0, 1, 1, 0] }).status).toBe('INVALID');
   expect(analyzeDeduction(stripes(5), { confirmed: [0], certifiedExclusions: [0] }).status).toBe(
     'INVALID',

@@ -35,7 +35,7 @@ export function difficultyTarget(
   category: DifficultyCategory,
   recovery = false,
 ): DifficultyTarget | null {
-  if (!Number.isInteger(size) || size < 6 || size > 10 || !DIFFICULTIES.includes(category)) {
+  if (!Number.isInteger(size) || size < 6 || size > 11 || !DIFFICULTIES.includes(category)) {
     return null;
   }
   if (recovery && category !== 'EASY' && category !== 'NORMAL') return null;
@@ -153,7 +153,7 @@ export function classifyDifficulty(
   layout: PuzzleLayout,
   options: ClassificationOptions = {},
 ): DifficultyAssessment {
-  if (!Number.isInteger(layout?.size) || layout.size < 6 || layout.size > 10) {
+  if (!Number.isInteger(layout?.size) || layout.size < 6 || layout.size > 11) {
     return { status: 'UNCLASSIFIED', reason: 'INVALID' };
   }
   for (const limit of GROUPS) {
@@ -199,7 +199,7 @@ export function checkDifficultyCompatibility(
     layout.size !== target.size ||
     !Number.isInteger(target.size) ||
     target.size < 6 ||
-    target.size > 10
+    target.size > 11
   ) {
     return { compatible: false, reason: 'SIZE' };
   }

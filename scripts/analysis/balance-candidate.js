@@ -1,4 +1,4 @@
-import { layoutFingerprint } from '../../src/domain/procedural-puzzle.ts';
+import { canonicalRegions, layoutFingerprint } from '../../src/domain/procedural-puzzle.ts';
 
 export const PROGRESSION_V3 = 3;
 
@@ -17,7 +17,7 @@ const early = [
 ];
 
 export function canonicalDifficultyLayout(layout) {
-  return { size: layout.size, regions: [...layoutFingerprint(layout)].map(Number) };
+  return { size: layout.size, regions: canonicalRegions(layout) };
 }
 
 export function progressionV3(level, seed, profileForLevel, difficultyTarget) {

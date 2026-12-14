@@ -159,7 +159,7 @@ export const EXPERIMENTAL_THRESHOLDS = {
 
 export function classifyDifficultyV2(layout: PuzzleLayout, options: Options = {}) {
   const size = layout?.size;
-  if (!Number.isInteger(size) || size < 6 || size > 10)
+  if (!Number.isInteger(size) || size < 6 || size > 11)
     return { status: 'UNCLASSIFIED', reason: 'INVALID' } as const;
   for (const group of GROUPS) {
     const result = analyzeDeduction(

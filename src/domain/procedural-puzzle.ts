@@ -34,13 +34,13 @@ export function proceduralId(level: number) {
   return `PROC_${level}`;
 }
 
-export function layoutFingerprint({ size, regions }: PuzzleLayout) {
-  const keys: string[] = [];
+export function canonicalRegions({ size, regions }: PuzzleLayout) {
+  const keys: number[][] = [];
   for (let swap = 0; swap < 2; swap++) {
     for (let flipRow = 0; flipRow < 2; flipRow++) {
       for (let flipColumn = 0; flipColumn < 2; flipColumn++) {
         const labels = new Map<number, number>();
-        let key = '';
+        const key: number[] = [];
         for (let cell = 0; cell < regions.length; cell++) {
           let row = Math.floor(cell / size);
           let column = cell % size;
@@ -49,13 +49,30 @@ export function layoutFingerprint({ size, regions }: PuzzleLayout) {
           if (flipColumn) column = size - 1 - column;
           const label = regions[row * size + column];
           if (!labels.has(label)) labels.set(label, labels.size);
-          key += labels.get(label);
+          key.push(labels.get(label)!);
         }
         keys.push(key);
       }
     }
   }
-  return keys.sort()[0];
+  return keys.sort((a, b) => {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  })[0];
+}
+export function layoutFingerprint(layout: PuzzleLayout) {
+  const a = canonicalRegions(layout);
+  return layout.size === 11 ? 'exp1:11:' + a.join(',') : a.join('');
+}
+export function validRecentKey(key: string) {
+  if (!key.startsWith('exp1:11:')) return /^(?:\d{36}|\d{49}|\d{64}|\d{81}|\d{100})$/.test(key);
+  if (key.length > 370) return false;
+  const regions = key.slice(8).split(',').map(Number);
+  return (
+    regions.length === 121 &&
+    new Set(regions).size === 11 &&
+    layoutFingerprint({ size: 11, regions }) === key
+  );
 }
 
 export function expectedReserveLevel(progress: ProceduralProgress, staticCount: number) {

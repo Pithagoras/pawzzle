@@ -176,7 +176,7 @@ export function generatePuzzle(
     repairsSucceeded: 0,
     work: 0,
   };
-  if (!Number.isInteger(size) || size < 6 || size > 10) {
+  if (!Number.isInteger(size) || size < 6 || size > 11) {
     return { status: 'invalid', reason: 'size', metrics };
   }
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {

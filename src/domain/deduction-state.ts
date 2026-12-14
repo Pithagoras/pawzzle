@@ -30,7 +30,7 @@ export function createDeductionState(
   { confirmed = [], certifiedExclusions = [] }: DeductionPremises = {},
 ): DeductionState | null {
   const size = layout?.size;
-  if (!Number.isInteger(size) || size < 1 || size > 10) return null;
+  if (!Number.isInteger(size) || size < 1 || size > 11) return null;
   const { regions } = layout;
   if (!Array.isArray(regions) || regions.length !== size ** 2) return null;
 

@@ -16,7 +16,7 @@ export function completedRegions(board: readonly CellState[], regions: readonly 
   return mask;
 }
 
-// At most ten regions. A cross leaves this mask unchanged.
+// At most eleven regions. A cross leaves this mask unchanged.
 export const RegionMedals = memo(function RegionMedals({
   size,
   mask,

@@ -80,7 +80,7 @@ it('certifica una griglia 10×10 con un budget esplicito maggiore', () => {
 describe('limiti del Generator', () => {
   it.each([
     [{ size: 5 }, 'size'],
-    [{ size: 11 }, 'size'],
+    [{ size: 12 }, 'size'],
     [{ size: 6.5 }, 'size'],
     [{ seed: -1 }, 'seed'],
     [{ seed: 2 ** 32 }, 'seed'],

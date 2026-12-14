@@ -4,6 +4,7 @@ import { validateSolution } from '../domain/puzzle';
 import { DIFFICULTIES } from '../domain/puzzle-difficulty';
 import type { DifficultyTarget } from '../domain/puzzle-difficulty';
 import {
+  validRecentKey,
   expectedReserveLevel,
   layoutFingerprint,
   nextGenerationLevel,
@@ -36,7 +37,7 @@ function target(value: unknown): value is DifficultyTarget {
   return (
     nonnegativeInteger(size) &&
     size >= 6 &&
-    size <= 10 &&
+    size <= 11 &&
     DIFFICULTIES.some((entry) => entry === category) &&
     typeof recovery === 'boolean' &&
     (!recovery || category === 'EASY' || category === 'NORMAL') &&
@@ -118,9 +119,7 @@ export function parseProcedural(
     !Number.isSafeInteger(staticCount + completed + 1) ||
     !Array.isArray(recent) ||
     recent.length > RECENT_CAPACITY ||
-    !recent.every(
-      (key) => typeof key === 'string' && /^(?:\d{36}|\d{49}|\d{64}|\d{81}|\d{100})$/.test(key),
-    ) ||
+    !recent.every((key) => typeof key === 'string' && validRecentKey(key)) ||
     !Array.isArray(value.reserve) ||
     value.reserve.length > RESERVE_CAPACITY
   )
