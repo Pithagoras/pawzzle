@@ -7,11 +7,18 @@ it('una motivazione e una sola azione sui 688 stati certificati', () => {
   const corpus = [...hintStates(), ...hintStates(true)];
   expect(corpus).toHaveLength(688);
   const lengths: number[] = [];
+  let partial = 0;
   for (const { layout, board } of corpus) {
     const { step, suggestion: h } = findLogicalHint(layout, board)!;
     const text = hintText(h, layout.size);
     expect(text).toMatch(/^[^.]+\. [^.]+\.$/);
     expect(text).not.toMatch(/T[1-7]|undefined|NaN|errat/);
+    if (h.represented.length) partial++;
+    if (h.action === 'exclude')
+      for (const i of h.actions) {
+        expect(board[i]).toBe('empty');
+        expect(h.represented).not.toContain(i);
+      }
     const lit = spotlight(h);
     expect(text).not.toMatch(/cerchio|tratteggiat|angoli|cornic/);
     if (h.action === 'place') expect(text).toMatch(/Metti (lì )?l’impronta/);
@@ -40,5 +47,6 @@ it('una motivazione e una sola azione sui 688 stati certificati', () => {
         );
     }
   }
+  expect(partial).toBe(90);
   expect(lengths.sort((a, b) => a - b)).toEqual([2, 2, 4, 8, 15, 15, 16]);
 });

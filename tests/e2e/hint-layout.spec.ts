@@ -22,6 +22,7 @@ const examples = [
   ['LEVEL_002-5', 'T1', 2],
   ['LEVEL_005-17', 'T5', 5],
   ['A55-7', 'T6-tripla', 2],
+  ['A64-13', 'T7-esclusione', 2],
   ['A64-15', 'T7-indiretta', 2],
   ['LEVEL_001-0', 'T7-diretta', 2],
 ] as const;
@@ -67,6 +68,8 @@ function example(id: string, name: string) {
     expect(suggestion.actions).toEqual([89, 99]);
     expect(suggestion.represented).toHaveLength(6);
   }
+  if (name === 'T7-esclusione') expect(suggestion.action).toBe('exclude');
+  if (name === 'T7-indiretta') expect(suggestion.action).toBe('place');
   if (name === 'T2-X') expect(suggestion.actions).toEqual([7]);
   if (name.startsWith('T6'))
     expect(suggestion.sourceUnitCount).toBe(name.endsWith('tripla') ? 3 : 2);
@@ -86,10 +89,49 @@ function geometry(page: Page) {
     ),
   ]);
 }
+// Reuse live cells and the game stylesheet at the three actual 11-column widths.
+async function palette(page: Page, folder: string) {
+  await page.evaluate(async () => {
+    const source = document.querySelector<HTMLElement>('.board')!;
+    const preview = source.querySelector('[data-hint-action="exclude"]')!;
+    const ordinary = source.querySelector('button:has(img)')!;
+    const sheet = document.createElement('section');
+    sheet.id = 'cross-samples';
+    sheet.style.cssText =
+      'position:relative;z-index:10;width:390px;padding:12px;background:#fff9ef;text-align:center';
+    for (const width of [296, 366, 390]) {
+      const caption = document.createElement('div');
+      caption.textContent = '11×11 · ' + (width + 24) + ' px';
+      caption.style.cssText = 'font-weight:800;margin:8px 0';
+      sheet.append(caption);
+      const grid = source.cloneNode(false) as HTMLElement;
+      grid.style.setProperty('--size', '11');
+      grid.style.width = width + 'px';
+      for (const sample of [ordinary, preview]) {
+        for (let i = 0; i < 11; i++) {
+          const cell = sample.cloneNode(true) as HTMLElement;
+          cell.className = 'cell region-' + i;
+          cell.dataset.region = String(i);
+          cell.dataset.spotlight = 'true';
+          grid.append(cell);
+        }
+      }
+      sheet.append(grid);
+    }
+    document.body.append(sheet);
+    await Promise.all([...sheet.querySelectorAll('img')].map((img) => img.decode()));
+  });
+  const sheet = page.locator('#cross-samples');
+  try {
+    await sheet.screenshot({ path: folder + '/palette.png' });
+  } finally {
+    await sheet.evaluate((el) => el.remove());
+  }
+}
 async function compare(page: Page, path: string, labels: string[], shots: Buffer[]) {
   const strip = await page.context().newPage();
   try {
-    await strip.setViewportSize({ width: 1170, height: 884 });
+    await strip.setViewportSize({ width: 390 * shots.length, height: 884 });
     await strip.setContent(
       '<style>body{display:flex;margin:0;font:600 18px/40px system-ui;text-align:center;background:#fff9ef;color:#49332b}img{display:block}</style>' +
         shots
@@ -171,6 +213,25 @@ for (const [index, [id, name, shot]] of examples.entries()) {
             ];
           }),
         );
+      const previews = () =>
+        cells.evaluateAll((items) =>
+          items.flatMap((el, i) => {
+            const style = getComputedStyle(el, '::before');
+            if (style.backgroundImage === 'none') return [];
+            return [
+              {
+                i,
+                empty: el.matches(':empty'),
+                interactive: style.pointerEvents,
+                size: style.backgroundSize,
+              },
+            ];
+          }),
+        );
+      const exclusions = h.action === 'exclude' ? [...h.actions].sort((a, b) => a - b) : [];
+      expect(await previews()).toEqual(
+        exclusions.map((i) => ({ i, empty: true, interactive: 'none', size: '94% 94%' })),
+      );
       const shades = await appearance();
       expect(shades).toEqual(
         data.board.map((_, j) => [
@@ -198,22 +259,23 @@ for (const [index, [id, name, shot]] of examples.entries()) {
               path: folder + '/' + name + (i === shot ? '' : '-414') + '.png',
             })
           : null;
-      if (capture) {
-        const shots: Buffer[] = [];
-        for (const opacity of [35, 50, 65]) {
-          await page
-            .locator('.board')
-            .evaluate(
-              (el, n) => (el as HTMLElement).style.setProperty('--spotlight-shade', n + '%'),
-              opacity,
-            );
-          shots.push(await page.screenshot(shotOptions));
-        }
-        await page
-          .locator('.board')
-          .evaluate((el) => (el as HTMLElement).style.removeProperty('--spotlight-shade'));
-        await compare(page, folder + '/intensita.png', ['35%', '50%', '65%'], shots);
+      if (capture && picture) {
+        // Change only the preview, keeping the very same message and board.
+        const hidden = await page.addStyleTag({
+          content: '.board .cell::before {background-image:none!important}',
+        });
+        const plain = await page.screenshot(shotOptions);
+        await hidden.evaluate((el) => {
+          el.parentNode?.removeChild(el);
+        });
+        await compare(
+          page,
+          folder + '/confronto.png',
+          ['Spotlight', 'Spotlight con X vuote'],
+          [plain, picture],
+        );
       }
+      if (capture) await palette(page, folder);
       await close.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect
         .poll(() =>
@@ -242,6 +304,7 @@ for (const [index, [id, name, shot]] of examples.entries()) {
           '[data-hint-role],[data-spotlight],[data-consulting],[data-hint-action],.cell:disabled',
         ),
       ).toHaveCount(0);
+      expect(await previews()).toEqual([]);
       expect(await appearance()).toEqual(originalColors.map((color) => [false, null, color]));
       if (capture && initial && picture)
         await compare(

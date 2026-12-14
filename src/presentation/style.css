@@ -480,6 +480,13 @@ button:focus-visible {
     gap: 6px;
   }
 }
+.board[data-game-grid][data-consulting] .cell[data-hint-action='exclude']:empty::before {
+  background-image: url('../assets/cross-preview.svg');
+  background-size: 94% 94%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
 .board[data-consulting] .cell:not([data-spotlight])::after {
   content: '';
   pointer-events: none;

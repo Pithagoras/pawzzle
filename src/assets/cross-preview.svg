@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" aria-hidden="true">
+  <!-- Outer contour of cross.svg, splitting the original curves at their intersections. -->
+  <path transform="translate(3 3) scale(1.35)" fill="none" stroke="#49332b" stroke-width="2.4" stroke-linejoin="round"
+    d="M4.6 7.8 Q3.8 5.2 6.8 3.9 Q9.2 3.1 12.1 6.2
+       C14.598 8.698 17.194 11.616 19.894 14.824
+       C23.245 11.343 26.633 8.073 29.9 5.1
+       Q33.4 2.4 35.5 5.5 Q37 7.4 34.5 10.4
+       C31.287 13.921 27.969 17.301 24.561 20.506
+       C28.165 24.974 31.941 29.797 35.9 34.7
+       L36.8 36.5 L33.5 35.3 L30.9 33.3 L31.7 35.1
+       C27.482 31.865 23.516 28.345 19.794 24.821
+       C14.688 29.265 9.407 33.296 4 36.8
+       L5.3 33.5 L3.7 34.3
+       C7.085 29.425 10.939 24.652 14.968 20.137
+       C11.474 16.677 8.22 13.339 5.2 10.4 Z"/>
+</svg>

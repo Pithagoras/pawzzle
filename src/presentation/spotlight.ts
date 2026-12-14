@@ -42,23 +42,15 @@ export function position(i: number, size: number) {
 export function hintText(h: HintSuggestion, size: number) {
   const [source, target] = h.units;
   const single = h.actions.length === 1;
-  const exclude = single ? 'Escludi la casella illuminata' : 'Escludi le caselle illuminate';
-  const outside = () =>
-    source.kind === 'region'
-      ? ' fuori da quella regione.'
-      : ' delle altre ' + plurals[source.kind] + '.';
+  const indicated = single ? 'la casella indicata' : 'le caselle indicate';
+  const exclude = '. Escludi ' + indicated + '.';
   switch (h.technique) {
     case 'T1':
       return source
-        ? 'C’è già un’impronta nella ' +
-            unit(source) +
-            '. ' +
-            (single
-              ? 'Escludi l’altra casella illuminata.'
-              : 'Escludi le altre caselle illuminate.')
+        ? 'C’è già un’impronta nella ' + unit(source) + exclude
         : single
-          ? 'L’altra casella illuminata tocca l’impronta. Escludila.'
-          : 'Le altre caselle illuminate toccano l’impronta. Escludile.';
+          ? 'La casella indicata tocca l’impronta. Escludila.'
+          : 'Le caselle indicate toccano l’impronta. Escludile.';
     case 'T2':
       return (
         (h.directSupport ? 'Con l’impronta illuminata, nella ' : 'Nella ') +
@@ -70,23 +62,14 @@ export function hintText(h: HintSuggestion, size: number) {
       );
     case 'T3':
     case 'T4':
-      return (
-        'Il gatto della ' +
-        unit(source) +
-        ' deve stare nella ' +
-        unit(target) +
-        '. ' +
-        exclude +
-        outside()
-      );
+      return 'Il gatto della ' + unit(source) + ' deve stare nella ' + unit(target) + exclude;
     case 'T5':
       return (
         'Il gatto della ' +
         unit(source) +
         ' toccherebbe sempre ' +
-        (single ? 'la casella illuminata' : 'le caselle illuminate') +
-        outside() +
-        (single ? ' Escludila.' : ' Escludile.')
+        indicated +
+        (single ? '. Escludila.' : '. Escludile.')
       );
     case 'T6': {
       const n = h.sourceUnitCount;
@@ -95,19 +78,16 @@ export function hintText(h: HintSuggestion, size: number) {
         group(h.units.slice(0, n)) +
         ' occupano le ' +
         group(h.units.slice(n)) +
-        '. ' +
-        exclude +
-        ' delle altre ' +
-        plurals[source.kind] +
-        '.'
+        exclude
       );
     }
     case 'T7': {
       const { assumption, conflict, indirect } = h.contradiction!;
       const start =
         (assumption.value === 'confirmed' ? 'Con' : 'Senza') +
-        ' un’impronta in ' +
-        position(assumption.cell, size) +
+        (h.action === 'exclude'
+          ? ' un’impronta qui'
+          : ' un’impronta in ' + position(assumption.cell, size)) +
         ', ' +
         (indirect ? 'dopo altre deduzioni ' : '');
       const end =
@@ -123,7 +103,7 @@ export function hintText(h: HintSuggestion, size: number) {
         end +
         (h.action === 'place'
           ? '. Metti l’impronta in quella casella.'
-          : '. Escludi quella casella.')
+          : '. Escludi la casella indicata.')
       );
     }
   }

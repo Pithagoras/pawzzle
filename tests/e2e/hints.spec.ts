@@ -1,3 +1,4 @@
+import { hintStates } from '../fixtures/hint-states';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
@@ -503,4 +504,74 @@ test('sospende e riapre lo stesso aiuto, poi dà precedenza al conflitto', async
   await expect(page.getByText('Partita aggiornata altrove')).toBeVisible();
   await expect(page.locator('.logical-hint')).toHaveCount(0);
   expect(await page.evaluate((key) => localStorage.getItem(key), profileKey)).toBe(external);
+});
+
+test('le X vuote offline non scrivono mosse e si riaprono senza un altro addebito', async ({
+  page,
+  context,
+}) => {
+  const state = [...hintStates(true)].find((s) => s.id === 'legacy-LEVEL_001-3')!;
+  const h = findLogicalHint(state.layout, state.board)!.suggestion;
+  expect(h.action).toBe('exclude');
+  expect(h.actions.length).toBeGreaterThan(1);
+  const session = newSession(first);
+  session.game.board = state.board;
+  await page.addInitScript(
+    ({ key, session }) => {
+      if (!localStorage.getItem(key))
+        localStorage.setItem(
+          key,
+          JSON.stringify({ schemaVersion: 2, availableHints: 10, completedLevelIds: [], session }),
+        );
+    },
+    { key: profileKey, session },
+  );
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await continueGame(page);
+  const before = await saved(page);
+  expect(before.session!.game).toEqual(session.game);
+  const previews = () =>
+    cells(page).evaluateAll((items) =>
+      items.flatMap((cell, i) =>
+        getComputedStyle(cell, '::before').backgroundImage === 'none' ? [] : [i],
+      ),
+    );
+  const expected = [...h.actions].sort((a, b) => a - b);
+  async function checkSave() {
+    const after = await saved(page);
+    expect(after).toEqual({
+      ...before,
+      availableHints: consumes ? 9 : 10,
+      session: {
+        ...before.session!,
+        elapsedMs: after.session!.elapsedMs,
+        logicalHint: 1,
+        hintsUsed: 1,
+        logicalHintsUsed: 1,
+      },
+    });
+  }
+  for (const action of ['Utilizza aiuto', 'Riapri suggerimento']) {
+    await help(page).click();
+    await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+    await page.getByRole('button', { name: action }).click();
+    await expect(page.locator('.logical-hint')).toBeVisible();
+    expect(await previews()).toEqual(expected);
+    await checkSave();
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+    await expect(page.locator('#root')).toHaveJSProperty('inert', false);
+    expect(await previews()).toEqual(expected);
+    await page.getByRole('button', { name: 'Ho capito' }).click();
+    expect(await previews()).toEqual([]);
+    await checkSave();
+  }
+  await cells(page).nth(expected[0]).click();
+  const updated = (await saved(page)).session!;
+  expect(updated.logicalHint).toBeUndefined();
+  const board = [...session.game.board];
+  board[expected[0]] = 'cross';
+  expect(updated.game.board).toEqual(board);
 });

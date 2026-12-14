@@ -807,57 +807,88 @@ if (previous && rollback && sibling) {
 
 const paidHints = process.env.PAWZZLE_PAID_HINTS;
 if (paidHints && !consumes) {
-  test('aggiornamento in attesa durante il suggerimento e riapertura gratuita con consumo attivo', async ({
-    page,
-    context,
-  }) => {
-    let files = await deployment('dist');
-    const { url, close } = await serveDeployment(() => files);
-    try {
-      const saved = () =>
-        page.evaluate((k) => JSON.parse(localStorage.getItem(k)!) as Profile, profileKey);
-      const button = (name: string | RegExp) => page.getByRole('button', { name });
-      const open = async (action: string) => {
-        await page.locator('.home-continue').click();
-        await button(/^Aiuto /).click();
-        await button(/^Suggerimento logico/).click();
-        await button(action).click();
-        await expect(page.locator('.logical-hint')).toBeVisible();
-      };
-      await page.goto(url);
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-      await page.reload();
-      await open('Utilizza aiuto');
-      const before = await saved();
-      const bounds = await page.locator('.board').boundingBox();
-      const text = await page.locator('.logical-hint p').innerText();
-      files = await deployment(paidHints);
-      await page.evaluate(async () => {
-        await (await navigator.serviceWorker.ready).update();
-      });
-      await page.waitForFunction(
-        async () =>
-          (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
-      );
-      await expect(button('Aggiorna Pawzzle')).toHaveCount(0);
-      await expect(page.locator('.logical-hint p')).toHaveText(text);
-      expect(await page.locator('.board').boundingBox()).toEqual(bounds);
-      await button('Ho capito').click();
-      await Promise.all([
-        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
-        button('Aggiorna Pawzzle').click(),
-      ]);
-      await page.locator('.home-continue').waitFor();
-      await context.setOffline(true);
-      await page.reload();
-      await open('Riapri suggerimento');
-      await expect(page.locator('.logical-hint p')).toHaveText(text);
-      expect(await saved()).toMatchObject({
-        availableHints: before.availableHints,
-        session: { game: before.session!.game, logicalHint: 1, hintsUsed: 1, logicalHintsUsed: 1 },
-      });
-    } finally {
-      await close();
-    }
-  });
+  for (const level of [1, 10]) {
+    test(
+      'aggiornamento in attesa durante il suggerimento e riapertura gratuita con consumo attivo L' +
+        level,
+      async ({ page, context }) => {
+        let files = await deployment('dist');
+        const { url, close } = await serveDeployment(() => files);
+        try {
+          const saved = () =>
+            page.evaluate((k) => JSON.parse(localStorage.getItem(k)!) as Profile, profileKey);
+          const button = (name: string | RegExp) => page.getByRole('button', { name });
+          const open = async (action: string) => {
+            await page.locator('.home-continue').click();
+            await button(/^Aiuto /).click();
+            await button(/^Suggerimento logico/).click();
+            await button(action).click();
+            await expect(page.locator('.logical-hint')).toBeVisible();
+          };
+          if (level === 10) {
+            const profile = freshProfile(2026121301, true);
+            profile.completedLevelIds = catalogV2.slice(0, 9).map((p) => p.id);
+            await page.addInitScript(
+              ({ key, raw }) => {
+                if (!localStorage.getItem(key)) localStorage.setItem(key, raw);
+              },
+              { key: profileKey, raw: JSON.stringify({ schemaVersion: 4, ...profile }) },
+            );
+          }
+          const previews = () =>
+            page
+              .locator('.board .cell')
+              .evaluateAll((items) =>
+                items.flatMap((cell, i) =>
+                  getComputedStyle(cell, '::before').backgroundImage === 'none' ? [] : [i],
+                ),
+              );
+          const expected = level === 10 ? [9, 39, 49, 59, 69, 79, 89, 99] : [];
+          await page.goto(url);
+          await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+          await page.reload();
+          await open('Utilizza aiuto');
+          expect(await previews()).toEqual(expected);
+          const before = await saved();
+          const bounds = await page.locator('.board').boundingBox();
+          const text = await page.locator('.logical-hint p').innerText();
+          files = await deployment(paidHints);
+          await page.evaluate(async () => {
+            await (await navigator.serviceWorker.ready).update();
+          });
+          await page.waitForFunction(
+            async () =>
+              (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+          );
+          await expect(button('Aggiorna Pawzzle')).toHaveCount(0);
+          await expect(page.locator('.logical-hint p')).toHaveText(text);
+          expect(await previews()).toEqual(expected);
+          expect(await page.locator('.board').boundingBox()).toEqual(bounds);
+          await button('Ho capito').click();
+          expect(await previews()).toEqual([]);
+          await Promise.all([
+            page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+            button('Aggiorna Pawzzle').click(),
+          ]);
+          await page.locator('.home-continue').waitFor();
+          await context.setOffline(true);
+          await page.reload();
+          await open('Riapri suggerimento');
+          await expect(page.locator('.logical-hint p')).toHaveText(text);
+          expect(await previews()).toEqual(expected);
+          expect(await saved()).toMatchObject({
+            availableHints: before.availableHints,
+            session: {
+              game: before.session!.game,
+              logicalHint: 1,
+              hintsUsed: 1,
+              logicalHintsUsed: 1,
+            },
+          });
+        } finally {
+          await close();
+        }
+      },
+    );
+  }
 }
