@@ -20,7 +20,12 @@ import {
   reservedFingerprints,
   RESERVE_CAPACITY,
 } from '../domain/procedural-puzzle';
-import { readProfile, writeProfile } from '../infrastructure/profile-storage';
+import { profileKey, readProfile, writeProfile } from '../infrastructure/profile-storage';
+import {
+  createProfileAccess,
+  type ProfileAccess,
+  type SaveStop,
+} from '../infrastructure/profile-access';
 import { registerUpdate } from '../infrastructure/pwa';
 import { createPuzzleQueue } from '../infrastructure/puzzle-queue';
 import { Game } from './Game';
@@ -39,19 +44,52 @@ import type { Sound } from '../infrastructure/game-audio';
 
 const impulses: Partial<Record<Sound, number>> = { insert: 8, remove: 8, paw: 12, error: 20 };
 
-export function App({
-  catalog,
-  reserveCapacity = 0,
-  enableProfileReset = false,
-  productionBalance = false,
-}: {
+type Props = {
   catalog: readonly PuzzleDefinition[];
   reserveCapacity?: number;
   enableProfileReset?: boolean;
   productionBalance?: boolean;
-}) {
+};
+export function App(props: Props) {
+  const [reason, setReason] = useState<SaveStop>();
+  const [ready, setReady] = useState(false);
+  const [access] = useState(() => createProfileAccess(setReason));
+  useEffect(() => {
+    access.resume(() => setReady(true));
+    return access.pause;
+  }, [access]);
+  if (reason)
+    return (
+      <main className="hint-dialog" role="alert">
+        <h2>
+          {reason === 'stale'
+            ? 'Partita aggiornata altrove'
+            : reason === 'busy'
+              ? 'Partita aperta altrove'
+              : 'Salvataggio non disponibile'}
+        </h2>
+        <p>
+          {reason === 'unavailable'
+            ? 'Il browser non può proteggere il salvataggio. Riprova in una finestra sicura e aggiornata.'
+            : 'Pawzzle è stato utilizzato in un’altra finestra. Per proteggere i tuoi progressi, questa partita è stata sospesa. Chiudi le altre finestre di Pawzzle prima di ricaricare.'}
+        </p>
+        <button type="button" onClick={() => window.location.reload()}>
+          Ricarica partita
+        </button>
+      </main>
+    );
+  return ready ? <ProfileApp {...props} access={access} /> : null;
+}
+
+function ProfileApp({
+  access,
+  catalog,
+  reserveCapacity = 0,
+  enableProfileReset = false,
+  productionBalance = false,
+}: Props & { access: ProfileAccess }) {
   const [initial] = useState(() => {
-    const loaded = readProfile(catalog, undefined, productionBalance);
+    const loaded = readProfile(catalog, access, productionBalance);
     if (reserveCapacity <= 0 || loaded.profile.procedural) return loaded;
     return {
       ...loaded,
@@ -92,10 +130,11 @@ export function App({
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
 
   function persist(next: Profile) {
+    if (!access.active()) return false;
     latest.current = next;
     if (!readable.current) return false;
     try {
-      writeProfile(next);
+      writeProfile(next, access);
       pendingMigration.current = false;
       const resumed = storageBlocked.current;
       storageBlocked.current = false;
@@ -125,12 +164,18 @@ export function App({
   }
 
   function canCount() {
-    return inGame.current && pagePresent.current && document.visibilityState === 'visible';
+    return (
+      access.active() &&
+      inGame.current &&
+      pagePresent.current &&
+      document.visibilityState === 'visible'
+    );
   }
 
   function syncQueue() {
     queue.current?.update(
-      pagePresent.current &&
+      access.active() &&
+        pagePresent.current &&
         document.visibilityState === 'visible' &&
         readable.current &&
         !storageBlocked.current,
@@ -157,6 +202,7 @@ export function App({
         () => {
           const progress = latest.current.procedural;
           if (
+            !access.active() ||
             !progress ||
             storageBlocked.current ||
             !pagePresent.current ||
@@ -185,6 +231,7 @@ export function App({
           const current = latest.current;
           const progress = current.procedural;
           if (
+            !access.active() ||
             !progress ||
             !pagePresent.current ||
             document.visibilityState !== 'visible' ||
@@ -214,15 +261,33 @@ export function App({
     }
     update.current = registerUpdate(() => setUpdateReady(true));
     function saveTime() {
+      if (!access.active()) return;
       const current = checkpoint(canCount());
       if (current !== latest.current) persist(current);
       if (canCount()) clock.start();
     }
-    function onVisibilityChange() {
-      if (!pagePresent.current || document.hidden) stopFeedback();
-      saveTime();
-      syncQueue();
+    const root = document.getElementById('root')!;
+    function onStorage(event: StorageEvent) {
+      if (event.key === null || event.key === profileKey) access.check();
     }
+    function onVisibilityChange() {
+      if (!pagePresent.current || document.hidden) {
+        stopFeedback();
+        saveTime();
+        queue.current?.update(false);
+        root.inert = true;
+        access.pause();
+      } else {
+        // Measure from visibility, even if the browser grants the lock a task later.
+        if (inGame.current && document.visibilityState === 'visible') clock.start();
+        access.resume(() => {
+          root.inert = false;
+          saveTime();
+          syncQueue();
+        });
+      }
+    }
+    window.addEventListener('storage', onStorage);
     function onPageHide() {
       pagePresent.current = false;
       onVisibilityChange();
@@ -235,8 +300,11 @@ export function App({
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
+    if (document.hidden) onVisibilityChange();
     return () => {
       stopFeedback();
+      root.inert = false;
+      window.removeEventListener('storage', onStorage);
       window.clearInterval(timer);
       queue.current?.update(false);
       queue.current = null;
