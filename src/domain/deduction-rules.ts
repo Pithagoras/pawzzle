@@ -24,6 +24,8 @@ export type DeductionStep =
       };
     });
 
+// Without a visitor the engine still returns the first deduction immediately.
+type Visit = (step: DirectDeduction) => void;
 type Spend = () => boolean;
 type OpenUnit = { id: number; candidates: readonly number[] };
 
@@ -56,22 +58,35 @@ function step(
   };
 }
 
-function directExclusion(state: DeductionState, spend: Spend) {
+function directExclusion(state: DeductionState, spend: Spend, visit?: Visit) {
   for (let cell = 0; cell < state.cells.length; cell++) {
     if (state.cells[cell] !== 'confirmed') continue;
     if (!spend()) return null;
     const ids = state.unitIds[cell];
     const peers = new Set([...ids.flatMap((id) => state.units[id].cells), ...state.adjacent[cell]]);
     const excluded = [...peers].filter((peer) => state.cells[peer] === 'candidate');
-    if (excluded.length) return step(state, 'T1', [cell], ids, excluded);
+    if (excluded.length) {
+      const result = step(state, 'T1', [cell], ids, excluded);
+      if (!visit) return result;
+      visit(result);
+    }
   }
   return null;
 }
 
-function soleCandidate(state: DeductionState, open: readonly OpenUnit[], spend: Spend) {
+function soleCandidate(
+  state: DeductionState,
+  open: readonly OpenUnit[],
+  spend: Spend,
+  visit?: Visit,
+) {
   for (const { id, candidates } of open) {
     if (!spend()) return null;
-    if (candidates.length === 1) return step(state, 'T2', candidates, [id], [], candidates);
+    if (candidates.length === 1) {
+      const result = step(state, 'T2', candidates, [id], [], candidates);
+      if (!visit) return result;
+      visit(result);
+    }
   }
   return null;
 }
@@ -81,6 +96,7 @@ function confinement(
   open: readonly OpenUnit[],
   technique: 'T3' | 'T4',
   spend: Spend,
+  visit?: Visit,
 ) {
   const regionStart = 2 * state.size;
   for (const { id, candidates } of open) {
@@ -92,13 +108,22 @@ function confinement(
       const excluded = state.units[target].cells.filter(
         (cell) => state.cells[cell] === 'candidate' && !state.unitIds[cell].includes(id),
       );
-      if (excluded.length) return step(state, technique, candidates, [id, target], excluded);
+      if (excluded.length) {
+        const result = step(state, technique, candidates, [id, target], excluded);
+        if (!visit) return result;
+        visit(result);
+      }
     }
   }
   return null;
 }
 
-function inevitableAdjacency(state: DeductionState, open: readonly OpenUnit[], spend: Spend) {
+function inevitableAdjacency(
+  state: DeductionState,
+  open: readonly OpenUnit[],
+  spend: Spend,
+  visit?: Visit,
+) {
   for (const { id, candidates } of open) {
     if (!spend()) return null;
     const excluded = state.adjacent[candidates[0]].filter(
@@ -107,7 +132,11 @@ function inevitableAdjacency(state: DeductionState, open: readonly OpenUnit[], s
         !state.unitIds[cell].includes(id) &&
         candidates.every((source) => state.adjacent[source].includes(cell)),
     );
-    if (excluded.length) return step(state, 'T5', candidates, [id], excluded);
+    if (excluded.length) {
+      const result = step(state, 'T5', candidates, [id], excluded);
+      if (!visit) return result;
+      visit(result);
+    }
   }
   return null;
 }
@@ -121,7 +150,12 @@ function bitCount(mask: number) {
   return count;
 }
 
-function constrainedGroups(state: DeductionState, open: readonly OpenUnit[], spend: Spend) {
+function constrainedGroups(
+  state: DeductionState,
+  open: readonly OpenUnit[],
+  spend: Spend,
+  visit?: Visit,
+) {
   const { size } = state;
   for (const count of [2, 3]) {
     for (let source = 0; source < 3; source++) {
@@ -163,10 +197,12 @@ function constrainedGroups(state: DeductionState, open: readonly OpenUnit[], spe
                 ),
               );
               if (excluded.length) {
-                return {
+                const result = {
                   ...step(state, 'T6', premises, [...sources, ...targets], excluded, [], count),
                   sourceUnitCount: count,
                 };
+                if (!visit) return result;
+                visit(result);
               }
             }
           }
@@ -181,9 +217,10 @@ export function findDirectDeduction(
   state: DeductionState,
   enabled: ReadonlySet<Technique>,
   spend: Spend,
+  visit?: Visit,
 ): DirectDeduction | null {
   if (enabled.has('T1')) {
-    const exclusion = directExclusion(state, spend);
+    const exclusion = directExclusion(state, spend, visit);
     if (exclusion) return exclusion;
   }
   const open = state.units.flatMap(({ cells }, id) => {
@@ -191,19 +228,19 @@ export function findDirectDeduction(
     return [{ id, candidates: cells.filter((cell) => state.cells[cell] === 'candidate') }];
   });
   if (enabled.has('T2')) {
-    const deduction = soleCandidate(state, open, spend);
+    const deduction = soleCandidate(state, open, spend, visit);
     if (deduction) return deduction;
   }
   for (const technique of ['T3', 'T4'] as const) {
     if (!enabled.has(technique)) continue;
-    const deduction = confinement(state, open, technique, spend);
+    const deduction = confinement(state, open, technique, spend, visit);
     if (deduction) return deduction;
   }
   if (enabled.has('T5')) {
-    const deduction = inevitableAdjacency(state, open, spend);
+    const deduction = inevitableAdjacency(state, open, spend, visit);
     if (deduction) return deduction;
   }
-  return enabled.has('T6') ? constrainedGroups(state, open, spend) : null;
+  return enabled.has('T6') ? constrainedGroups(state, open, spend, visit) : null;
 }
 
 export function applyDeduction(

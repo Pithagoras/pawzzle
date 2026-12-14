@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 
 const server = await createServer({ server: { middlewareMode: true, ws: false } });
 try {
-  const { findLogicalHint } = await server.ssrLoadModule('/src/application/logical-hint.ts');
+  const { analyzeLogicalHint } = await server.ssrLoadModule('/src/application/logical-hint.ts');
   const { generatePuzzle } = await server.ssrLoadModule('/src/domain/puzzle-generator.ts');
   const { analyzeDeduction } = await server.ssrLoadModule('/src/domain/puzzle-deduction.ts');
   const rows = [];
@@ -24,12 +24,12 @@ try {
     const board = Array(size ** 2).fill('empty');
     function record(state, stage) {
       const start = performance.now();
-      const hint = findLogicalHint(layout, state);
+      const { hint, reconstructed } = analyzeLogicalHint(layout, state);
       rows.push({
         stage,
         ms: performance.now() - start,
         technique: hint?.step.technique ?? 'none',
-        reconstructed: hint?.reconstructed.length ?? 0,
+        reconstructed: reconstructed.length,
       });
     }
     record(board, 'inizio');
