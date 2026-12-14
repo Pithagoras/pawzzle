@@ -113,8 +113,20 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
     if (mode === 'close') {
       await page.close();
       expect(await saved(other)).toBe(expected);
+      // The app requests the lock with ifAvailable, so it won't queue a retry.
+      // Observe teardown from the same-origin SVG before starting the next editor.
+      const profileLocks = () =>
+        other.evaluate(async (key) => {
+          const { held = [], pending = [] } = await navigator.locks.query();
+          return {
+            held: held.filter((lock) => lock.name === key).length,
+            pending: pending.filter((lock) => lock.name === key).length,
+          };
+        }, profileKey);
+      await expect.poll(profileLocks).toEqual({ held: 0, pending: 0 });
       await other.goto('./');
-      await home(other).waitFor();
+      await expect.poll(profileLocks).toEqual({ held: 1, pending: 0 });
+      await expect(home(other)).toBeVisible();
       expect(await saved(other)).toBe(expected);
       return;
     }
