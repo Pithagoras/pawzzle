@@ -1,3 +1,4 @@
+import { assigned, samples } from '../fixtures/grid11';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { catalogV2 } from '../../src/data/catalog-v2';
 import { createHash } from 'node:crypto';
@@ -38,7 +39,7 @@ async function deployment(directory: string) {
 async function serveDeployment(files: () => Map<string, Buffer>) {
   const server = createServer((request, response) => {
     let path = new URL(request.url!, 'http://127.0.0.1').pathname;
-    if (path === '/pawzzle/') path += 'index.html';
+    if (path === '/pawzzle/' || path === '/pawzzle-exp11/') path += 'index.html';
     const body = files().get(path);
     if (!body) {
       response.writeHead(404).end();
@@ -623,6 +624,163 @@ for (const [phase, audioBaseline] of [
       await button('Torna alla Home').click();
       await button(/Continua/).click();
       await expect(cell).toHaveAccessibleName(/croce$/);
+    } finally {
+      await close();
+    }
+  });
+}
+
+const previous = process.env.PAWZZLE_PREVIOUS;
+const rollback = process.env.PAWZZLE_ROLLBACK;
+const sibling = process.env.PAWZZLE_SIBLING;
+if (previous && rollback && sibling) {
+  test('aggiornamento stabile, ritorno sicuro e riattivazione con due PWA', async ({ context }) => {
+    test.setTimeout(90000);
+    const other = await deployment(sibling);
+    const together = (stable: Map<string, Buffer>) => {
+      const files = new Map(stable);
+      for (const [key, value] of other)
+        files.set(key.replace('/pawzzle/', '/pawzzle-exp11/'), value);
+      return files;
+    };
+    let files = together(await deployment(previous));
+    const { url, close } = await serveDeployment(() => files);
+    try {
+      const exp = await context.newPage();
+      const page = await context.newPage();
+      const initial = assigned('A52', ['A53', 'A54', 'A55', 'A56', 'A57']);
+      initial.session!.elapsedMs = 12345;
+      await exp.goto(url.replace('/pawzzle/', '/pawzzle-exp11/'));
+      await exp.waitForFunction(() => !!navigator.serviceWorker.controller);
+      const snapshot = () =>
+        exp.evaluate(async () => {
+          const items = [];
+          for (const name of await caches.keys()) {
+            const cache = await caches.open(name);
+            for (const request of await cache.keys()) {
+              if (!new URL(request.url).pathname.startsWith('/pawzzle-exp11/')) continue;
+              const body = await (await cache.match(request))!.arrayBuffer();
+              items.push([
+                name,
+                request.url,
+                ...new Uint8Array(await crypto.subtle.digest('SHA-256', body)),
+              ]);
+            }
+          }
+          return {
+            items: items.sort(),
+            data: localStorage.getItem('pawzzle.exp11.v1.savegame'),
+            scope: navigator.serviceWorker.controller?.scriptURL,
+          };
+        });
+      // Wait for the sibling's own asynchronous queue before comparing its storage.
+      await exp.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem('pawzzle.exp11.v1.savegame') ?? 'null')?.procedural
+            .reserve.length === 5,
+      );
+      const before = await snapshot();
+      expect(before.items.length).toBeGreaterThan(20);
+      await page.addInitScript(
+        ({ key, value }) => {
+          if (!sessionStorage.getItem('initialized')) {
+            localStorage.setItem(key, value);
+            sessionStorage.setItem('initialized', 'yes');
+          }
+        },
+        { key: profileKey, value: JSON.stringify({ schemaVersion: 4, ...initial }) },
+      );
+      await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.reload();
+      const home = page.locator('.home-continue');
+      await home.waitFor();
+      const read = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), profileKey);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const cells = page.locator('.board .cell');
+      const update = async (folder: string) => {
+        const saved = await read();
+        const next = together(await deployment(folder));
+        expect(files.get('/pawzzle/sw.js')!.equals(next.get('/pawzzle/sw.js')!)).toBe(false);
+        files = next;
+        await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+        const apply = button('Aggiorna Pawzzle');
+        await apply.waitFor();
+        await page.waitForFunction(
+          async () =>
+            (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+        );
+        await Promise.all([
+          page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+          apply.click(),
+        ]);
+        await home.waitFor();
+        const assets = Array.from(next.keys()).filter(
+          (path) =>
+            path.startsWith('/pawzzle/') &&
+            !path.startsWith('/pawzzle/workbox-') &&
+            path !== '/pawzzle/sw.js',
+        );
+        const digests = await page.evaluate(
+          async (urls) =>
+            Promise.all(
+              urls.map(async (path) => {
+                const response = await caches.match(path, { ignoreSearch: true });
+                if (!response) throw Error('Missing precache ' + path);
+                return Array.from(
+                  new Uint8Array(
+                    await crypto.subtle.digest('SHA-256', await response.arrayBuffer()),
+                  ),
+                );
+              }),
+            ),
+          assets,
+        );
+        expect(digests).toEqual(
+          assets.map((path) => Array.from(createHash('sha256').update(next.get(path)!).digest())),
+        );
+        expect(await read()).toEqual(saved);
+        expect(await snapshot()).toEqual(before);
+        expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(
+          url + 'sw.js',
+        );
+      };
+      const advance = async (solution: readonly number[]) => {
+        for (const i of solution) await cells.nth(i).dblclick();
+        await button('Prossimo livello').click();
+        await page.waitForFunction(
+          (k) => JSON.parse(localStorage.getItem(k)!).procedural.reserve.length === 5,
+          profileKey,
+        );
+      };
+      await home.click();
+      await button('Prova').click();
+      await cells.last().click();
+      await page.locator('.game-home').click();
+      expect((await read()).session.trial).toBeTruthy();
+      await update('dist');
+      await home.click();
+      await button('Undo').click();
+      await button('Annulla').click();
+      await advance(samples.A52.solution);
+      const queue = (await read()).procedural.reserve;
+      expect(queue.at(-1)).toMatchObject({ level: 58, size: 11 });
+      await page.locator('.game-home').click();
+      await update(rollback);
+      await context.setOffline(true);
+      await exp.reload();
+      await page.reload();
+      await home.click();
+      await advance(samples.A53.solution);
+      expect((await read()).procedural.reserve[3]).toEqual(queue[4]);
+      await page.locator('.game-home').click();
+      await context.setOffline(false);
+      await update('dist');
+      await context.setOffline(true);
+      await page.reload();
+      await home.waitFor();
+      expect((await read()).procedural.reserve[3]).toEqual(queue[4]);
+      expect(await snapshot()).toEqual(before);
     } finally {
       await close();
     }
