@@ -118,7 +118,8 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await choose();
   await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
   await page.getByRole('button', { name: 'Spiegazione completa' }).click();
-  await expect(page.getByText(/L’impronta in/)).toBeVisible();
+  await expect(page.getByText(/resta un solo candidato: \(riga 6, colonna 2\)/)).toBeVisible();
+  await expect(cells(page).nth(31)).toHaveAttribute('data-hint-role', 'effect');
   expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
   await page.getByRole('button', { name: 'Ho capito, continua' }).click();
   await expect(page.getByRole('heading', { name: 'Pawzzle' })).toBeVisible();

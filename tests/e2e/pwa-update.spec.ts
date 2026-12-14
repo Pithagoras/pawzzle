@@ -6,7 +6,82 @@ import { deployment, serveDeployment } from './local-deployment';
 import { expect, test } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
 import { profileKey } from '../../src/infrastructure/profile-storage';
-import type { Profile } from '../../src/application/progression';
+import { freshProfile, type Profile } from '../../src/application/progression';
+
+const previousHints = process.env.PAWZZLE_PREVIOUS_HINTS;
+if (previousHints) {
+  test('LEVEL_002 conserva a saldo zero il diritto al suggerimento da T1 a T2 offline', async ({
+    page,
+    context,
+  }) => {
+    let files = await deployment(previousHints);
+    const { url, close } = await serveDeployment(() => files);
+    try {
+      const profile = freshProfile(2026121301, true);
+      profile.completedLevelIds = [catalogV2[0].id];
+      profile.availableHints = 0;
+      await page.addInitScript(
+        ({ key, raw }) => {
+          if (!localStorage.getItem(key)) localStorage.setItem(key, raw);
+        },
+        { key: profileKey, raw: JSON.stringify({ schemaVersion: 4, ...profile }) },
+      );
+      const saved = () =>
+        page.evaluate((k) => JSON.parse(localStorage.getItem(k)!) as Profile, profileKey);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const open = async (action: string) => {
+        await button('Aiuto 0').click();
+        await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+        await button(action).click();
+      };
+      await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      // Start from an installed app, with the old worker controlling this navigation.
+      await page.reload();
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.locator('.home-continue').click();
+      await page.locator('.board .cell').first().dblclick();
+      await open('Utilizza aiuto');
+      await expect(page.getByText('Celle incompatibili', { exact: true })).toBeVisible();
+      await button('Ho capito, continua').click();
+      await button('Home').click();
+      const before = await saved();
+      expect(before.session).toMatchObject({
+        puzzleId: 'LEVEL_002',
+        logicalHint: 1,
+        hintsUsed: 1,
+        logicalHintsUsed: 1,
+      });
+      files = await deployment('dist');
+      await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+      await page.waitForFunction(
+        async () =>
+          (await navigator.serviceWorker.getRegistration())?.waiting?.state === 'installed',
+      );
+      await Promise.all([
+        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
+        button('Aggiorna Pawzzle').click(),
+      ]);
+      await page.locator('.home-continue').waitFor();
+      await context.setOffline(true);
+      await page.reload();
+      await page.locator('.home-continue').click();
+      await open('Riapri suggerimento');
+      await expect(page.getByText('Candidato unico', { exact: true })).toBeVisible();
+      await button('Spiegazione completa').click();
+      await expect(page.locator('.board .cell').nth(38)).toHaveAttribute(
+        'data-hint-role',
+        'effect',
+      );
+      expect(await saved()).toMatchObject({
+        availableHints: 0,
+        session: { game: before.session!.game, logicalHint: 1, hintsUsed: 1, logicalHintsUsed: 1 },
+      });
+    } finally {
+      await close();
+    }
+  });
+}
 
 for (const procedural of [false, true]) {
   test(`una nuova revisione resta in attesa e preserva offline una partita ${procedural ? 'procedurale' : 'statica'}`, async ({
