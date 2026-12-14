@@ -55,7 +55,7 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
       let files = await deployment(scenario === 'candidate' ? 'dist' : previous);
       const { url, close } = await serveDeployment(() => files);
       try {
-        const a = await context.newPage(),
+        let a = await context.newPage(),
           b = await context.newPage();
         if (scenario === 'standalone') {
           const client = await context.newCDPSession(a);
@@ -71,7 +71,11 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
         await load(a, url);
         await a.reload();
         await home(a).waitFor();
-        await load(b, url);
+        const blocked = (p: Page) => p.getByRole('button', { name: 'Ricarica partita' });
+        if (scenario === 'candidate') {
+          await b.goto(url);
+          await blocked(b).waitFor();
+        } else await load(b, url);
         const old = await script(b);
         const cdp = scenario === 'frozen' ? await context.newCDPSession(b) : null;
         if (cdp) await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
@@ -82,22 +86,36 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
             a.waitForEvent('framenavigated', (f) => f === a.mainFrame()),
             a.getByRole('button', { name: 'Aggiorna Pawzzle' }).click(),
           ]);
-          await home(a).waitFor();
+          await home(a).or(blocked(a)).waitFor();
           expect(await script(a)).not.toBe(old);
+          // Whichever updated document acquired the lock is the only editor.
+          if (await blocked(a).isVisible()) {
+            if (cdp) await cdp.send('Page.setWebLifecycleState', { state: 'active' });
+            [a, b] = [b, a];
+          }
+          await home(a).waitFor();
         }
         await home(a).click();
         for (const i of samples.A52.solution) await a.locator('.board .cell').nth(i).dblclick();
         await a.getByRole('button', { name: 'Prossimo livello' }).click();
         await full(a);
         await a.locator('.game-home').click();
+        const snapshot = (p: Page) => p.evaluate((k) => localStorage.getItem(k), profileKey);
+        const saved = await snapshot(a);
         const advanced = await read(a);
         expect(advanced.active.level).toBe(53);
         expect(advanced.reserve.at(-1).size).toBe(scenario === 'baseline' ? 10 : 11);
         if (cdp) await cdp.send('Page.setWebLifecycleState', { state: 'active' });
         const beforeAction = await script(b);
-        await home(b).click();
-        await b.locator('.board .cell').first().click();
-        await b.locator('.game-home').click();
+        if (scenario === 'baseline') {
+          await home(b).click();
+          await b.locator('.board .cell').first().click();
+          await b.locator('.game-home').click();
+        } else {
+          await expect(blocked(b)).toBeVisible();
+          await expect(home(b)).toHaveCount(0);
+          expect(await snapshot(b)).toEqual(saved);
+        }
         const after = await read(a);
         const scripts = [old, await script(a), await script(b)];
         await b.close();
@@ -117,7 +135,15 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
             reopened: summary(reopened),
           }),
         );
+        if (scenario === 'baseline') {
+          // Historical negative control only. Never accept this outcome on a candidate.
+          expect(reopened.active.level).toBe(52);
+          expect(reopened.reserve.at(-1).level).toBe(57);
+          return;
+        }
         expect(summary(reopened)).toEqual(summary(advanced));
+        expect(after).toEqual(advanced);
+        expect(await snapshot(fresh)).toEqual(saved);
       } finally {
         await close();
       }
