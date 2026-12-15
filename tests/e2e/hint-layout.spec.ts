@@ -167,6 +167,24 @@ for (const [index, [id, name, shot]] of examples.entries()) {
     const marks = () =>
       cells.evaluateAll((items) => items.map((el) => el.querySelector('img')?.src));
     const original = await marks();
+    const surfaces = (dimmed: boolean) =>
+      page.evaluate((dimmed) => {
+        const sample = document.createElement('span');
+        document.body.append(sample);
+        const matches = ['.board-frame', '.board'].map((selector, i) => {
+          const base = i === 0 ? '#fff9ef' : '#fffdf8';
+          sample.style.backgroundColor = dimmed
+            ? 'color-mix(in srgb, ' + base + ', black 50%)'
+            : base;
+          return (
+            getComputedStyle(document.querySelector(selector)!).backgroundColor ===
+            getComputedStyle(sample).backgroundColor
+          );
+        });
+        sample.remove();
+        return matches;
+      }, dimmed);
+    expect(await surfaces(false)).toEqual([true, true]);
     const originalColors = await cells.evaluateAll((items) =>
       items.map((el) => getComputedStyle(el, '::before').backgroundColor),
     );
@@ -187,6 +205,7 @@ for (const [index, [id, name, shot]] of examples.entries()) {
       await click(/Utilizza aiuto|Riapri suggerimento/);
       const close = page.getByRole('button', { name: 'Ho capito' });
       await expect(close).toBeVisible();
+      expect(await surfaces(true)).toEqual([true, true]);
       if (h.contradiction)
         expect(
           (await page.locator('.logical-hint p').innerText()).includes('dopo altre deduzioni'),
@@ -304,6 +323,7 @@ for (const [index, [id, name, shot]] of examples.entries()) {
           '[data-hint-role],[data-spotlight],[data-consulting],[data-hint-action],.cell:disabled',
         ),
       ).toHaveCount(0);
+      expect(await surfaces(false)).toEqual([true, true]);
       expect(await previews()).toEqual([]);
       expect(await appearance()).toEqual(originalColors.map((color) => [false, null, color]));
       if (capture && initial && picture)

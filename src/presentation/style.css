@@ -130,14 +130,20 @@ p {
   width: var(--frame-width);
   padding: var(--frame-padding);
   margin-inline: calc((100% - var(--frame-width)) / 2 - var(--frame-padding));
-  background: var(--paw-ivory);
+  --board-surface: var(--paw-ivory);
+  background: var(--board-surface);
   border-radius: 12px;
 }
 
 .board[data-game-grid] {
   width: 100%;
   gap: var(--paw-cell-gap);
-  background: #fffdf8;
+  --board-surface: #fffdf8;
+  background: var(--board-surface);
+}
+.board-frame:has(> .board[data-consulting]),
+.board[data-game-grid][data-consulting] {
+  background: color-mix(in srgb, var(--board-surface), black var(--spotlight-shade, 50%));
 }
 .board[data-game-grid] .cell {
   position: relative;
