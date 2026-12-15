@@ -12,10 +12,18 @@ export function LogicalHintPanel({ hint, size, onClose }: Props) {
   const positions = hint.actions.map((i) => position(i, size));
   return (
     <div className="hint-slot">
-      <section className="logical-hint" aria-labelledby="hint-title">
+      <section
+        className="logical-hint"
+        data-extended={hint.hypothesis?.consequences.length ? true : undefined}
+        aria-labelledby="hint-title"
+      >
         <div>
           <h2 id="hint-title">Suggerimento logico</h2>
-          <p id="hint-text">{hint.text}</p>
+          <p id="hint-text">
+            {hint.proofParts?.map((part, i) =>
+              typeof part === 'string' ? part : <strong key={i}>{part.strong}</strong>,
+            ) ?? hint.text}
+          </p>
           <span hidden id="hint-targets">
             {positions.join('; ')}
           </span>

@@ -27,6 +27,11 @@ const examples = [
   ['A64-15', 'T7-indiretta', 2],
   ['LEVEL_001-0', 'T7-diretta', 2],
   ['A64-14', 'T7-seconda', 3],
+  ['A55-19', 'T7-01', 3],
+  ['A55-23', 'T7-02', 3],
+  ['A55-18', 'T7-03', 3],
+  ['A55-17', 'T7-04', 3],
+  ['LEVEL_001-0', 'T2-01', 3],
   ['A58-20', 'T2-04', 3],
   ['LEVEL_005-14', 'T2-05', 3],
   ['A58-21', 'T2-06', 3],
@@ -218,7 +223,32 @@ for (const [index, [id, name, shot]] of examples.entries()) {
       await expect(close).toBeVisible();
       expect(await surfaces(true)).toEqual([true, true]);
       const explanation = explainHint(h, data.puzzle, data.board);
-      await expect(page.locator('.logical-hint p')).toHaveText(explanation.text);
+      const paragraph = page.locator('.logical-hint p');
+      await expect(paragraph).toHaveText(explanation.text);
+      expect(await paragraph.textContent()).toBe(explanation.text);
+      const strong = paragraph.locator('strong');
+      if (h.contradiction) {
+        const forced = explanation.hypothesis!.consequences.filter(
+          (c) => c.step.technique === 'T2',
+        );
+        await expect(strong).toHaveCount(2 + forced.length);
+        await expect(strong.first()).toHaveText(/^Se (mettessi|escludessi)/);
+        await expect(strong.last()).toHaveText(
+          h.action === 'place' ? /^Metti l’impronta/ : /^Escludi la casella/,
+        );
+        await expect(strong.first()).toHaveCSS('font-weight', '800');
+      } else await expect(strong).toHaveCount(0);
+      const pBounds = (await paragraph.boundingBox())!,
+        bBounds = (await close.boundingBox())!;
+      if (h.contradiction?.indirect) {
+        expect(bBounds.y).toBeGreaterThan(pBounds.y + pBounds.height);
+        expect(Math.abs(pBounds.x + pBounds.width - bBounds.x - bBounds.width)).toBeLessThan(1);
+        expect(pBounds.width).toBeCloseTo(
+          (await page.locator('.logical-hint').boundingBox())!.width - 28,
+          0,
+        );
+      } else if (width >= 360) expect(bBounds.x).toBeGreaterThan(pBounds.x + pBounds.width);
+      else expect(bBounds.width).toBeCloseTo(pBounds.width, 0);
       if (h.contradiction)
         expect(Boolean(explanation.hypothesis?.consequences.length)).toBe(h.contradiction.indirect);
       expect(

@@ -452,6 +452,15 @@ button:focus-visible {
   text-align: left;
   box-shadow: 0 3px 0 #49332b33;
 }
+.logical-hint[data-extended] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.logical-hint[data-extended] button {
+  justify-self: end;
+}
+.logical-hint strong {
+  font-weight: 800;
+}
 .logical-hint h2 {
   margin: 0 0 3px;
   font-size: 1rem;

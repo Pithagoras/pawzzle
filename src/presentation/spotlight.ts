@@ -91,9 +91,11 @@ function because({ reason, paw }: Reason, layout: PuzzleLayout) {
   }[reason];
 }
 type Proof = NonNullable<HintSuggestion['contradiction']>;
+type ProofPart = string | { strong: string };
 type Consequence = { step: DirectDeduction; effects: number[] };
 export interface Explanation extends Pick<HintSuggestion, 'action' | 'actions'> {
   text: string;
+  proofParts?: readonly ProofPart[];
   lit: ReadonlySet<number>;
   support: Reason[];
   hypothesis?: { cell: number; consequences: Consequence[]; conflictCells: readonly number[] };
@@ -164,20 +166,21 @@ function reserve(units: readonly LogicalUnit[], n: number, hypothetical: boolean
   );
 }
 
-function proofText(proof: Proof, plan: ReturnType<typeof relevant>, layout: PuzzleLayout) {
+function proofParts(proof: Proof, plan: ReturnType<typeof relevant>, layout: PuzzleLayout) {
   const { size } = layout;
   const where = (i: number) => position(i, size);
   const start =
     proof.assumption.value === 'confirmed'
       ? 'Se mettessi un’impronta in '
       : 'Se escludessi la casella in ';
-  const paragraphs = [start + where(plan.cell)];
+  const parts: ProofPart[] = [{ strong: start + where(plan.cell) }];
   let lastPaw = proof.assumption.value === 'confirmed' ? plan.cell : undefined;
   for (const [index, { step, effects }] of plan.consequences.entries()) {
     const [source, target] = step.units;
     const cells = places(effects, size);
     const options = places(step.premises, size);
     let sentence = '';
+    let forced: string | undefined;
     switch (step.technique) {
       case 'T1': {
         const paw = step.premises[0];
@@ -192,9 +195,7 @@ function proofText(proof: Proof, plan: ReturnType<typeof relevant>, layout: Puzz
           ),
         );
         if (paw === lastPaw) {
-          const j = paragraphs.length - 1;
-          paragraphs[j] +=
-            index === 0 ? ', escluderesti ' + exclusions : '. Escluderebbe ' + exclusions;
+          parts.push(index === 0 ? ', escluderesti ' + exclusions : '. Escluderebbe ' + exclusions);
           lastPaw = undefined;
           continue;
         }
@@ -202,13 +203,13 @@ function proofText(proof: Proof, plan: ReturnType<typeof relevant>, layout: Puzz
         break;
       }
       case 'T2': {
-        const only =
+        forced =
           source.kind === 'region'
             ? cells
             : source.kind === 'row'
               ? 'in colonna ' + ((effects[0] % size) + 1)
               : 'in riga ' + (Math.floor(effects[0] / size) + 1);
-        sentence = 'Nella ' + unit(source) + ' l’impronta potrebbe stare solo ' + only;
+        sentence = 'Nella ' + unit(source) + ' l’impronta potrebbe stare solo ';
         break;
       }
       case 'T3':
@@ -248,8 +249,10 @@ function proofText(proof: Proof, plan: ReturnType<typeof relevant>, layout: Puzz
           cells;
         break;
     }
-    if (index === 0) paragraphs[0] += ', ' + sentence[0].toLowerCase() + sentence.slice(1);
-    else paragraphs.push(sentence);
+    parts.push(
+      index === 0 ? ', ' + sentence[0].toLowerCase() + sentence.slice(1) : '.\n\n' + sentence,
+    );
+    if (forced) parts.push({ strong: forced });
     lastPaw = step.confirmed[0];
   }
   const c = proof.conflict;
@@ -261,10 +264,12 @@ function proofText(proof: Proof, plan: ReturnType<typeof relevant>, layout: Puzz
         : 'La ' + unit(c.unit) + ' rimarrebbe senza posizioni possibili';
   const conclusion =
     proof.assumption.value === 'confirmed' ? 'Escludi la casella in ' : 'Metti l’impronta in ';
-  const result = end + '. ' + conclusion + where(plan.cell) + '.';
-  return plan.consequences.length
-    ? paragraphs.join('.\n\n') + '.\n\n' + result
-    : paragraphs[0] + ', ' + result[0].toLowerCase() + result.slice(1);
+  parts.push(
+    plan.consequences.length ? '.\n\n' + end : ', ' + end[0].toLowerCase() + end.slice(1),
+    '. ',
+    { strong: conclusion + where(plan.cell) + '.' },
+  );
+  return parts;
 }
 
 export function explainHint(
@@ -399,7 +404,9 @@ export function explainHint(
         for (const i of step.premises) lit.add(i);
         for (const i of effects) lit.add(i);
       }
-      return { ...result(proofText(proof, hypothesis, layout)), hypothesis };
+      const parts = proofParts(proof, hypothesis, layout);
+      const text = parts.map((part) => (typeof part === 'string' ? part : part.strong)).join('');
+      return { ...result(text), proofParts: parts, hypothesis };
     }
   }
 }
