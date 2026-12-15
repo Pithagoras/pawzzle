@@ -43,3 +43,7 @@ A 320 px il testo sfruttava già tutta la larghezza. Cambiano l’enfasi e l’a
 ## Raccomandazione
 
 Dopo review favorevole di Alberto e ChatGPT e superamento della Foundation CI, pubblicare insieme F6.8d.1, F6.8d.2b e F6.8d.2c per il ricollaudo privato. Verificare su iPhone cornice e interstizi, lettura delle posizioni in grassetto, scorrimento fino alla conclusione e ritorno alle gesture. Restano aperti il FAIL fisico dell’oscuramento, il collaudo Android e il playtest qualitativo. F6.8, EXP11.6d ed EXP11 restano aperte. Nessuna altra fase avviata.
+
+## Ricollaudo fisico F6.8 su iPhone
+
+Esito comunicato da Alberto sulla stabile 155e318 **7 PASS, 0 FAIL, 2 N.E.** Il precedente FAIL sull’oscuramento di cornice e interstizi è risolto su dispositivo. Le due verifiche sulle T7 articolate restano non eseguite. Restano aperti il collaudo Android e il playtest qualitativo. F6.8, EXP11.6d ed EXP11 rimangono aperte.
