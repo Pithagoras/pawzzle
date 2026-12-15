@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { explainHint } from '../../src/presentation/spotlight';
 import { hintStates } from '../fixtures/hint-states';
 import { findLogicalHint, type HintSuggestion } from '../../src/application/logical-hint';
 import { createDeductionState, nextDeduction } from '../../src/domain/puzzle-deduction';
@@ -25,11 +26,17 @@ const examples = [
   ['A64-13', 'T7-esclusione', 2],
   ['A64-15', 'T7-indiretta', 2],
   ['LEVEL_001-0', 'T7-diretta', 2],
+  ['A64-14', 'T7-seconda', 3],
+  ['A58-20', 'T2-04', 3],
+  ['LEVEL_005-14', 'T2-05', 3],
+  ['A58-21', 'T2-06', 3],
+  ['A58-9', 'T4-02', 3],
 ] as const;
 
 function example(id: string, name: string) {
   const { layout, solution, board: initial } = states.find((s) => s.id === id)!;
   const board = [...initial];
+  if (name === 'T2-06') board[62] = 'empty';
   if (name === 'T3') {
     const full = findLogicalHint(layout, board)!.suggestion;
     expect(full.actions).toHaveLength(8);
@@ -60,7 +67,7 @@ function example(id: string, name: string) {
       candidates: [assumption.cell],
       sourceUnitCount: 0,
       units: 'unit' in conflict ? [conflict.unit] : [],
-      contradiction: { assumption, conflict, indirect: false },
+      contradiction: { assumption, conflict, trace, indirect: false },
     };
   }
   expect(suggestion.technique).toBe(name.slice(0, 2));
@@ -68,6 +75,9 @@ function example(id: string, name: string) {
     expect(suggestion.actions).toEqual([89, 99]);
     expect(suggestion.represented).toHaveLength(6);
   }
+  if (name === 'T4-02') expect(suggestion.actions).toHaveLength(18);
+  if (name === 'T2-06') expect(suggestion.directSupport).toEqual({ paw: 60, excluded: [62] });
+  if (name === 'T2-05') expect(suggestion.directSupport).toEqual({ paw: 35, excluded: [34, 42] });
   if (name === 'T7-esclusione') expect(suggestion.action).toBe('exclude');
   if (name === 'T7-indiretta') expect(suggestion.action).toBe('place');
   if (name === 'T2-X') expect(suggestion.actions).toEqual([7]);
@@ -189,7 +199,8 @@ for (const [index, [id, name, shot]] of examples.entries()) {
       items.map((el) => getComputedStyle(el, '::before').backgroundColor),
     );
     for (const [i, [width, height]] of sizes.entries()) {
-      if (index >= 6 && i !== shot) continue;
+      if (index >= 6 && i !== shot && !(h.technique === 'T7' && [320, 414, 430].includes(width)))
+        continue;
       await page.setViewportSize({ width, height });
       await page.evaluate(() => window.scrollTo(0, 0));
       const folder = browserName === 'chromium' && process.env.PAWZZLE_HINT_SCREENSHOTS;
@@ -206,10 +217,25 @@ for (const [index, [id, name, shot]] of examples.entries()) {
       const close = page.getByRole('button', { name: 'Ho capito' });
       await expect(close).toBeVisible();
       expect(await surfaces(true)).toEqual([true, true]);
+      const explanation = explainHint(h, data.puzzle, data.board);
+      await expect(page.locator('.logical-hint p')).toHaveText(explanation.text);
       if (h.contradiction)
-        expect(
-          (await page.locator('.logical-hint p').innerText()).includes('dopo altre deduzioni'),
-        ).toBe(h.contradiction.indirect);
+        expect(Boolean(explanation.hypothesis?.consequences.length)).toBe(h.contradiction.indirect);
+      expect(
+        await page.locator('.logical-hint').evaluate((el) => {
+          const p = el.querySelector('p')!,
+            b = el.querySelector('button')!.getBoundingClientRect(),
+            r = p.getBoundingClientRect(),
+            box = el.getBoundingClientRect();
+          return (
+            r.bottom <= box.bottom &&
+            r.right <= box.right &&
+            p.scrollWidth <= p.clientWidth + 1 &&
+            p.scrollHeight <= p.clientHeight + 1 &&
+            (r.right <= b.left || r.bottom <= b.top)
+          );
+        }),
+      ).toBe(true);
       expect(await geometry(page)).toEqual(before);
       expect(await marks()).toEqual(original);
       await expect(page.locator('.cell:disabled')).toHaveCount(data.board.length);
@@ -219,8 +245,15 @@ for (const [index, [id, name, shot]] of examples.entries()) {
         ),
       ).toEqual([...h.actions].sort((a, b) => a - b));
       const expected = new Set([...h.actions, ...h.candidates]);
-      if (h.technique === 'T1' || h.technique === 'T7') h.premises.forEach((i) => expected.add(i));
-      if (h.directSupport) expected.add(h.directSupport.paw);
+      if (h.technique === 'T1' || (h.technique === 'T2' && !h.directSupport))
+        h.premises.forEach((i) => expected.add(i));
+      if (h.directSupport)
+        for (const i of [h.directSupport.paw, ...h.directSupport.excluded]) expected.add(i);
+      if (explanation.hypothesis) {
+        for (const i of explanation.hypothesis.conflictCells) expected.add(i);
+        for (const { step, effects } of explanation.hypothesis.consequences)
+          for (const i of [...step.premises, ...effects]) expected.add(i);
+      }
       const appearance = () =>
         cells.evaluateAll((items) =>
           items.map((el) => {
@@ -295,6 +328,16 @@ for (const [index, [id, name, shot]] of examples.entries()) {
         );
       }
       if (capture) await palette(page, folder);
+      if (h.contradiction?.indirect) {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await expect
+          .poll(() =>
+            page
+              .locator('.logical-hint p')
+              .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight + 1),
+          )
+          .toBe(true);
+      }
       await close.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect
         .poll(() =>

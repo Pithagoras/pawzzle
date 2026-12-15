@@ -14,7 +14,7 @@ import type { PuzzleLayout } from '../domain/puzzle';
 type Proof = Extract<DeductionStep, { technique: 'T7' }>['proof'];
 type Options = Pick<DeductionOptions, 'maxWork' | 'isCancelled'>;
 
-// Only this projection is needed by the contextual UI. No proof transcript or board marks.
+// Keep the existing hypothetical evidence in memory only.
 export interface HintSuggestion {
   technique: Technique;
   action: 'place' | 'exclude';
@@ -25,7 +25,7 @@ export interface HintSuggestion {
   actions: readonly number[];
   represented: readonly number[];
   directSupport?: { paw: number; excluded: readonly number[] };
-  contradiction?: Pick<Proof, 'assumption' | 'conflict'> & { indirect: boolean };
+  contradiction?: Proof & { indirect: boolean };
 }
 
 export interface LogicalHint {
@@ -56,7 +56,7 @@ function project(
       candidates: [assumption.cell],
       units: 'unit' in conflict ? [conflict.unit] : [],
       sourceUnitCount: 0,
-      contradiction: { assumption, conflict, indirect: trace.length > 0 },
+      contradiction: { assumption, conflict, trace, indirect: trace.length > 0 },
     };
   }
   return {

@@ -67,7 +67,7 @@ if (previousHints) {
       await page.reload();
       await page.locator('.home-continue').click();
       await open('Riapri suggerimento');
-      await expect(page.getByText(/resta un solo posto/)).toBeVisible();
+      await expect(page.getByText(/Metti l’impronta/)).toBeVisible();
       await expect(page.locator('.logical-hint button')).toHaveCount(1);
       await expect(page.locator('.board .cell').nth(38)).toHaveAttribute('data-spotlight', 'true');
       expect(await saved()).toMatchObject({

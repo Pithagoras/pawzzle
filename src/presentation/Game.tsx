@@ -10,7 +10,8 @@ import {
 } from '../application/trial';
 import type { TrialState } from '../application/trial';
 import { canUseHint, findRevealableCells } from '../application/hints';
-import type { HintSuggestion, LogicalHint } from '../application/logical-hint';
+import { explainHint, type Explanation } from './spotlight';
+import type { LogicalHint } from '../application/logical-hint';
 import type { CellState, Tap } from '../domain/board';
 import { isPaw } from '../domain/board';
 import type { Sound } from '../infrastructure/game-audio';
@@ -83,7 +84,7 @@ export function Game({
   const changedSingle = useRef(false);
   const [boardVersion, setBoardVersion] = useState(0);
   const [paidHint, setPaidHint] = useState(initialPaidLogicalHint);
-  const [logicalHint, setLogicalHint] = useState<HintSuggestion | null>(null);
+  const [logicalHint, setLogicalHint] = useState<Explanation | null>(null);
   const restoringHelp = useRef(false);
   const [hintMessage, setHintMessage] = useState('');
 
@@ -340,7 +341,7 @@ export function Game({
               setPaidHint(true);
               setValidation(undefined);
 
-              setLogicalHint(hint.suggestion);
+              setLogicalHint(explainHint(hint.suggestion, puzzle, game.board));
             }}
             onTrial={enterTrial}
             onCancel={cancelTrial}

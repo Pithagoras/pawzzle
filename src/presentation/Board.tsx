@@ -1,5 +1,4 @@
-import { spotlight } from './spotlight';
-import type { HintSuggestion } from '../application/logical-hint';
+import type { Explanation } from './spotlight';
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent, RefObject } from 'react';
 import cross from '../assets/cross.svg';
@@ -51,7 +50,7 @@ interface BoardProps {
   onTap?: (index: number, tap: Tap) => void;
   locked?: boolean;
   baseBoard?: readonly CellState[];
-  hint?: HintSuggestion;
+  hint?: Explanation;
 }
 
 export function Board({
@@ -249,7 +248,7 @@ export function Board({
     }
   }
 
-  const lit = hint && spotlight(hint);
+  const lit = hint?.lit;
   const grid = (
     <div
       ref={boardElement}

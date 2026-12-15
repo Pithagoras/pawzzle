@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import type { HintSuggestion } from '../application/logical-hint';
-import { hintText, position } from './spotlight';
+import { type Explanation, position } from './spotlight';
 interface Props {
-  hint: HintSuggestion;
+  hint: Explanation;
   size: number;
   onClose: () => void;
 }
@@ -16,7 +15,7 @@ export function LogicalHintPanel({ hint, size, onClose }: Props) {
       <section className="logical-hint" aria-labelledby="hint-title">
         <div>
           <h2 id="hint-title">Suggerimento logico</h2>
-          <p id="hint-text">{hintText(hint, size)}</p>
+          <p id="hint-text">{hint.text}</p>
           <span hidden id="hint-targets">
             {positions.join('; ')}
           </span>

@@ -459,6 +459,7 @@ button:focus-visible {
   line-height: 1.15;
 }
 .logical-hint p {
+  white-space: pre-line;
   text-wrap: pretty;
   margin: 0;
   font-size: 0.9375rem;

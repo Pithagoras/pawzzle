@@ -2,6 +2,7 @@ import { hintStates } from '../fixtures/hint-states';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
+import { explainHint } from '../../src/presentation/spotlight';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
@@ -121,7 +122,7 @@ test('acquista un suggerimento offline, rilegge la spiegazione gratis e usa lo s
   await choose();
   await page.getByRole('button', { name: 'Riapri suggerimento' }).click();
 
-  await expect(page.getByText(/resta un solo posto/)).toBeVisible();
+  await expect(page.getByText(/Metti l’impronta/)).toBeVisible();
   await expect(cells(page).nth(31)).toHaveAttribute('data-spotlight', 'true');
   expect((await saved(page)).availableHints).toBe(consumes ? 9 : 10);
   await page.getByRole('button', { name: 'Ho capito' }).click();
@@ -201,13 +202,15 @@ for (const viewport of [
 
     const panel = page.getByRole('region', { name: 'Suggerimento logico' });
     await expect(panel.getByRole('button')).toHaveCount(1);
-    await expect(panel.locator('p')).toContainText('dopo altre deduzioni');
+    const explanation = explainHint(hint.suggestion, layout, session.game.board);
+    await expect(panel.locator('p')).toHaveText(explanation.text);
+    expect(explanation.hypothesis?.consequences.length).toBeGreaterThan(0);
     const effect = hint.step.proof.assumption.cell;
     await expect(cells(page).nth(effect)).toHaveAttribute(
       'data-hint-action',
       hint.suggestion.action,
     );
-    for (const i of hint.step.proof.conflict.cells)
+    for (const i of explanation.lit)
       if (i !== effect) await expect(cells(page).nth(i)).toHaveAttribute('data-spotlight', 'true');
     expect(await grid.boundingBox()).toMatchObject({
       width: bounds!.width,

@@ -161,7 +161,7 @@ it.each([
 });
 
 it.each(['A55-17', 'A55-23'])(
-  'T7 conserva il verso e il conflitto, senza traccia nella sintesi %s',
+  'T7 conserva il verso, il conflitto e la prova in memoria %s',
   (id) => {
     const { layout, board } = sample(id);
     const { step, suggestion } = findLogicalHint(layout, board)!;
@@ -170,6 +170,7 @@ it.each(['A55-17', 'A55-23'])(
     expect(suggestion.contradiction).toEqual({
       assumption: step.proof.assumption,
       conflict: step.proof.conflict,
+      trace: step.proof.trace,
       indirect: true,
     });
     expect(suggestion.actions).toEqual([step.proof.assumption.cell]);
