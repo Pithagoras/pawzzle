@@ -153,9 +153,9 @@ Manifest name/short_name Pawzzle, display standalone, orientation portrait, star
 ## Decisioni rimandate
 Feedback aptico per una futura distribuzione nativa, economia aiuti, monetizzazione, account/cloud, audio e rifiniture decorative. Non creare astrazioni speculative.
 
-## Baseline applicativa consolidata dopo F5.7
+## Configurazione applicativa EXP-DC.6d.3
 
-Catalogo statico v2, nuove assegnazioni 7×7–10×10 e conservazione delle partite 6×6 già assegnate. Il Difficulty Engine v2 classifica il layout canonico e verifica l’ammissibilità anche nell’orientamento giocato. La progression v3 usa la miscela di strategie già approvata, con selezione A e budget correnti. Un solo Worker mantiene una riserva di cinque puzzle. Generazione, certificazione, assegnazione e persistenza locale funzionano offline. Gli strumenti e benchmark B e C sono conservati per future analisi. [Report sperimentale](f57e-experiment.md)
+Il profilo mantiene lo schema 4. La curva 4 identifica la nuova pianificazione. Le assegnazioni procedurali registrano classifierId B-E separatamente dalla base matematica v2. Il lettore protegge i profili della curva precedente sospendendo gioco, generazione e salvataggio ordinario. La ripartenza richiede conferma esplicita. Un Worker mantiene cinque puzzle offline con selezione v2, politica D e budget invariati. Vedi [contratto operativo](04-puzzle-engine.md) e [transizione](exp-dc/06d3-final-integration/transizione.md).
 
 ## Asset F6.2 e F6.3
 

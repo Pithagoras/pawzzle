@@ -1,5 +1,9 @@
 # Strategia di testing
 
+## Regressioni della curva 4
+
+Verificare il contratto B-E, i digest dei profili iniziali e tardivi, i confini 50/51 e 150/151 e i replay del Worker con fallback. Per il cambio di curva eseguire anche la [prova con gli asset pubblicati](exp-dc/06d3-final-integration/verifiche.md) su profili isolati. Conservare i primi esiti.
+
 ## Gate audit
 
 I test unitari del gate verificano l’accettazione dei quattro advisory espliciti e il rifiuto di un identificativo sconosciuto, di un aumento di severità, di una versione o catena diversa, di copie ulteriori di glob, dell’installazione in produzione e dei report incompleti o incoerenti. Per GHSA-c6wh-w8c3-cv3g l’unico perimetro ammesso è la copia di sviluppo di `glob@11.1.0` in `node_modules/glob`, sotto `vite-plugin-pwa@2.0.0 → workbox-build@7.4.1`.

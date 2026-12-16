@@ -5,7 +5,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | ID | Requisito | Stato |
 |---|---|---|
 | RF01 | Visualizzazione tabellone | O |
-| RF02 | Nuove assegnazioni da 7×7 a 10×10 inclusi. Le partite 6×6 già assegnate restano giocabili, anche dopo reset del tentativo. Griglie 4×4 ammesse come fixture o nei test unitari | O |
+| RF02 | Nuove assegnazioni da 7×7 a 11×11 inclusi secondo la politica D. I profili della curva precedente restano protetti fino al reset esplicito. Griglie 4×4 ammesse come fixture o nei test unitari | O |
 | RF03 | N regioni colorate e connesse | O |
 | RF04 | Tap singolo immediato al rilascio valido: croce/cancellazione | O |
 | RF05 | Doppio tap entro 250 ms sulla stessa cella: paw | O |
@@ -62,7 +62,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 | RF56 | Catalogo statico v2 di 10 puzzle. Due 7×7, tre 8×8, tre 9×9 e due 10×10. I primi livelli introducono le regole e la difficoltà è classificata dal Difficulty Engine v2 canonico | O |
 | RF57 | Una croce di errore rossa e più spessa sostituisce il tentativo errato. È immutabile, non conta come impronta né causa altre penalità e resta fino al reset | O |
 | RF58 | Persistenza di vite, errori interni, esito e croci di errore. Migrazione F1 senza penalità retroattive e con conservazione dell’originale | O |
-| RF59 | Regioni distinte con dieci colori della palette Vivace, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi da 2 px e area interattiva quadrata. Intestazione con Home solo icona e bersaglio 44×44 px, logo e livello. Il riepilogo delle regioni certificate è l’unico contatore di avanzamento durante il gioco. Comandi su una riga, Aiuto, Prova, Ricomincia in Normale e Undo, Conferma, Annulla in Prova | O |
+| RF59 | Regioni distinte con fino a undici colori della palette Vivace, identici in Normale, Prova e vittoria. Celle visivamente arrotondate a 6 px, separatori uniformi da 2 px e area interattiva quadrata. Intestazione con Home solo icona e bersaglio 44×44 px, logo e livello. Il riepilogo delle regioni certificate è l’unico contatore di avanzamento durante il gioco. Comandi su una riga, Aiuto, Prova, Ricomincia in Normale e Undo, Conferma, Annulla in Prova | O |
 | RF60 | In Normale la scelta tra rivelazione e suggerimento logico mostra saldo e costo. Entrambi usano lo stesso saldo globale e richiedono conferma. Un suggerimento valido costa un aiuto e include una spiegazione gratuita | O |
 | RF61 | Il suggerimento comunica una premessa certificata, il nesso causale e una conclusione operativa. Una X manuale da sola non certifica un’esclusione. Il messaggio distingue alternative, conseguenze ipotetiche e azioni residue reali. Nessuna mossa o correzione automatica. Solo le esclusioni residue certificate su caselle vuote ricevono una X di solo contorno. L’anteprima è puramente visiva e non entra nella partita, nei salvataggi, nelle statistiche o in Undo. Analisi incomplete e salvataggi non riusciti lasciano il saldo intatto | O |
 | RF62 | Il suggerimento acquistato resta consultabile offline sul medesimo stato. Un cambio di marcature, Prova o la fine del tentativo lo invalida. La statistica di vittoria somma rivelazioni e suggerimenti del tentativo | O |
@@ -90,7 +90,7 @@ O = obbligatorio MVP; F = futuro/non incluso. Gli identificativi storici rimango
 
 ## Requisiti approvati per F5
 
-La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF02 e RF56 descrivono il perimetro del catalogo iniziale. Il Solver mantiene il supporto 11×11. Generator, Deduction Engine e Difficulty Engine mantengono il supporto algoritmico 6×6–10×10. Rivalutare l’opzione 11×11 dopo i benchmark dell’intero motore. L’abilitazione nel gioco richiede anche il collaudo di usabilità e performance su iPhone reale.
+La [roadmap](06-development-roadmap.md#f5--puzzle-engine) governa l'attivazione per sottofase. La specifica del [Puzzle Engine](04-puzzle-engine.md) definisce certificazione, risolvibilità deduttiva, progressione di lungo periodo, persistenza dei puzzle generati e riserva locale. RF56 riguarda il catalogo. Per RF02 il percorso procedurale supporta anche 11×11. La curva 4, indipendente dalle prestazioni, richiede per ogni centinaio dal 51 zero EASY, 25 NORMAL (20 di recupero), 45 HARD, 24 EXPERT e 6 MASTER. La continuità ammette i fallback esistenti, incluso NORMAL verso EASY.
 
 ## Invarianti
 Una sessione corrente; nessun saldo negativo; vite mai negative; vittoria soltanto con N impronte corrette e vite residue; croci di errore e paw rivelati immutabili durante il tentativo; un solo paw per riga, colonna e regione in una soluzione; nessun contatto tra paw; nessun puzzle non univoco nel catalogo; niente modifica al board consolidato durante Prova; nessun consumo di aiuti senza rivelazione effettiva.

@@ -1,5 +1,9 @@
 # Roadmap e Definition of Done
 
+## EXP-DC.6d.3
+
+[Integrazione locale](exp-dc/06d3-final-integration/README.md) di B-E e curva 4 con politica D. Le baseline delle fasi precedenti sono storiche. Pubblicazione in attesa di review. F7 richiede autorizzazione separata.
+
 Una fase per volta; attendere approvazione utente prima della successiva. Le funzionalità future non vanno implementate anticipatamente.
 
 ## SPK — Spike tecnologico (primo incarico)

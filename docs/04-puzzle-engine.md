@@ -1,7 +1,15 @@
 # Puzzle Engine
 
+## Contratto operativo EXP-DC.6d.3
+
+Questa specifica prevale sulle descrizioni storiche di F5. Catalogo v2 ai livelli 1–10. Target invariati fino al 50. Dal 51, in blocchi allineati di cento, mescolare venti recovery NORMAL e gli ottanta ordinari (5 NORMAL, 45 HARD, 24 EXPERT, 6 MASTER) mantenendo cadenze ed estrazioni anche a parità di categoria. D conta dal 51 i target dimensionali base 10, inclusi i recovery. Ogni settimo è promosso a 11 se diverso da EASY. Nessun recupero di opportunità saltate. Conservare i fallback dimensionali e di categoria, incluso NORMAL verso EASY.
+
+B-E esegue la base A del Difficulty Engine v2 con limite 250000 su ciascuna vista indipendentemente. Restano invariati ammissione, pesi, soglie e limiti T7. Solo per HARD, EXPERT o MASTER classificati entro i limiti si esegue E da stato vuoto, senza soluzione, con ulteriori 250000 unità. Enumerare interamente e applicare la prima deduzione idonea a ogni iterazione. Sono valide T1 e T2 e, per T3 o T5, soltanto due candidate attuali della stessa regione ortogonalmente adiacenti, anche emerse. Escludere diagonali e confinamenti estesi. Superare il budget interrompe prima di applicare il passo.
+
+Solo con arresto solved entro budget, N impronte e N² celle stabilite, sostituire categoria con NORMAL e motivo con SATURATION_CAP. Preservare ogni altro campo. Negli altri casi conservare A integralmente. Verificare la categoria canonica contro il target effettivo e l’ammissione anche sulla vista di gioco. B-Eplus e C-origin-E restano varianti di archivio.
+
 ## Definizione e validazione strutturale
-Per i livelli giocabili N è intero da 6 a 10. `regions.length=N²`, con etichette intere da 0 a N−1 tutte presenti e regioni ortogonalmente connesse (BFS/DFS a 4 vicini). `solution` contiene N indici distinti validi. Verificare che ogni riga, colonna e regione contenga un paw e che nessuna coppia sia in contatto anche diagonale.
+Per le nuove assegnazioni N è intero da 7 a 11. `regions.length=N²`, con etichette intere da 0 a N−1 tutte presenti e regioni ortogonalmente connesse (BFS/DFS a 4 vicini). `solution` contiene N indici distinti validi. Verificare che ogni riga, colonna e regione contenga un paw e che nessuna coppia sia in contatto anche diagonale.
 
 Il catalogo statico storico contiene quattro puzzle 6×6, due 7×7, due 8×8, uno 9×9 e uno 10×10. Gli ID sono univoci e stabili, l’ordine è esplicito e i primi livelli sono semplici. La validazione automatica verifica quantità, distribuzione, struttura e unicità di ogni puzzle tramite ricerca esaustiva nel caso di una sola soluzione. La soluzione trovata deve coincidere con quella dichiarata.
 
@@ -90,7 +98,7 @@ Una riparazione sposta una cella occupata in almeno un testimone e libera nella 
 
 ## Deduction Engine
 
-Operare provvisoriamente da 6×6 a 10×10. Applicare tecniche logiche esplicite e motivabili a partire dai vincoli e dallo stato deduttivo. Produrre una sequenza verificabile di deduzioni con le relative motivazioni, senza consultare la soluzione certificata. La sequenza deve poter sostenere futuri suggerimenti che illustrano e motivano una mossa. Scartare i puzzle che richiedono tecniche fuori fascia per essere completati. Ogni puzzle accettato è completabile senza tentativi casuali.
+La pianificazione corrente è descritta in apertura. Le curve e misure precedenti documentano l’evoluzione del motore.
 
 ### Piano tecnico F5.3
 
@@ -123,7 +131,7 @@ Con T1, T2 e T7 abilitate, la stessa fixture consente di provare l’ipotesi `{c
 
 ## Difficulty Engine
 
-Operare provvisoriamente da 6×6 a 10×10. Distinguere il carico di lavoro associato alla dimensione dalla complessità delle deduzioni. Introdurre 7×7 e 8×8 già nei primi livelli e stabilizzarsi gradualmente su 10×10 entro circa cento livelli. Rivalutare 11×11 dopo i benchmark dell’intero Puzzle Engine. L’estensione giocabile richiede anche il collaudo su iPhone reale. Prevedere livelli occasionalmente più semplici e una crescita di lungo periodo senza monotonia rigida. La progressione dell'MVP è indipendente dalle prestazioni del giocatore.
+La pianificazione corrente è descritta in apertura. Le curve e misure precedenti documentano l’evoluzione del motore.
 
 ### Piano tecnico F5.4
 

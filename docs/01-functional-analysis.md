@@ -46,7 +46,7 @@ All’avvio la Home mostra il logo Storybook Pawzzle, «Un’impronta alla volta
 
 ## Baseline dopo F5.7 e requisiti pianificati per F6
 
-La selezione A resta la configurazione applicativa. Il catalogo statico v2 e la progression v3 assegnano puzzle 7×7–10×10. Le partite 6×6 già assegnate restano giocabili. La generazione procedurale offline usa un Worker e una riserva persistente di cinque puzzle. La maggiore corrispondenza con la difficoltà percepita e il collaudo con principianti restano nel backlog qualitativo.
+La curva 4 conserva i target dei primi cinquanta livelli. Dal livello 51 gli EASY rimangono possibili come fallback e i venti recuperi ogni cento livelli richiedono NORMAL. B-E valuta le assegnazioni procedurali. Un Worker mantiene offline cinque puzzle in riserva. La politica D introduce opportunità 11×11. Resta aperto il riscontro indipendente con principianti.
 
 F6.2 introduce un medaglione cromatico per regione, irrisolto o completato. Impronte confermate e rivelate completano il medaglione, mentre le ipotesi lasciano visibile lo stato certificato. Sono pianificati feedback grafici delle interazioni, microanimazioni per croci e impronte, suoni di inserimento e rimozione delle marcature e feedback per errori, perdita di vite e vittoria. Il feedback aptico dipende dal supporto effettivo della PWA su iPhone. I feedback supportati devono poter essere disattivati separatamente. Tap, doppio tap e trascinamento devono conservare la fluidità.
 
