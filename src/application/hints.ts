@@ -1,4 +1,4 @@
-import { gameStatus } from './game';
+import { resolveMove } from './game';
 import type { GameState } from './game';
 import { currentPuzzle, saveSession } from './progression';
 import type { Profile } from './progression';
@@ -44,11 +44,7 @@ export function revealHint(
   if (index === undefined) return profile;
   const board = [...session.game.board];
   board[index] = 'revealed-paw';
-  const game = {
-    ...session.game,
-    board,
-    status: gameStatus(puzzle.size, board, session.game.lives),
-  };
+  const game = resolveMove(puzzle.size, { ...session.game, board });
   return saveSession({ ...profile, availableHints: balanceAfterHint(availableHints) }, catalog, {
     ...session,
     game,

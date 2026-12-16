@@ -27,6 +27,19 @@ export function gameStatus(
   return countPaws(board) === size ? 'won' : 'playing';
 }
 
+export function resolveMove(
+  size: number,
+  { board, lives, errors }: Omit<GameState, 'status'>,
+): GameState {
+  const status = gameStatus(size, board, lives);
+  return {
+    board: status === 'won' ? board.map((cell) => (cell === 'empty' ? 'cross' : cell)) : board,
+    lives,
+    errors,
+    status,
+  };
+}
+
 export function playTap(
   puzzle: PuzzleDefinition,
   state: GameState,
@@ -43,10 +56,9 @@ export function playTap(
   const board = [...state.board];
   board[index] = wrongPaw ? 'error-cross' : next;
   const lives = state.lives - Number(wrongPaw);
-  return {
+  return resolveMove(puzzle.size, {
     board,
     lives,
     errors: state.errors + Number(wrongPaw),
-    status: gameStatus(puzzle.size, board, lives),
-  };
+  });
 }

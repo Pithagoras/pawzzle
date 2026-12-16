@@ -173,6 +173,12 @@ for (const level of [1, 10]) {
     await expect(page.locator('[data-motion]')).toHaveCount(0);
     await doubleTap(cells(page).nth(puzzle.solution.at(-1)!));
     await expect(page.locator('.game-mode')).toHaveCSS('animation-name', 'victory-enter');
+    const crosses = board.locator('.cell[aria-label$=": croce"]');
+    await expect(crosses).toHaveCount(puzzle.size ** 2 - puzzle.size);
+    await expect(crosses.locator('img')).toHaveCount(puzzle.size ** 2 - puzzle.size);
+    await expect(crosses.first().locator('img')).toHaveCSS('animation-name', 'none');
+    const finalBoard = (await persisted(page)).session.game.board;
+    expect(finalBoard).not.toContain('empty');
     await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
     expect((await persisted(page)).completedLevelIds).toHaveLength(level);
     expect(await board.boundingBox()).toEqual(bounds);
@@ -188,6 +194,7 @@ for (const level of [1, 10]) {
       await expect(page.locator('.ambient-reward')).toHaveCSS('animation-name', 'none');
       expect(await observe.boundingBox()).toEqual(commandBounds);
       await page.reload();
+      expect((await persisted(page)).session.game.board).toEqual(finalBoard);
       await expect(page.locator('[data-motion]')).toHaveCount(0);
       await expect(page.getByText('Nuovo sfondo sbloccato!')).toHaveCount(0);
     }

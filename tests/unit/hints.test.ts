@@ -91,7 +91,11 @@ it('l’ultima impronta vince in un’unica transizione e non consuma di nuovo',
   first.solution.slice(0, -1).forEach((i) => {
     profile.session!.game.board[i] = 'paw';
   });
+  profile.session!.elapsedMs = 4321;
   const won = revealHint(profile, catalog, () => 0);
+  expect(won.session!.elapsedMs).toBe(4321);
+  expect(won.session!.game.board).not.toContain('empty');
+  expect(won.session!.game.board[first.solution.at(-1)!]).toBe('revealed-paw');
   expect(won.completedLevelIds).toEqual([first.id]);
   expect(won.availableHints).toBe(consumes ? 0 : 1);
   expect(won.session).toMatchObject({ hintsUsed: 1, game: { status: 'won', errors: 0, lives: 3 } });

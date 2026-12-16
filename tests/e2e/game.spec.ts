@@ -193,8 +193,11 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   const after = await cells.evaluateAll((elements) =>
     elements.map((cell) => cell.getAttribute('aria-label')),
   );
-  before[firstPuzzle.solution.at(-1)!] = after[firstPuzzle.solution.at(-1)!];
-  expect(after).toEqual(before);
+  expect(after).toEqual(
+    before.map((label, index) =>
+      label?.replace(/: vuota$/, index === firstPuzzle.solution.at(-1) ? ': impronta' : ': croce'),
+    ),
+  );
   await expect(cells.nth(0)).toHaveAccessibleName(/impronta rivelata$/);
   await expect(cells.nth(1)).toHaveAccessibleName(/croce di errore$/);
   await expect(cells.nth(2)).toHaveAccessibleName(/croce$/);

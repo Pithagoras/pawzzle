@@ -86,12 +86,17 @@ describe('modalità Prova', () => {
       startTrial(game)!,
     );
     expect(game.status).toBe('playing');
-    expect(confirmTrial(firstPuzzle, game, trial)).toMatchObject({
+    expect(trial.workingBoard).toContain('empty');
+    const confirmed = confirmTrial(firstPuzzle, game, trial);
+    expect(confirmed.board).not.toContain('empty');
+    expect(trial.workingBoard).toContain('empty');
+    expect(confirmed).toMatchObject({
       lives: 3,
       errors: 0,
       status: 'won',
     });
     const errors = [1, 2, 3].reduce((state, index) => tapTrial(state, index, 'double'), trial);
+    expect(confirmTrial(firstPuzzle, game, errors).board).toContain('empty');
     expect(confirmTrial(firstPuzzle, game, errors)).toMatchObject({
       lives: 0,
       errors: 3,

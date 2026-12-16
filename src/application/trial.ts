@@ -1,7 +1,7 @@
 import { nextCell } from '../domain/board';
 import type { CellState, Tap } from '../domain/board';
 import type { PuzzleDefinition } from '../domain/puzzle';
-import { gameStatus } from './game';
+import { resolveMove } from './game';
 import type { GameState } from './game';
 
 export interface TrialState {
@@ -53,10 +53,5 @@ export function confirmTrial(
     return 'error-cross';
   });
   const lives = Math.max(0, game.lives - errors);
-  return {
-    board,
-    lives,
-    errors: game.errors + errors,
-    status: gameStatus(puzzle.size, board, lives),
-  };
+  return resolveMove(puzzle.size, { board, lives, errors: game.errors + errors });
 }

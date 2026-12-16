@@ -373,7 +373,7 @@ test('drag limita i suoni senza limitare le celle, aptica solo per tap', async (
 test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la schermata', async ({
   page,
 }) => {
-  await observeAudio(page);
+  await observeAudio(page, true);
   const puzzle = catalogV2[9];
   const session = newSession(puzzle);
   for (const index of puzzle.solution.slice(0, -1)) session.game.board[index] = 'paw';
@@ -387,6 +387,7 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
         schemaVersion: 4,
         catalogVersion: 2,
         availableHints: 3,
+        hapticFeedback: true,
         completedLevelIds: catalogV2.slice(0, 9).map(({ id }) => id),
         session,
       },
@@ -403,6 +404,7 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   await expect(page.getByText('Nuovo sfondo sbloccato!')).toBeVisible();
   await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
   expect(await played(page)).toEqual([wave.insert, wave.victory, wave.unlock]);
+  expect(await page.evaluate(() => window.soundTrace.vibrations.filter(Boolean))).toEqual([8, 12]);
   const times = await page.evaluate(() =>
     window.soundTrace.starts.filter(({ id }) => id !== 'd73d23101ed5').map(({ when }) => when),
   );
