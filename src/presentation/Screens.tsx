@@ -82,9 +82,16 @@ export function Home({
           <Command icon={collection} onClick={onCollection}>
             La mia collezione
           </Command>
-          <Command icon={settings} onClick={onSettings}>
-            Impostazioni
-          </Command>
+          <button
+            type="button"
+            className="command home-settings"
+            aria-label="Impostazioni"
+            onClick={onSettings}
+          >
+            <span className="command-disc">
+              <img src={settings} alt="" draggable={false} />
+            </span>
+          </button>
         </>
       )}
       {updateButton}

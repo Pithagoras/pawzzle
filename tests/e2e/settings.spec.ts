@@ -5,6 +5,7 @@ import { profileKey } from '../../src/infrastructure/profile-storage';
 const sizes = [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
+  { width: 414, height: 896 },
   { width: 430, height: 932 },
   { width: 1280, height: 900 },
 ];
@@ -39,8 +40,26 @@ for (const scene of ['il-rifugio', 'orizzonte-orbitale']) {
       await page.goto('./');
       const background = page.locator('.ambient-scene');
       await expect(background).toHaveAttribute('src', new RegExp(scene));
-      const settings = page.getByRole('button', { name: 'Impostazioni' });
-      await settings.click();
+      const settings = page.getByRole('button', { name: 'Impostazioni', exact: true });
+      await expect(settings).toBeInViewport({ ratio: 1 });
+      await expect(settings).toHaveText('');
+      await expect(settings).toHaveCSS('border-radius', '50%');
+      await expect(settings.locator('img')).toBeVisible();
+      const box = (await settings.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBe(box.width);
+      expect(box.y).toBe(12);
+      expect(viewport.width - box.x - box.width).toBe(12);
+      const insets = await page.addStyleTag({
+        content: 'body { --safe-top: 47px; --safe-right: 22px; }',
+      });
+      expect(await settings.boundingBox()).toMatchObject({
+        y: 47,
+        x: viewport.width - 22 - box.width,
+      });
+      await insets.evaluate((style) => style.parentNode?.removeChild(style));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+      await settings.tap();
       await expect(page.getByRole('heading', { name: 'Impostazioni' })).toBeVisible();
       await expect(page.getByRole('img', { name: 'Pawzzle' })).toBeVisible();
       await expect(page.getByRole('switch', { name: 'Feedback aptico' })).toHaveCount(
@@ -77,9 +96,11 @@ for (const scene of ['il-rifugio', 'orizzonte-orbitale']) {
       await page.locator('summary').click();
       await expect(page.getByRole('region', { name: 'Come si gioca' })).toContainText('250 ms');
       await page.getByRole('button', { name: 'Torna alla Home' }).click();
+      await expect(settings).toBeVisible();
       await expect(background).toHaveAttribute('src', new RegExp(scene));
       await page.reload();
-      await settings.click();
+      await settings.focus();
+      await settings.press('Enter');
       await expect(sound).not.toBeChecked();
     });
   }
