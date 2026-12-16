@@ -1,8 +1,8 @@
 # Roadmap e Definition of Done
 
-## EXP-DC.6d.3
+## Stabile a6af1f7 · EXP-DC e F6.9 chiuse
 
-[Integrazione locale](exp-dc/06d3-final-integration/README.md) di B-E e curva 4 con politica D. Le baseline delle fasi precedenti sono storiche. Pubblicazione in attesa di review. F7 richiede autorizzazione separata.
+[EXP-DC](exp-dc/06d3-final-integration/README.md) ha portato in produzione B-E e curva 4 con politica D. [F6.9](f69/consegna.md) completa le X alla vittoria. CI e pubblicazione Pages riuscite. [Ricollaudo iPhone 11 e verifiche residue](f69/chiusura.md) con 14 PASS, 0 FAIL e 0 N.E. Le baseline delle fasi precedenti sono storiche. F7 richiede autorizzazione separata.
 
 Una fase per volta; attendere approvazione utente prima della successiva. Le funzionalità future non vanno implementate anticipatamente.
 
@@ -247,12 +247,17 @@ Il backlog non blocca F6. Il collaudo di un singolo esperto e i campioni sperime
 
 F6.7a aggiunge l’onda Risveglio per i nuovi tentativi. F6.7b rende diretta la selezione degli sfondi sbloccati in Collezione. F6.7c recepisce il collaudo su iPhone con una pulsazione più lenta, un riavvio condiviso e il ritorno esplicito dall’anteprima. [Rifiniture F6.7c](f67c/consegna.md) Il confronto iniziale usa `2a4ca57`. Il committente ha chiuso F6.7 dopo il ricollaudo su iPhone reale (13/13 PASS) e ha accettato la variabilità prestazionale residua. La baseline applicativa consolidata è `73eb7dd`. [Verbale di chiusura](f67c/consegna.md#chiusura-f67)
 
-### Sperimentazioni pianificate
+### Stato delle sperimentazioni
 
-La fattibilità delle griglie 11×11 sarà valutata in una sperimentazione indipendente sul branch previsto `experiment/grid-11x11`, da preparare dopo autorizzazione. È pianificata una seconda sperimentazione separata sulla calibrazione della difficoltà, con attenzione a singoletti, bicelle ed esclusioni elementari. Entrambe devono preservare la versione stabile `73eb7dd`.
+La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono abilitate nella stabile con politica D. Rimangono separati il branch `experiment/grid-11x11` e i [riscontri residui di F6.8 ed EXP11](f68d2c/consegna.md). La calibrazione EXP-DC è conclusa. Il branch `exp/difficulty-calibration` conserva gli archivi e i confronti fra classificatori.
 
 ## F7 — Release candidate PWA
-Regression suite, validazione catalogo, aggiornamento offline e collaudo iPhone reale. DoD: tutti RF obbligatori e RNF verificati, bug bloccanti risolti o dichiarati; deploy autorizzato, setup e note di release aggiornati. Prima della Release Candidate, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo e verificare che la Home non lo esponga. App Store escluso.
+**Da autorizzare.** Il ricollaudo della stabile riguarda 14 controlli mirati. La verifica della Release Candidate resta da eseguire.
+
+1. Prima della candidata, disabilitare il Reset profilo di collaudo con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo. Verificarne l'assenza dalla Home. Riesaminare le [eccezioni audit](03-technical-design.md), in particolare glob nella catena Workbox.
+2. Prima della release definitiva, [riattivare il consumo degli aiuti](f67c/playtest-android.md) con `HINT_CONSUMPTION_ENABLED = true`, ricostruire e ripetere i test sul comportamento definitivo.
+3. Eseguire la suite di regressione e validare il catalogo, compresa la certificazione indipendente dell'unicità. Verificare installazione, aggiornamento PWA senza ricaricamenti involontari, conservazione dei salvataggi, ripresa e funzionamento offline dopo precache. Collaudare su iPhone reale.
+4. Documentare la copertura di tutti i [RF obbligatori e RNF](02-functional-requirements.md), risolvere o dichiarare i bug bloccanti, aggiornare setup e note di release. Il deploy richiede autorizzazione. App Store escluso.
 
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.

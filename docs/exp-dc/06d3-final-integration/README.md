@@ -1,6 +1,6 @@
 # EXP-DC.6d.3 · Integrazione definitiva locale
 
-**B-E e curva 4 sono integrati su main locale.** La pubblicazione resta in attesa della review di Alberto e ChatGPT. Nessun aggiornamento remoto, reset reale o avvio di F7.
+**EXP-DC chiusa.** B-E e curva 4 sono nella stabile a6af1f7. Il [verbale conclusivo](../../f69/chiusura.md) registra la pubblicazione e il ricollaudo iPhone 11, inclusa la transizione volontaria di Alberto. Inventario e proposta qui sotto descrivono la consegna locale precedente alla pubblicazione.
 
 - [Verbale iPhone 11](iphone.md)
 - [Verifiche e riproduzione](verifiche.md)
@@ -36,7 +36,7 @@ Il contrasto sull'apertura ha mostrato il limite di una classificazione HARD per
 
 Nella campagna già conclusa DC.6c entrambi i bracci completarono 400/400 richieste, con categoria conservata in 398/400. B-E conservò la dimensione in 376 casi contro 378 per A. I fallback furono 26 contro 24. B-E ottenne 35/45 richieste a 11 nella categoria iniziale contro 33/45 e 17/19 HARD 11 come A. Nessun esaurimento nella campagna. Il recupero storico EASY e i blocchi simulati verificano percorsi specifici. Rimangono possibili fallback e attese con altri seed. DC.6d.1 verificò 4599 valutazioni confrontabili senza divergenze, con 166 viste giocate di scarti indisponibili. Questi risultati sono storici. Nessuna ripetizione delle campagne, dei benchmark o dei playtest.
 
-## Proposta per la pubblicazione
+## Proposta per la pubblicazione · archivio pre-rilascio
 
 Dopo review esplicita, ricontrollare il remoto e le eccezioni audit, concordare con entrambi i tester la gestione dei salvataggi e mantenere disponibile il comando ordinario di reset per questa transizione. Solo con autorizzazione separata aggiornare main remoto attraverso il normale workflow Pages. Verificare HTTPS, manifest, scope /pawzzle/, aggiornamento del Worker, avviso di protezione e riapertura offline. Sospendere la transizione in caso di anomalie. La compatibilità inversa dei salvataggi non è garantita.
 

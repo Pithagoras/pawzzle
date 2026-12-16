@@ -12,4 +12,4 @@ Nessun evento per cella, timer aggiuntivo, modifica ai feedback o migrazione del
 - Ripetuti lint, formattazione e typecheck con successo. Replica dei soli due casi con node node_modules/@playwright/test/cli.js test --workers=1 -g "mantiene posizione e marcature" superata 2/2. Resta esclusa la simulazione touch CDP su WebKit.
 - microanimations.spec.ts controlla X ordinarie all'ingresso della vittoria, assenza di animazione dedicata, salvataggio completo e persistenza al reload. audio.spec.ts verifica la sequenza sonora e i soli impulsi di 8 e 12 ms del doppio tap tramite API simulata.
 
-Sul dispositivo fisico resta da osservare la resa audio e aptica reale. Provare una vittoria con molte celle vuote e verificare che la comparsa delle X sia immediata, senza raffica di feedback.
+**F6.9 chiusa.** Il [ricollaudo della stabile a6af1f7 su iPhone 11](chiusura.md) conferma l'autocompletamento, l'animazione e le statistiche corrette, senza suoni o vibrazioni aggiuntivi indesiderati.
