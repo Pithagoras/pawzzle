@@ -31,6 +31,7 @@ import { createPuzzleQueue } from '../infrastructure/puzzle-queue';
 import { Game } from './Game';
 import { catalog as legacyCatalog } from '../data/catalog';
 import {
+  CLASSIFIER_ID,
   MIN_ASSIGNABLE_SIZE,
   SELECTION_VERSION,
   shapeSignature,
@@ -90,7 +91,8 @@ function ProfileApp({
 }: Props & { access: ProfileAccess }) {
   const [initial] = useState(() => {
     const loaded = readProfile(catalog, access, productionBalance);
-    if (reserveCapacity <= 0 || loaded.profile.procedural) return loaded;
+    if (loaded.kind === 'previous-build' || reserveCapacity <= 0 || loaded.profile.procedural)
+      return loaded;
     return {
       ...loaded,
       needsInitialWrite: true,
@@ -116,12 +118,15 @@ function ProfileApp({
   const inGame = useRef(false);
   const pagePresent = useRef(true);
   const [clock] = useState(() => createClock(() => performance.now()));
-  const readable = useRef(initial.kind !== 'unreadable');
+  const [previousBuild, setPreviousBuild] = useState(initial.kind === 'previous-build');
+  const readable = useRef(initial.kind !== 'unreadable' && !previousBuild);
   const storageBlocked = useRef(false);
   const pendingMigration = useRef(productionBalance && initial.kind === 'migrated');
   const queue = useRef<ReturnType<typeof createPuzzleQueue> | null>(null);
   const [error, setError] = useState(
-    readable.current ? '' : 'Salvataggio illeggibile. Le modifiche restano in memoria.',
+    readable.current || previousBuild
+      ? ''
+      : 'Salvataggio illeggibile. Le modifiche restano in memoria.',
   );
   const [showMigration, setShowMigration] = useState(
     initial.kind === 'migrated' && initial.converted > 0,
@@ -243,6 +248,7 @@ function ProfileApp({
             outcome.puzzle?.level === job.level &&
             (!productionBalance ||
               (outcome.puzzle.size >= MIN_ASSIGNABLE_SIZE &&
+                outcome.puzzle.classifierId === CLASSIFIER_ID &&
                 outcome.puzzle.selectionVersion === SELECTION_VERSION &&
                 outcome.puzzle.difficultyVersion === 2)) &&
             !staticFingerprints.has(outcome.puzzle.fingerprint) &&
@@ -390,6 +396,7 @@ function ProfileApp({
     inGame.current = false;
     clock.checkpoint(false);
     setShowMigration(false);
+    setPreviousBuild(false);
     setProfile(next);
     setRewards([]);
     setScreen('home');
@@ -644,6 +651,7 @@ function ProfileApp({
     }
     return (
       <Home
+        previousBuild={previousBuild}
         puzzle={nextPuzzle}
         completed={completed}
         onCollection={() => setScreen('collection')}

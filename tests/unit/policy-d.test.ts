@@ -15,7 +15,7 @@ import {
 } from '../../src/application/procedural-selection';
 const seed = 2026121301,
   p = samples.D58;
-it('cadenza assoluta con recovery, slot EASY consumati e fallback limitati', () => {
+it('cadenza assoluta con recovery, nessuno slot EASY e fallback limitati', () => {
   let easy = 0,
     recovery = 0;
   for (let s = seed; s < seed + 4; s++) {
@@ -31,7 +31,8 @@ it('cadenza assoluta con recovery, slot EASY consumati e fallback limitati', () 
       });
     }
   }
-  expect(easy * recovery).toBeGreaterThan(0);
+  expect(easy).toBe(0);
+  expect(recovery).toBeGreaterThan(0);
   expect(fallbackTargets(p.requested, true).map((x) => [x.size, x.category])).toEqual([
     [11, 'HARD'],
     [10, 'HARD'],

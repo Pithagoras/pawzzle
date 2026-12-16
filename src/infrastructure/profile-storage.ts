@@ -114,6 +114,14 @@ export function readProfile(
     const raw = source.getItem(profileKey);
     if (raw !== null) {
       const data: unknown = JSON.parse(raw);
+      // Protect pre-release saves before any legacy conversion or reserve refill.
+      if (
+        production &&
+        object(data) &&
+        object(data.procedural) &&
+        data.procedural.curveVersion === 3
+      )
+        return { profile: empty, kind: 'previous-build' } as const;
       const profile = parseProfile(data, catalog, production);
       if (!profile || !object(data)) return unreadable;
       const progress = profile.procedural;

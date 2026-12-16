@@ -9,10 +9,11 @@ import type { GeneratorStrategy } from './puzzle-generator';
 export const GRID_11_GENERATION_ENABLED = true;
 export const STATIC_CATALOG_VERSION = 2;
 export const SELECTION_VERSION = 2;
-export const PROGRESSION_VERSION = 3;
+export const PROGRESSION_VERSION = 4;
+export const CLASSIFIER_ID = 'B-E';
 export const MIN_ASSIGNABLE_SIZE = 7;
 
-const lateWeights = { EASY: 10, NORMAL: 15, HARD: 45, EXPERT: 24, MASTER: 6 };
+const lateWeights = { EASY: 0, NORMAL: 25, HARD: 45, EXPERT: 24, MASTER: 6 };
 export const introductoryTargets = [
   [7, 'EASY'],
   [7, 'NORMAL'],

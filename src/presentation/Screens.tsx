@@ -24,6 +24,7 @@ interface ScreenProps {
 }
 
 export function Home({
+  previousBuild,
   puzzle,
   completed,
   onContinue,
@@ -36,6 +37,7 @@ export function Home({
   onSettings,
 }: ScreenProps & {
   completed: number;
+  previousBuild?: boolean;
   onResetProfile?: () => void;
   onCollection: () => void;
   onSettings: () => void;
@@ -47,35 +49,44 @@ export function Home({
         <img className="home-logo" src={logo} alt="Pawzzle" />
       </h1>
       <p className="flow-subtitle">Un’impronta alla volta.</p>
-      {puzzle ? (
-        <Command className="home-continue" icon={play} onClick={onContinue}>
-          Continua
-          <span>Livello {puzzle.level}</span>
-        </Command>
-      ) : preparing === 'failed' ? (
-        <button className="flow-primary" type="button" onClick={onRetry}>
-          Riprova
-        </button>
-      ) : preparing === 'working' ? (
-        <p role="status">Preparazione del prossimo puzzle</p>
+      {previousBuild ? (
+        <p role="status">
+          Profilo di collaudo precedente conservato. Per giocare senza cancellarlo usa un altro
+          profilo del browser.
+        </p>
       ) : (
-        <p>Hai completato tutti i livelli disponibili!</p>
+        <>
+          {puzzle ? (
+            <Command className="home-continue" icon={play} onClick={onContinue}>
+              Continua
+              <span>Livello {puzzle.level}</span>
+            </Command>
+          ) : preparing === 'failed' ? (
+            <button className="flow-primary" type="button" onClick={onRetry}>
+              Riprova
+            </button>
+          ) : preparing === 'working' ? (
+            <p role="status">Preparazione del prossimo puzzle</p>
+          ) : (
+            <p>Hai completato tutti i livelli disponibili!</p>
+          )}
+          <p className="flow-completed">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="currentColor" />
+              <path d="m7 12 3 3 7-7" fill="none" stroke="white" strokeWidth="2" />
+            </svg>
+            <span>
+              {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
+            </span>
+          </p>
+          <Command icon={collection} onClick={onCollection}>
+            La mia collezione
+          </Command>
+          <Command icon={settings} onClick={onSettings}>
+            Impostazioni
+          </Command>
+        </>
       )}
-      <p className="flow-completed">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="11" fill="currentColor" />
-          <path d="m7 12 3 3 7-7" fill="none" stroke="white" strokeWidth="2" />
-        </svg>
-        <span>
-          {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
-        </span>
-      </p>
-      <Command icon={collection} onClick={onCollection}>
-        La mia collezione
-      </Command>
-      <Command icon={settings} onClick={onSettings}>
-        Impostazioni
-      </Command>
       {updateButton}
       {onResetProfile && (
         <section className="testing-tools" aria-labelledby="testing-tools-title">

@@ -422,6 +422,11 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
   await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
   await page.getByRole('button', { name: 'Torna alla Collezione' }).click();
   await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  // Compare full snapshots only after the independent background refill has settled.
+  await page.waitForFunction(
+    (key) => JSON.parse(localStorage.getItem(key)!).procedural.reserve.length === 5,
+    profileKey,
+  );
   const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
   await select.tap();
   await expect(select).toHaveAttribute('aria-pressed', 'true');

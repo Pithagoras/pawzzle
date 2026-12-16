@@ -85,8 +85,8 @@ test('la produzione assegna il livello 11 certificato v2 senza rete', async ({ c
   ).toBeVisible({ timeout: 15000 });
   const result = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
   expect(result.procedural).toMatchObject({
-    curveVersion: 3,
-    active: { level: 11, selectionVersion: 2, difficultyVersion: 2 },
+    curveVersion: 4,
+    active: { level: 11, selectionVersion: 2, difficultyVersion: 2, classifierId: 'B-E' },
   });
   expect(result.procedural.active.size).toBeGreaterThanOrEqual(7);
 });

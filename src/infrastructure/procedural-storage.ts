@@ -15,6 +15,7 @@ import {
 import type { ProceduralProgress, ProceduralPuzzle } from '../domain/procedural-puzzle';
 import {
   MIN_ASSIGNABLE_SIZE,
+  CLASSIFIER_ID,
   PROGRESSION_VERSION,
   SELECTION_VERSION,
 } from '../domain/production-balance';
@@ -61,7 +62,11 @@ function parsePuzzle(value: unknown, level: number): ProceduralPuzzle | null {
     !value.generatorVersion ||
     !nonnegativeInteger(value.difficultyVersion) ||
     !value.difficultyVersion ||
+    (value.classifierId !== undefined && value.classifierId !== CLASSIFIER_ID) ||
     !target(requested) ||
+    ('version' in requested &&
+      requested.version === PROGRESSION_VERSION &&
+      value.classifierId !== CLASSIFIER_ID) ||
     !target(effective) ||
     size !== effective.size ||
     size > requested.size ||
@@ -93,6 +98,7 @@ function parsePuzzle(value: unknown, level: number): ProceduralPuzzle | null {
     seed: value.seed,
     generatorVersion: value.generatorVersion,
     difficultyVersion: value.difficultyVersion,
+    ...(value.classifierId === CLASSIFIER_ID ? { classifierId: CLASSIFIER_ID } : {}),
     ...(value.selectionVersion === SELECTION_VERSION
       ? { selectionVersion: SELECTION_VERSION }
       : {}),

@@ -160,6 +160,6 @@ test.each([false, true])(
     expect(result.kind).toBe('migrated');
     expect(result.profile.session).toEqual(session);
     expect(result.profile.availableHints).toBe(8);
-    expect(result.profile.procedural).toEqual({ ...procedural, curveVersion: 3, reserve: [] });
+    expect(result.profile.procedural).toEqual({ ...procedural, curveVersion: 4, reserve: [] });
   },
 );

@@ -4,3 +4,4 @@ dist-regression/
 playwright-report/
 test-results/
 audit-report.json
+/docs/exp-dc/05a-playtest-build/private/

@@ -8,9 +8,10 @@ import {
 import type { DifficultyTarget } from '../domain/puzzle-difficulty';
 import { generatePuzzle } from '../domain/puzzle-generator';
 import { layoutFingerprint, proceduralId } from '../domain/procedural-puzzle';
-import { classifyDifficultyV2 } from '../domain/experimental-difficulty';
+import { classifyProductionDifficulty } from '../domain/production-difficulty';
 import {
   canonicalDifficultyLayout,
+  CLASSIFIER_ID,
   MIN_ASSIGNABLE_SIZE,
   policyDProfile,
   productionProfile,
@@ -36,7 +37,7 @@ export type PuzzleOutcome =
   | { kind: 'exhausted' | 'error'; id: number; attempts: number };
 
 type CompatibleAssessment = Extract<
-  ReturnType<typeof classifyDifficultyV2>,
+  ReturnType<typeof classifyProductionDifficulty>,
   { status: 'CLASSIFIED' }
 >;
 
@@ -145,16 +146,14 @@ export function selectProceduralPuzzle(
       if (excluded.has(fingerprint)) continue;
       excluded.add(fingerprint);
       if (production) {
-        const canonical = classifyDifficultyV2(canonicalDifficultyLayout(puzzle), {
-          maxWork: 250000,
-        });
+        const canonical = classifyProductionDifficulty(canonicalDifficultyLayout(puzzle));
         if (
           canonical.status !== 'CLASSIFIED' ||
           !canonical.withinLimits ||
           canonical.category !== target.category
         )
           continue;
-        const played = classifyDifficultyV2(puzzle, { maxWork: 250000 });
+        const played = classifyProductionDifficulty(puzzle);
         if (played.status !== 'CLASSIFIED' || !played.withinLimits) continue;
         const outcome: PuzzleOutcome = {
           kind: 'ready',
@@ -166,6 +165,7 @@ export function selectProceduralPuzzle(
             level: job.level,
             difficulty: canonical.category,
             difficultyVersion: canonical.version,
+            classifierId: CLASSIFIER_ID,
             selectionVersion: SELECTION_VERSION,
             fingerprint,
             requested,
