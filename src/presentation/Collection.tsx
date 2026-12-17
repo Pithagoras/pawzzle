@@ -10,7 +10,6 @@ import {
 import type { Background } from '../data/backgrounds';
 import { Command } from './Command';
 import logo from '../assets/brand/logo-positive.svg';
-import home from '../assets/commands/home.svg';
 import collection from '../assets/commands/collection.svg';
 import confirm from '../assets/commands/confirm.svg';
 import back from '../assets/commands/back.svg';
@@ -72,6 +71,16 @@ export function Collection({
   return (
     <main className="collection-screen">
       <header className="ambient-panel">
+        <button
+          type="button"
+          className="command collection-back"
+          aria-label="Torna alla Home"
+          onClick={onHome}
+        >
+          <span className="command-disc">
+            <img src={back} alt="" />
+          </span>
+        </button>
         <img src={logo} alt="Pawzzle" />
       </header>
       <section className="ambient-panel">
@@ -155,9 +164,6 @@ export function Collection({
           );
         })}
       </div>
-      <Command icon={home} onClick={onHome}>
-        Torna alla Home
-      </Command>
     </main>
   );
 }

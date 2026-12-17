@@ -57,7 +57,6 @@ export function restoreStreak(profile: Profile, at: number) {
   const s = profile.streak;
   if (!s) return profile;
   let current = s;
-  if (s.record === 1) current = { ...s, record: 0 };
   // A v2 save may have stopped on the recovery dialog for a single day.
   if (current.run.count === 1) {
     const event = current.waitingWin;

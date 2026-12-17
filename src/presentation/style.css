@@ -728,7 +728,6 @@ body:has(.ambient-preview) {
   margin: -3px;
 }
 
-.collection-screen > .command,
 .ambient-preview footer > .command {
   justify-self: center;
   margin-inline: auto;
@@ -749,7 +748,22 @@ body:has(.ambient-preview) {
   margin: 0;
 }
 
-.collection-screen header img {
+.collection-screen header {
+  position: sticky;
+  top: var(--safe-top);
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  min-height: var(--paw-control-min);
+}
+
+.collection-back {
+  position: absolute;
+  left: 12px;
+  border-radius: 50%;
+}
+
+.collection-screen header > img {
   display: block;
   width: 112px;
   margin-inline: auto;

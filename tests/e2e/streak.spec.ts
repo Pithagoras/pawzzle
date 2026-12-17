@@ -113,9 +113,10 @@ test('Prova confermata accredita una sola vittoria offline', async ({ page, cont
   await expect(page.getByText('Ben fatto!')).toBeVisible();
   expect((await saved()).run.count).toBe(1);
   await page.reload();
-  await expect(page.locator('.flame')).toHaveText('0');
+  await expect(page.locator('.flame')).toHaveText('1');
   await page.locator('.flame').click();
-  await expect(page.getByText(/Record 1/)).toHaveCount(0);
+  await expect(page.getByText('1 in serie · Record 1')).toBeVisible();
+  await expect(page.getByText('1/7 giornate · +2 aiuti')).toBeVisible();
   expect((await saved()).history).toHaveLength(1);
 });
 
@@ -137,7 +138,7 @@ async function seed(page: import('@playwright/test').Page, h: number, days = 7) 
   });
   await page.reload();
   await expect(page.locator('.flame')).toHaveText(
-    String(days === 1 ? 0 : days) + (days > 1 && h >= 20 && h < 24 ? '!' : ''),
+    String(days) + (days > 1 && h >= 20 && h < 24 ? '!' : ''),
   );
 }
 test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, context }, info) => {
@@ -270,11 +271,15 @@ test('riavvio bloccato fino alla scelta anche dopo reload', async ({ page }) => 
 test('una giornata senza preavviso né recupero', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, 21, 1);
+  await expect(page.locator('.flame b')).toHaveCount(0);
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
     await page.screenshot({ path: info.outputPath('origine.png') });
   await page.clock.setFixedTime(start + 24 * hour);
   await page.reload();
   await expect(page.locator('.flame')).toHaveText('0');
+  await page.locator('.flame').click();
+  await expect(page.getByText('0 in serie · Record 1')).toBeVisible();
+  await page.getByText('Chiudi').click();
   await page.locator('.home-continue').click();
   await expect(page.locator('.board')).toBeVisible();
   await expect(page.getByText('Salva la tua serie')).toHaveCount(0);

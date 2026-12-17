@@ -51,6 +51,10 @@ export interface RewardedService {
   recover(requestId: string): Promise<'completed' | 'cancelled' | 'unavailable'>;
 }
 export function status(run: Run | undefined, now: number) {
+  if (run?.count === 1) {
+    const left = day - Math.max(0, now - run.last.at);
+    return left > 0 ? { label: 'Attivo', left } : { label: 'Interrotto', left: 0 };
+  }
   // Recovery consumes the grace period without moving its original deadline.
   const elapsed =
     run && run.count >= 2 ? Math.max(0, now - run.last.at - (run.recovered ? day : 0)) : Infinity;
@@ -66,7 +70,7 @@ export function requestId(run: Run) {
 
 function earn(s: Streak, from: number) {
   const { run } = s;
-  if (run.count >= 2) s.record = Math.max(s.record, run.count);
+  s.record = Math.max(s.record, run.count);
   for (const { target } of streakMilestones) {
     if (target <= from || target > run.count || s.milestones.some((m) => m.target === target))
       continue;
@@ -80,9 +84,7 @@ export function win(prev: Streak | undefined, level: number, time: Stamp): Strea
   const prior = prev?.run;
   const last = prior && time.at < prior.last.at ? prior.last : time;
   const state = status(prior, last.at).label;
-  const origin = prior?.count === 1 && last.at - prior.last.at < day;
-  const continuing =
-    prior && (origin || state === 'Attivo' || state === 'In scadenza') ? prior : undefined;
+  const continuing = state === 'Attivo' || state === 'In scadenza' ? prior : undefined;
   if (prev && state === 'Recuperabile') return { ...prev, waitingWin: { ...last, level } };
   const history = prev?.history ?? [];
   const counted = history.some((e) => e.kind === 'played' && e.date === last.date);

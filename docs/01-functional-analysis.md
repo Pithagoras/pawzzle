@@ -68,7 +68,7 @@ Nella Collezione si attiva uno sfondo sbloccato toccando la carta. L’indicator
 
 ## F6.11.3 · Serie e partecipazione
 
-La prima giornata prepara la serie. Dalla seconda giornata valida la Home mostra la serie effettiva. La fiamma apre il riepilogo e il saldo Freeze. Ogni 7 date giocate, anche distanti fra loro, si ricevono 2 aiuti. Le soglie della serie possono sbloccare sfondi esclusivi. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6113/consegna.md).
+La prima vittoria porta serie visibile e record a 1. Preavviso e recupero richiedono almeno due giornate. La fiamma apre il riepilogo e il saldo Freeze. Ogni 7 date giocate, anche distanti fra loro, si ricevono 2 aiuti. Le soglie della serie possono sbloccare sfondi esclusivi. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6113/consegna.md).
 
 ### Evoluzione Social rinviata
 

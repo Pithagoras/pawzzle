@@ -284,8 +284,19 @@ for (const [width, height] of [
     await catalogButton(page).click();
     await expect(page.locator('.collection-complete')).toBeInViewport({ ratio: 1 });
     await expect(page.getByText('Sfondi sbloccati: 11/11')).toBeVisible();
+    const back = page.getByRole('button', { name: 'Torna alla Home' });
+    const initial = (await back.boundingBox())!;
+    expect(initial.x).toBeLessThan(width / 2);
+    expect(initial.y).toBeLessThan(80);
+    expect(Math.min(initial.width, initial.height)).toBeGreaterThanOrEqual(44);
+    await page.locator('.ambient-card').last().scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(back).toBeInViewport({ ratio: 1 });
+    expect(await back.boundingBox()).toEqual(initial);
     await expect(page.getByRole('progressbar')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await back.click();
+    await expect(catalogButton(page)).toBeVisible();
   });
 }
 

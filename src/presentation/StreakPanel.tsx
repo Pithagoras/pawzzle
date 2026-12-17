@@ -76,7 +76,7 @@ export function StreakPanel({
         </strong>
         <p>
           {!count
-            ? 'Vinci in due giorni diversi entro 24 ore per iniziare la serie.'
+            ? 'Vinci un puzzle per iniziare la serie.'
             : label + (left ? ' · ' + duration(left) : '')}
         </p>
         <div role="status">{message}</div>

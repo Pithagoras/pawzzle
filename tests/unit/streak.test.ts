@@ -14,10 +14,11 @@ const active = win(win(undefined, 1, t(-18)), 2, t(0));
 describe('Serie', () => {
   it('rinnovo, replay, cambio data, soglie esatte', () => {
     expect(first.run.count).toBe(1);
+    expect(first.record).toBe(1);
     const b = win(first, 2, t(11));
     expect(b.run.count).toBe(1);
     expect(win(b, 2, t(20))).toBe(b);
-    expect(b.record).toBe(0);
+    expect(b.record).toBe(1);
     const second = win(b, 3, t(12));
     expect(second.run.count).toBe(2);
     expect(second.record).toBe(2);
@@ -139,16 +140,26 @@ it('legge v1 conservando la serie corrente senza ripristinare decisioni obsolete
   expect(profile.streak).toEqual({ ...first, record: 9 });
   expect(profile.availableHints).toBe(15);
 });
-it('origine invisibile senza avviso, recupero o consumo, rinnovo e scadenza esatta', () => {
+it('prima giornata visibile senza avviso, recupero o consumo, rinnovo e scadenza esatta', () => {
   const s = { ...first, freezes: 1 };
   for (const h of [0, 20, 23, 24, 30, 48]) {
-    expect(status(s.run, t(h).at)).toEqual({ label: 'Interrotto', left: 0 });
+    expect(status(s.run, t(h).at)).toEqual(
+      h < 24 ? { label: 'Attivo', left: (24 - h) * hour } : { label: 'Interrotto', left: 0 },
+    );
     expect(decide(s, requestId(s.run), 'freeze', t(h))).toBe(s);
     expect(decide(s, requestId(s.run), 'rewarded', t(h), 'completed')).toBe(s);
   }
   expect(win(s, 2, t(24)).run.count).toBe(1);
   expect(win(s, 2, t(24)).waitingWin).toBeUndefined();
   expect(win(win(s, 2, t(10)), 3, t(26)).run.count).toBe(2);
+});
+it('non ricostruisce il record alla lettura di un profilo precedente', () => {
+  const raw = JSON.stringify({
+    ...freshProfile(),
+    schemaVersion: 2,
+    streak: { ...first, record: 0 },
+  });
+  expect(readProfile([], { getItem: () => raw }).profile.streak?.record).toBe(0);
 });
 it('salvataggio precedente con record 1 e vittoria sospesa', () => {
   const raw = JSON.stringify({
@@ -158,7 +169,7 @@ it('salvataggio precedente con record 1 e vittoria sospesa', () => {
   });
   const result = readProfile([], { getItem: () => raw });
   expect(result.kind).toBe('migrated');
-  expect(result.profile.streak?.record).toBe(0);
+  expect(result.profile.streak?.record).toBe(1);
   expect(result.profile.streak?.run.last).toEqual(t(25));
   expect(result.profile.streak?.waitingWin).toBeUndefined();
 });
@@ -192,7 +203,7 @@ it('giornate sparse, ripetizioni, reload e perdita della serie', () => {
   let p = freshProfile();
   for (let i = 1; i <= 14; i++) {
     p = play(play(p, i * 72), i * 72 + 1);
-    expect(p.streak?.record).toBe(0);
+    expect(p.streak?.record).toBe(1);
     expect(p.participation?.days).toHaveLength(i);
     expect(p.availableHints).toBe(10 + 2 * Math.floor(i / 7));
     expect(p.unlockedBackgrounds).toEqual([]);
