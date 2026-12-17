@@ -103,8 +103,7 @@ test('Prova confermata accredita una sola vittoria offline', async ({ page, cont
   await page.getByRole('button', { name: 'Prova' }).click();
   for (const i of catalog[0].solution) {
     const cell = page.locator('.board .cell').nth(i);
-    await cell.tap();
-    await cell.tap();
+    await cell.dblclick();
   }
   const saved = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).streak);
@@ -125,6 +124,8 @@ async function seed(page: import('@playwright/test').Page, h: number, days = 7) 
   await page.clock.setFixedTime(start + h * hour);
   await page.goto('./');
   await expect(page.locator('.flame')).toHaveText('0');
+  // Let the first installation claim the page before reloading the fixture on WebKit.
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   const streak = series(days, start);
   for (const m of streak.milestones) m.claimedAt = start;
   await page.evaluate((p) => localStorage.setItem('pawzzle.savegame', JSON.stringify(p)), {
@@ -187,8 +188,7 @@ for (const choice of ['decline', 'rewarded', 'expire']) {
     await page.getByRole('button', { name: 'Prova' }).click();
     for (const i of catalog[7].solution) {
       const cell = page.locator('.board .cell').nth(i);
-      await cell.tap();
-      await cell.tap();
+      await cell.dblclick();
     }
     await expect(page.getByText(/Salva la tua serie/)).toHaveCount(0);
     await page.getByRole('button', { name: 'Conferma' }).click();
@@ -292,8 +292,7 @@ test('secondo e terzo giorno senza aiuti di serie offline', async ({ page, conte
     await page.getByRole('button', { name: 'Prova' }).click();
     for (const n of catalog[i].solution) {
       const cell = page.locator('.board .cell').nth(n);
-      await cell.tap();
-      await cell.tap();
+      await cell.dblclick();
     }
     await page.getByRole('button', { name: 'Conferma' }).click();
     await expect(page.getByText('Ben fatto!')).toBeVisible();
@@ -357,8 +356,7 @@ for (const [width, height] of [
     await page.getByText('Chiudi').click();
     await page.locator('.home-continue').click();
     const cell = page.locator('.board .cell').nth(puzzle.solution.at(-1)!);
-    await cell.tap();
-    await cell.tap();
+    await cell.dblclick();
     const bonus = page.locator('.streak-bonus');
     await expect(bonus).toContainText(
       'Complimenti! Hai giocato per 7 giornate e ottenuto 2 aiuti gratuiti.',
@@ -405,8 +403,7 @@ for (const prize of ['partecipazione', 'sfondo']) {
     await page.reload();
     await page.locator('.home-continue').click();
     const cell = page.locator('.board .cell').nth(puzzle.solution.at(-1)!);
-    await cell.tap();
-    await cell.tap();
+    await cell.dblclick();
     const bonus = page.locator('.streak-bonus');
     await expect(bonus).toHaveText(
       prize === 'partecipazione'
