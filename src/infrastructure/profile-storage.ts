@@ -1,3 +1,5 @@
+import { restoreStreak } from '../application/streak';
+import { localStamp } from './streak-clock';
 import { INITIAL_HINTS, saveSession } from '../application/progression';
 import type { Profile, Session } from '../application/progression';
 import type { PuzzleDefinition } from '../domain/puzzle';
@@ -124,8 +126,9 @@ export function readProfile(
         data.procedural.curveVersion === 3
       )
         return { profile: empty, kind: 'previous-build' } as const;
-      const profile = parseProfile(data, catalog, production);
-      if (!profile || !object(data)) return unreadable;
+      const parsed = parseProfile(data, catalog, production);
+      if (!parsed || !object(data)) return unreadable;
+      const profile = restoreStreak(parsed, localStamp().at);
       const progress = profile.procedural;
       if (
         production &&
@@ -167,7 +170,7 @@ export function readProfile(
           converted: 0,
         };
       }
-      return data.schemaVersion === 1
+      return profile !== parsed || data.schemaVersion === 1
         ? { profile, kind: 'migrated' as const, converted: 0 }
         : { profile, kind: 'ready' as const };
     }

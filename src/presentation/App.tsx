@@ -1,5 +1,5 @@
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
-import { registerWin, claim } from '../application/streak';
+import { registerWin, creditRewards } from '../application/streak';
 import { decide, status, requestId, type Decision } from '../domain/streak';
 import { localStamp } from '../infrastructure/streak-clock';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -138,12 +138,22 @@ function ProfileApp({
   const [updateReady, setUpdateReady] = useState(false);
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
 
+  const [bonus, setBonus] = useState<import('../domain/streak').Milestone>();
+  useEffect(() => {
+    if (!bonus) return;
+    const timer = setTimeout(() => setBonus(undefined), 3200);
+    return () => clearTimeout(timer);
+  }, [bonus]);
+
   function persist(next: Profile) {
     if (!access.active()) return false;
+    const previousAwards = latest.current.streak?.milestones.length ?? 0;
     latest.current = next;
     if (!readable.current) return false;
     try {
       writeProfile(next, access);
+      const award = next.streak?.milestones[previousAwards];
+      if (award?.claimedAt !== undefined) setBonus(award);
       pendingMigration.current = false;
       const resumed = storageBlocked.current;
       storageBlocked.current = false;
@@ -349,8 +359,9 @@ function ProfileApp({
     const current = latest.current;
     if (!current.streak) return false;
     const ad = import.meta.env.MODE === 'regression' ? 'completed' : 'unavailable';
-    const streak = decide(current.streak, key, choice, localStamp(), ad);
-    if (!saveDecision({ ...current, streak })) return false;
+    const time = localStamp();
+    const streak = decide(current.streak, key, choice, time, ad);
+    if (!saveDecision(creditRewards({ ...current, streak }, time.at))) return false;
     setGate(null);
     if (gate === 'play') continueGame();
     if (gate === 'restart' && puzzle) reset(puzzle);
@@ -386,6 +397,7 @@ function ProfileApp({
   }
 
   function enterAttempt(fresh: boolean, soundEnabled: boolean) {
+    setBonus(undefined);
     stopFeedback();
     setOpeningWave(fresh);
     setAttempt((number) => number + 1);
@@ -406,6 +418,7 @@ function ProfileApp({
   }
 
   function home() {
+    setBonus(undefined);
     stopFeedback();
     inGame.current = false;
     publish(checkpoint(false));
@@ -698,10 +711,9 @@ function ProfileApp({
         streak={
           <StreakPanel
             data={profile.streak}
-            onAction={(kind, id) => {
+            onTestFreeze={() => {
               const current = latest.current;
               if (!current.streak) return false;
-              if (kind === 'claim') return saveDecision(claim(current, id, Date.now()));
               if (import.meta.env.MODE === 'regression')
                 return saveDecision({
                   ...current,
@@ -732,6 +744,12 @@ function ProfileApp({
         <Scene key={active.id} item={active} />
       )}
       {renderScreen()}
+      {bonus && (
+        <div role="status" className="streak-bonus">
+          <strong>Complimenti! {bonus.target} giorni in serie</strong>+{bonus.hints}{' '}
+          {bonus.hints === 1 ? 'aiuto' : 'aiuti'} nel saldo
+        </div>
+      )}
       {profile.streak && (gate || profile.streak.waitingWin) && (
         <RecoveryDialog
           data={profile.streak}

@@ -66,9 +66,9 @@ L’onda Risveglio accompagna l’avvio di un nuovo tentativo, il passaggio al l
 
 Nella Collezione si attiva uno sfondo sbloccato toccando la carta. L’indicatore «In uso» e l’ambientazione cambiano nella stessa schermata. Il comando con l’occhio apre l’anteprima indipendente, dalla quale è ancora possibile effettuare la selezione. Il comando «Torna alla Collezione» resta visibile durante lo scorrimento. Gli sfondi bloccati mantengono le soglie e il comportamento esistenti. [Verbale di chiusura F6.7](f67c/consegna.md#chiusura-f67)
 
-## F6.11.1 · Serie giornaliera
+## F6.11.2 · Serie giornaliera
 
-La fiamma in Home apre il riepilogo, il saldo Freeze e la riscossione facoltativa degli aiuti. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6111/consegna.md).
+La prima giornata prepara la serie. Dalla seconda giornata valida la Home mostra la serie effettiva. La fiamma apre il riepilogo e il saldo Freeze. Gli aiuti sono accreditati automaticamente a partire da tre giorni. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6112/consegna.md).
 
 ### Evoluzione Social rinviata
 

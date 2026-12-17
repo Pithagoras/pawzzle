@@ -5,14 +5,20 @@ import { win, hour } from '../../src/domain/streak';
 import { localStamp } from '../../src/infrastructure/streak-clock';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 useLegacyCatalogFixture();
-test('serie offline, riscossione unica, recupero di collaudo', async ({ page, context }, info) => {
+function series(days: number, at: number) {
+  let s = win(undefined, 1, localStamp(at - (days - 1) * 23 * hour));
+  for (let i = 2; i <= days; i++) s = win(s, i, localStamp(at - (days - i) * 23 * hour));
+  return s;
+}
+test('serie offline, accredito arretrati unico, recupero di collaudo', async ({
+  page,
+  context,
+}, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const at = Date.UTC(2026, 1, 10, 12);
   await page.clock.setFixedTime(at + 20 * hour);
-  const streak = [1, 2, 3].reduce<ReturnType<typeof win> | undefined>(
-    (s, i) => win(s, i, localStamp(at - (3 - i) * 23 * hour)),
-    undefined,
-  );
+  const streak = series(7, at);
+  streak.milestones[0].claimedAt = at;
   await page.goto('./');
   const flame = page.getByRole('button', { name: /Serie giornaliera/ });
   await expect(flame).toBeVisible();
@@ -28,14 +34,16 @@ test('serie offline, riscossione unica, recupero di collaudo', async ({ page, co
           streak: s,
         }),
       ),
-    { s: streak, ids: catalog.slice(0, 3).map((p) => p.id) },
+    { s: streak, ids: catalog.slice(0, 7).map((p) => p.id) },
   );
   await page.reload();
-  await expect(flame).toContainText('!');
+  await expect(flame).toHaveText('7!');
+  await expect(flame.locator('svg')).toHaveCount(1);
+  await expect(flame.locator('small')).toHaveCount(0);
   const shot = async (name: string) => {
     if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium') {
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: 'docs/f6111/' + name + '.png' });
+      await page.screenshot({ path: 'docs/f6112/' + name + '.png' });
     }
   };
   await page.setViewportSize({ width: 320, height: 568 });
@@ -44,19 +52,19 @@ test('serie offline, riscossione unica, recupero di collaudo', async ({ page, co
   await page.setViewportSize({ width: 390, height: 844 });
   await shot('home');
   await flame.click();
-  await shot('premio');
+  await expect(page.getByText(/Riscuoti/)).toHaveCount(0);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
   await context.setOffline(true);
-  await page.getByText('Riscuoti 1 aiuto').click();
-  await expect(page.getByText('Premio aggiunto al saldo!')).toBeVisible();
-  await context.setOffline(false);
   await page.clock.setFixedTime(at + 25 * hour);
   await page.reload();
-  await expect(flame).toContainText('↺');
+  await expect(flame).toHaveText('7');
   await flame.click();
   await expect(page.getByText(/Riscuoti/)).toHaveCount(0);
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).availableHints),
-  ).toBe(11);
+  ).toBe(12);
   await expect(page.getByText('Giorni recenti')).toHaveCount(0);
   await page.getByText('Chiudi').click();
   await page.locator('.home-continue').click();
@@ -102,25 +110,30 @@ test('Prova confermata accredita una sola vittoria offline', async ({ page, cont
   await expect(page.getByText('Ben fatto!')).toBeVisible();
   expect((await saved()).run.count).toBe(1);
   await page.reload();
-  await expect(page.locator('.flame')).toHaveText('1');
+  await expect(page.locator('.flame')).toHaveText('0');
+  await page.locator('.flame').click();
+  await expect(page.getByText(/Record 1/)).toHaveCount(0);
   expect((await saved()).history).toHaveLength(1);
 });
 
 const start = Date.UTC(2026, 1, 1, 12);
-async function seed(page: import('@playwright/test').Page, h: number) {
+async function seed(page: import('@playwright/test').Page, h: number, days = 7) {
   await page.clock.setFixedTime(start + h * hour);
   await page.goto('./');
   await expect(page.locator('.flame')).toHaveText('0');
-  const streak = win(undefined, 1, localStamp(start));
+  const streak = series(days, start);
+  for (const m of streak.milestones) m.claimedAt = start;
   await page.evaluate((p) => localStorage.setItem('pawzzle.savegame', JSON.stringify(p)), {
     schemaVersion: 2,
-    completedLevelIds: [catalog[0].id],
+    completedLevelIds: catalog.slice(0, days).map((p) => p.id),
     session: null,
     availableHints: 13,
     streak,
   });
   await page.reload();
-  await expect(page.locator('.flame')).toContainText('1');
+  await expect(page.locator('.flame')).toHaveText(
+    String(days === 1 ? 0 : days) + (days > 1 && h >= 20 && h < 24 ? '!' : ''),
+  );
 }
 test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, context }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -134,7 +147,7 @@ test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, co
   await context.setOffline(true);
   await page.locator('.home-continue').click();
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6111/freeze.png' });
+    await page.screenshot({ path: 'docs/f6112/freeze.png' });
   await page.evaluate(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) {
@@ -153,7 +166,7 @@ test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, co
   await page.getByText(/Usa uno/).click();
   await expect(page.locator('.board')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.flame')).toHaveText('1');
+  await expect(page.locator('.flame')).toHaveText('7');
   await page.locator('.home-continue').click();
   await expect(page.locator('.board')).toBeVisible();
   const s = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).streak);
@@ -167,7 +180,7 @@ for (const choice of ['decline', 'rewarded', 'expire']) {
     await page.locator('.home-continue').click();
     await page.clock.setFixedTime(start + 25 * hour);
     await page.getByRole('button', { name: 'Prova' }).click();
-    for (const i of catalog[1].solution) {
+    for (const i of catalog[7].solution) {
       const cell = page.locator('.board .cell').nth(i);
       await cell.tap();
       await cell.tap();
@@ -181,10 +194,10 @@ for (const choice of ['decline', 'rewarded', 'expire']) {
       process.env.PAWZZLE_STREAK_SCREENSHOTS &&
       info.project.name === 'chromium'
     )
-      await page.screenshot({ path: 'docs/f6111/vittoria.png' });
+      await page.screenshot({ path: 'docs/f6112/vittoria.png' });
     const before = await read();
-    expect(before.completedLevelIds).toHaveLength(2);
-    expect(before.streak.run.count).toBe(1);
+    expect(before.completedLevelIds).toHaveLength(7 + 1);
+    expect(before.streak.run.count).toBe(7);
     await page.reload();
     await expect(page.getByText(/Vittoria salvata/)).toBeVisible();
     if (choice === 'expire') await page.clock.setFixedTime(start + 48 * hour);
@@ -194,13 +207,13 @@ for (const choice of ['decline', 'rewarded', 'expire']) {
     expect(after.session).toEqual(before.session);
     expect(after.completedLevelIds).toEqual(before.completedLevelIds);
     expect(after.streak.waitingWin).toBeUndefined();
-    expect(after.streak.run.count).toBe(choice === 'rewarded' ? 2 : 1);
+    expect(after.streak.run.count).toBe(choice === 'rewarded' ? 8 : 1);
     expect(after.streak.run.last.at).toBe(start + 25 * hour);
   });
 }
 test('produzione senza simulazioni, rinuncia libera', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.clock.setFixedTime(start + 25 * hour);
+  await page.clock.setFixedTime(start + 10 * hour);
   await page.addInitScript(
     (s) => {
       if (!localStorage.getItem('pawzzle.savegame'))
@@ -208,26 +221,30 @@ test('produzione senza simulazioni, rinuncia libera', async ({ page }, info) => 
           'pawzzle.savegame',
           JSON.stringify({
             schemaVersion: 2,
-            completedLevelIds: [],
+            completedLevelIds: Array.from({ length: 7 }, (_, i) => 'LEVEL_00' + (i + 1)),
             session: null,
             availableHints: 10,
             streak: s,
           }),
         );
     },
-    win(undefined, 1, localStamp(start)),
+    series(7, start),
   );
   await page.goto('http://127.0.0.1:4173/pawzzle/');
+  await expect(page.locator('.flame')).toHaveText('7');
+  if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+    await page.screenshot({ path: 'docs/f6112/attivo.png' });
   await page.locator('.flame').click();
   await expect(page.getByText(/solo test/)).toHaveCount(0);
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6111/serie.png' });
+    await page.screenshot({ path: 'docs/f6112/serie.png' });
   await page.getByText('Chiudi').click();
+  await page.clock.setFixedTime(start + 25 * hour);
   await page.locator('.home-continue').click();
   await expect(page.getByText(/Guarda una/)).toBeDisabled();
   await expect(page.getByText(/Usa uno/)).toBeDisabled();
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6111/ordinaria.png' });
+    await page.screenshot({ path: 'docs/f6112/ordinaria.png' });
   await page.getByText(/Continua senza/).click();
   await expect(page.locator('.board')).toBeVisible();
   await page.reload();
@@ -244,4 +261,49 @@ test('riavvio bloccato fino alla scelta anche dopo reload', async ({ page }) => 
   await expect(page.getByText('Salva la tua serie')).toBeVisible();
   await page.getByText(/Continua senza/).click();
   await expect(page.locator('.board')).toBeVisible();
+});
+test('una giornata senza preavviso né recupero', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, 21, 1);
+  if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+    await page.screenshot({ path: 'docs/f6112/origine.png' });
+  await page.clock.setFixedTime(start + 24 * hour);
+  await page.reload();
+  await expect(page.locator('.flame')).toHaveText('0');
+  await page.locator('.home-continue').click();
+  await expect(page.locator('.board')).toBeVisible();
+  await expect(page.getByText('Salva la tua serie')).toHaveCount(0);
+});
+test('secondo giorno e primo premio automatico offline', async ({ page, context }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, 18, 1);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  for (const i of [1, 2]) {
+    await page.clock.setFixedTime(start + i * 18 * hour);
+    await page.locator('.home-continue').click();
+    await page.getByRole('button', { name: 'Prova' }).click();
+    for (const n of catalog[i].solution) {
+      const cell = page.locator('.board .cell').nth(n);
+      await cell.tap();
+      await cell.tap();
+    }
+    await page.getByRole('button', { name: 'Conferma' }).click();
+    await expect(page.getByText('Ben fatto!')).toBeVisible();
+    if (i === 2) {
+      await expect(page.locator('.streak-bonus')).toContainText('+1 aiuto');
+      if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+        await page.screenshot({ path: 'docs/f6112/premio.png' });
+      await page.getByRole('button', { name: 'Prossimo livello' }).click();
+      await expect(page.locator('.streak-bonus')).toHaveCount(0);
+    }
+    await page.reload();
+    await expect(page.locator('.flame')).toHaveText(String(i + 1));
+    const state = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+    expect(state.availableHints).toBe(i === 1 ? 13 : 14);
+    expect(state.streak.record).toBe(i + 1);
+    await expect(page.locator('.streak-bonus')).toHaveCount(0);
+  }
 });

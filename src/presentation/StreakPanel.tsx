@@ -10,10 +10,10 @@ function duration(ms: number) {
 }
 export function StreakPanel({
   data,
-  onAction,
+  onTestFreeze,
 }: {
   data?: Streak;
-  onAction: (kind: 'claim' | 'testFreeze', id: string) => boolean;
+  onTestFreeze: () => boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [now, setNow] = useState(Date.now);
@@ -29,23 +29,15 @@ export function StreakPanel({
   }, []);
 
   const { label, left } = status(data?.run, now);
-  const canRecover = label === 'Recuperabile';
   const count = label === 'Interrotto' ? 0 : (data?.run.count ?? 0);
   const [target, hints] = nextReward(count);
-  const gift = data?.milestones.find((m) => m.claimedAt === undefined);
 
   return (
     <>
       <button
         className="flame"
-        data-recovery={canRecover}
         aria-label={
-          'Serie giornaliera, ' +
-          count +
-          ', ' +
-          label +
-          (canRecover ? ', recupero disponibile' : '') +
-          (gift ? ', premio disponibile' : '')
+          'Serie giornaliera, ' + count + (label === 'In scadenza' ? ', in scadenza' : '')
         }
         onClick={() => {
           setNow(Date.now());
@@ -65,8 +57,6 @@ export function StreakPanel({
         </svg>
         {count}
         {label === 'In scadenza' && <b>!</b>}
-        {canRecover && ' ↺'}
-        {gift && <small>+{gift.hints}</small>}
       </button>
       <dialog className="series" ref={dialog} aria-label="Serie giornaliera">
         <h2>Serie giornaliera</h2>
@@ -74,24 +64,10 @@ export function StreakPanel({
           {count} in serie · Record {data?.record ?? 0}
         </strong>
         <p>
-          {!data ? 'Vinci un puzzle per iniziare.' : label + (left ? ' · ' + duration(left) : '')}
+          {!count
+            ? 'Vinci in due giorni diversi entro 24 ore per iniziare la serie.'
+            : label + (left ? ' · ' + duration(left) : '')}
         </p>
-        {gift && (
-          <section>
-            <strong>Traguardo di {gift.target} raggiunto!</strong>
-            <button
-              onClick={() =>
-                setMessage(
-                  onAction('claim', gift.id)
-                    ? 'Premio aggiunto al saldo!'
-                    : 'Riscossione non riuscita. Riprova.',
-                )
-              }
-            >
-              Riscuoti {gift.hints} {gift.hints === 1 ? 'aiuto' : 'aiuti'}
-            </button>
-          </section>
-        )}
         <div role="status">{message}</div>
         <p>
           Prossimo traguardo a {target} · +{hints} {hints === 1 ? 'aiuto' : 'aiuti'}
@@ -103,11 +79,7 @@ export function StreakPanel({
         {import.meta.env.MODE === 'regression' && data && (
           <button
             onClick={() =>
-              setMessage(
-                onAction('testFreeze', '')
-                  ? 'Saldo di prova aggiornato'
-                  : 'Salvataggio non riuscito',
-              )
+              setMessage(onTestFreeze() ? 'Saldo di prova aggiornato' : 'Salvataggio non riuscito')
             }
           >
             +1 Freeze · solo test

@@ -63,9 +63,8 @@ export interface RewardedService {
 }
 export function status(run: Run | undefined, now: number) {
   // Recovery consumes the grace period without moving its original deadline.
-  const elapsed = run?.count
-    ? Math.max(0, now - run.last.at - (run.recovered ? day : 0))
-    : Infinity;
+  const elapsed =
+    run && run.count >= 2 ? Math.max(0, now - run.last.at - (run.recovered ? day : 0)) : Infinity;
   if (elapsed >= day && (elapsed >= 2 * day || run?.recovered))
     return { label: 'Interrotto', left: 0 };
   return elapsed >= day
@@ -78,7 +77,7 @@ export function requestId(run: Run) {
 
 function earn(s: Streak, from: number) {
   const { run } = s;
-  s.record = Math.max(s.record, run.count);
+  if (run.count >= 2) s.record = Math.max(s.record, run.count);
   for (
     let [target, hints] = nextReward(from);
     target <= run.count;
@@ -96,7 +95,9 @@ export function win(prev: Streak | undefined, level: number, time: Stamp): Strea
   const prior = prev?.run;
   const last = prior && time.at < prior.last.at ? prior.last : time;
   const state = status(prior, last.at).label;
-  const continuing = prior && (state === 'Attivo' || state === 'In scadenza') ? prior : undefined;
+  const origin = prior?.count === 1 && last.at - prior.last.at < day;
+  const continuing =
+    prior && (origin || state === 'Attivo' || state === 'In scadenza') ? prior : undefined;
   if (prev && state === 'Recuperabile') return { ...prev, waitingWin: { ...last, level } };
   const history = prev?.history ?? [];
   const counted = history.some((e) => e.kind === 'played' && e.date === last.date);
@@ -124,7 +125,7 @@ export function decide(
   ad?: Awaited<ReturnType<RewardedService['recover']>>,
 ): Streak {
   const { run, waitingWin } = s;
-  if (requestId(run) !== key || run.recovered || !run.count) return s;
+  if (requestId(run) !== key || run.recovered || run.count < 2) return s;
   const state = status(run, Math.max(time.at, waitingWin?.at ?? 0)).label;
   const expired = state === 'Interrotto';
   if (!expired && (state !== 'Recuperabile' || choice === 'expired')) return s;

@@ -262,6 +262,6 @@ La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.
 
-## F6.11.1 · Serie giornaliera, in review locale
+## F6.11.2 · Serie giornaliera, in review locale
 
-La [semplificazione F6.11.1](f6111/consegna.md) sostituisce le regole di recupero della [baseline F6.11](f611/consegna.md) a d510578. Esclusi ottenimento dei Freeze, SDK pubblicitari, motore e bacheca achievement, Social e F7.
+La [rifinitura F6.11.2](f6112/consegna.md) introduce serie effettive da due giorni e accredito automatico sulla [baseline F6.11.1](f6111/consegna.md) a 78431db. Restano esclusi ottenimento dei Freeze, SDK pubblicitari, motore e bacheca achievement, Social e F7.

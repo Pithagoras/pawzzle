@@ -22,23 +22,9 @@ main.flow-screen button.flame {
   gap: 4px;
   font-size: 20px;
 }
-main.flow-screen button.flame[data-recovery='true'] {
-  background: #e2d7ff;
-  border-color: #60428e;
-}
 main.flow-screen button.flame b {
   color: #bb1313;
   font-size: 26px;
-}
-main.flow-screen button.flame small {
-  width: auto;
-  position: absolute;
-  right: 0;
-  top: 92%;
-  background: #386541;
-  color: white;
-  border-radius: 14px;
-  padding: 2px 8px;
 }
 .series {
   box-sizing: border-box;
@@ -63,12 +49,6 @@ main.flow-screen .series button,
   padding: 9px 16px;
   background: #ffcd72;
   min-height: 44px;
-}
-.series section {
-  padding: 10px;
-  background: #ffe5b6;
-  border-radius: 18px;
-  margin: 10px 0;
 }
 .series progress {
   accent-color: #b3491b;
@@ -140,4 +120,30 @@ main.flow-screen .series p {
   border: 0;
   text-decoration: underline;
   margin-bottom: 0;
+}
+.streak-bonus {
+  position: fixed;
+  z-index: 20;
+  bottom: calc(var(--safe-bottom) + 94px);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 92vw;
+  pointer-events: none;
+  padding: 10px 22px;
+  background: #fff0c7;
+  color: #633418;
+  border: 2px solid #914b25;
+  box-shadow:
+    0 3px #914b25,
+    0 6px 16px #42211838;
+  border-radius: 20px;
+  text-align: center;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.streak-bonus strong {
+  display: block;
+  color: #953715;
 }
