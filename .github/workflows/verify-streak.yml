@@ -1,0 +1,23 @@
+name: Verifica singola streak offline
+on:
+  push:
+    branches: [verify/streak-offline-81606af]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - run: npx vite build --mode regression --outDir dist-regression/site
+      - run: npx playwright test streak.spec.ts --project=webkit-iphone --workers=1 --retries=0 -g 'serie offline, accredito arretrati unico, recupero di collaudo'
