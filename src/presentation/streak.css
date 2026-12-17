@@ -1,0 +1,78 @@
+main.flow-screen button.flame,
+.series,
+main.flow-screen .series button {
+  background: #fff5da;
+  color: #55331f;
+  border: 2px solid #774531;
+  border-radius: 24px;
+  box-shadow: 0 3px #884924;
+  font: inherit;
+  font-weight: 700;
+}
+main.flow-screen button.flame {
+  width: auto;
+  position: absolute;
+  top: var(--safe-top);
+  left: var(--safe-left);
+  display: flex;
+  align-items: center;
+  padding: 4px 10px 4px 6px;
+  min-height: 46px;
+  gap: 4px;
+  font-size: 20px;
+}
+main.flow-screen button.flame[data-recovery='true'] {
+  background: #e2d7ff;
+  border-color: #60428e;
+}
+main.flow-screen button.flame b {
+  color: #bb1313;
+  font-size: 26px;
+}
+main.flow-screen button.flame small {
+  width: auto;
+  position: absolute;
+  right: 0;
+  top: 92%;
+  background: #386541;
+  color: white;
+  border-radius: 14px;
+  padding: 2px 8px;
+}
+.series {
+  box-sizing: border-box;
+  margin: auto;
+  padding: 20px;
+  width: min(90vw, 360px);
+  max-height: 85dvh;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.series::backdrop {
+  background: #33213588;
+}
+.series h2 {
+  margin: 0 0 10px;
+}
+main.flow-screen .series button {
+  display: block;
+  margin: 14px auto 4px;
+  padding: 9px 16px;
+  background: #ffcd72;
+  min-height: 44px;
+}
+.series section {
+  padding: 10px;
+  background: #ffe5b6;
+  border-radius: 18px;
+  margin: 10px 0;
+}
+.series progress {
+  accent-color: #b3491b;
+  width: 85%;
+}
+
+main.flow-screen .series p {
+  margin: 12px 0;
+}

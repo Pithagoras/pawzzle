@@ -24,6 +24,7 @@ interface ScreenProps {
 }
 
 export function Home({
+  streak,
   previousBuild,
   puzzle,
   completed,
@@ -36,6 +37,7 @@ export function Home({
   onCollection,
   onSettings,
 }: ScreenProps & {
+  streak?: ReactNode;
   completed: number;
   previousBuild?: boolean;
   onResetProfile?: () => void;
@@ -56,6 +58,7 @@ export function Home({
         </p>
       ) : (
         <>
+          {streak}
           {puzzle ? (
             <Command className="home-continue" icon={play} onClick={onContinue}>
               Continua

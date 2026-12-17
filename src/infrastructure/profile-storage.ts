@@ -42,7 +42,9 @@ function parseProfile(
       ? parseProcedural(value.procedural, catalog.length, completedLevelIds.length, session)
       : null;
   if ((value.schemaVersion === 3 || value.procedural !== undefined) && !procedural) return null;
+  if (value.streak !== undefined && !validStreak(value.streak)) return null;
   const base = {
+    ...(value.streak ? { streak: value.streak } : {}),
     ...(typeof value.backgroundId === 'string' && value.backgroundId
       ? { backgroundId: value.backgroundId }
       : {}),
@@ -213,4 +215,52 @@ function newEmpty(production: boolean): Profile {
     availableHints: INITIAL_HINTS,
     ...(production ? { catalogVersion: STATIC_CATALOG_VERSION } : {}),
   };
+}
+
+function stamp(x: unknown) {
+  return (
+    object(x) &&
+    nonnegativeInteger(x.at) &&
+    typeof x.date === 'string' &&
+    /^\d{4}-\d\d-\d\d$/.test(x.date)
+  );
+}
+function run(x: unknown) {
+  return (
+    object(x) &&
+    typeof x.id === 'string' &&
+    nonnegativeInteger(x.count) &&
+    stamp(x.last) &&
+    typeof x.recovered === 'boolean'
+  );
+}
+function validStreak(s: unknown): s is import('../domain/streak').Streak {
+  return (
+    object(s) &&
+    s.version === 1 &&
+    nonnegativeInteger(s.record) &&
+    nonnegativeInteger(s.level) &&
+    run(s.run) &&
+    (s.pending === undefined || run(s.pending)) &&
+    Array.isArray(s.history) &&
+    s.history.every(
+      (e: unknown) =>
+        object(e) &&
+        stamp(e) &&
+        typeof e.id === 'string' &&
+        typeof e.series === 'string' &&
+        (e.kind === 'played' || e.kind === 'recovered'),
+    ) &&
+    Array.isArray(s.milestones) &&
+    s.milestones.every(
+      (m: unknown) =>
+        object(m) &&
+        stamp(m) &&
+        typeof m.series === 'string' &&
+        nonnegativeInteger(m.target) &&
+        m.id === m.series + '/' + m.target &&
+        nonnegativeInteger(m.hints) &&
+        (m.claimedAt === undefined || nonnegativeInteger(m.claimedAt)),
+    )
+  );
 }

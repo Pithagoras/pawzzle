@@ -1,3 +1,7 @@
+import { StreakPanel } from './StreakPanel';
+import { registerWin, claim } from '../application/streak';
+import { decline, recover } from '../domain/streak';
+import { localStamp } from '../infrastructure/streak-clock';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   completedCount,
@@ -449,6 +453,7 @@ function ProfileApp({
       trial,
       logicalHint: undefined,
     });
+    registerWin(current, next, localStamp());
     if (terminal) {
       publish(next);
       setShowMigration(false);
@@ -481,6 +486,7 @@ function ProfileApp({
       ...revealed,
       session: { ...revealed.session, elapsedMs: current.session!.elapsedMs },
     };
+    registerWin(current, next, localStamp());
     if (!persist(next)) {
       latest.current = current;
       return null;
@@ -651,6 +657,32 @@ function ProfileApp({
     }
     return (
       <Home
+        streak={
+          <StreakPanel
+            data={profile.streak}
+            onAction={(kind, id) => {
+              const current = latest.current;
+              if (!current.streak) return false;
+              let next: Profile;
+              if (kind === 'claim') next = claim(current, id, Date.now());
+              else if (kind === 'decline')
+                next = { ...current, streak: decline(current.streak, id, Date.now()) };
+              else if (import.meta.env.MODE === 'regression')
+                next = {
+                  ...current,
+                  streak: recover(current.streak, id, 'completed', localStamp()),
+                };
+              else return false;
+              if (next.streak === current.streak) return false;
+              if (!persist(next)) {
+                latest.current = current;
+                return false;
+              }
+              setProfile(next);
+              return true;
+            }}
+          />
+        }
         previousBuild={previousBuild}
         puzzle={nextPuzzle}
         completed={completed}

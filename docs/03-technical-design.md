@@ -168,3 +168,7 @@ In F6.2 il pattern di precache scandisce la stessa cartella `dist` con estension
 ### Riepilogo della Collezione
 
 Il pannello della Collezione calcola il totale sbloccato e la soglia mancante più bassa dal manifesto e dal conteggio dei livelli completati. La barra usa il conteggio effettivo e la soglia come massimo. Il pannello usa la miniatura già disponibile offline e si aggiorna anche se una versione futura del manifesto amplia il catalogo. Il riepilogo è derivato al rendering, senza campi del profilo dedicati.
+
+## F6.11 · Persistenza della serie
+
+Il [contratto v1](f611/consegna.md) estende Profile con streak opzionale. Il livello completato identifica la vittoria entro il profilo sequenziale. Il dominio riceve timestamp e data locale espliciti. La scrittura unica protetta da ProfileAccess include sessione, premi e saldo. RewardedService è una porta futura, con simulazione del solo esito positivo confinata alla build regression. Nessun servizio remoto. I traguardi persistenti sono leggibili dal futuro motore achievement.

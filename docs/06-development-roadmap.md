@@ -261,3 +261,7 @@ La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono
 
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.
+
+## F6.11 · Serie giornaliera, in review locale
+
+Dopo F6.10 (ba15f33), prima di F7. [Consegna e regole approvate](f611/consegna.md). Esclusi SDK pubblicitari, motore e bacheca achievement, Social e F7.

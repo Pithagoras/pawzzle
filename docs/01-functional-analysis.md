@@ -65,3 +65,11 @@ Home rende accessibile «La mia collezione». La prima release include Il rifugi
 L’onda Risveglio accompagna l’avvio di un nuovo tentativo, il passaggio al livello successivo e il riavvio. La pulsazione cromatica dura 700 ms, attraversa soltanto le celle per diagonali e si interrompe al primo gesto sul tabellone. Segue la preferenza Microanimazioni e Riduci movimento di sistema. Il jingle segue la preferenza Effetti sonori.
 
 Nella Collezione si attiva uno sfondo sbloccato toccando la carta. L’indicatore «In uso» e l’ambientazione cambiano nella stessa schermata. Il comando con l’occhio apre l’anteprima indipendente, dalla quale è ancora possibile effettuare la selezione. Il comando «Torna alla Collezione» resta visibile durante lo scorrimento. Gli sfondi bloccati mantengono le soglie e il comportamento esistenti. [Verbale di chiusura F6.7](f67c/consegna.md#chiusura-f67)
+
+## F6.11 · Serie giornaliera
+
+La fiamma in Home apre la cronologia della serie e la riscossione facoltativa degli aiuti. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero approvato](f611/consegna.md).
+
+### Evoluzione Social rinviata
+
+Pawzzle resta local-first. Serie, statistiche, achievement e collezioni potranno essere sincronizzati. Solver, Generator e Difficulty Engine rimarranno sul dispositivo. Il gioco individuale non richiederà registrazione. Il social richiederà un backend dedicato. Solo con quel backend sarà introdotta la sfida giornaliera competitiva con puzzle comune, misurazione del tempo e classifica condivisa. Gli aiuti usati incideranno sulla valutazione competitiva con regole da definire.

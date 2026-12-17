@@ -21,6 +21,7 @@ export interface Session {
 }
 
 export interface Profile {
+  streak?: import('../domain/streak').Streak;
   backgroundId?: string;
   microanimations?: boolean;
   soundEffects?: boolean;
