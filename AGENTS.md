@@ -3,6 +3,9 @@
 ## Obiettivo
 PWA puzzle logico mobile-first, inizialmente gratuita, per validare una pipeline di vibe coding. Nessun backend.
 
+## Principio pre-release
+Pawzzle è attualmente in fase pre-release. Gli unici tester sono Alberto e sua moglie. Non introdurre migrazioni complesse, retrocompatibilità funzionale o attribuzioni retroattive delle ricompense, salvo esplicita richiesta di Alberto. Preservare i salvataggi ordinari senza introdurre complessità non necessarie.
+
 ## Fonti normative
 Leggere `docs/01-functional-analysis.md`, `02-functional-requirements.md`, `03-technical-design.md`, `04-puzzle-engine.md`, `05-test-strategy.md`, `06-development-roadmap.md`. Le specifiche prevalgono sugli esempi e sui mockup precedenti. In caso di conflitto segnalare, non inventare requisiti.
 
