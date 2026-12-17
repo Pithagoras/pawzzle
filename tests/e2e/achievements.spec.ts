@@ -1,3 +1,4 @@
+import { achievementFamilies } from '../../src/data/achievements';
 import { test, expect } from '@playwright/test';
 
 for (const [width, height] of [
@@ -7,7 +8,7 @@ for (const [width, height] of [
   [430, 932],
   [1280, 900],
 ]) {
-  test('album vuoto offline e ritorno ' + width + '×' + height, async ({ page, context }) => {
+  test('catalogo completo offline e ritorno ' + width + '×' + height, async ({ page, context }) => {
     await page.setViewportSize({ width, height });
     await page.goto('./');
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -32,8 +33,22 @@ for (const [width, height] of [
       'value',
       '0',
     );
-    await expect(album.getByText('0/10')).toBeVisible();
-    await expect(album.getByText('0/50')).toBeVisible();
+    const entries = achievementFamilies.flatMap((family) => family.entries);
+    const cards = album.getByRole('article');
+    await expect(cards.locator('h3')).toHaveText(entries.map((entry) => entry.title));
+    await expect(cards.locator('p')).toHaveText(entries.map((entry) => entry.description));
+    expect(
+      await cards.evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-achievement')),
+      ),
+    ).toEqual(entries.map((entry) => entry.id));
+    await expect(album.locator('.album-meter')).toHaveText(
+      entries.filter((entry) => entry.target).map((entry) => '0/' + entry.target),
+    );
+    await expect(cards.locator('progress[value="0"]')).toHaveCount(15);
+    expect(
+      await album.locator('.album-pages').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     const back = album.getByRole('button', { name: 'Torna alla Home' });
     const box = (await back.boundingBox())!;

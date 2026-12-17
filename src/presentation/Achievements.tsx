@@ -1,35 +1,9 @@
 import back from '../assets/commands/back.svg';
 import './achievements.css';
 
-interface Slot {
-  title: string;
-  description: string;
-  target?: number;
-  achievedOn?: string;
-}
+import { achievementFamilies } from '../data/achievements';
 
-// Unnamed spaces are reserved for the remaining catalog entries.
-const families: { name: string; size: number; entries: Slot[] }[] = [
-  {
-    name: 'Progressione',
-    size: 3,
-    entries: [
-      { title: 'La prima impronta', description: 'Completa il primo puzzle' },
-      { title: 'Zampe in cammino', description: 'Completa 10 puzzle', target: 10 },
-      { title: 'Un gatto curioso', description: 'Completa 50 puzzle', target: 50 },
-    ],
-  },
-  {
-    name: 'Costanza',
-    size: 5,
-    entries: [{ title: 'Sette vite', description: 'Streak di 7 giorni' }],
-  },
-  { name: 'Velocità', size: 5, entries: [] },
-  { name: 'Precisione', size: 5, entries: [] },
-  { name: 'Maestria', size: 5, entries: [] },
-  { name: 'Perseveranza', size: 5, entries: [] },
-];
-const total = families.reduce((sum, f) => sum + f.size, 0);
+const total = achievementFamilies.reduce((sum, family) => sum + family.entries.length, 0);
 
 function Sprig() {
   return (
@@ -58,39 +32,35 @@ export function Achievements({ onHome }: { onHome: () => void }) {
           <b>0/{total}</b>
           <progress value={0} max={total} aria-label="Medaglie conquistate" />
         </div>
-        {families.map((f) => (
+        {achievementFamilies.map((f) => (
           <section key={f.name}>
             <h2>{f.name}</h2>
-            {Array.from({ length: f.size }, (_, i) => {
-              const slot = f.entries[i];
-              return (
-                <article key={i}>
-                  <div className="socket" role="img" aria-label="Medaglia da conquistare">
-                    <svg viewBox="0 0 24 28" aria-hidden="true">
-                      <rect x="2" y="11" width="20" height="16" rx="3" />
-                      <path
-                        d="M6 12V8a6 6 0 0 1 12 0v4"
-                        stroke="currentColor"
-                        fill="none"
-                        strokeWidth="3"
-                      />
-                      <path d="M12 17v4" stroke="#ffe0ab" strokeWidth="2.5" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                  <div className="album-copy">
-                    <h3>{slot?.title ?? f.name + ' · ' + String(i + 1).padStart(2, '0')}</h3>
-                    {slot && <p>{slot.description}</p>}
-                    {slot?.target && (
-                      <div className="album-meter">
-                        <progress value={0} max={slot.target} aria-label={slot.title} />
-                        0/{slot.target}
-                      </div>
-                    )}
-                    {slot?.achievedOn && <time dateTime={slot.achievedOn}>{slot.achievedOn}</time>}
-                  </div>
-                </article>
-              );
-            })}
+            {f.entries.map((slot) => (
+              <article key={slot.id} data-achievement={slot.id}>
+                <div className="socket" role="img" aria-label="Medaglia da conquistare">
+                  <svg viewBox="0 0 24 28" aria-hidden="true">
+                    <rect x="2" y="11" width="20" height="16" rx="3" />
+                    <path
+                      d="M6 12V8a6 6 0 0 1 12 0v4"
+                      stroke="currentColor"
+                      fill="none"
+                      strokeWidth="3"
+                    />
+                    <path d="M12 17v4" stroke="#ffe0ab" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div className="album-copy">
+                  <h3>{slot.title}</h3>
+                  <p>{slot.description}</p>
+                  {slot.target && (
+                    <div className="album-meter">
+                      <progress value={0} max={slot.target} aria-label={slot.title} />
+                      0/{slot.target}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
           </section>
         ))}
       </div>

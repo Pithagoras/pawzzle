@@ -133,6 +133,8 @@ body:has(.album) #root {
   grid-template-columns: 26cqw 1fr;
   margin-bottom: 3cqw;
   min-height: 23.5cqw;
+  box-sizing: border-box;
+  padding-block: 2.4cqw;
 }
 .socket {
   width: 18.8cqw;
@@ -182,8 +184,5 @@ body:has(.album) #root {
   }
   .album h3 {
     font-size: 1.16em;
-  }
-  .album article {
-    padding-block: 2cqw;
   }
 }
