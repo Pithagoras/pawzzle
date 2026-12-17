@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "defaultId": "il-rifugio",
   "backgrounds": [
     {
@@ -17,6 +17,20 @@
       "alt": "Interno accogliente con mobili in legno, tessuti e una finestra illuminata."
     },
     {
+      "id": "giardino-giapponese",
+      "title": "Giardino giapponese",
+      "family": "Zen",
+      "description": "Un ponte rosso tra i ciliegi in fiore.",
+      "scene": "art/backgrounds/giardino-giapponese/scene.webp",
+      "thumbnail": "art/backgrounds/giardino-giapponese/thumb.webp",
+      "width": 898,
+      "height": 1751,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 585,
+      "revision": 1,
+      "alt": "Un ponte rosso tra i ciliegi in fiore."
+    },
+    {
       "id": "orizzonte-orbitale",
       "title": "Orizzonte orbitale",
       "family": "Sci-fi",
@@ -29,6 +43,118 @@
       "thumbnailHeight": 533,
       "revision": 1,
       "alt": "Osservatorio spaziale con una terrazza illuminata e un panorama stellare."
+    },
+    {
+      "id": "biblioteca-incantata",
+      "title": "La biblioteca incantata",
+      "family": "Fantasy",
+      "description": "Un libro aperto nella luce dorata di una biblioteca nel bosco.",
+      "scene": "art/backgrounds/biblioteca-incantata/scene.webp",
+      "thumbnail": "art/backgrounds/biblioteca-incantata/thumb.webp",
+      "width": 898,
+      "height": 1752,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 585,
+      "revision": 1,
+      "alt": "Un libro aperto nella luce dorata di una biblioteca nel bosco."
+    },
+    {
+      "id": "borgo-sul-mare",
+      "title": "Il borgo sul mare",
+      "family": "Mediterraneo",
+      "description": "Una terrazza fiorita sul porto al tramonto.",
+      "scene": "art/backgrounds/borgo-sul-mare/scene.webp",
+      "thumbnail": "art/backgrounds/borgo-sul-mare/thumb.webp",
+      "width": 899,
+      "height": 1750,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 584,
+      "revision": 1,
+      "alt": "Una terrazza fiorita sul porto al tramonto."
+    },
+    {
+      "id": "baita-sotto-la-neve",
+      "title": "La baita sotto la neve",
+      "family": "Cozy",
+      "description": "Un balcone illuminato da lanterne sulle montagne innevate.",
+      "scene": "art/backgrounds/baita-sotto-la-neve/scene.webp",
+      "thumbnail": "art/backgrounds/baita-sotto-la-neve/thumb.webp",
+      "width": 899,
+      "height": 1750,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 584,
+      "revision": 1,
+      "alt": "Un balcone illuminato da lanterne sulle montagne innevate."
+    },
+    {
+      "id": "foresta-delle-lanterne",
+      "title": "La foresta delle lanterne",
+      "family": "Fantasy",
+      "description": "Una scalinata nel bosco tra lanterne rosse.",
+      "scene": "art/backgrounds/foresta-delle-lanterne/scene.webp",
+      "thumbnail": "art/backgrounds/foresta-delle-lanterne/thumb.webp",
+      "width": 898,
+      "height": 1752,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 585,
+      "revision": 1,
+      "alt": "Una scalinata nel bosco tra lanterne rosse."
+    },
+    {
+      "id": "palazzo-tra-le-nuvole",
+      "title": "Il palazzo tra le nuvole",
+      "family": "Fantasy",
+      "description": "Un palazzo sospeso tra le nuvole oltre un arco fiorito.",
+      "scene": "art/backgrounds/palazzo-tra-le-nuvole/scene.webp",
+      "thumbnail": "art/backgrounds/palazzo-tra-le-nuvole/thumb.webp",
+      "width": 898,
+      "height": 1752,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 585,
+      "revision": 1,
+      "alt": "Un palazzo sospeso tra le nuvole oltre un arco fiorito."
+    },
+    {
+      "id": "citta-sommersa",
+      "title": "La città sommersa",
+      "family": "Fantasy",
+      "description": "Rovine e coralli attraversati da raggi di luce.",
+      "scene": "art/backgrounds/citta-sommersa/scene.webp",
+      "thumbnail": "art/backgrounds/citta-sommersa/thumb.webp",
+      "width": 899,
+      "height": 1750,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 584,
+      "revision": 1,
+      "alt": "Rovine e coralli attraversati da raggi di luce."
+    },
+    {
+      "id": "santuario-dell-aurora",
+      "title": "Il santuario dell'aurora",
+      "family": "Nordico",
+      "description": "Un santuario sulla riva del lago sotto l’aurora boreale.",
+      "scene": "art/backgrounds/santuario-dell-aurora/scene.webp",
+      "thumbnail": "art/backgrounds/santuario-dell-aurora/thumb.webp",
+      "width": 899,
+      "height": 1750,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 584,
+      "revision": 1,
+      "alt": "Un santuario sulla riva del lago sotto l’aurora boreale."
+    },
+    {
+      "id": "giardino-delle-stelle",
+      "title": "Il giardino delle stelle",
+      "family": "Fantasy",
+      "description": "Un giardino con specchi d’acqua sotto un cielo stellato.",
+      "scene": "art/backgrounds/giardino-delle-stelle/scene.webp",
+      "thumbnail": "art/backgrounds/giardino-delle-stelle/thumb.webp",
+      "width": 898,
+      "height": 1752,
+      "thumbnailWidth": 300,
+      "thumbnailHeight": 585,
+      "revision": 1,
+      "alt": "Un giardino con specchi d’acqua sotto un cielo stellato."
     }
   ]
 }

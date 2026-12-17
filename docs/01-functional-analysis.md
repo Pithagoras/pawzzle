@@ -57,7 +57,7 @@ F6.2 introduce un medaglione cromatico per regione, irrisolto o completato. Impr
 
 ### Collezione cosmetica approvata per F6.3
 
-Home rende accessibile «La mia collezione». La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, associato in F6.11.3 alla serie di 7 giorni. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti. I diritti già maturati prima di F6.11.3 sono conservati. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
+Home rende accessibile «La mia collezione». Il [catalogo F6.11.4](f6114/inventario.md) offre Il rifugio gratuito e dieci illustrazioni permanenti per le serie da 3 a 365 giorni. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti. I diritti già maturati prima di F6.11.3 sono conservati. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
 
 
 ### Rifiniture F6.7

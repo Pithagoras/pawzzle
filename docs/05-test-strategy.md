@@ -709,3 +709,7 @@ Per F6.7c, Foundation registra 228 unit test superati e 337 E2E superati su Chro
 ## F6.11.3
 
 [Registro delle verifiche](f6113/verifiche.md) e [collaudo fisico](f6113/collaudo.md). Verificare date distinte, soglie 7 e 14, replay, giorni non consecutivi, perdita e recupero, premi simultanei e separati. Esercitare migrazione, assenza di accrediti retroattivi per la partecipazione, cambio sfondo, riapertura offline, controlli concorrenti e layout mobile.
+
+## F6.11.4
+
+Confrontare ogni soglia col giorno precedente. Riaprire un profilo con record 365 e serie 2. Verificare tutte le selezioni offline e i 22 percorsi nella cache, con spotlight e tabellone sui sei viewport del [registro](f6114/verifiche.md).

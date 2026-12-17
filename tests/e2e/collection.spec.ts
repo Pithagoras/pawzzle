@@ -1,3 +1,4 @@
+import { backgrounds } from '../../src/data/backgrounds';
 import { beforeReward } from '../fixtures/streak';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
@@ -79,10 +80,8 @@ async function documentBounds(locator: Locator) {
 
 async function selectOrbital(page: Page) {
   await catalogButton(page).click();
-  await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Collezione completa!' })).toBeVisible();
-  await expect(page.getByText('Hai sbloccato tutti gli sfondi disponibili.')).toBeVisible();
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('max', '3');
   await preview(page, 'Orizzonte orbitale').click();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
   await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
@@ -102,11 +101,11 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   await page.reload();
   await catalogButton(page).click();
   await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
-  await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
-  await expect(page.getByText('Mancano 7 giorni')).toBeVisible();
-  await expect(page.getByText('0/7 giorni in serie')).toBeVisible();
+  await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
+  await expect(page.getByText('Mancano 3 giorni')).toBeVisible();
+  await expect(page.getByText('0/3 giorni in serie')).toBeVisible();
   const lockedThumbnail = page.locator('.collection-next .ambient-thumb');
-  await expect(lockedThumbnail).toHaveAttribute('src', /orizzonte-orbitale/);
+  await expect(lockedThumbnail).toHaveAttribute('src', /giardino-giapponese/);
   await expect(lockedThumbnail).toHaveCSS('filter', 'brightness(0.62)');
   await lockedThumbnail.evaluate((image: HTMLImageElement) => image.decode());
   await expect(page.getByText('Bloccato · Serie di 7 giorni')).toBeVisible();
@@ -114,7 +113,7 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   await expect(page.getByRole('button', { name: 'Usa sfondo · Orizzonte orbitale' })).toHaveCount(
     0,
   );
-  await expect(page.locator('.ambient-card[data-locked] .ambient-thumb')).toHaveCSS(
+  await expect(page.locator('.ambient-card[data-locked] .ambient-thumb').first()).toHaveCSS(
     'filter',
     'brightness(0.62)',
   );
@@ -147,7 +146,7 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
       ),
     ];
   });
-  expect(inventory).toEqual([2, [941, 300, 941, 300]]);
+  expect(inventory).toEqual([3, backgrounds.flatMap((item) => [item.width, item.thumbnailWidth])]);
 });
 
 test('sblocco offline alla settima giornata, persistente e senza ripetere l’avviso', async ({
@@ -243,8 +242,8 @@ for (const done of [10, 11]) {
     await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
     await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
     await catalogButton(page).click();
-    await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
-    await expect(page.getByText('Mancano 7 giorni')).toBeVisible();
+    await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
+    await expect(page.getByText('Mancano 3 giorni')).toBeVisible();
   });
 }
 
@@ -280,11 +279,11 @@ for (const [width, height] of [
 
   test(`collezione completa a ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await seed(page, previousProfile(10));
+    await seed(page, { ...previousProfile(10), ...beforeReward(365) });
     await page.goto('./');
     await catalogButton(page).click();
     await expect(page.locator('.collection-complete')).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+    await expect(page.getByText('Sfondi sbloccati: 11/11')).toBeVisible();
     await expect(page.getByRole('progressbar')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
@@ -478,5 +477,84 @@ test('la decima vittoria da sola non sblocca più lo sfondo', async ({ page }) =
   await expect(page.getByText(unlockMessage)).toHaveCount(0);
   await page.reload();
   await catalogButton(page).click();
-  await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
+  await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
 });
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [414, 848],
+  [414, 896],
+  [430, 932],
+  [1280, 900],
+]) {
+  test(
+    'catalogo offline e record storico a ' + width + '×' + height,
+    async ({ page, context }, info) => {
+      test.setTimeout(120000);
+      const capture = process.env.PAWZZLE_F6114 && info.project.name === 'chromium';
+      await page.setViewportSize({ width, height });
+      const prior = beforeReward(2);
+      prior.streak!.record = 365;
+      await seed(page, {
+        ...previousProfile(2, 'orizzonte-orbitale'),
+        ...prior,
+        unlockedBackgrounds: ['orizzonte-orbitale'],
+      });
+      await page.goto('./');
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+      await expect(page.locator('.streak-bonus')).toHaveCount(0);
+      await context.setOffline(true);
+      await page.reload();
+      await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+      for (const item of backgrounds) {
+        await catalogButton(page).click();
+        await expect(page.locator('.ambient-card')).toHaveCount(11);
+        await expect(page.getByText('Collezione completa!')).toBeVisible();
+        await expect(page.getByText('In uso', { exact: true })).toHaveCount(1);
+        expect(
+          await page
+            .locator('.ambient-card h2')
+            .evaluateAll((nodes) => nodes.every((n) => n.scrollWidth <= n.clientWidth)),
+        ).toBe(true);
+        if (capture && width === 390 && item === backgrounds[0]) {
+          await page
+            .locator('.ambient-thumb')
+            .evaluateAll((images) =>
+              Promise.all(images.map((i) => (i as HTMLImageElement).decode())),
+            );
+          await page.screenshot({ path: 'docs/f6114/collezione.jpg', quality: 92, fullPage: true });
+        }
+        const select = page.getByRole('button', { name: 'Usa sfondo · ' + item.title });
+        await select.click();
+        await expect(select).toHaveAttribute('aria-pressed', 'true');
+        await page.getByRole('button', { name: 'Torna alla Home' }).click();
+        await page.reload();
+        await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
+        await scene(page).evaluate((i: HTMLImageElement) => i.decode());
+        await expect(scene(page)).toHaveCSS('object-fit', 'cover');
+        expect(await scene(page).boundingBox()).toEqual({ x: 0, y: 0, width, height });
+        await expect(page.locator('.home-continue')).toBeInViewport();
+        if (capture)
+          await page.screenshot({
+            path: 'dist-regression/' + width + '-' + height + '-home-' + item.id + '.jpg',
+            quality: 92,
+          });
+        await continueGame(page);
+        await expect(page.locator('.board')).toBeInViewport({ ratio: 0.99 });
+        await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
+        if (capture)
+          await page.screenshot({
+            path: 'dist-regression/' + width + '-' + height + '-game-' + item.id + '.jpg',
+            quality: 92,
+          });
+        await page.getByRole('button', { name: /^Aiuto / }).click();
+        await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+        await page.getByRole('button', { name: /Utilizza aiuto|Riapri suggerimento/ }).click();
+        await expect(page.locator('.board [data-spotlight]').first()).toBeVisible();
+        await page.getByRole('button', { name: /^Ho capito/ }).click();
+        await page.getByRole('button', { name: 'Home', exact: true }).click();
+      }
+    },
+  );
+}

@@ -297,7 +297,7 @@ test('secondo e terzo giorno senza aiuti di serie offline', async ({ page, conte
     }
     await page.getByRole('button', { name: 'Conferma' }).click();
     await expect(page.getByText('Ben fatto!')).toBeVisible();
-    await expect(page.locator('.streak-bonus')).toHaveCount(0);
+    await expect(page.locator('.streak-bonus')).toHaveCount(i === 2 ? 1 : 0);
     await page.reload();
     await expect(page.locator('.flame')).toHaveText(String(i + 1));
     const state = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
@@ -372,10 +372,10 @@ for (const [width, height] of [
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
     expect(saved.availableHints).toBe(12);
     expect(saved.participation.days).toHaveLength(7);
-    expect(saved.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+    expect(saved.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
     await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /il-rifugio/);
     await page.getByText('La mia collezione').click();
-    await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+    await expect(page.getByText('Sfondi sbloccati: 3/11')).toBeVisible();
     await shot('collezione');
   });
 }
@@ -421,6 +421,8 @@ for (const prize of ['partecipazione', 'sfondo']) {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
     expect(saved.availableHints).toBe(prize === 'partecipazione' ? 12 : 10);
     expect(saved.participation.days).toHaveLength(prize === 'partecipazione' ? 7 : 1);
-    expect(saved.unlockedBackgrounds).toEqual(prize === 'sfondo' ? ['orizzonte-orbitale'] : []);
+    expect(saved.unlockedBackgrounds).toEqual(
+      prize === 'sfondo' ? ['giardino-giapponese', 'orizzonte-orbitale'] : [],
+    );
   });
 }

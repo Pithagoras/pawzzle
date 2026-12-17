@@ -392,8 +392,11 @@ if (collectionBaseline) {
     const manifestPath = '/pawzzle/backgrounds-manifest.json';
     const manifest = JSON.parse(current.get(manifestPath)!.toString());
     manifest.version++;
-    manifest.backgrounds[1].revision++;
-    manifest.backgrounds[1].title = 'Orizzonte orbitale · revisione';
+    const orbital = manifest.backgrounds.find(
+      (item: { id: string }) => item.id === 'orizzonte-orbitale',
+    );
+    orbital.revision++;
+    orbital.title = 'Orizzonte orbitale · revisione';
     const manifestBody = Buffer.from(JSON.stringify(manifest));
     future.set(manifestPath, manifestBody);
     const htmlPath = '/pawzzle/index.html';
@@ -401,7 +404,7 @@ if (collectionBaseline) {
     const entry = /assets\/index-[\w-]+\.js/.exec(html)![0];
     const nextEntry = entry.replace('.js', '-future.js');
     const script = current.get('/pawzzle/' + entry)!.toString();
-    const nextScript = script.replace('Orizzonte orbitale', manifest.backgrounds[1].title);
+    const nextScript = script.replace('Orizzonte orbitale', orbital.title);
     expect(nextScript).not.toBe(script);
     future.set('/pawzzle/' + nextEntry, Buffer.from(nextScript));
     const nextHtml = html.replace(entry, nextEntry);
@@ -475,7 +478,7 @@ if (collectionBaseline) {
       await context.setOffline(true);
       await page.reload();
       await openCollection();
-      await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+      await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
       await page
         .getByRole('button', { name: 'Anteprima · Orizzonte orbitale', exact: true })
         .click();
@@ -492,10 +495,10 @@ if (collectionBaseline) {
       const revision = await page.evaluate(
         async () => (await (await fetch('./backgrounds-manifest.json')).json()).version,
       );
-      expect(revision).toBe(3);
+      expect(revision).toBe(manifest.version);
       await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
       await openCollection();
-      const card = page.getByRole('article').filter({ hasText: manifest.backgrounds[1].title });
+      const card = page.getByRole('article').filter({ hasText: orbital.title });
       await expect(card.getByText('In uso')).toBeVisible();
       await expect(page.getByText('Complimenti! Hai sbloccato un nuovo sfondo.')).toHaveCount(0);
       const saved = await page.evaluate(

@@ -1,6 +1,8 @@
 # Pawzzle · Catalogo artistico
 
-## Prima release
+Il [catalogo vigente F6.11.4](../f6114/inventario.md) sostituisce le soglie di lancio.
+
+## Prima release · storico
 
 | ID stabile | Titolo | Famiglia | Livelli completati | Revisione |
 |---|---|---|---:|---:|

@@ -262,6 +262,10 @@ La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.
 
-## F6.11.3 · Ricompense, in review locale
+## F6.11.3 · Ricompense, approvazione funzionale
 
-Review funzionale favorevole per F6.11.2, baseline 5639dbd. La [revisione F6.11.3](f6113/consegna.md) sostituisce le precedenti regole di sblocco F6.3 e di accredito F6.11.2. Partecipazione indipendente, 2 aiuti ogni 7 date valide e premi estetici permanenti per le serie. Nove associazioni artistiche da completare. Nessuna pubblicazione prima della review di Alberto e ChatGPT. Restano esclusi economia Freeze, SDK pubblicitari, achievement, Social, sfida giornaliera e F7.
+Review funzionale favorevole per F6.11.2, baseline 5639dbd. La [revisione F6.11.3](f6113/consegna.md) sostituisce le precedenti regole di sblocco F6.3 e di accredito F6.11.2. Partecipazione indipendente, 2 aiuti ogni 7 date valide e premi estetici permanenti per le serie. Nessuna pubblicazione prima della review di Alberto e ChatGPT. Restano esclusi economia Freeze, SDK pubblicitari, achievement, Social, sfida giornaliera e F7.
+
+## F6.11.4 · Collezione definitiva, in review locale
+
+Da b4d0bf3, [undici sfondi](f6114/consegna.md) con riconoscimento dal record storico. Pubblicazione sospesa fino alla review di Alberto e ChatGPT. F6.12 e F6.13 ferme.

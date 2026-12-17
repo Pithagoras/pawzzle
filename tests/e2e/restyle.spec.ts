@@ -1,3 +1,4 @@
+import { backgrounds } from '../../src/data/backgrounds';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -268,7 +269,12 @@ test('font, icone, marchio e marcature disponibili offline sotto Pages', async (
   expect(packaging.logo).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('.woff2'))).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('/nunito-sans-OFL.txt'))).toBe(true);
-  expect(packaging.files.filter((path) => path.endsWith('.webp'))).toHaveLength(4);
+  expect(packaging.files.filter((path) => path.endsWith('.webp')).sort()).toEqual(
+    backgrounds
+      .flatMap((b) => [b.scene, b.thumbnail])
+      .map((path) => '/pawzzle/' + path)
+      .sort(),
+  );
   await page.getByRole('button', { name: /Continua/ }).click();
   const cells = page.getByRole('group', { name: /Tabellone/ }).getByRole('button');
   await cells.first().click();

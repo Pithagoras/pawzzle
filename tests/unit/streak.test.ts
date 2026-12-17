@@ -180,13 +180,13 @@ it('sette giornate consecutive, premi simultanei e replay senza doppio premio', 
     p = play(p, i * 23 + 1);
   }
   expect(p.participation?.days).toHaveLength(7);
-  expect(p.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
   expect(p.backgroundId).toBeUndefined();
   const original = p.streak?.milestones;
   for (let i = 0; i < 7; i++) p = play(p, 240 + i * 23);
   expect(p.availableHints).toBe(14);
   expect(p.streak?.milestones).toEqual(original);
-  expect(p.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
 });
 it('giornate sparse, ripetizioni, reload e perdita della serie', () => {
   let p = freshProfile();
@@ -227,7 +227,7 @@ it('la vittoria vale subito anche se la serie attende, Freeze e pubblicità non 
     });
     expect(done.availableHints).toBe(12);
     expect(done.participation?.days).toHaveLength(7);
-    expect(done.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+    expect(done.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
   }
 });
 it('conserva i diritti precedenti alla prima vittoria ma non premia il nuovo livello 10', () => {

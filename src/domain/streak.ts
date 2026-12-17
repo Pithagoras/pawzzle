@@ -2,16 +2,16 @@ export const hour = 3600000;
 const day = 24 * hour;
 // Only configured assets are prizes. Empty slots are milestones, never placeholders.
 export const streakMilestones: readonly { target: number; backgroundId?: string }[] = [
-  { target: 3 },
+  { target: 3, backgroundId: 'giardino-giapponese' },
   { target: 7, backgroundId: 'orizzonte-orbitale' },
-  { target: 30 },
-  { target: 45 },
-  { target: 60 },
-  { target: 90 },
-  { target: 120 },
-  { target: 180 },
-  { target: 270 },
-  { target: 365 },
+  { target: 30, backgroundId: 'biblioteca-incantata' },
+  { target: 45, backgroundId: 'borgo-sul-mare' },
+  { target: 60, backgroundId: 'baita-sotto-la-neve' },
+  { target: 90, backgroundId: 'foresta-delle-lanterne' },
+  { target: 120, backgroundId: 'palazzo-tra-le-nuvole' },
+  { target: 180, backgroundId: 'citta-sommersa' },
+  { target: 270, backgroundId: 'santuario-dell-aurora' },
+  { target: 365, backgroundId: 'giardino-delle-stelle' },
 ];
 export interface Stamp {
   at: number;
