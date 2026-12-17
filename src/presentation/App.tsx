@@ -1,6 +1,6 @@
-import { StreakPanel } from './StreakPanel';
+import { StreakPanel, RecoveryDialog } from './StreakPanel';
 import { registerWin, claim } from '../application/streak';
-import { decline, recover } from '../domain/streak';
+import { decide, status, requestId, type Decision } from '../domain/streak';
 import { localStamp } from '../infrastructure/streak-clock';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -330,7 +330,37 @@ function ProfileApp({
     syncQueue();
   }
 
+  const [gate, setGate] = useState<'play' | 'restart' | 'end' | null>(null);
+  function needsChoice() {
+    const s = latest.current.streak;
+    return !!s && (!!s.waitingWin || status(s.run, Date.now()).label === 'Recuperabile');
+  }
+  function saveDecision(next: Profile) {
+    const current = latest.current;
+    if (!access.active() || next.streak === current.streak) return false;
+    if (!persist(next)) {
+      latest.current = current;
+      return false;
+    }
+    setProfile(next);
+    return true;
+  }
+  function choose(key: string, choice: Decision) {
+    const current = latest.current;
+    if (!current.streak) return false;
+    const ad = import.meta.env.MODE === 'regression' ? 'completed' : 'unavailable';
+    const streak = decide(current.streak, key, choice, localStamp(), ad);
+    if (!saveDecision({ ...current, streak })) return false;
+    setGate(null);
+    if (gate === 'play') continueGame();
+    if (gate === 'restart' && puzzle) reset(puzzle);
+    return true;
+  }
   function continueGame() {
+    if (needsChoice()) {
+      setGate('play');
+      return;
+    }
     const current = latest.current;
     if (pendingMigration.current && !persist(current)) return;
     const puzzle = currentPuzzle(current, catalog);
@@ -457,14 +487,22 @@ function ProfileApp({
     if (terminal) {
       publish(next);
       setShowMigration(false);
-      if (game.status === 'lost') setScreen('result');
-      else showUnlocks(current, next);
+      if (game.status === 'lost') {
+        setScreen('result');
+        if (needsChoice()) setGate('end');
+      } else showUnlocks(current, next);
     } else {
       persist(next);
     }
   }
 
   function reset(puzzle: PuzzleDefinition) {
+    if (needsChoice()) {
+      inGame.current = false;
+      publish(checkpoint(false));
+      setGate('restart');
+      return;
+    }
     const current = latest.current;
     const next = saveSession(current, catalog, newSession(puzzle));
     if (next === current) return;
@@ -663,23 +701,13 @@ function ProfileApp({
             onAction={(kind, id) => {
               const current = latest.current;
               if (!current.streak) return false;
-              let next: Profile;
-              if (kind === 'claim') next = claim(current, id, Date.now());
-              else if (kind === 'decline')
-                next = { ...current, streak: decline(current.streak, id, Date.now()) };
-              else if (import.meta.env.MODE === 'regression')
-                next = {
+              if (kind === 'claim') return saveDecision(claim(current, id, Date.now()));
+              if (import.meta.env.MODE === 'regression')
+                return saveDecision({
                   ...current,
-                  streak: recover(current.streak, id, 'completed', localStamp()),
-                };
-              else return false;
-              if (next.streak === current.streak) return false;
-              if (!persist(next)) {
-                latest.current = current;
-                return false;
-              }
-              setProfile(next);
-              return true;
+                  streak: { ...current.streak, freezes: current.streak.freezes + 1 },
+                });
+              return false;
             }}
           />
         }
@@ -704,6 +732,13 @@ function ProfileApp({
         <Scene key={active.id} item={active} />
       )}
       {renderScreen()}
+      {profile.streak && (gate || profile.streak.waitingWin) && (
+        <RecoveryDialog
+          data={profile.streak}
+          onChoose={choose}
+          key={requestId(profile.streak.run)}
+        />
+      )}
     </>
   );
 }

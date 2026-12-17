@@ -1,13 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  decline,
-  hour,
-  win,
-  status,
-  recover,
-  requestId,
-  type Streak,
-} from '../../src/domain/streak';
+import { decide, hour, win, status, requestId, type Streak } from '../../src/domain/streak';
 import { claim } from '../../src/application/streak';
 import { freshProfile } from '../../src/application/progression';
 import { localStamp } from '../../src/infrastructure/streak-clock';
@@ -34,24 +26,13 @@ describe('Serie', () => {
   });
   it('recupero unico e annullamento', () => {
     const key = requestId(first.run);
-    expect(recover(first, key, 'cancelled', t(27))).toBe(first);
-    const s = recover(first, key, 'completed', t(27));
+    expect(decide(first, key, 'rewarded', t(27), 'cancelled')).toBe(first);
+    const s = decide(first, key, 'rewarded', t(27), 'completed');
     expect(s.run.count).toBe(1);
     expect(s.history.at(-1)?.kind).toBe('recovered');
-    expect(recover(s, key, 'completed', t(27))).toBe(s);
+    expect(decide(s, key, 'rewarded', t(27), 'completed')).toBe(s);
     expect(status(s.run, t(51).at).label).toBe('Interrotto');
     expect(win(s, 2, t(28)).run.count).toBe(2);
-  });
-  it('vittorie in attesa, fusione o scadenza', () => {
-    const b = win(win(first, 2, t(26)), 3, t(37));
-    expect(b.run.count).toBe(2);
-    const key = requestId(first.run);
-    const c = recover(b, key, 'completed', t(38));
-    expect(c.run.count).toBe(3);
-    expect(c.milestones).toHaveLength(1);
-    expect(c.run.last).toEqual(t(37));
-    expect(recover(b, key, 'completed', t(48))).toBe(b);
-    expect(win(b, 4, t(49)).run.count).toBe(2);
   });
   it('ora legale, fuso e ritorno indietro', () => {
     for (const [a, b] of [
@@ -130,53 +111,71 @@ describe('Serie', () => {
     expect(split).toEqual([0, 2, 12, 21, 30, 49, 69, 110, 174, 247, 324, 414]);
   });
 });
-it('alla seconda interruzione offre solo la finestra della nuova serie', () => {
-  const b = win(first, 2, t(25));
-  const c = recover(b, requestId(b.run), 'completed', t(50));
-  expect(c.run.recovered).toBe(true);
-  expect(c.run.count).toBe(1);
-  expect(status(c.run, t(74).at).label).toBe('Interrotto');
-});
-
 it('conferma tardiva conserva il termine assoluto e non permette un secondo recupero', () => {
   const key = requestId(first.run);
-  const s = recover(first, key, 'completed', t(47));
+  const s = decide(first, key, 'rewarded', t(47), 'completed');
   expect(s.run.last).toEqual(t(0));
   expect(status(s.run, t(47).at)).toEqual({ label: 'In scadenza', left: hour });
-  expect(recover(s, key, 'completed', t(47.5))).toBe(s);
+  expect(decide(s, key, 'rewarded', t(47.5), 'completed')).toBe(s);
   expect(status(s.run, t(48).at).label).toBe('Interrotto');
   expect(win(s, 2, t(48)).run.count).toBe(1);
   const renewed = win(s, 2, t(47.5));
   expect(renewed.run.count).toBe(2);
   expect(status(renewed.run, t(48).at).left).toBe(23.5 * hour);
 });
-it('consolida una sola volta una soglia provvisoria già riscossa', () => {
-  const b = win(win(win(first, 2, t(25)), 3, t(37)), 4, { ...t(46), date: '2026-02-04' });
-  const p = claim({ ...freshProfile(), streak: b }, b.milestones[0].id, t(46).at);
+
+it('Freeze atomico, saldo zero, replay, scadenza e protezione senza rinnovo', () => {
   const key = requestId(first.run);
-  const joined = recover(p.streak!, key, 'completed', t(47));
-  expect(joined.run.count).toBe(4);
-  expect(joined.milestones).toEqual([
-    { ...b.milestones[0], id: 'win/1/3', series: 'win/1', claimedAt: t(46).at },
-  ]);
-  expect(recover(joined, key, 'completed', t(47))).toBe(joined);
-  expect(claim({ ...p, streak: joined }, 'win/1/3', t(48).at).availableHints).toBe(11);
+  expect(first.freezes).toBe(0);
+  expect(decide(first, key, 'freeze', t(25))).toBe(first);
+  expect(decide(first, key, 'rewarded', t(25), 'unavailable')).toBe(first);
+  const s = { ...first, freezes: 2 };
+  const a = decide(s, key, 'freeze', t(25));
+  expect(a.freezes).toBe(1);
+  expect(a.run.last).toEqual(first.run.last);
+  expect(a.history.at(-1)?.method).toBe('freeze');
+  expect(decide(a, key, 'freeze', t(29))).toBe(a);
+  expect(decide(a, key, 'decline', t(30))).toBe(a);
+  expect(status(a.run, t(48).at).label).toBe('Interrotto');
+  expect(decide(s, key, 'freeze', t(48)).freezes).toBe(2);
+  expect(decide(s, 'stale', 'freeze', t(25))).toBe(s);
 });
-it('soglie sovrapposte dopo cambio fuso, rinuncia, scadenza o fusione', () => {
-  const old = win(win(first, 2, t(16)), 3, t(37));
-  const key = requestId(old.run);
-  const b = win(win(win(old, 4, t(62)), 5, t(84)), 6, { ...t(84.5), date: '2026-02-06' });
-  expect(b.run.count).toBe(3);
-  const p = claim({ ...freshProfile(), streak: b }, old.milestones[0].id, t(84.5).at);
-  const id = b.milestones[1].id;
-  expect(claim(p, id, t(84.5).at)).toBe(p);
-  const merged = recover(p.streak!, key, 'completed', t(84.5));
-  expect(merged.run.count).toBe(6);
-  expect(merged.milestones).toEqual(p.streak!.milestones.slice(0, 1));
-  expect(merged.level).toBe(6);
-  const separate = decline(p.streak!, key, t(84.5).at);
-  expect(separate.run).toEqual(b.run);
-  expect(recover(separate, key, 'completed', t(84.5))).toBe(separate);
-  expect(claim({ ...p, streak: separate }, id, t(84.5).at).availableHints).toBe(12);
-  expect(claim(p, id, t(85).at).availableHints).toBe(12);
+it('vittoria dopo le 24 ore attende la decisione e conserva data e soglia', () => {
+  const b = win(first, 2, t(14));
+  const key = requestId(b.run);
+  const c = win(b, 3, t(39));
+  expect(c.run.count).toBe(2);
+  expect(c.milestones).toEqual([]);
+  expect(win(c, 3, t(40))).toBe(c);
+  const d = decide(c, key, 'rewarded', t(45), 'completed');
+  expect(d.run.count).toBe(3);
+  expect(d.run.last).toEqual(t(39));
+  expect(d.milestones.map((m) => m.target)).toEqual([3]);
+  expect(decide(d, key, 'rewarded', t(45), 'completed')).toBe(d);
+  for (const x of [decide(c, key, 'decline', t(40)), decide(c, key, 'expired', t(62))]) {
+    expect(x.run.count).toBe(1);
+    expect(x.run.last).toEqual(t(39));
+    expect(x.record).toBe(2);
+    expect(x.waitingWin).toBeUndefined();
+  }
+});
+it('rinuncia conserva premi, storico, record e saldo e riparte da uno', () => {
+  const s = win(win(first, 2, t(14)), 3, t(37));
+  const next = decide(s, requestId(s.run), 'decline', t(62));
+  expect(next.run.count).toBe(0);
+  expect(next.record).toBe(3);
+  expect(next.milestones).toEqual(s.milestones);
+  expect(next.history.slice(0, 3)).toEqual(s.history);
+  expect(win(next, 4, t(63)).run.count).toBe(1);
+});
+it('legge v1 conservando la serie corrente senza ripristinare decisioni obsolete', () => {
+  const raw = JSON.stringify({
+    ...freshProfile(),
+    schemaVersion: 2,
+    availableHints: 15,
+    streak: { ...first, version: 1, pending: first.run, record: 9 },
+  });
+  const { profile } = readProfile([], { getItem: () => raw });
+  expect(profile.streak).toEqual({ ...first, record: 9 });
+  expect(profile.availableHints).toBe(15);
 });

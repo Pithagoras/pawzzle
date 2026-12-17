@@ -1,6 +1,7 @@
 main.flow-screen button.flame,
 .series,
-main.flow-screen .series button {
+main.flow-screen .series button,
+.rescue button {
   background: #fff5da;
   color: #55331f;
   border: 2px solid #774531;
@@ -55,7 +56,8 @@ main.flow-screen button.flame small {
 .series h2 {
   margin: 0 0 10px;
 }
-main.flow-screen .series button {
+main.flow-screen .series button,
+.rescue button {
   display: block;
   margin: 14px auto 4px;
   padding: 9px 16px;
@@ -75,4 +77,67 @@ main.flow-screen .series button {
 
 main.flow-screen .series p {
   margin: 12px 0;
+}
+.freeze-balance,
+.rescue-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 14px auto 8px;
+  font-weight: 800;
+}
+.freeze-balance {
+  color: #245372;
+  background: #e1f3f6;
+  border-radius: 20px;
+  padding: 8px;
+}
+.rescue-count {
+  background: #ffcf80;
+  color: #7a3119;
+  border: 2px solid #954c24;
+  box-shadow: 0 3px #ab582b;
+  width: fit-content;
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 30px;
+  font-size: 26px;
+  margin-top: 0;
+}
+.rescue p {
+  margin: 6px 0;
+}
+.rescue button {
+  width: 100%;
+  cursor: pointer;
+  padding: 9px 5px;
+}
+.rescue button.ice {
+  background: #c9ecfa;
+  color: #21496a;
+  border-color: #326285;
+  box-shadow: 0 3px #326285;
+}
+.rescue svg {
+  vertical-align: middle;
+}
+.rescue small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rescue button:disabled {
+  background: #ebe5da;
+  color: #635c54;
+  border-color: #94897d;
+  box-shadow: none;
+  cursor: default;
+}
+.rescue button.skip {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  text-decoration: underline;
+  margin-bottom: 0;
 }

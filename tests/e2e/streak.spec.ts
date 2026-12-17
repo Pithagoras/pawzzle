@@ -1,3 +1,4 @@
+import { confirmRestart } from './confirm-restart';
 import { catalog } from '../../src/data/catalog';
 import { test, expect } from '@playwright/test';
 import { win, hour } from '../../src/domain/streak';
@@ -34,7 +35,7 @@ test('serie offline, riscossione unica, recupero di collaudo', async ({ page, co
   const shot = async (name: string) => {
     if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium') {
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: 'docs/f611/' + name + '.png' });
+      await page.screenshot({ path: 'docs/f6111/' + name + '.png' });
     }
   };
   await page.setViewportSize({ width: 320, height: 568 });
@@ -56,10 +57,22 @@ test('serie offline, riscossione unica, recupero di collaudo', async ({ page, co
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).availableHints),
   ).toBe(11);
+  await expect(page.getByText('Giorni recenti')).toHaveCount(0);
+  await page.getByText('Chiudi').click();
+  await page.locator('.home-continue').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText(/Usa uno/)).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => history.pushState(null, '', '#choice'));
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(page.getByRole('dialog')).toBeVisible();
   await shot('recupero');
-  await page.getByText(/Simula recupero/).click();
-  await expect(page.getByText('Recupero simulato riuscito')).toBeVisible();
-  await expect(page.getByText('3 in serie · Record 3')).toBeVisible();
+  await page.getByText(/Guarda una/).click();
+  await expect(page.locator('.board')).toBeVisible();
+  await page.reload();
+  await flame.click();
   await expect(page.getByText('Attivo · 23:00:00')).toBeVisible();
   await page.clock.setFixedTime(at + 48 * hour);
   await page.reload();
@@ -92,39 +105,143 @@ test('Prova confermata accredita una sola vittoria offline', async ({ page, cont
   await expect(page.locator('.flame')).toHaveText('1');
   expect((await saved()).history).toHaveLength(1);
 });
-for (const merge of [true, false]) {
-  test(
-    'serie provvisoria e profilo invariato dopo ' + (merge ? 'fusione' : 'rinuncia'),
-    async ({ page }) => {
-      const at = Date.UTC(2026, 1, 10, 12);
-      await page.clock.setFixedTime(at + 26 * hour);
-      const previous = win(undefined, 1, localStamp(at));
-      const pending = win(previous, 2, localStamp(at + 25 * hour));
-      await page.goto('./');
-      await expect(page.locator('.flame')).toHaveText('0');
-      await page.evaluate((p) => localStorage.setItem('pawzzle.savegame', JSON.stringify(p)), {
-        schemaVersion: 2,
-        completedLevelIds: catalog.slice(0, 2).map((p) => p.id),
-        session: null,
-        availableHints: 13,
-        streak: pending,
-      });
-      await page.reload();
-      await expect(page.locator('.flame')).toContainText('↺');
-      await page.getByRole('button', { name: /Continua Livello 3/ }).click();
-      await page.getByRole('button', { name: 'Home', exact: true }).click();
-      const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
-      const before = await read();
-      await page.locator('.flame').click();
-      await page.getByText(merge ? /Simula recupero/ : /Rinuncia al recupero/).click();
-      await expect(page.getByText(/Simula recupero/)).toHaveCount(0);
-      const after = await read();
-      expect(after.streak.pending).toBeUndefined();
-      expect(after.session).toEqual(before.session);
-      expect(after.completedLevelIds).toEqual(before.completedLevelIds);
-      expect(after.availableHints).toBe(13);
-      await page.reload();
-      await expect(page.locator('.flame')).toHaveText(merge ? '2' : '1');
-    },
-  );
+
+const start = Date.UTC(2026, 1, 1, 12);
+async function seed(page: import('@playwright/test').Page, h: number) {
+  await page.clock.setFixedTime(start + h * hour);
+  await page.goto('./');
+  await expect(page.locator('.flame')).toHaveText('0');
+  const streak = win(undefined, 1, localStamp(start));
+  await page.evaluate((p) => localStorage.setItem('pawzzle.savegame', JSON.stringify(p)), {
+    schemaVersion: 2,
+    completedLevelIds: [catalog[0].id],
+    session: null,
+    availableHints: 13,
+    streak,
+  });
+  await page.reload();
+  await expect(page.locator('.flame')).toContainText('1');
 }
+test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, context }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, 10);
+  await page.locator('.home-continue').click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.locator('.flame').click();
+  await page.getByText(/\+1 Freeze/).click();
+  await page.getByText('Chiudi').click();
+  await page.clock.setFixedTime(start + 25 * hour);
+  await context.setOffline(true);
+  await page.locator('.home-continue').click();
+  if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+    await page.screenshot({ path: 'docs/f6111/freeze.png' });
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'pawzzle.savegame') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('quota', 'QuotaExceededError');
+      }
+      write.call(this, k, v);
+    };
+  });
+  await page.getByText(/Usa uno/).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).streak.freezes),
+  ).toBe(1);
+  await page.getByText(/Usa uno/).click();
+  await expect(page.locator('.board')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.flame')).toHaveText('1');
+  await page.locator('.home-continue').click();
+  await expect(page.locator('.board')).toBeVisible();
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!).streak);
+  expect(s.freezes).toBe(0);
+  expect(s.history.filter((e: { method: string }) => e.method === 'freeze')).toHaveLength(1);
+});
+for (const choice of ['decline', 'rewarded', 'expire']) {
+  test('scadenza durante la partita, vittoria persistente · ' + choice, async ({ page }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seed(page, 23);
+    await page.locator('.home-continue').click();
+    await page.clock.setFixedTime(start + 25 * hour);
+    await page.getByRole('button', { name: 'Prova' }).click();
+    for (const i of catalog[1].solution) {
+      const cell = page.locator('.board .cell').nth(i);
+      await cell.tap();
+      await cell.tap();
+    }
+    await expect(page.getByText(/Salva la tua serie/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Conferma' }).click();
+    await expect(page.getByText(/Vittoria salvata/)).toBeVisible();
+    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+    if (
+      choice === 'rewarded' &&
+      process.env.PAWZZLE_STREAK_SCREENSHOTS &&
+      info.project.name === 'chromium'
+    )
+      await page.screenshot({ path: 'docs/f6111/vittoria.png' });
+    const before = await read();
+    expect(before.completedLevelIds).toHaveLength(2);
+    expect(before.streak.run.count).toBe(1);
+    await page.reload();
+    await expect(page.getByText(/Vittoria salvata/)).toBeVisible();
+    if (choice === 'expire') await page.clock.setFixedTime(start + 48 * hour);
+    else await page.getByText(choice === 'decline' ? /Continua senza/ : /Guarda una/).click();
+    await expect(page.getByText(/Vittoria salvata/)).toHaveCount(0);
+    const after = await read();
+    expect(after.session).toEqual(before.session);
+    expect(after.completedLevelIds).toEqual(before.completedLevelIds);
+    expect(after.streak.waitingWin).toBeUndefined();
+    expect(after.streak.run.count).toBe(choice === 'rewarded' ? 2 : 1);
+    expect(after.streak.run.last.at).toBe(start + 25 * hour);
+  });
+}
+test('produzione senza simulazioni, rinuncia libera', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(start + 25 * hour);
+  await page.addInitScript(
+    (s) => {
+      if (!localStorage.getItem('pawzzle.savegame'))
+        localStorage.setItem(
+          'pawzzle.savegame',
+          JSON.stringify({
+            schemaVersion: 2,
+            completedLevelIds: [],
+            session: null,
+            availableHints: 10,
+            streak: s,
+          }),
+        );
+    },
+    win(undefined, 1, localStamp(start)),
+  );
+  await page.goto('http://127.0.0.1:4173/pawzzle/');
+  await page.locator('.flame').click();
+  await expect(page.getByText(/solo test/)).toHaveCount(0);
+  if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+    await page.screenshot({ path: 'docs/f6111/serie.png' });
+  await page.getByText('Chiudi').click();
+  await page.locator('.home-continue').click();
+  await expect(page.getByText(/Guarda una/)).toBeDisabled();
+  await expect(page.getByText(/Usa uno/)).toBeDisabled();
+  if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+    await page.screenshot({ path: 'docs/f6111/ordinaria.png' });
+  await page.getByText(/Continua senza/).click();
+  await expect(page.locator('.board')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.flame')).toHaveText('0');
+});
+test('riavvio bloccato fino alla scelta anche dopo reload', async ({ page }) => {
+  await seed(page, 23);
+  await page.locator('.home-continue').click();
+  await page.clock.setFixedTime(start + 25 * hour);
+  await confirmRestart(page);
+  await expect(page.getByText('Salva la tua serie')).toBeVisible();
+  await page.reload();
+  await page.locator('.home-continue').click();
+  await expect(page.getByText('Salva la tua serie')).toBeVisible();
+  await page.getByText(/Continua senza/).click();
+  await expect(page.locator('.board')).toBeVisible();
+});

@@ -107,6 +107,8 @@ In F6.3, la Collezione mostra il totale degli sfondi sbloccati e la ricompensa c
 
 La prima release mostra soltanto Il rifugio e Orizzonte orbitale, sbloccabili rispettivamente con 0 e 10 livelli completati. Nessuna voce futura o soglia non pubblicata appare in Home o nella collezione. [Catalogo](f61/catalogo.md)
 
-## RF66 · F6.11
+## RF66 · F6.11.1
 
-La serie e il record partono da zero senza ricostruire vittorie passate. Ogni puzzle vinto conta anche con errori, aiuti o Prova confermata. Aperture, sconfitte e partite incomplete non rinnovano la finestra. La Home mostra valore, preavviso rosso e recuperabilità distinta. Il pannello mostra record, storico recente, tempo, prossimo premio e riscossioni. Si applicano le [soglie e finestre F6.11](f611/consegna.md). Nessuna pubblicità obbligatoria. Premi permanenti e ripetibili in nuove serie. Nessun limite mensile.
+Serie, record e Streak Freeze partono da zero. Ogni puzzle vinto, anche con errori, aiuti o Prova confermata, rinnova 24 ore effettive e aggiunge al massimo un punto per data locale. Aperture, sconfitte e partite incomplete non rinnovano la finestra. La Home mantiene fiamma, valore, preavviso rosso da 20 ore e recuperabilità distinta. Il riepilogo mostra serie, record, tempo, saldo Freeze, progresso e premi. La cronologia è interna.
+
+Da 24 ore incluse a 48 escluse una modale separata impone la scelta prima di iniziare, riprendere o ricominciare. Se la scadenza arriva in partita si termina senza interruzioni. Il risultato viene salvato subito e la vittoria conteggiata nella serie soltanto dopo la decisione. La protezione con pubblicità completata oppure un Freeze offline conserva la serie senza incremento autonomo e senza rinviare la scadenza. Le opzioni indisponibili sono disabilitate. Continuare senza recuperare è sempre libero e azzera la serie. Da 48 ore nessun recupero. La prossima vittoria valida avvia una nuova serie. Record, premi e traguardi rimangono. [Contratto e premi](f6111/consegna.md).

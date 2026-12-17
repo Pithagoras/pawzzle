@@ -44,7 +44,7 @@ function parseProfile(
   if ((value.schemaVersion === 3 || value.procedural !== undefined) && !procedural) return null;
   if (value.streak !== undefined && !validStreak(value.streak)) return null;
   const base = {
-    ...(value.streak ? { streak: value.streak } : {}),
+    ...(value.streak ? { streak: migrateStreak(value.streak) } : {}),
     ...(typeof value.backgroundId === 'string' && value.backgroundId
       ? { backgroundId: value.backgroundId }
       : {}),
@@ -234,14 +234,31 @@ function run(x: unknown) {
     typeof x.recovered === 'boolean'
   );
 }
-function validStreak(s: unknown): s is import('../domain/streak').Streak {
+type Streak = import('../domain/streak').Streak;
+type SavedStreak = Streak | (Omit<Streak, 'version' | 'freezes' | 'waitingWin'> & { version: 1 });
+function migrateStreak(s: SavedStreak): Streak {
+  if (s.version === 2) return s;
+  const { record, level, run, history, milestones } = s;
+  return { version: 2, freezes: 0, record, level, run, history, milestones };
+}
+function validStreak(s: unknown): s is SavedStreak {
   return (
     object(s) &&
-    s.version === 1 &&
+    (s.version === 1 ||
+      (s.version === 2 &&
+        nonnegativeInteger(s.freezes) &&
+        (s.waitingWin === undefined ||
+          (object(s.waitingWin) &&
+            stamp(s.waitingWin) &&
+            nonnegativeInteger(s.waitingWin.level) &&
+            nonnegativeInteger(s.level) &&
+            s.waitingWin.level > s.level &&
+            object(s.run) &&
+            s.run.recovered === false &&
+            s.run.count !== 0)))) &&
     nonnegativeInteger(s.record) &&
     nonnegativeInteger(s.level) &&
     run(s.run) &&
-    (s.pending === undefined || run(s.pending)) &&
     Array.isArray(s.history) &&
     s.history.every(
       (e: unknown) =>
@@ -249,7 +266,10 @@ function validStreak(s: unknown): s is import('../domain/streak').Streak {
         stamp(e) &&
         typeof e.id === 'string' &&
         typeof e.series === 'string' &&
-        (e.kind === 'played' || e.kind === 'recovered'),
+        (e.kind === 'played' ||
+          e.kind === 'recovered' ||
+          e.kind === 'declined' ||
+          e.kind === 'expired'),
     ) &&
     Array.isArray(s.milestones) &&
     s.milestones.every(

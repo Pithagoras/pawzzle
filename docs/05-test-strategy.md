@@ -706,6 +706,6 @@ La suite dell’onda verifica le diagonali sulle griglie da 6×6 a 10×10, nelle
 
 Per F6.7c, Foundation registra 228 unit test superati e 337 E2E superati su Chromium e WebKit, con uno skip previsto per il drag CDP su WebKit. Il ricollaudo del committente su iPhone reale ha ottenuto 13/13 PASS. Restano da documentare il collaudo su Android reale e il completamento dei blind test. [Verbale di chiusura F6.7 e pipeline](f67c/consegna.md#chiusura-f67)
 
-## F6.11
+## F6.11.1
 
-[Verifiche e checklist fisica](f611/consegna.md). In tests/unit/streak.test.ts usare timestamp iniettati, partizioni ottime e replay. In tests/e2e/streak.spec.ts controllare Home, premio, recupero simulato, Prova e persistenza offline. Eseguire anche profile-access e le regressioni ordinarie.
+[Verifiche](f6111/consegna.md) e [collaudo accelerato](f6111/collaudo.md). In tests/unit/streak.test.ts verificare migrazione, finestre, replay, saldo Freeze, premi e partizioni ottime. In tests/e2e/streak.spec.ts esercitare le tre scelte, l’indisponibilità in produzione, la protezione del dialogo, la vittoria durante la scadenza, reload, errori di scrittura e offline. Eseguire anche profile-access e le regressioni ordinarie.

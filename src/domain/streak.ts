@@ -44,15 +44,17 @@ export interface Milestone extends Stamp {
 }
 interface Entry extends Stamp {
   id: string;
-  kind: 'played' | 'recovered';
+  kind: 'played' | 'recovered' | 'declined' | 'expired';
+  method?: 'freeze' | 'rewarded';
   series: string;
 }
 export interface Streak {
-  version: 1;
+  version: 2;
+  freezes: number;
   record: number;
   level: number;
   run: Run;
-  pending?: Run;
+  waitingWin?: Stamp & { level: number };
   history: Entry[];
   milestones: Milestone[];
 }
@@ -61,17 +63,14 @@ export interface RewardedService {
 }
 export function status(run: Run | undefined, now: number) {
   // Recovery consumes the grace period without moving its original deadline.
-  const elapsed = run ? Math.max(0, now - run.last.at - (run.recovered ? day : 0)) : Infinity;
+  const elapsed = run?.count
+    ? Math.max(0, now - run.last.at - (run.recovered ? day : 0))
+    : Infinity;
   if (elapsed >= day && (elapsed >= 2 * day || run?.recovered))
     return { label: 'Interrotto', left: 0 };
   return elapsed >= day
     ? { label: 'Recuperabile', left: 2 * day - elapsed }
     : { label: elapsed >= 20 * hour ? 'In scadenza' : 'Attivo', left: day - elapsed };
-}
-export function recoverable(s: Streak, now: number) {
-  if (s.pending && status(s.pending, now).label === 'Recuperabile') return s.pending;
-  const run = s.run;
-  return status(run, now).label === 'Recuperabile' ? run : undefined;
 }
 export function requestId(run: Run) {
   return run.id + '/' + run.last.at;
@@ -92,22 +91,22 @@ function earn(s: Streak, from: number) {
 }
 
 export function win(prev: Streak | undefined, level: number, time: Stamp): Streak {
-  if (prev && level <= prev.level) return prev;
+  if (prev && (prev.waitingWin || level <= prev.level)) return prev;
   const id = 'win/' + level;
   const prior = prev?.run;
   const last = prior && time.at < prior.last.at ? prior.last : time;
   const state = status(prior, last.at).label;
   const continuing = prior && (state === 'Attivo' || state === 'In scadenza') ? prior : undefined;
-  const pending = prev ? recoverable(prev, last.at) : undefined;
+  if (prev && state === 'Recuperabile') return { ...prev, waitingWin: { ...last, level } };
   const history = prev?.history ?? [];
   const counted = history.some((e) => e.kind === 'played' && e.date === last.date);
   const from = continuing?.count ?? 0;
   const run = { id: continuing?.id ?? id, last, count: from + Number(!counted), recovered: false };
   const s: Streak = {
-    version: 1,
+    version: 2,
+    freezes: prev?.freezes ?? 0,
     level,
     run,
-    pending,
     record: prev?.record ?? 0,
     history: counted ? history : [...history, { ...last, id, series: run.id, kind: 'played' }],
     milestones: [...(prev?.milestones ?? [])],
@@ -116,57 +115,45 @@ export function win(prev: Streak | undefined, level: number, time: Stamp): Strea
   return s;
 }
 
-// A provisional threshold already earned by the old series is payable only
-// when the two runs are final and distinct.
-export function claimable(s: Streak, m: Milestone, at: number) {
-  return (
-    m.claimedAt === undefined &&
-    !(
-      s.pending &&
-      status(s.pending, at).label === 'Recuperabile' &&
-      m.series === s.run.id &&
-      m.target <= s.pending.count
-    )
-  );
-}
-
-export function decline(s: Streak, key: string, at: number): Streak {
-  if (!s.pending || requestId(s.pending) !== key || recoverable(s, at) !== s.pending) return s;
-  return { ...s, pending: undefined };
-}
-
-export function recover(
+export type Decision = 'decline' | 'freeze' | 'rewarded' | 'expired';
+export function decide(
   s: Streak,
   key: string,
-  result: Awaited<ReturnType<RewardedService['recover']>>,
+  choice: Decision,
   time: Stamp,
-) {
-  const old = recoverable(s, time.at);
-  if (!old || requestId(old) !== key || result !== 'completed') return s;
-  const merging = old === s.pending;
-  const added = merging ? s.run.count : 0;
-  const run = {
-    ...old,
-    count: old.count + added,
-    last: merging ? s.run.last : old.last,
-    recovered: !merging,
-  };
+  ad?: Awaited<ReturnType<RewardedService['recover']>>,
+): Streak {
+  const { run, waitingWin } = s;
+  if (requestId(run) !== key || run.recovered || !run.count) return s;
+  const state = status(run, Math.max(time.at, waitingWin?.at ?? 0)).label;
+  const expired = state === 'Interrotto';
+  if (!expired && (state !== 'Recuperabile' || choice === 'expired')) return s;
+  const protect = !expired && choice !== 'decline';
+  if (
+    protect &&
+    ((choice === 'freeze' && !s.freezes) || (choice === 'rewarded' && ad !== 'completed'))
+  )
+    return s;
   const next: Streak = {
     ...s,
-    run,
-    pending: undefined,
-    milestones: merging
-      ? s.milestones.flatMap((m) => {
-          if (m.series !== s.run.id) return [m];
-          if (m.target <= old.count) return [];
-          return [{ ...m, id: old.id + '/' + m.target, series: old.id }];
-        })
-      : [...s.milestones],
+    waitingWin: undefined,
+    freezes: s.freezes - Number(protect && choice === 'freeze'),
+    run: protect ? { ...run, recovered: true } : { ...run, count: 0 },
     history: [
-      ...s.history.map((e) => (merging && e.series === s.run.id ? { ...e, series: old.id } : e)),
-      { ...time, id: 'recovery/' + key, kind: 'recovered', series: old.id },
+      ...s.history,
+      {
+        ...time,
+        id: 'decision/' + key,
+        series: run.id,
+        kind: protect ? 'recovered' : expired ? 'expired' : 'declined',
+        ...(protect
+          ? { method: choice === 'freeze' ? ('freeze' as const) : ('rewarded' as const) }
+          : {}),
+      },
     ],
   };
-  earn(next, old.count);
-  return next;
+  // The level and the game result are already saved. Only credit the original win.
+  return waitingWin
+    ? win(next, waitingWin.level, { at: waitingWin.at, date: waitingWin.date })
+    : next;
 }
