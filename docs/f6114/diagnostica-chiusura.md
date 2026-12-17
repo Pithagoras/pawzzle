@@ -36,3 +36,11 @@ Su c8f15ac, due repliche per scenario con due worker e zero retry, sia Chromium 
 Nessuna regressione dimostrata fra le build. L’episodio storico rimane indeterminato. Una lettura transitoria e una riscrittura concorrente sono entrambe possibili. Il writer sintetico aggira volontariamente il lock e scrive mentre A è attiva. Un evento storage osservato in una replica riuscita non prova la propagazione nel run fallito. Non introdurre una barriera nel test ordinario perché potrebbe nascondere la finestra di conflitto.
 
 Se ricapita, conservare il primo confronto come vincolante e raccogliere anche le letture dopo rilascio e in un documento nuovo. Se queste tornano a 58/7, il dato iniziale era transitorio. Se restano a 52/0, verificare la provenienza dell’ultima scrittura e la persistenza alla riapertura. Nessuna correzione applicativa giustificata ora. Solo timeout globale dello step E2E a 20 minuti su main locale (a4211df), senza variazioni di soglie, timeout individuali o asserzioni. Nessuna Foundation completa o pubblicazione.
+
+## Prossima CI pianificata · Runtime delle Actions
+
+Manutenzione distinta dalla diagnosi WebKit. Il warning Node 20 non dimostra un nesso con i fallimenti. Verificati i manifesti di checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2 e deploy-pages v5.0.1, tutti su node24. La composita upload-pages-artifact v5.0.1 usa upload-artifact v7.0.1. Restano invariati Node 24 per Pawzzle, lockfile, permessi, trigger, condizioni Pages e timeout.
+
+- Checkout v7 limita i fork per pull_request_target e workflow_run, entrambi assenti. Il workflow non richiede accesso Git autenticato dopo checkout. La persistenza delle credenziali è disabilitata.
+- Setup-node mantiene la cache npm esplicita con il lockfile alla radice. Il rilevamento automatico non serve. Non usiamo always-auth, registry-url o il token fittizio rimosso. Rimane npm ci.
+- Nel prossimo run autorizzato controllare nei log l’assenza di avvisi di runtime forzato, il checkout nel container, Node 24, ripristino o salvataggio della cache npm e upload dei report presenti. Una cache inizialmente vuota è valida. Controllare i passaggi Pages solo quando la pubblicazione sarà autorizzata. Nessun run aggiuntivo.
