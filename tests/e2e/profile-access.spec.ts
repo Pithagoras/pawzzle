@@ -1,3 +1,4 @@
+import { observe } from './observe-profile';
 import { test, expect, type Page } from '@playwright/test';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { assigned, samples } from '../fixtures/grid11';
@@ -65,6 +66,11 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
   test('stale snapshot ' + mode, async ({ page, context }) => {
     test.setTimeout(45000);
     const other = await context.newPage();
+    const diag = mode === 'close' && ['trace', 'visible'].includes(process.env.DIAG ?? '');
+    if (diag) {
+      await observe(other, 'writer');
+      await observe(page, 'editor');
+    }
     await other.goto('./icons/app-icon.svg');
     await seed(page);
     // Except for the storage case, force the synchronous check to run without notification.
@@ -111,8 +117,11 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
     if (mode === 'reset')
       await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
     if (mode === 'close') {
+      if (process.env.DIAG === 'visible') await expect.poll(() => saved(page)).toBe(expected);
       await page.close();
-      expect(await saved(other)).toBe(expected);
+      const immediate = await saved(other);
+      const inspect = diag || immediate !== expected;
+      if (!inspect) expect(immediate).toBe(expected);
       // The app requests the lock with ifAvailable, so it won't queue a retry.
       // Observe teardown from the same-origin SVG before starting the next editor.
       const profileLocks = () =>
@@ -124,6 +133,26 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
           };
         }, profileKey);
       await expect.poll(profileLocks).toEqual({ held: 0, pending: 0 });
+      if (inspect) {
+        const released = await saved(other);
+        const fresh = await context.newPage();
+        await fresh.goto('./icons/app-icon.svg');
+        const independent = await saved(fresh);
+        await fresh.close();
+        console.log(
+          'DIAG after close',
+          JSON.stringify({
+            variant: process.env.DIAG,
+            run: test.info().repeatEachIndex,
+            immediate: immediate === expected,
+            released: released === expected,
+            independent: independent === expected,
+          }),
+        );
+        expect(immediate).toBe(expected);
+        expect(released).toBe(expected);
+        expect(independent).toBe(expected);
+      }
       await other.goto('./');
       await expect.poll(profileLocks).toEqual({ held: 1, pending: 0 });
       await expect(home(other)).toBeVisible();

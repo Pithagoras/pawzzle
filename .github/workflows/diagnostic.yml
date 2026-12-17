@@ -1,0 +1,42 @@
+name: Diagnostica isolata profilo e streak
+on:
+  push:
+    branches: [diagnostic/stale-close-c8f15ac]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [a6af1f7, c8f15ac]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Build exact revision
+        run: |
+          mkdir -p dist-regression/diag-base
+          git -c safe.directory="$GITHUB_WORKSPACE" archive ${{ matrix.revision }} | tar -x -C dist-regression/diag-base
+          (cd dist-regression/diag-base && ../../node_modules/.bin/vite build --outDir ../../dist)
+          npx vite build --mode regression --outDir dist-regression/site
+      - name: E2E mirati
+        timeout-minutes: 20
+        run: |
+          rc=0
+          for variant in original trace visible; do
+            echo "Variant $variant"
+            DIAG=$variant npx playwright test profile-access.spec.ts --project=webkit-iphone --workers=2 --repeat-each=6 --retries=0 -g 'stale snapshot close' --reporter=list || rc=1
+          done
+          if [ "${{ matrix.revision }}" = c8f15ac ]; then
+            npx playwright test streak.spec.ts --project=webkit-iphone --workers=2 --repeat-each=2 --retries=0 -g 'scadenza durante la partita|secondo e terzo giorno|partecipazione e sfondo' --reporter=list || rc=1
+          fi
+          exit "$rc"
