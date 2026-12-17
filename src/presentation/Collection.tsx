@@ -1,5 +1,12 @@
-import { memo, useState } from 'react';
-import { backgrounds, backgroundUrl, collectionProgress, isAvailable } from '../data/backgrounds';
+import { status, type Streak } from '../domain/streak';
+import { memo, useState, useEffect } from 'react';
+import {
+  backgrounds,
+  backgroundUrl,
+  collectionProgress,
+  isAvailable,
+  requiredStreak,
+} from '../data/backgrounds';
 import type { Background } from '../data/backgrounds';
 import { Command } from './Command';
 import logo from '../assets/brand/logo-positive.svg';
@@ -39,20 +46,29 @@ function Thumbnail({ item, described = false }: { item: Background; described?: 
 }
 
 export function Collection({
-  completed,
+  owned,
+  streak,
   activeId,
   onSelect,
   onPreview,
   onHome,
 }: {
-  completed: number;
+  owned?: string[];
+  streak?: Streak;
   activeId: string;
   onSelect: (item: Background) => void;
   onPreview: (item: Background) => void;
   onHome: () => void;
 }) {
-  const { unlocked, next } = collectionProgress(backgrounds, completed);
-  const remaining = next ? next.requiredCompleted - completed : 0;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const count = status(streak?.run, now).label === 'Interrotto' ? 0 : (streak?.run.count ?? 0);
+  const { unlocked, next } = collectionProgress(backgrounds, owned);
+  const goal = next ? requiredStreak(next)! : 0;
+  const remaining = goal - count;
   return (
     <main className="collection-screen">
       <header className="ambient-panel">
@@ -70,14 +86,14 @@ export function Collection({
               <Thumbnail key={next.id} item={next} />
               <div>
                 <strong>{next.title}</strong>
-                <p>{remaining === 1 ? 'Manca 1 livello' : `Mancano ${remaining} livelli`}</p>
+                <p>{remaining === 1 ? 'Manca 1 giorno' : `Mancano ${remaining} giorni`}</p>
                 <progress
                   aria-label="Progresso verso la prossima ricompensa"
-                  value={completed}
-                  max={next.requiredCompleted}
+                  value={count}
+                  max={goal}
                 />
                 <p>
-                  {completed}/{next.requiredCompleted} livelli completati
+                  {count}/{goal} giorni in serie
                 </p>
               </div>
             </div>
@@ -91,7 +107,7 @@ export function Collection({
       </section>
       <div className="ambient-cards">
         {backgrounds.map((item) => {
-          const available = isAvailable(item, completed);
+          const available = isAvailable(item, owned);
           return (
             <article
               key={item.id}
@@ -105,7 +121,7 @@ export function Collection({
                   ? item.id === activeId
                     ? 'In uso'
                     : 'Disponibile'
-                  : `Bloccato · Completa il livello ${item.requiredCompleted}`}
+                  : `Bloccato · Serie di ${requiredStreak(item)} giorni`}
               </p>
               {available && (
                 <>
@@ -216,7 +232,7 @@ export function Rewards({
     >
       <Thumbnail item={item} />
       <div>
-        <strong role="status">Nuovo sfondo sbloccato!</strong>
+        <strong>Sfondo sbloccato</strong>
         <p>{item.title}</p>
       </div>
       <Command icon={collection} onClick={() => onPreview(item)}>

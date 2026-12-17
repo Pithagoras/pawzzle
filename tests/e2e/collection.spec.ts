@@ -1,3 +1,4 @@
+import { beforeReward } from '../fixtures/streak';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -8,7 +9,7 @@ import { selectProceduralPuzzle } from '../../src/application/procedural-selecti
 import { profileKey } from '../../src/infrastructure/profile-storage';
 
 const regression = 'http://127.0.0.1:4174/pawzzle/';
-const unlockMessage = 'Nuovo sfondo sbloccato!';
+const unlockMessage = 'Complimenti! Hai sbloccato un nuovo sfondo.';
 const catalogButton = (page: Page) => page.getByRole('button', { name: 'La mia collezione' });
 const preview = (page: Page, name: string) =>
   page.getByRole('button', { name: `Anteprima · ${name}` });
@@ -102,13 +103,13 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   await catalogButton(page).click();
   await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
   await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
-  await expect(page.getByText('Mancano 10 livelli')).toBeVisible();
-  await expect(page.getByText('0/10 livelli completati')).toBeVisible();
+  await expect(page.getByText('Mancano 7 giorni')).toBeVisible();
+  await expect(page.getByText('0/7 giorni in serie')).toBeVisible();
   const lockedThumbnail = page.locator('.collection-next .ambient-thumb');
   await expect(lockedThumbnail).toHaveAttribute('src', /orizzonte-orbitale/);
   await expect(lockedThumbnail).toHaveCSS('filter', 'brightness(0.62)');
   await lockedThumbnail.evaluate((image: HTMLImageElement) => image.decode());
-  await expect(page.getByText('Bloccato · Completa il livello 10')).toBeVisible();
+  await expect(page.getByText('Bloccato · Serie di 7 giorni')).toBeVisible();
   await expect(preview(page, 'Orizzonte orbitale')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Usa sfondo · Orizzonte orbitale' })).toHaveCount(
     0,
@@ -146,10 +147,10 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
       ),
     ];
   });
-  expect(inventory).toEqual([1, [941, 300, 941, 300]]);
+  expect(inventory).toEqual([2, [941, 300, 941, 300]]);
 });
 
-test('sblocco offline alla decima vittoria, persistente e senza ripetere l’avviso', async ({
+test('sblocco offline alla settima giornata, persistente e senza ripetere l’avviso', async ({
   page,
   context,
 }) => {
@@ -157,7 +158,7 @@ test('sblocco offline alla decima vittoria, persistente e senza ripetere l’avv
   const last = catalogV2[9];
   const session = newSession(last);
   for (const index of last.solution.slice(0, -1)) session.game.board[index] = 'paw';
-  await seed(page, { ...previousProfile(9), session });
+  await seed(page, { ...previousProfile(9), ...beforeReward(), session });
   await page.clock.install();
   await page.goto('./');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -243,7 +244,7 @@ for (const done of [10, 11]) {
     await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
     await catalogButton(page).click();
     await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
-    await expect(page.getByText('Mancano 10 livelli')).toBeVisible();
+    await expect(page.getByText('Mancano 7 giorni')).toBeVisible();
   });
 }
 
@@ -254,24 +255,24 @@ for (const [width, height] of [
   [1280, 900],
 ]) {
   for (const [done, remaining] of [
-    [4, 'Mancano 6 livelli'],
-    [9, 'Manca 1 livello'],
+    [4, 'Mancano 3 giorni'],
+    [6, 'Manca 1 giorno'],
   ] as const) {
-    test(`prossima ricompensa dopo ${done} livelli a ${width}×${height}`, async ({ page }) => {
+    test(`prossima ricompensa dopo ${done} giorni a ${width}×${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await seed(page, previousProfile(done));
+      await seed(page, { ...previousProfile(done), ...beforeReward(done) });
       await page.goto('./');
       await expect(page.getByRole('heading', { name: 'Prossima ricompensa' })).toHaveCount(0);
       await catalogButton(page).click();
       const panel = page.locator('.collection-next');
       await expect(panel.getByText('Orizzonte orbitale')).toBeVisible();
       await expect(panel.getByText(remaining, { exact: true })).toBeVisible();
-      await expect(panel.getByText(`${done}/10 livelli completati`)).toBeVisible();
+      await expect(panel.getByText(`${done}/7 giorni in serie`)).toBeVisible();
       const progress = panel.getByRole('progressbar', {
         name: 'Progresso verso la prossima ricompensa',
       });
       await expect(progress).toHaveAttribute('value', String(done));
-      await expect(progress).toHaveAttribute('max', '10');
+      await expect(progress).toHaveAttribute('max', '7');
       await expect(panel).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
@@ -460,4 +461,22 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
   await confirmRestart(page);
   await expect(page.locator('html')).toHaveAttribute('data-observed-opening', 'true');
   await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+});
+test('la decima vittoria da sola non sblocca più lo sfondo', async ({ page }) => {
+  const last = catalogV2[9];
+  const session = newSession(last);
+  for (const i of last.solution.slice(0, -1)) session.game.board[i] = 'paw';
+  await seed(page, { ...previousProfile(9), session });
+  await page.clock.install();
+  await page.goto('./');
+  await continueGame(page);
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const cell = page.locator('.board .cell').nth(last.solution.at(-1)!);
+  await cell.tap();
+  await cell.tap();
+  await expect(page.getByText('Ben fatto!')).toBeVisible();
+  await expect(page.getByText(unlockMessage)).toHaveCount(0);
+  await page.reload();
+  await catalogButton(page).click();
+  await expect(page.getByText('Sfondi sbloccati: 1/2')).toBeVisible();
 });

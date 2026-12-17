@@ -1,3 +1,4 @@
+import { beforeReward } from '../fixtures/streak';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -156,6 +157,7 @@ for (const level of [1, 10]) {
           schemaVersion: 4,
           catalogVersion: 2,
           availableHints: 3,
+          ...(level === 10 ? beforeReward() : {}),
           completedLevelIds: catalogV2.slice(0, level - 1).map(({ id }) => id),
           session,
         },
@@ -196,7 +198,7 @@ for (const level of [1, 10]) {
       await page.reload();
       expect((await persisted(page)).session.game.board).toEqual(finalBoard);
       await expect(page.locator('[data-motion]')).toHaveCount(0);
-      await expect(page.getByText('Nuovo sfondo sbloccato!')).toHaveCount(0);
+      await expect(page.getByText('Complimenti! Hai sbloccato un nuovo sfondo.')).toHaveCount(0);
     }
   });
 }

@@ -262,6 +262,6 @@ La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono
 ## DoD generale
 Codice limitato allo scope; tests e build riusciti; documentazione coerente; nessuna regressione nota nascosta; elenco file, comandi, risultati e limiti; approvazione utente prima di avanzare.
 
-## F6.11.2 · Serie giornaliera, in review locale
+## F6.11.3 · Ricompense, in review locale
 
-La [rifinitura F6.11.2](f6112/consegna.md) introduce serie effettive da due giorni e accredito automatico sulla [baseline F6.11.1](f6111/consegna.md) a 78431db. Restano esclusi ottenimento dei Freeze, SDK pubblicitari, motore e bacheca achievement, Social e F7.
+Review funzionale favorevole per F6.11.2, baseline 5639dbd. La [revisione F6.11.3](f6113/consegna.md) sostituisce le precedenti regole di sblocco F6.3 e di accredito F6.11.2. Partecipazione indipendente, 2 aiuti ogni 7 date valide e premi estetici permanenti per le serie. Nove associazioni artistiche da completare. Nessuna pubblicazione prima della review di Alberto e ChatGPT. Restano esclusi economia Freeze, SDK pubblicitari, achievement, Social, sfida giornaliera e F7.

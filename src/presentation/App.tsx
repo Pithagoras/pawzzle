@@ -1,6 +1,7 @@
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
-import { registerWin, creditRewards } from '../application/streak';
+import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../application/streak';
 import { decide, status, requestId, type Decision } from '../domain/streak';
+import { participationReward } from '../domain/participation';
 import { localStamp } from '../infrastructure/streak-clock';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -138,22 +139,39 @@ function ProfileApp({
   const [updateReady, setUpdateReady] = useState(false);
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
 
-  const [bonus, setBonus] = useState<import('../domain/streak').Milestone>();
+  const [bonus, setBonus] = useState<{ participation: boolean; background: boolean }>();
   useEffect(() => {
     if (!bonus) return;
-    const timer = setTimeout(() => setBonus(undefined), 3200);
+    const timer = setTimeout(
+      () => setBonus(undefined),
+      bonus.participation && bonus.background ? 5600 : 4000,
+    );
     return () => clearTimeout(timer);
   }, [bonus]);
 
   function persist(next: Profile) {
     if (!access.active()) return false;
-    const previousAwards = latest.current.streak?.milestones.length ?? 0;
+    const previous = latest.current;
     latest.current = next;
     if (!readable.current) return false;
     try {
       writeProfile(next, access);
-      const award = next.streak?.milestones[previousAwards];
-      if (award?.claimedAt !== undefined) setBonus(award);
+      if (!next.streak?.waitingWin) {
+        const days = next.participation?.days;
+        const participation =
+          !!days?.length &&
+          days.length % participationReward.days === 0 &&
+          (days.length !== (previous.participation?.days.length ?? 0) ||
+            previous.streak?.waitingWin?.level === days.at(-1)?.level);
+        const unlocked = backgrounds.filter(
+          (item) =>
+            !isAvailable(item, ownedBackgrounds(previous)) &&
+            isAvailable(item, ownedBackgrounds(next)),
+        );
+        if (unlocked.length) setRewards(unlocked);
+        if (participation || unlocked.length)
+          setBonus({ participation, background: !!unlocked.length });
+      }
       pendingMigration.current = false;
       const resumed = storageBlocked.current;
       storageBlocked.current = false;
@@ -361,7 +379,7 @@ function ProfileApp({
     const ad = import.meta.env.MODE === 'regression' ? 'completed' : 'unavailable';
     const time = localStamp();
     const streak = decide(current.streak, key, choice, time, ad);
-    if (!saveDecision(creditRewards({ ...current, streak }, time.at))) return false;
+    if (!saveDecision(unlockAfterChoice({ ...current, streak }))) return false;
     setGate(null);
     if (gate === 'play') continueGame();
     if (gate === 'restart' && puzzle) reset(puzzle);
@@ -444,6 +462,7 @@ function ProfileApp({
     clock.checkpoint(false);
     setShowMigration(false);
     setPreviousBuild(false);
+    setBonus(undefined);
     setProfile(next);
     setRewards([]);
     setScreen('home');
@@ -451,18 +470,14 @@ function ProfileApp({
   }
 
   function showUnlocks(previous: Profile, next: Profile) {
-    const before = completedCount(previous);
-    const after = completedCount(next);
-    const unlocked = backgrounds.filter(
-      (item) => !isAvailable(item, before) && isAvailable(item, after),
-    );
-    if (after > before) setRewards(unlocked);
+    const unlocked = ownedBackgrounds(next).length > ownedBackgrounds(previous).length;
     if (next.soundEffects !== false && pagePresent.current && !document.hidden) {
-      audio.play('victory', undefined, unlocked.length > 0);
+      audio.play('victory', undefined, unlocked);
     }
   }
 
   function openPreview(item: Background) {
+    setBonus(undefined);
     stopFeedback();
     previewScroll.current = window.scrollY;
     setPreview(item);
@@ -478,7 +493,7 @@ function ProfileApp({
 
   function selectBackground(item: Background) {
     const current = latest.current;
-    if (item.id === active.id || !isAvailable(item, completedCount(current))) return;
+    if (item.id === active.id || !isAvailable(item, ownedBackgrounds(current))) return;
     const next = { ...current, backgroundId: item.id };
     if (persist(next)) setProfile(next);
     else latest.current = current;
@@ -614,10 +629,10 @@ function ProfileApp({
   const message =
     error || (showMigration ? 'Le impronte errate sono diventate croci di errore permanenti.' : '');
   const completed = completedCount(profile);
-  const active = activeBackground(profile.backgroundId, completed);
+  const active = activeBackground(profile.backgroundId, ownedBackgrounds(profile));
 
   function renderScreen() {
-    if (preview && isAvailable(preview, completed)) {
+    if (preview && isAvailable(preview, ownedBackgrounds(profile))) {
       return (
         <Preview
           key={preview.id}
@@ -652,7 +667,8 @@ function ProfileApp({
     if (screen === 'collection') {
       return (
         <Collection
-          completed={completed}
+          owned={ownedBackgrounds(profile)}
+          streak={profile.streak}
           activeId={active.id}
           onSelect={selectBackground}
           onPreview={openPreview}
@@ -711,6 +727,8 @@ function ProfileApp({
         streak={
           <StreakPanel
             data={profile.streak}
+            owned={ownedBackgrounds(profile)}
+            played={profile.participation?.days.length ?? 0}
             onTestFreeze={() => {
               const current = latest.current;
               if (!current.streak) return false;
@@ -744,10 +762,12 @@ function ProfileApp({
         <Scene key={active.id} item={active} />
       )}
       {renderScreen()}
-      {bonus && (
+      {bonus && !preview && (
         <div role="status" className="streak-bonus">
-          <strong>Complimenti! {bonus.target} giorni in serie</strong>+{bonus.hints}{' '}
-          {bonus.hints === 1 ? 'aiuto' : 'aiuti'} nel saldo
+          {bonus.participation && (
+            <span>Complimenti! Hai giocato per 7 giornate e ottenuto 2 aiuti gratuiti.</span>
+          )}
+          {bonus.background && <strong>Complimenti! Hai sbloccato un nuovo sfondo.</strong>}
         </div>
       )}
       {profile.streak && (gate || profile.streak.waitingWin) && (

@@ -1,30 +1,18 @@
 export const hour = 3600000;
 const day = 24 * hour;
-export const rewards = {
-  thresholds: [
-    [3, 1],
-    [7, 2],
-    [30, 12],
-    [45, 9],
-    [60, 10],
-    [90, 20],
-    [120, 22],
-    [180, 44],
-    [270, 72],
-    [365, 78],
-  ] as [number, number][],
-  interval: 90,
-  amount: 90,
-};
-export function nextReward(count: number): [number, number] {
-  const end = rewards.thresholds.at(-1)![0];
-  return (
-    rewards.thresholds.find(([n]) => n > count) ?? [
-      end + (Math.floor((count - end) / rewards.interval) + 1) * rewards.interval,
-      rewards.amount,
-    ]
-  );
-}
+// Only configured assets are prizes. Empty slots are milestones, never placeholders.
+export const streakMilestones: readonly { target: number; backgroundId?: string }[] = [
+  { target: 3 },
+  { target: 7, backgroundId: 'orizzonte-orbitale' },
+  { target: 30 },
+  { target: 45 },
+  { target: 60 },
+  { target: 90 },
+  { target: 120 },
+  { target: 180 },
+  { target: 270 },
+  { target: 365 },
+];
 export interface Stamp {
   at: number;
   date: string;
@@ -39,7 +27,8 @@ export interface Milestone extends Stamp {
   id: string;
   series: string;
   target: number;
-  hints: number;
+  // Receipts from the previous hint economy only.
+  hints?: number;
   claimedAt?: number;
 }
 interface Entry extends Stamp {
@@ -78,14 +67,10 @@ export function requestId(run: Run) {
 function earn(s: Streak, from: number) {
   const { run } = s;
   if (run.count >= 2) s.record = Math.max(s.record, run.count);
-  for (
-    let [target, hints] = nextReward(from);
-    target <= run.count;
-    [target, hints] = nextReward(target)
-  ) {
-    const id = run.id + '/' + target;
-    if (!s.milestones.some((m) => m.id === id))
-      s.milestones.push({ ...run.last, series: run.id, id, target, hints });
+  for (const { target } of streakMilestones) {
+    if (target <= from || target > run.count || s.milestones.some((m) => m.target === target))
+      continue;
+    s.milestones.push({ ...run.last, series: run.id, id: run.id + '/' + target, target });
   }
 }
 

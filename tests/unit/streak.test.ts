@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { decide, hour, win, status, requestId, type Streak } from '../../src/domain/streak';
-import { creditRewards, registerWin } from '../../src/application/streak';
+import { decide, hour, win, status, requestId } from '../../src/domain/streak';
+import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../../src/application/streak';
 import { freshProfile } from '../../src/application/progression';
 import { localStamp } from '../../src/infrastructure/streak-clock';
 import { readProfile, writeProfile } from '../../src/infrastructure/profile-storage';
@@ -59,65 +59,16 @@ describe('Serie', () => {
     expect(win(b, 3, t(2)).run.count).toBe(2);
     expect(win(b, 3, t(-24)).run.last).toEqual(b.run.last);
   });
-  it('premi esatti, ripetibili, saldo atomico anche dopo riapertura', () => {
-    const targets = [3, 7, 30, 45, 60, 90, 120, 180, 270, 365, 455, 545];
-    const amounts = [1, 2, 12, 9, 10, 20, 22, 44, 72, 78, 90, 90];
-    let s: Streak = first;
-    function play(i: number, offset = 0) {
-      s = win(s, s.level + 1, t((i - 1) * 24 + offset));
-      s = win(s, s.level + 1, t((i - 1) * 24 + offset + 6));
-    }
+  it('solo traguardi configurati, una volta per profilo, nessun aiuto di serie', () => {
+    let s = first;
     for (let i = 1; i <= 545; i++) {
-      play(i);
-      expect(s.milestones.map((m) => m.target)).toEqual(targets.filter((n) => n <= i));
+      s = win(s, s.level + 1, t((i - 1) * 24));
+      s = win(s, s.level + 1, t((i - 1) * 24 + 6));
+      expect(s.milestones.map((m) => m.target)).toEqual(
+        [3, 7, 30, 45, 60, 90, 120, 180, 270, 365].filter((n) => n <= i),
+      );
     }
-    expect(s.milestones.map((m) => m.hints)).toEqual(amounts);
-    for (let i = 1; i <= 3; i++) play(i, 548 * 24);
-    expect(s.record).toBe(545);
-    expect(s.milestones.at(-1)?.target).toBe(3);
-    let p = freshProfile();
-    p.streak = s;
-    p = creditRewards(p, t(600 * 24).at);
-    let raw = '';
-    writeProfile(p, {
-      setItem: (_, v) => {
-        raw = v;
-      },
-    });
-    p = readProfile([], { getItem: () => raw }).profile;
-    expect(creditRewards(p, 0)).toBe(p);
-    expect(p.availableHints).toBe(461);
-  });
-  it('massimo su tutte le partizioni proprie', () => {
-    let total = 0;
-    const best = [0];
-    const split: number[] = [];
-    for (let i = 1; i <= 545; i++) {
-      const award = (
-        {
-          3: 1,
-          7: 2,
-          30: 12,
-          45: 9,
-          60: 10,
-          90: 20,
-          120: 22,
-          180: 44,
-          270: 72,
-          365: 78,
-          455: 90,
-          545: 90,
-        } as Record<number, number>
-      )[i];
-      const other = Math.max(0, ...best.slice(1).map((v, j) => v + best[i - j - 1]));
-      if (award) {
-        total += award;
-        split.push(other);
-        expect(total).toBeGreaterThan(other);
-      }
-      best.push(Math.max(total, other));
-    }
-    expect(split).toEqual([0, 2, 12, 21, 30, 49, 69, 110, 174, 247, 324, 414]);
+    expect(s.milestones.every((m) => m.hints === undefined)).toBe(true);
   });
 });
 it('conferma tardiva conserva il termine assoluto e non permette un secondo recupero', () => {
@@ -199,15 +150,6 @@ it('origine invisibile senza avviso, recupero o consumo, rinnovo e scadenza esat
   expect(win(s, 2, t(24)).waitingWin).toBeUndefined();
   expect(win(win(s, 2, t(10)), 3, t(26)).run.count).toBe(2);
 });
-it('accredito immediato nel profilo e replay della stessa vittoria', () => {
-  const before = { ...freshProfile(), completedLevelIds: ['a', 'b'], streak: active };
-  const after = { ...before, completedLevelIds: ['a', 'b', 'c'] };
-  registerWin(before, after, t(18));
-  expect(after.availableHints).toBe(11);
-  expect(after.streak.milestones[0].claimedAt).toBe(t(18).at);
-  registerWin(before, after, t(18));
-  expect(after.availableHints).toBe(11);
-});
 it('salvataggio precedente con record 1 e vittoria sospesa', () => {
   const raw = JSON.stringify({
     ...freshProfile(),
@@ -219,4 +161,94 @@ it('salvataggio precedente con record 1 e vittoria sospesa', () => {
   expect(result.profile.streak?.record).toBe(0);
   expect(result.profile.streak?.run.last).toEqual(t(25));
   expect(result.profile.streak?.waitingWin).toBeUndefined();
+});
+function play(before: ReturnType<typeof freshProfile>, hours: number) {
+  const next = {
+    ...before,
+    completedLevelIds: [...before.completedLevelIds, String(before.completedLevelIds.length + 1)],
+  };
+  registerWin(before, next, t(hours));
+  return next;
+}
+it('sette giornate consecutive, premi simultanei e replay senza doppio premio', () => {
+  let p = freshProfile();
+  for (let i = 0; i < 7; i++) {
+    const before = p;
+    p = play(p, i * 23);
+    registerWin(before, p, t(i * 23));
+    expect(p.availableHints).toBe(i === 6 ? 12 : 10);
+    p = play(p, i * 23 + 1);
+  }
+  expect(p.participation?.days).toHaveLength(7);
+  expect(p.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+  expect(p.backgroundId).toBeUndefined();
+  const original = p.streak?.milestones;
+  for (let i = 0; i < 7; i++) p = play(p, 240 + i * 23);
+  expect(p.availableHints).toBe(14);
+  expect(p.streak?.milestones).toEqual(original);
+  expect(p.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+});
+it('giornate sparse, ripetizioni, reload e perdita della serie', () => {
+  let p = freshProfile();
+  for (let i = 1; i <= 14; i++) {
+    p = play(play(p, i * 72), i * 72 + 1);
+    expect(p.streak?.record).toBe(0);
+    expect(p.participation?.days).toHaveLength(i);
+    expect(p.availableHints).toBe(10 + 2 * Math.floor(i / 7));
+    expect(p.unlockedBackgrounds).toEqual([]);
+    let raw = '';
+    writeProfile(
+      { ...p, completedLevelIds: [] },
+      {
+        setItem: (_, s) => {
+          raw = s;
+        },
+      },
+    );
+    const restored = readProfile([], { getItem: () => raw }).profile;
+    expect(restored.availableHints).toBe(p.availableHints);
+    expect(restored.participation).toEqual(p.participation);
+  }
+});
+it('la vittoria vale subito anche se la serie attende, Freeze e pubblicità non aggiungono date', () => {
+  let p = freshProfile();
+  for (let i = 0; i < 6; i++) p = play(p, i * 23);
+  const s = { ...p.streak!, freezes: 1 };
+  const key = requestId(s.run);
+  for (const choice of ['freeze', 'rewarded'] as const) {
+    const saved = unlockAfterChoice({ ...p, streak: decide(s, key, choice, t(140), 'completed') });
+    expect(saved.participation?.days).toHaveLength(6);
+    expect(saved.availableHints).toBe(10);
+    const waiting = play({ ...p, streak: s }, 140);
+    expect(waiting.availableHints).toBe(12);
+    const done = unlockAfterChoice({
+      ...waiting,
+      streak: decide(waiting.streak!, key, choice, t(141), 'completed'),
+    });
+    expect(done.availableHints).toBe(12);
+    expect(done.participation?.days).toHaveLength(7);
+    expect(done.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+  }
+});
+it('conserva i diritti precedenti alla prima vittoria ma non premia il nuovo livello 10', () => {
+  const old = {
+    ...freshProfile(),
+    completedLevelIds: Array.from({ length: 10 }, (_, i) => String(i)),
+    backgroundId: 'orizzonte-orbitale',
+    availableHints: 42,
+  };
+  expect(ownedBackgrounds(old)).toEqual(['orizzonte-orbitale']);
+  const firstNew = play(old, 0);
+  expect(firstNew.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+  expect(firstNew.backgroundId).toBe(old.backgroundId);
+  expect(firstNew.participation?.days.length).toBe(1);
+  expect(firstNew.availableHints).toBe(42);
+  const nine = {
+    ...old,
+    completedLevelIds: old.completedLevelIds.slice(0, 9),
+    backgroundId: undefined,
+  };
+  const ten = play(nine, 0);
+  expect(ten.completedLevelIds).toHaveLength(10);
+  expect(ownedBackgrounds(ten)).toEqual([]);
 });

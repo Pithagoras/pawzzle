@@ -22,6 +22,8 @@ export interface Session {
 
 export interface Profile {
   streak?: import('../domain/streak').Streak;
+  participation?: import('../domain/participation').Participation;
+  unlockedBackgrounds?: string[];
   backgroundId?: string;
   microanimations?: boolean;
   soundEffects?: boolean;

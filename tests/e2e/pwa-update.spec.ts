@@ -492,12 +492,12 @@ if (collectionBaseline) {
       const revision = await page.evaluate(
         async () => (await (await fetch('./backgrounds-manifest.json')).json()).version,
       );
-      expect(revision).toBe(2);
+      expect(revision).toBe(3);
       await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
       await openCollection();
       const card = page.getByRole('article').filter({ hasText: manifest.backgrounds[1].title });
       await expect(card.getByText('In uso')).toBeVisible();
-      await expect(page.getByText('Nuovo sfondo sbloccato!')).toHaveCount(0);
+      await expect(page.getByText('Complimenti! Hai sbloccato un nuovo sfondo.')).toHaveCount(0);
       const saved = await page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key)!),
         profileKey,

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "defaultId": "il-rifugio",
   "backgrounds": [
     {
@@ -7,7 +7,6 @@
       "title": "Il rifugio",
       "family": "Cozy",
       "description": "Un rifugio caldo, tra libri, tessuti e luce di sera.",
-      "requiredCompleted": 0,
       "scene": "art/backgrounds/il-rifugio/scene.webp",
       "thumbnail": "art/backgrounds/il-rifugio/thumb.webp",
       "width": 941,
@@ -22,7 +21,6 @@
       "title": "Orizzonte orbitale",
       "family": "Sci-fi",
       "description": "Una terrazza orbitale silenziosa affacciata sulle stelle.",
-      "requiredCompleted": 10,
       "scene": "art/backgrounds/orizzonte-orbitale/scene.webp",
       "thumbnail": "art/backgrounds/orizzonte-orbitale/thumb.webp",
       "width": 941,

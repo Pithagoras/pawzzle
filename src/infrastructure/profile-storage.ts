@@ -45,7 +45,17 @@ function parseProfile(
       : null;
   if ((value.schemaVersion === 3 || value.procedural !== undefined) && !procedural) return null;
   if (value.streak !== undefined && !validStreak(value.streak)) return null;
+  const { participation, unlockedBackgrounds } = value;
+  if (participation !== undefined && !validParticipation(participation)) return null;
+  if (
+    unlockedBackgrounds !== undefined &&
+    (!Array.isArray(unlockedBackgrounds) ||
+      !unlockedBackgrounds.every((id) => typeof id === 'string'))
+  )
+    return null;
   const base = {
+    ...(participation ? { participation } : {}),
+    ...(unlockedBackgrounds ? { unlockedBackgrounds } : {}),
     ...(value.streak ? { streak: migrateStreak(value.streak) } : {}),
     ...(typeof value.backgroundId === 'string' && value.backgroundId
       ? { backgroundId: value.backgroundId }
@@ -282,8 +292,24 @@ function validStreak(s: unknown): s is SavedStreak {
         typeof m.series === 'string' &&
         nonnegativeInteger(m.target) &&
         m.id === m.series + '/' + m.target &&
-        nonnegativeInteger(m.hints) &&
+        (m.hints === undefined || nonnegativeInteger(m.hints)) &&
         (m.claimedAt === undefined || nonnegativeInteger(m.claimedAt)),
     )
   );
+}
+function validParticipation(p: unknown): p is import('../domain/participation').Participation {
+  if (!object(p) || p.version !== 1 || !Array.isArray(p.days)) return false;
+  const dates = new Set<string>();
+  return p.days.every((entry: unknown) => {
+    if (
+      !object(entry) ||
+      !stamp(entry) ||
+      typeof entry.date !== 'string' ||
+      !nonnegativeInteger(entry.level) ||
+      dates.has(entry.date)
+    )
+      return false;
+    dates.add(entry.date);
+    return true;
+  });
 }

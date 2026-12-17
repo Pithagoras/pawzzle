@@ -57,7 +57,7 @@ F6.2 introduce un medaglione cromatico per regione, irrisolto o completato. Impr
 
 ### Collezione cosmetica approvata per F6.3
 
-Home rende accessibile «La mia collezione». La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, sbloccato dopo il livello 10. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti e retroattivi sulla progressione completata. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
+Home rende accessibile «La mia collezione». La prima release include Il rifugio, disponibile subito, e Orizzonte orbitale, associato in F6.11.3 alla serie di 7 giorni. Ciascuna scena originale ha un gatto nascosto come dettaglio artistico. La collezione offre miniature, stato e soglia, più anteprima completa, descrizione e scelta per gli sfondi sbloccati. Gli sblocchi sono permanenti. I diritti già maturati prima di F6.11.3 sono conservati. Le altre 29 idee restano nel backlog senza soglie approvate. Il gioco continua dopo il completamento della collezione. Il cambio di sfondo è volontario. Il reset del tentativo non tocca la collezione, quello del profilo ripristina lo stato iniziale. [Flussi e specifiche](f61/direzione-artistica.md)
 
 
 ### Rifiniture F6.7
@@ -66,9 +66,9 @@ L’onda Risveglio accompagna l’avvio di un nuovo tentativo, il passaggio al l
 
 Nella Collezione si attiva uno sfondo sbloccato toccando la carta. L’indicatore «In uso» e l’ambientazione cambiano nella stessa schermata. Il comando con l’occhio apre l’anteprima indipendente, dalla quale è ancora possibile effettuare la selezione. Il comando «Torna alla Collezione» resta visibile durante lo scorrimento. Gli sfondi bloccati mantengono le soglie e il comportamento esistenti. [Verbale di chiusura F6.7](f67c/consegna.md#chiusura-f67)
 
-## F6.11.2 · Serie giornaliera
+## F6.11.3 · Serie e partecipazione
 
-La prima giornata prepara la serie. Dalla seconda giornata valida la Home mostra la serie effettiva. La fiamma apre il riepilogo e il saldo Freeze. Gli aiuti sono accreditati automaticamente a partire da tre giorni. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6112/consegna.md).
+La prima giornata prepara la serie. Dalla seconda giornata valida la Home mostra la serie effettiva. La fiamma apre il riepilogo e il saldo Freeze. Ogni 7 date giocate, anche distanti fra loro, si ricevono 2 aiuti. Le soglie della serie possono sbloccare sfondi esclusivi. Prima di giocare con una serie recuperabile si sceglie se proteggerla o lasciarla terminare. La cronologia resta interna. Vale la prima vittoria di ogni data locale, ogni vittoria rinnova il tempo. Si applicano [contratto, premi e recupero](f6113/consegna.md).
 
 ### Evoluzione Social rinviata
 

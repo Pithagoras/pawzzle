@@ -1,3 +1,4 @@
+import { beforeReward } from '../fixtures/streak';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -388,6 +389,7 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
         catalogVersion: 2,
         availableHints: 3,
         hapticFeedback: true,
+        ...beforeReward(),
         completedLevelIds: catalogV2.slice(0, 9).map(({ id }) => id),
         session,
       },
@@ -401,7 +403,7 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   const last = cells(page).nth(puzzle.solution.at(-1)!);
   await last.tap();
   await last.tap();
-  await expect(page.getByText('Nuovo sfondo sbloccato!')).toBeVisible();
+  await expect(page.getByText('Complimenti! Hai sbloccato un nuovo sfondo.')).toBeVisible();
   await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
   expect(await played(page)).toEqual([wave.insert, wave.victory, wave.unlock]);
   expect(await page.evaluate(() => window.soundTrace.vibrations.filter(Boolean))).toEqual([8, 12]);

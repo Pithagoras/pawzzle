@@ -677,7 +677,7 @@ Confrontare posizione della griglia, distanza tra righe dei comandi e spazio inf
 
 ### Verifiche F6.3 e F6.6
 
-Per F6.3 verificare sblocco esatto a livello completato, retroattività, Il rifugio disponibile da subito e Orizzonte orbitale al completamento del livello 10. Verificare catalogo completo e progressione oltre il livello 10 senza soglie di contenuti futuri. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)
+Per F6.11.3 verificare Il rifugio gratuito, Orizzonte orbitale alla serie di 7 giorni, conservazione degli sblocchi precedenti e assenza di nuovi sblocchi al livello 10. Verificare catalogo completo e progressione oltre il livello 10 senza soglie di contenuti futuri. Verificare anteprima non ritagliata, permanenza della selezione, distinzione tra reset del tentativo e del profilo, errore di scrittura, asset assente, cache incompleta, ripresa offline e aggiornamento interrotto. Verificare che nuovi asset si aggiungano senza migrazioni specifiche. F6.6 dovrà verificare peso, memoria, decodifica, fluidità, cache e compatibilità PWA su iPhone. [Mockup e criteri](f61/direzione-artistica.md)
 
 ### Verifica F6.3c
 
@@ -706,6 +706,6 @@ La suite dell’onda verifica le diagonali sulle griglie da 6×6 a 10×10, nelle
 
 Per F6.7c, Foundation registra 228 unit test superati e 337 E2E superati su Chromium e WebKit, con uno skip previsto per il drag CDP su WebKit. Il ricollaudo del committente su iPhone reale ha ottenuto 13/13 PASS. Restano da documentare il collaudo su Android reale e il completamento dei blind test. [Verbale di chiusura F6.7 e pipeline](f67c/consegna.md#chiusura-f67)
 
-## F6.11.2
+## F6.11.3
 
-[Verifiche](f6112/consegna.md) e [collaudo accelerato](f6112/collaudo.md). In tests/unit/streak.test.ts verificare origine, soglia 2, migrazione, finestre, replay, saldo Freeze, accredito automatico e partizioni ottime. In tests/e2e/streak.spec.ts esercitare indicatori, primo premio offline, arretrati, le tre scelte, indisponibilità in produzione, protezione del dialogo, vittoria durante la scadenza, reload ed errori di scrittura. Eseguire anche profile-access e le regressioni ordinarie.
+[Registro delle verifiche](f6113/verifiche.md) e [collaudo fisico](f6113/collaudo.md). Verificare date distinte, soglie 7 e 14, replay, giorni non consecutivi, perdita e recupero, premi simultanei e separati. Esercitare migrazione, assenza di accrediti retroattivi per la partecipazione, cambio sfondo, riapertura offline, controlli concorrenti e layout mobile.

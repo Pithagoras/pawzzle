@@ -1,3 +1,5 @@
+import { beforeReward } from '../fixtures/streak';
+import { newSession } from '../../src/application/progression';
 import { confirmRestart } from './confirm-restart';
 import { catalog } from '../../src/data/catalog';
 import { test, expect } from '@playwright/test';
@@ -19,6 +21,8 @@ test('serie offline, accredito arretrati unico, recupero di collaudo', async ({
   await page.clock.setFixedTime(at + 20 * hour);
   const streak = series(7, at);
   streak.milestones[0].claimedAt = at;
+  streak.milestones[0].hints = 1;
+  streak.milestones[1].hints = 2;
   await page.goto('./');
   const flame = page.getByRole('button', { name: /Serie giornaliera/ });
   await expect(flame).toBeVisible();
@@ -43,14 +47,14 @@ test('serie offline, accredito arretrati unico, recupero di collaudo', async ({
   const shot = async (name: string) => {
     if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium') {
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: 'docs/f6112/' + name + '.png' });
+      await page.screenshot({ path: 'docs/f6113/' + name + '.png' });
     }
   };
   await page.setViewportSize({ width: 320, height: 568 });
   expect((await flame.boundingBox())!.width).toBeLessThan(120);
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toBeInViewport();
   await page.setViewportSize({ width: 390, height: 844 });
-  await shot('home');
+
   await flame.click();
   await expect(page.getByText(/Riscuoti/)).toHaveCount(0);
   await page.evaluate(async () => {
@@ -144,10 +148,11 @@ test('Freeze offline su ripresa, persistenza e consumo unico', async ({ page, co
   await page.getByText(/\+1 Freeze/).click();
   await page.getByText('Chiudi').click();
   await page.clock.setFixedTime(start + 25 * hour);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.locator('.home-continue').click();
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6112/freeze.png' });
+    await page.screenshot({ path: info.outputPath('freeze.png') });
   await page.evaluate(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) {
@@ -194,7 +199,7 @@ for (const choice of ['decline', 'rewarded', 'expire']) {
       process.env.PAWZZLE_STREAK_SCREENSHOTS &&
       info.project.name === 'chromium'
     )
-      await page.screenshot({ path: 'docs/f6112/vittoria.png' });
+      await page.screenshot({ path: 'docs/f6113/vittoria.png' });
     const before = await read();
     expect(before.completedLevelIds).toHaveLength(7 + 1);
     expect(before.streak.run.count).toBe(7);
@@ -233,18 +238,18 @@ test('produzione senza simulazioni, rinuncia libera', async ({ page }, info) => 
   await page.goto('http://127.0.0.1:4173/pawzzle/');
   await expect(page.locator('.flame')).toHaveText('7');
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6112/attivo.png' });
+    await page.screenshot({ path: info.outputPath('attivo.png') });
   await page.locator('.flame').click();
   await expect(page.getByText(/solo test/)).toHaveCount(0);
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6112/serie.png' });
+    await page.screenshot({ path: 'docs/f6113/serie.png' });
   await page.getByText('Chiudi').click();
   await page.clock.setFixedTime(start + 25 * hour);
   await page.locator('.home-continue').click();
   await expect(page.getByText(/Guarda una/)).toBeDisabled();
   await expect(page.getByText(/Usa uno/)).toBeDisabled();
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6112/ordinaria.png' });
+    await page.screenshot({ path: info.outputPath('ordinaria.png') });
   await page.getByText(/Continua senza/).click();
   await expect(page.locator('.board')).toBeVisible();
   await page.reload();
@@ -266,7 +271,7 @@ test('una giornata senza preavviso né recupero', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, 21, 1);
   if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-    await page.screenshot({ path: 'docs/f6112/origine.png' });
+    await page.screenshot({ path: info.outputPath('origine.png') });
   await page.clock.setFixedTime(start + 24 * hour);
   await page.reload();
   await expect(page.locator('.flame')).toHaveText('0');
@@ -274,7 +279,7 @@ test('una giornata senza preavviso né recupero', async ({ page }, info) => {
   await expect(page.locator('.board')).toBeVisible();
   await expect(page.getByText('Salva la tua serie')).toHaveCount(0);
 });
-test('secondo giorno e primo premio automatico offline', async ({ page, context }, info) => {
+test('secondo e terzo giorno senza aiuti di serie offline', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, 18, 1);
   await page.evaluate(async () => {
@@ -292,18 +297,130 @@ test('secondo giorno e primo premio automatico offline', async ({ page, context 
     }
     await page.getByRole('button', { name: 'Conferma' }).click();
     await expect(page.getByText('Ben fatto!')).toBeVisible();
-    if (i === 2) {
-      await expect(page.locator('.streak-bonus')).toContainText('+1 aiuto');
-      if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
-        await page.screenshot({ path: 'docs/f6112/premio.png' });
-      await page.getByRole('button', { name: 'Prossimo livello' }).click();
-      await expect(page.locator('.streak-bonus')).toHaveCount(0);
-    }
+    await expect(page.locator('.streak-bonus')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('.flame')).toHaveText(String(i + 1));
     const state = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
-    expect(state.availableHints).toBe(i === 1 ? 13 : 14);
+    expect(state.availableHints).toBe(13);
     expect(state.streak.record).toBe(i + 1);
     await expect(page.locator('.streak-bonus')).toHaveCount(0);
   }
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [414, 896],
+  [430, 932],
+  [1280, 900],
+]) {
+  test('partecipazione e sfondo a ' + width + 'x' + height, async ({ page, context }, info) => {
+    await page.setViewportSize({ width, height });
+    await page.clock.setFixedTime(start);
+    const puzzle = catalog[6];
+    const session = newSession(puzzle);
+    for (const i of puzzle.solution.slice(0, -1)) session.game.board[i] = 'paw';
+    const profile = {
+      schemaVersion: 2,
+      completedLevelIds: catalog.slice(0, 6).map((p) => p.id),
+      session,
+      availableHints: 10,
+      ...beforeReward(6, start),
+    };
+    await page.goto('./');
+    await expect(page.locator('.flame')).toBeVisible();
+    await page.evaluate(async (data) => {
+      await navigator.serviceWorker.ready;
+      localStorage.setItem('pawzzle.savegame', JSON.stringify(data));
+    }, profile);
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('.flame').click();
+    const track = page.locator('.day-track');
+    await expect(track.locator('i')).toHaveCount(7);
+    await expect(track.locator('[data-filled=true]')).toHaveCount(6);
+    await expect(page.getByText('6/7 giornate · +2 aiuti')).toBeVisible();
+    await expect(page.locator('.streak-goal')).toContainText('Orizzonte orbitale');
+    expect(
+      await page.locator('dialog.series').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await expect(track).toBeInViewport({ ratio: 1 });
+    const shot = async (name: string) => {
+      if (
+        width === 390 &&
+        process.env.PAWZZLE_STREAK_SCREENSHOTS &&
+        info.project.name === 'chromium'
+      )
+        await page.screenshot({ path: 'docs/f6113/' + name + '.png' });
+    };
+    await shot('dettaglio');
+    await page.getByText('Chiudi').click();
+    await page.locator('.home-continue').click();
+    const cell = page.locator('.board .cell').nth(puzzle.solution.at(-1)!);
+    await cell.tap();
+    await cell.tap();
+    const bonus = page.locator('.streak-bonus');
+    await expect(bonus).toContainText(
+      'Complimenti! Hai giocato per 7 giornate e ottenuto 2 aiuti gratuiti.',
+    );
+    await expect(bonus).toContainText('Complimenti! Hai sbloccato un nuovo sfondo.');
+    await expect(bonus).toBeInViewport({ ratio: 1 });
+    await shot('simultanee');
+    await page.reload();
+    await expect(page.locator('.flame')).toHaveText('7');
+    await expect(bonus).toHaveCount(0);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+    expect(saved.availableHints).toBe(12);
+    expect(saved.participation.days).toHaveLength(7);
+    expect(saved.unlockedBackgrounds).toEqual(['orizzonte-orbitale']);
+    await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /il-rifugio/);
+    await page.getByText('La mia collezione').click();
+    await expect(page.getByText('Sfondi sbloccati: 2/2')).toBeVisible();
+    await shot('collezione');
+  });
+}
+for (const prize of ['partecipazione', 'sfondo']) {
+  test('solo premio ' + prize + ' e nessun doppio dopo riapertura', async ({ page }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.setFixedTime(start);
+    const puzzle = catalog[6];
+    const session = newSession(puzzle);
+    for (const i of puzzle.solution.slice(0, -1)) session.game.board[i] = 'paw';
+    const six = beforeReward(6, start);
+    const profile = {
+      schemaVersion: 2,
+      completedLevelIds: catalog.slice(0, 6).map((p) => p.id),
+      session,
+      availableHints: 10,
+      streak:
+        prize === 'sfondo' ? six.streak : win(undefined, 6, localStamp(start - 3 * 24 * hour)),
+      participation: prize === 'partecipazione' ? six.participation : undefined,
+    };
+    await page.goto('./');
+    await expect(page.locator('.flame')).toBeVisible();
+    await page.evaluate(
+      (data) => localStorage.setItem('pawzzle.savegame', JSON.stringify(data)),
+      profile,
+    );
+    await page.reload();
+    await page.locator('.home-continue').click();
+    const cell = page.locator('.board .cell').nth(puzzle.solution.at(-1)!);
+    await cell.tap();
+    await cell.tap();
+    const bonus = page.locator('.streak-bonus');
+    await expect(bonus).toHaveText(
+      prize === 'partecipazione'
+        ? 'Complimenti! Hai giocato per 7 giornate e ottenuto 2 aiuti gratuiti.'
+        : 'Complimenti! Hai sbloccato un nuovo sfondo.',
+    );
+    if (process.env.PAWZZLE_STREAK_SCREENSHOTS && info.project.name === 'chromium')
+      await page.screenshot({ path: 'docs/f6113/' + prize + '.png' });
+    await page.reload();
+    await expect(page.locator('.flame')).toBeVisible();
+    await expect(bonus).toHaveCount(0);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
+    expect(saved.availableHints).toBe(prize === 'partecipazione' ? 12 : 10);
+    expect(saved.participation.days).toHaveLength(prize === 'partecipazione' ? 7 : 1);
+    expect(saved.unlockedBackgrounds).toEqual(prize === 'sfondo' ? ['orizzonte-orbitale'] : []);
+  });
+}
