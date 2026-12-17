@@ -26,6 +26,11 @@ test('serie offline, accredito arretrati unico, recupero di collaudo', async ({
   await page.goto('./');
   const flame = page.getByRole('button', { name: /Serie giornaliera/ });
   await expect(flame).toBeVisible();
+  // The flame can render before the first service worker installation finishes.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.evaluate(
     ({ s, ids }) =>
       localStorage.setItem(
@@ -57,9 +62,7 @@ test('serie offline, accredito arretrati unico, recupero di collaudo', async ({
 
   await flame.click();
   await expect(page.getByText(/Riscuoti/)).toHaveCount(0);
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
+  expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.clock.setFixedTime(at + 25 * hour);
   await page.reload();
