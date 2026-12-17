@@ -13,6 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         revision: [a6af1f7, c8f15ac]
+        variant: [trace, visible]
+        include:
+          - revision: c8f15ac
+            variant: streak
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,13 +34,11 @@ jobs:
           npx vite build --mode regression --outDir dist-regression/site
       - name: E2E mirati
         timeout-minutes: 20
+        env:
+          DIAG: ${{ matrix.variant }}
         run: |
-          rc=0
-          for variant in original trace visible; do
-            echo "Variant $variant"
-            DIAG=$variant npx playwright test profile-access.spec.ts --project=webkit-iphone --workers=2 --repeat-each=6 --retries=0 -g 'stale snapshot close' --reporter=list || rc=1
-          done
-          if [ "${{ matrix.revision }}" = c8f15ac ]; then
-            npx playwright test streak.spec.ts --project=webkit-iphone --workers=2 --repeat-each=2 --retries=0 -g 'scadenza durante la partita|secondo e terzo giorno|partecipazione e sfondo' --reporter=list || rc=1
+          if [ "$DIAG" = streak ]; then
+            npx playwright test streak.spec.ts --project=webkit-iphone --workers=2 --repeat-each=2 --retries=0 -g 'scadenza durante la partita|secondo e terzo giorno|partecipazione e sfondo' --reporter=list
+          else
+            npx playwright test profile-access.spec.ts --project=webkit-iphone --workers=2 --repeat-each=6 --retries=0 -g 'stale snapshot close' --reporter=list
           fi
-          exit "$rc"
