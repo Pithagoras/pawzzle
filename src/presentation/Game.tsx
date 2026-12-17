@@ -251,6 +251,12 @@ export function Game({
       />
     );
   }
+  const difficulty =
+    puzzle.difficulty === 'BEGINNER'
+      ? 'EASY'
+      : puzzle.difficulty === 'MEDIUM'
+        ? 'NORMAL'
+        : puzzle.difficulty;
   return (
     <>
       <main className="game" data-mode={won ? 'won' : lost ? 'lost' : trial ? 'trial' : 'normal'}>
@@ -267,7 +273,12 @@ export function Game({
           <h1 className="game-logo">
             <img src={logo} alt="Pawzzle" />
           </h1>
-          <p className="game-level">Livello {puzzle.level}</p>
+          <p className="game-level">
+            <span>Livello {puzzle.level}</span>
+            <span className="difficulty" data-difficulty={difficulty}>
+              {difficulty}
+            </span>
+          </p>
         </header>
         <div
           className="game-mode"

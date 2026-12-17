@@ -1,3 +1,4 @@
+import trophy from '../assets/commands/trophy.svg';
 import { useId, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { countPaws } from '../application/game';
@@ -35,6 +36,7 @@ export function Home({
   onRetry,
   onResetProfile,
   onCollection,
+  onAchievements,
   onSettings,
 }: ScreenProps & {
   streak?: ReactNode;
@@ -42,6 +44,7 @@ export function Home({
   previousBuild?: boolean;
   onResetProfile?: () => void;
   onCollection: () => void;
+  onAchievements: () => void;
   onSettings: () => void;
 }) {
   const resetDialog = useRef<HTMLDialogElement>(null);
@@ -82,9 +85,14 @@ export function Home({
               {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
             </span>
           </p>
-          <Command icon={collection} onClick={onCollection}>
-            La mia collezione
-          </Command>
+          <div className="home-albums">
+            <Command icon={collection} onClick={onCollection}>
+              La mia collezione
+            </Command>
+            <Command icon={trophy} onClick={onAchievements}>
+              I miei traguardi
+            </Command>
+          </div>
           <button
             type="button"
             className="command home-settings"

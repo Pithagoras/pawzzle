@@ -269,7 +269,14 @@ test('font, icone, marchio e marcature disponibili offline sotto Pages', async (
   expect(packaging.logo).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('.woff2'))).toBe(true);
   expect(packaging.files.some((path) => path.endsWith('/nunito-sans-OFL.txt'))).toBe(true);
-  expect(packaging.files.filter((path) => path.endsWith('.webp')).sort()).toEqual(
+  expect(packaging.files.filter((path) => /\/assets\/album-[\w-]+\.webp$/.test(path))).toHaveLength(
+    1,
+  );
+  expect(
+    packaging.files
+      .filter((path) => path.startsWith('/pawzzle/art/backgrounds/') && path.endsWith('.webp'))
+      .sort(),
+  ).toEqual(
     backgrounds
       .flatMap((b) => [b.scene, b.thumbnail])
       .map((path) => '/pawzzle/' + path)

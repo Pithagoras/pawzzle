@@ -1,3 +1,4 @@
+import { Achievements } from './Achievements';
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
 import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../application/streak';
 import { decide, status, requestId, type Decision } from '../domain/streak';
@@ -112,9 +113,9 @@ function ProfileApp({
   const canVibrate = typeof navigator.vibrate === 'function';
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
-  const [screen, setScreen] = useState<'home' | 'game' | 'result' | 'collection' | 'settings'>(
-    'home',
-  );
+  const [screen, setScreen] = useState<
+    'home' | 'game' | 'result' | 'collection' | 'settings' | 'achievements'
+  >('home');
   const [openingWave, setOpeningWave] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Background | null>(null);
@@ -488,7 +489,8 @@ function ProfileApp({
     else if (previewScroll.current !== null) {
       window.scrollTo(0, previewScroll.current);
       previewScroll.current = null;
-    } else if (screen === 'collection' || screen === 'settings') window.scrollTo(0, 0);
+    } else if (screen === 'collection' || screen === 'settings' || screen === 'achievements')
+      window.scrollTo(0, 0);
   }, [screen, preview]);
 
   function selectBackground(item: Background) {
@@ -664,6 +666,7 @@ function ProfileApp({
         />
       );
     }
+    if (screen === 'achievements') return <Achievements onHome={() => setScreen('home')} />;
     if (screen === 'collection') {
       return (
         <Collection
@@ -744,6 +747,7 @@ function ProfileApp({
         previousBuild={previousBuild}
         puzzle={nextPuzzle}
         completed={completed}
+        onAchievements={() => setScreen('achievements')}
         onCollection={() => setScreen('collection')}
         onSettings={() => setScreen('settings')}
         onContinue={continueGame}
@@ -758,9 +762,11 @@ function ProfileApp({
 
   return (
     <>
-      {!preview && (screen === 'home' || screen === 'game' || screen === 'collection') && (
-        <Scene key={active.id} item={active} />
-      )}
+      {!preview &&
+        (screen === 'home' ||
+          screen === 'game' ||
+          screen === 'collection' ||
+          screen === 'achievements') && <Scene key={active.id} item={active} />}
       {renderScreen()}
       {bonus && !preview && (
         <div role="status" className="streak-bonus">

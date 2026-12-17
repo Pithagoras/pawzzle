@@ -1,0 +1,35 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { test, expect } from 'vitest';
+import { Game } from '../../src/presentation/Game';
+import { newGame } from '../../src/application/game';
+import { puzzle } from '../fixtures/production-difficulty';
+
+test.each(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER'] as const)(
+  'mostra %s anche con target diverso',
+  (difficulty) => {
+    const assigned = puzzle(51);
+    assigned.difficulty = difficulty;
+    assigned.requested.category = difficulty === 'HARD' ? 'NORMAL' : 'HARD';
+    const noop = () => null;
+    const html = renderToStaticMarkup(
+      createElement(Game, {
+        puzzle: assigned,
+        initialGame: newGame(assigned.size),
+        initialOpeningWave: false,
+        initialPaidLogicalHint: false,
+        availableHints: 0,
+        initialTrial: null,
+        onHome: noop,
+        onChange: noop,
+        onReset: noop,
+        onFeedback: noop,
+        onHint: noop,
+        onLogicalHint: noop,
+        updateButton: null,
+        message: '',
+      }),
+    );
+    expect(html).toContain('data-difficulty="' + difficulty + '">' + difficulty + '</span>');
+  },
+);

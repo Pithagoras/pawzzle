@@ -348,7 +348,8 @@ button:focus-visible {
 }
 .game-header {
   display: grid;
-  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  column-gap: 4px;
   align-items: center;
   min-height: 44px;
   padding: 5px 8px;
@@ -387,10 +388,13 @@ button:focus-visible {
 
 .game-logo {
   grid-column: 2;
+  justify-self: center;
+  max-width: 100%;
 }
 
 .game-logo img {
   display: block;
+  max-width: 100%;
   width: 112px;
 }
 .home-logo {
@@ -403,7 +407,38 @@ button:focus-visible {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px 6px;
+  white-space: nowrap;
 }
+.difficulty {
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.045em;
+  color: white;
+  padding: 0 7px;
+  border-radius: 8px;
+}
+.difficulty[data-difficulty='EASY'] {
+  background: #297044;
+}
+.difficulty[data-difficulty='NORMAL'] {
+  background: #245e9b;
+}
+.difficulty[data-difficulty='HARD'] {
+  background: #b44d09;
+}
+.difficulty[data-difficulty='EXPERT'] {
+  background: #b42b39;
+}
+.difficulty[data-difficulty='MASTER'] {
+  background: #713a99;
+}
+
 .game-mode {
   display: flex;
   align-items: center;
@@ -586,6 +621,11 @@ body:has(.flow-screen) #root {
   color: inherit;
 }
 
+.home-albums {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 4vw, 24px);
+}
 .home-settings {
   position: absolute;
   top: var(--safe-top);
