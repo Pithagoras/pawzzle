@@ -381,7 +381,7 @@ for (const [width, height] of [
     expect(saved.participation.days).toHaveLength(7);
     expect(saved.unlockedBackgrounds).toEqual(['giardino-giapponese']);
     await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /il-rifugio/);
-    await page.getByText('La mia collezione').click();
+    await page.getByRole('button', { name: 'La mia collezione', exact: true }).click();
     await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
     await shot('collezione');
   });
