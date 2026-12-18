@@ -25,6 +25,7 @@ interface ScreenProps {
 }
 
 export function Home({
+  total,
   streak,
   previousBuild,
   puzzle,
@@ -41,6 +42,7 @@ export function Home({
 }: ScreenProps & {
   streak?: ReactNode;
   completed: number;
+  total: number;
   previousBuild?: boolean;
   onResetProfile?: () => void;
   onCollection: () => void;
@@ -84,6 +86,9 @@ export function Home({
             <span>
               {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
             </span>
+            <strong className="home-score">
+              {total.toLocaleString('it-IT')} {total === 1 ? 'punto' : 'punti'}
+            </strong>
           </p>
           <div className="home-albums">
             <Command icon={collection} onClick={onCollection}>

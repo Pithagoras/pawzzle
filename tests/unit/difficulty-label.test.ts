@@ -14,6 +14,7 @@ test.each(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER'] as const)(
     const noop = () => null;
     const html = renderToStaticMarkup(
       createElement(Game, {
+        multiplier: 1,
         puzzle: assigned,
         initialGame: newGame(assigned.size),
         initialOpeningWave: false,

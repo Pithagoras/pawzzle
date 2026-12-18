@@ -1,3 +1,4 @@
+import { scoreResult, maxMultiplier } from '../domain/score';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { playTap } from '../application/game';
 import type { GameState } from '../application/game';
@@ -31,6 +32,7 @@ import { completedRegions, RegionMedals } from './RegionMedals';
 import './style.css';
 
 interface GameProps {
+  multiplier: number;
   reward?: React.ReactNode;
   microanimations?: boolean;
   puzzle: PuzzleDefinition;
@@ -51,6 +53,7 @@ interface GameProps {
 }
 
 export function Game({
+  multiplier,
   puzzle,
   initialOpeningWave,
   initialGame,
@@ -225,6 +228,7 @@ export function Game({
   const visibleBoard = trial?.workingBoard ?? game.board;
   const lost = game.status === 'lost';
   const won = game.status === 'won';
+  const award = won ? scoreResult('won', game.lives, multiplier) : undefined;
   const canReveal =
     !trial &&
     game.status === 'playing' &&
@@ -291,9 +295,36 @@ export function Game({
                 {won ? 'Ben fatto!' : 'Vite esaurite'}
               </strong>
               {won && <span className="victory-caption">Livello completato</span>}
+              {lost && multiplier > 1 && (
+                <span className="score-reset">Moltiplicatore tornato a ×1</span>
+              )}
             </span>
           ) : (
             <span className="game-mode-label">{trial ? 'MODALITÀ PROVA' : 'MODALITÀ NORMALE'}</span>
+          )}
+          {award && (
+            <span className="score-award">
+              <span className="score-formula">
+                <span
+                  role="img"
+                  aria-label={game.lives === 1 ? '1 vita residua' : game.lives + ' vite residue'}
+                >
+                  {Array.from({ length: game.lives }, (_, i) => (
+                    <img src={heartFull} alt="" key={i} />
+                  ))}
+                </span>
+                × {multiplier} ={' '}
+                <b>
+                  +{award.points} {award.points === 1 ? 'punto' : 'punti'}
+                </b>
+              </span>
+              <span className="score-next" data-max={award.nextMultiplier === maxMultiplier}>
+                {award.nextMultiplier === maxMultiplier
+                  ? 'Moltiplicatore massimo'
+                  : 'Moltiplicatore'}{' '}
+                ×{award.nextMultiplier}
+              </span>
+            </span>
           )}
           {!won && (
             <span
@@ -316,7 +347,19 @@ export function Game({
           )}
         </div>
         <div className="game-result-slot">
-          {outcome && <OutcomeStats session={outcome.session} size={puzzle.size} />}
+          {outcome ? (
+            <OutcomeStats session={outcome.session} size={puzzle.size} />
+          ) : (
+            <div className="multiplier-slot">
+              <strong
+                className="multiplier"
+                data-max={multiplier === maxMultiplier}
+                aria-label={'Moltiplicatore ×' + multiplier}
+              >
+                ×{multiplier}
+              </strong>
+            </div>
+          )}
         </div>
         {renderBoard()}
         <RegionMedals

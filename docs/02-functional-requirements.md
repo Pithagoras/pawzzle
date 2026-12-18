@@ -124,3 +124,19 @@ Il trofeo in Home apre la bacheca con ritorno sempre accessibile. Il [catalogo u
 Contano soltanto i risultati registrati dopo l’attivazione. Costanza segue la serie corrente e conta le nuove date valide. La decisione di recupero può conservare la continuità, senza aggiungere una giornata. Velocità usa il tempo attivo completo e soglie strette. Maestria usa la difficoltà assegnata e considera entrambi i tipi di aiuto. Una sconfitta o una vittoria con errori interrompe la sequenza impeccabile. I tentativi falliti sono sconfitte sullo stesso livello. Un riavvio volontario non costituisce una sconfitta.
 
 La modale «Nuovo traguardo!» segue la vittoria, l’eventuale decisione di recupero e gli avvisi dei premi. «Continua» scorre gli sblocchi in ordine di catalogo. La fanfara rispetta gli effetti sonori. La preferenza di movimento ridotto o la disattivazione delle microanimazioni elimina gli effetti animati. Riapertura e bacheca non ripetono le celebrazioni.
+
+## F6.13 · Punteggio e moltiplicatore
+
+Ogni profilo parte da 0 punti e ×1, compresi quelli esistenti senza punteggio. Si mantengono gli altri progressi. Non si rivalutano partite concluse. Una partita già iniziata può assegnare punti alla prima vittoria dopo l’aggiornamento.
+
+La vittoria assegna le vite residue moltiplicate per il valore in uso. Solo dopo l’accredito il moltiplicatore aumenta di uno fino a ×5. La sconfitta assegna zero punti e riporta il moltiplicatore a ×1. Il totale acquisito resta invariato.
+
+| Vite residue | ×1 | ×2 | ×3 | ×4 | ×5 |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 3 | 6 | 9 | 12 | 15 |
+| 2 | 2 | 4 | 6 | 8 | 10 |
+| 1 | 1 | 2 | 3 | 4 | 5 |
+
+Non ci sono punti intermedi, coefficienti di tempo o difficoltà, penalità dirette per aiuti, Prova e Undo, recuperi pubblicitari o Freeze del moltiplicatore. La conferma della Prova usa le vite dopo la convalida. Ricomincia conserva il saldo e il moltiplicatore e non registra sconfitte per Perseveranza. Home, sospensione, chiusura, inattività e interruzione dello streak giornaliero non modificano il punteggio o il moltiplicatore.
+
+La Home espone il totale. Durante la partita è visibile il moltiplicatore. A vittoria avvenuta compaiono cuori residui, fattore applicato, punti e nuovo moltiplicatore, con evidenza del massimo. Una sconfitta segnala il ritorno a ×1 solo se il fattore era superiore. Le statistiche, i comandi e la sequenza di recupero, premi e medaglie restano disponibili. L’accredito usa una breve animazione se consentita dalle preferenze di movimento. Nessun suono o dialogo aggiuntivo.

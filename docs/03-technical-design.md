@@ -178,3 +178,9 @@ Il [contratto aggiornato](f6113/consegna.md) conserva streak v2. run.count 1 è 
 Il campo opzionale `achievements` fa parte dello stesso salvataggio del risultato. Il dominio conserva vittorie, serie impeccabile, vittorie HARD o superiori senza aiuti, livello e numero di sconfitte, identificativo serie, giorni maturati e date locali per ID. Le chiavi lastWin e dayLevel distinguono la vittoria dalla sua eventuale conferma differita nello streak. La prima data per ID resta immutabile. Il lettore valida i contatori e gli ID. Nessuna migrazione o scansione delle vittorie storiche.
 
 Dopo la scrittura protetta, la presentazione accoda soltanto i nuovi ID in memoria. Il Service Worker include i WebP nella precache. La fanfara sintetizzata con Web Audio usa il contesto audio di gioco. [Verifiche e immagini](f612bc/consegna.md).
+
+## F6.13 · Risultato e persistenza del punteggio
+
+La funzione pura scoreResult in src/domain/score.ts restituisce punti della singola partita e moltiplicatore successivo. Non dipende dal totale, dal profilo, dalla data o dalla difficoltà. I punti restituiti sono riutilizzabili in un futuro sprint.
+
+Il profilo contiene il campo opzionale score con total e multiplier. Il lettore valida interi sicuri, totale non negativo e moltiplicatore tra 1 e 5. L’assenza del campo equivale a zero e ×1 senza migrazioni. saveSession aggiorna entrambi solo nel passaggio da partita aperta a esito definitivo per il puzzle corrente. L’avanzamento del puzzle impedisce di accreditare di nuovo una vittoria. La scrittura protetta del profilo include esito, saldo, avanzamento, serie e riconoscimenti. Nessuna seconda scrittura per i punti e nessun registro aggiuntivo. La presentazione conserva in memoria il fattore del tentativo per mostrare il calcolo corretto anche dopo l’aggiornamento del saldo.

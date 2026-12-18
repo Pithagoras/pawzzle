@@ -28,6 +28,7 @@ export function renderRegression(root: Root) {
       <>
         <Scene item={backgrounds[0]} />
         <Game
+          multiplier={1}
           puzzle={puzzle}
           initialGame={{ ...game, board, errors, lives: game.lives - errors }}
           initialOpeningWave={false}

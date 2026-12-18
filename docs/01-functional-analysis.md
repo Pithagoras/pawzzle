@@ -73,3 +73,7 @@ La prima vittoria porta serie visibile e record a 1. Preavviso e recupero richie
 ### Evoluzione Social rinviata
 
 Pawzzle resta local-first. Serie, statistiche, achievement e collezioni potranno essere sincronizzati. Solver, Generator e Difficulty Engine rimarranno sul dispositivo. Il gioco individuale non richiederà registrazione. Il social richiederà un backend dedicato. Solo con quel backend sarà introdotta la sfida giornaliera competitiva con puzzle comune, misurazione del tempo e classifica condivisa. Gli aiuti usati incideranno sulla valutazione competitiva con regole da definire.
+
+## F6.13 · Punteggio personale
+
+Il punteggio cresce solo con le vittorie. Le vite residue determinano la base e le vittorie consecutive aumentano il moltiplicatore fino a ×5. Giocare saltuariamente non penalizza il giocatore. La serie giornaliera resta indipendente. La Home mostra il totale vicino ai puzzle completati. Il restyling della Home rientra in F6.14.

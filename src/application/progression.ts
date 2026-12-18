@@ -1,3 +1,4 @@
+import { initialScore, scoreResult, type Score } from '../domain/score';
 import { newGame } from './game';
 import type { GameState } from './game';
 import type { TrialState } from './trial';
@@ -21,6 +22,7 @@ export interface Session {
 }
 
 export interface Profile {
+  score?: Score;
   achievements?: import('../domain/achievements').Album;
   streak?: import('../domain/streak').Streak;
   participation?: import('../domain/participation').Participation;
@@ -99,6 +101,20 @@ export function saveSession(
 ): Profile {
   const puzzle = currentPuzzle(profile, catalog);
   if (puzzle?.id !== session.puzzleId) return profile;
+  // Only a live attempt can settle. Loading a historical outcome never earns points.
+  if (
+    session.game.status !== 'playing' &&
+    profile.session?.puzzleId === session.puzzleId &&
+    profile.session.game.status === 'playing'
+  ) {
+    const { total, multiplier } = profile.score ?? initialScore;
+    const { points, nextMultiplier } = scoreResult(
+      session.game.status,
+      session.game.lives,
+      multiplier,
+    );
+    profile = { ...profile, score: { total: total + points, multiplier: nextMultiplier } };
+  }
   const progress = profile.procedural;
   if (progress && (progress.active === puzzle || progress.reserve[0] === puzzle)) {
     const assigned = progress.active === puzzle ? null : progress.reserve[0];

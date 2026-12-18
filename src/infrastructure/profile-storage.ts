@@ -1,3 +1,4 @@
+import { maxMultiplier, type Score } from '../domain/score';
 import { medals, type Album } from '../domain/achievements';
 import { restoreStreak } from '../application/streak';
 import { localStamp } from './streak-clock';
@@ -56,7 +57,21 @@ function parseProfile(
     return null;
   const { achievements } = value;
   if (achievements !== undefined && !validAlbum(achievements)) return null;
+  let score: Score | undefined;
+  if (value.score !== undefined) {
+    if (!object(value.score)) return null;
+    const { total, multiplier } = value.score;
+    if (
+      !nonnegativeInteger(total) ||
+      !nonnegativeInteger(multiplier) ||
+      multiplier < 1 ||
+      multiplier > maxMultiplier
+    )
+      return null;
+    score = { total, multiplier };
+  }
   const base = {
+    ...(score ? { score } : {}),
     ...(achievements ? { achievements } : {}),
     ...(participation ? { participation } : {}),
     ...(unlockedBackgrounds ? { unlockedBackgrounds } : {}),

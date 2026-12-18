@@ -1,3 +1,4 @@
+import { initialScore } from '../domain/score';
 import { recordResult, resolveDay } from '../application/achievements';
 import { medals } from '../domain/achievements';
 import { Achievements, Celebration } from './Achievements';
@@ -119,6 +120,8 @@ function ProfileApp({
     'home' | 'game' | 'result' | 'collection' | 'settings' | 'achievements'
   >('home');
   const [openingWave, setOpeningWave] = useState(false);
+  // Keep the applied multiplier visible even after settlement and background previews.
+  const [attemptMultiplier, setAttemptMultiplier] = useState(initialScore.multiplier);
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Background | null>(null);
   const previewScroll = useRef<number | null>(null);
@@ -453,6 +456,7 @@ function ProfileApp({
     setBonus(undefined);
     stopFeedback();
     setOpeningWave(fresh);
+    setAttemptMultiplier((latest.current.score ?? initialScore).multiplier);
     setAttempt((number) => number + 1);
     setScreen('game');
     if (soundEnabled) {
@@ -730,6 +734,7 @@ function ProfileApp({
         <Game
           key={`${puzzle.id}:${attempt}`}
           puzzle={puzzle}
+          multiplier={attemptMultiplier}
           microanimations={profile.microanimations !== false}
           initialOpeningWave={openingWave}
           initialGame={session.game}
@@ -773,6 +778,7 @@ function ProfileApp({
     }
     return (
       <Home
+        total={(profile.score ?? initialScore).total}
         streak={
           <StreakPanel
             data={profile.streak}
