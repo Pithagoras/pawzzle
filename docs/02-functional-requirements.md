@@ -139,7 +139,7 @@ La vittoria assegna le vite residue moltiplicate per il valore in uso. Solo dopo
 
 Non ci sono punti intermedi, coefficienti di tempo o difficoltà, penalità dirette per aiuti, Prova e Undo, recuperi pubblicitari o Freeze del moltiplicatore. La conferma della Prova usa le vite dopo la convalida. Ricomincia conserva il saldo e il moltiplicatore e non registra sconfitte per Perseveranza. Home, sospensione, chiusura, inattività e interruzione dello streak giornaliero non modificano il punteggio o il moltiplicatore.
 
-La Home mantiene il conteggio dei puzzle completati. Il comando felino «Il mio profilo» affianca Collezione e Traguardi. La pagina, disponibile offline, mostra titolo, emblema, punteggio complessivo e moltiplicatore esteso. La freccia in alto a sinistra riporta alla Home.
+La Home mantiene il conteggio dei puzzle completati. Il comando con testa di gatto frontale «Il mio profilo» affianca Collezione e Traguardi. La pagina, disponibile offline, mostra titolo, ritratto di Magnus nella sua cornice originale, punteggio con la dicitura «Punti complessivi» e moltiplicatore esteso. Magnus è l’avatar gratuito predefinito per tutti, anche per i profili esistenti, senza selezione o sblocco. La freccia in alto a sinistra riporta alla Home.
 
 Cinque impronte e il numero ×1–×5 indicano il moltiplicatore. Le impronte attive sono dorate, quelle inattive incassate. A ×5 brillano tutte. In partita la variante compatta condivide la fascia delle vite. La sconfitta spegne in sequenza le impronte oltre la prima. Posizione della griglia e comandi restano invariati.
 

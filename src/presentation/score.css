@@ -126,13 +126,15 @@
     serif;
   text-shadow: 0 1px white;
 }
-.profile-page .coin {
-  width: min(43cqw, 22dvh);
-  margin: 0;
+.profile-avatar {
+  width: min(52cqw, 26dvh);
+  height: auto;
 }
-.coin img {
-  width: 75%;
-  filter: drop-shadow(0 2px 0 #fff6ad);
+.profile-points {
+  max-width: 80%;
+  text-align: center;
+  font-size: clamp(14px, 4cqw, 18px);
+  color: #764324;
 }
 .score-number {
   display: block;
@@ -148,10 +150,9 @@
 }
 .profile-page .score-number {
   font-size: min(16cqw, 9dvh);
+  display: block;
   margin: 0;
-  max-width: 80%;
   overflow-wrap: anywhere;
-  text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
   .multiplier .dim {

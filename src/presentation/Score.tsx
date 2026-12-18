@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
 import { scoreResult, maxMultiplier, type Score } from '../domain/score';
 import type { createGameAudio } from '../infrastructure/game-audio';
 import back from '../assets/commands/back.svg';
-import cat from '../assets/commands/profile.svg';
+import magnus from '../assets/magnus.webp';
 import heart from '../assets/hud/heart-full.svg';
 import './score.css';
 
@@ -87,12 +87,11 @@ export function ProfilePage({ score, onHome }: { score: Score; onHome: () => voi
       </header>
       <section>
         <Ornament />
-        <div className="coin">
-          <img src={cat} alt="" />
+        <img className="profile-avatar" src={magnus} alt="Magnus" width="512" height="512" />
+        <div className="profile-points">
+          <strong className="score-number">{score.total.toLocaleString('it-IT')}</strong>
+          <span>Punti complessivi</span>
         </div>
-        <strong className="score-number" aria-label={score.total + ' punti'}>
-          {score.total.toLocaleString('it-IT')}
-        </strong>
         <Multiplier value={score.multiplier} />
         <Ornament />
       </section>

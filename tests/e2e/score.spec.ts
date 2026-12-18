@@ -64,9 +64,27 @@ async function shot(page: Page, name: string) {
 async function profileTotal(page: Page, total: number) {
   await expect(page.locator('.home-score')).toHaveCount(0);
   await button(page, 'Il mio profilo').click();
+  const portrait = page.getByRole('img', { name: 'Magnus' });
+  await expect(portrait).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Punti complessivi', { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.profile-page .multiplier')).toBeInViewport({ ratio: 1 });
+  expect(
+    await portrait.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight, !!(await caches.match(img.currentSrc))];
+    }),
+  ).toEqual([512, 512, true]);
   await expect(page.locator('.profile-page .score-number')).toHaveText(String(total));
   await button(page, 'Torna alla Home').click();
 }
+test('Magnus dal primo avvio, profilo disponibile offline', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4173/pawzzle/');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  await profileTotal(page, 0);
+});
 async function pause(page: Page) {
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
