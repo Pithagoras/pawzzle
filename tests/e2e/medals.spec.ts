@@ -168,3 +168,80 @@ test('recupero a fine partita, poi premio sfondo e infine medaglia', async ({ pa
   await expect(page.locator('[data-achievement="streak-3"] time')).toHaveCount(1);
   await expect(page.locator('[data-achievement="streak-7"] .album-meter')).toHaveText('3/7');
 });
+
+test.describe('sequenza delle medaglie', () => {
+  // Intercept the image itself, without a precache hit from the service worker.
+  test.use({ serviceWorkers: 'block', reducedMotion: 'no-preference' });
+  test('la terza medaglia attende caricamento e decodifica prima del riflesso', async ({
+    page,
+  }) => {
+    const puzzle = catalog[0];
+    const session = newSession(puzzle);
+    for (const i of puzzle.solution.slice(0, -1)) session.game.board[i] = 'paw';
+    await page.addInitScript(
+      (data) => {
+        localStorage.setItem('pawzzle.savegame', JSON.stringify(data));
+        const decode = HTMLImageElement.prototype.decode;
+        HTMLImageElement.prototype.decode = async function () {
+          if (this.src.endsWith('/flawless.webp')) {
+            this.dataset.started = 'yes';
+            await decode.call(this);
+            this.dataset.loaded = 'yes';
+            await new Promise<void>((resolve) =>
+              this.addEventListener('release-decode', () => resolve(), { once: true }),
+            );
+          } else await decode.call(this);
+        };
+      },
+      { schemaVersion: 2, completedLevelIds: [], session, availableHints: 10 },
+    );
+    let release!: () => void;
+    const hold = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/flawless.webp', async (route) => {
+      await hold;
+      await route.continue();
+    });
+    const requested = page.waitForRequest('**/flawless.webp');
+    await page.goto('./');
+    await page.locator('.home-continue').click();
+    await page.locator('.board .cell').nth(puzzle.solution.at(-1)!).dblclick();
+    const dialog = page.locator('.medal-dialog');
+    const next = dialog.getByRole('button', { name: 'Continua' });
+    const third = dialog.locator('img[src$="/flawless.webp"]');
+    const shine = dialog.locator('.medal-art i');
+    try {
+      await expect(dialog.locator('small')).toHaveText('1 / 3');
+      await requested;
+      await expect(third).toHaveAttribute('data-started', 'yes');
+      for (const id of ['first-puzzle', 'speed-60']) {
+        await expect(dialog.locator('.medal-art img')).toHaveAttribute(
+          'src',
+          new RegExp(id + '[.]webp$'),
+        );
+        await expect(shine).toHaveCSS('animation-name', 'glint');
+        await expect(shine).toHaveCSS('animation-duration', '1.2s');
+        await expect(shine).toHaveCSS('animation-iteration-count', '1');
+        await next.click();
+      }
+      await expect(dialog.locator('small')).toHaveText('3 / 3');
+      await expect(next).toBeEnabled();
+      await expect(shine).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(third).toHaveAttribute('data-loaded', 'yes');
+    await expect(shine).toHaveCount(0);
+    await expect(dialog.locator('.medal-art span')).toHaveCount(0);
+    await third.dispatchEvent('release-decode');
+    await expect(third).toBeVisible();
+    await expect(shine).toHaveCSS('animation-name', 'glint');
+    await expect(shine).toHaveCSS('animation-duration', '1.2s');
+    await expect(shine).toHaveCSS('animation-delay', '0.7s');
+    await expect(shine).toHaveCSS('animation-iteration-count', '1');
+    await expect(dialog.locator('.medal-art span').first()).toHaveCSS('animation-delay', '1.9s');
+    await next.click();
+    await expect(dialog).toHaveCount(0);
+  });
+});

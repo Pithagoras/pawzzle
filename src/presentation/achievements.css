@@ -255,6 +255,9 @@ body:has(.album) #root {
   aspect-ratio: 1;
   filter: drop-shadow(0 5px 5px #893c1755);
 }
+.medal-art[data-image='pending'] {
+  visibility: hidden;
+}
 .medal-art i {
   position: absolute;
   inset: 0;
@@ -293,14 +296,14 @@ body:has(.album) #root {
   .medal-dialog[data-motion='true'][open] {
     animation: award-in 0.3s ease-out both;
   }
-  .medal-dialog[data-motion='true'] .medal-art {
+  .medal-dialog[data-motion='true'] .medal-art[data-image='ready'] {
     animation: award-in 0.4s 0.3s cubic-bezier(0.27, 1.52, 0.55, 1) both;
   }
   .medal-dialog[data-motion='true'] i {
-    animation: glint 0.8s 0.7s both;
+    animation: glint 1.2s 0.7s both;
   }
   .medal-dialog[data-motion='true'] span {
-    animation: sparkle 0.5s 1.5s both;
+    animation: sparkle 0.5s 1.9s both;
   }
 }
 @keyframes award-in {

@@ -101,6 +101,42 @@ export function Achievements({
   );
 }
 
+// Mount the whole queue up front. Each medal decodes the very image it will display.
+function MedalArt({ id, active }: { id: string; active: boolean }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [state, setState] = useState<'pending' | 'ready' | 'fallback'>('pending');
+  const src = image(id);
+  useEffect(() => {
+    const img = ref.current!;
+    let mounted = true;
+    void img.decode().then(
+      () => {
+        if (mounted) setState('ready');
+      },
+      () => {
+        if (mounted) setState('fallback');
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return (
+    <div hidden={!active} className={active ? 'medal-art' : undefined} data-image={state}>
+      <img ref={ref} src={src} alt="" />
+      {active && state === 'ready' && (
+        <>
+          <i style={{ maskImage: 'url(' + src + ')', WebkitMaskImage: 'url(' + src + ')' }} />
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function Celebration({
   ids,
   motion,
@@ -115,7 +151,6 @@ export function Celebration({
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const slot = medals.find((m) => m.id === ids[index])!;
-  const src = image(slot.id);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -135,14 +170,9 @@ export function Celebration({
     >
       <h2 id="award-heading">Nuovo traguardo!</h2>
       <div aria-live="polite" aria-atomic="true">
-        <div key={slot.id} className="medal-art">
-          <img src={src} alt="" />
-          <i style={{ maskImage: 'url(' + src + ')', WebkitMaskImage: 'url(' + src + ')' }} />
-          <span aria-hidden="true">✦</span>
-          <span aria-hidden="true">✦</span>
-          <span aria-hidden="true">✦</span>
-          <span aria-hidden="true">✦</span>
-        </div>
+        {ids.map((id, position) => (
+          <MedalArt key={id} id={id} active={position === index} />
+        ))}
         <h3>{slot.title}</h3>
         <p>{slot.description}</p>
         {ids.length > 1 && (
