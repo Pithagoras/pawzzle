@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { catalogV2 } from '../../src/data/catalog-v2';
 import { catalog } from '../../src/data/catalog';
-import { freshProfile, newSession } from '../../src/application/progression';
+import { completedCount, freshProfile, newSession } from '../../src/application/progression';
 import { selectProceduralPuzzle } from '../../src/application/procedural-selection';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 
@@ -225,7 +225,12 @@ for (const done of [10, 11]) {
     }
     await seed(page, profile);
     await page.goto('./');
-    await expect(page.getByText(`${done} puzzle completati`)).toBeVisible();
+    await expect(catalogButton(page)).toBeVisible();
+    expect(
+      completedCount(
+        await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey),
+      ),
+    ).toBe(done);
     await expect(page.getByText(unlockMessage)).toHaveCount(0);
     await expect(page.getByText('Prossimo sfondo al livello 10')).toHaveCount(0);
     await selectOrbital(page);
@@ -240,6 +245,7 @@ for (const done of [10, 11]) {
     await expect(board.locator('button').first()).toHaveAccessibleName(/vuota$/);
     await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
     await page.getByRole('button', { name: 'Home', exact: true }).click();
+    await page.getByRole('button', { name: 'Impostazioni' }).click();
     await page.getByRole('button', { name: 'Reset profilo' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
     await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);

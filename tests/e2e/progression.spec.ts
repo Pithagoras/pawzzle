@@ -36,7 +36,7 @@ test('riprende Prova dalla Home offline, avanza una sola volta e riprova dopo la
   await open(page);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
-  await expect(page.getByText('0 puzzle completati')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 1');
   const next = page.getByRole('button', { name: /Continua/ });
   await next.click();
   const cells = board(page);
@@ -64,7 +64,7 @@ test('riprende Prova dalla Home offline, avanza una sola volta e riprova dopo la
     if (attempt === 0) await page.getByRole('button', { name: 'Ricomincia' }).click();
   }
   await page.reload();
-  await expect(page.getByText('1 puzzle completato')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 2');
   await expect(next).toHaveAccessibleName('Continua Livello 2');
   await next.click();
   await expect(page.getByRole('img', { name: 'Vite residue: 3 su 3' })).toBeVisible();
@@ -183,7 +183,7 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
   await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   await page.reload();
-  await expect(page.getByText('10 puzzle completati')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 11');
   await expect(page.getByRole('button', { name: 'Continua Livello 11' })).toBeVisible();
   expect((await saved(page)).completedLevelIds).toEqual(catalog.map(({ id }) => id));
 });

@@ -72,7 +72,8 @@ for (const scene of ['il-rifugio', 'orizzonte-orbitale']) {
       const panels = await page
         .locator('.settings-panel')
         .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
-      expect(panels).toHaveLength(3);
+      expect(panels).toHaveLength(4);
+      await expect(page.getByRole('region', { name: 'Strumenti di collaudo' })).toBeVisible();
       expect(new Set(panels).size).toBe(1);
       expect(
         await page

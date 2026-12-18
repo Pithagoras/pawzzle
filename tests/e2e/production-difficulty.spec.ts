@@ -31,12 +31,14 @@ test('curva 3 protetta anche dopo annullamento, reset esplicito solo sul profilo
   await expect(page.getByText(/Profilo di collaudo precedente/)).toBeVisible();
   await expect(page.locator('.home-continue')).toHaveCount(0);
   const open = page.getByRole('button', { name: 'Reset profilo' });
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
   await open.click();
   await page.getByRole('button', { name: 'Annulla' }).click();
   await page.reload();
   await expect(page.getByText(/Profilo di collaudo precedente/)).toBeVisible();
   expect(await read(page)).toEqual({ schemaVersion: 4, ...old });
   expect(page.workers()).toHaveLength(0);
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
   await open.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
   await expect(page.locator('.home-continue')).toBeVisible();

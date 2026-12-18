@@ -579,7 +579,7 @@ Le regole CSS associavano alle regioni 3 e 9 i colori `#cbc3e4` e `#dac2ed`, cor
 
 ### Reset del profilo di collaudo
 
-La Home della build pubblicabile espone temporaneamente **Strumenti di collaudo**. Verificare annullamento, conferma, sostituzione atomica del record corrente, ripristino di livello 1 e 10 aiuti, ripresa della riserva offline e scarto delle risposte del Worker precedente. I test conservano una chiave legacy valida e una chiave estranea e verificano che nessuna venga cancellata e che il profilo appena scritto impedisca la reimportazione legacy. La Release Candidate deve disabilitare il comando con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverlo.
+Le Impostazioni della build di collaudo espongono temporaneamente **Strumenti di collaudo**. Verificare annullamento, conferma, sostituzione atomica del record corrente, ripristino di livello 1 e 10 aiuti, ripresa della riserva offline e scarto delle risposte del Worker precedente. I test conservano una chiave legacy valida e una chiave estranea e verificano che nessuna venga cancellata e che il profilo appena scritto impedisca la reimportazione legacy. La Release Candidate deve disabilitare entrambi i reset con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverli.
 
 ### Accettazione della revisione F5.5
 

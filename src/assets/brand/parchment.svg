@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 105">
+ <defs>
+  <radialGradient id="paper" r="64%">
+   <stop stop-color="#fff8e7"/><stop offset=".76" stop-color="#ffebc4"/><stop offset="1" stop-color="#e4b578"/>
+  </radialGradient>
+  <path id="edge" d="M5 43Q1 32 13 29C30 24 31 6 69 5Q91 3 110 15C125 25 139 20 154 21L203 20C223 20 232 2 254 3Q277 2 282 19C286 34 305 26 305 46Q301 62 306 74Q307 83 296 86C277 108 258 94 231 97Q208 99 192 97C150 94 127 101 95 98Q71 95 45 100C24 104 22 91 10 87C-2 80 10 63 5 43Z"/>
+ </defs>
+ <use href="#edge" fill="url(#paper)" stroke="#98602e" stroke-width="2.6"/>
+ <use href="#edge" fill="none" stroke="#ffdf96" stroke-width="1.6" transform="translate(2 2) scale(.987 .96)"/>
+ <use href="#edge" fill="none" stroke="#ae6d2b" stroke-width=".8" opacity=".65" transform="translate(4 4) scale(.974 .923)"/>
+</svg>

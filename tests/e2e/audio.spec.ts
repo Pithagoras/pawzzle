@@ -539,7 +539,7 @@ test('sessione offline attraverso tre livelli con sorgenti audio limitate', asyn
     ),
   ).toBe(3);
   await page.reload();
-  await expect(page.getByText('3 puzzle completati')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 4');
   expect(await played(page)).toEqual([]);
 });
 

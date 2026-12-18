@@ -217,7 +217,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   await expect(page.getByRole('heading', { name: 'Livello completato' })).toBeVisible();
   await expect(page.getByRole('group', { name: /Tabellone 6 per 6/ })).toHaveCount(1);
   await page.reload();
-  await expect(page.getByText('1 puzzle completato')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 2');
   await page.getByRole('button', { name: /Continua/ }).click();
   await expect(page.getByText('Livello 2', { exact: true })).toBeVisible();
 });

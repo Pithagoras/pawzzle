@@ -254,7 +254,7 @@ La baseline iniziale delle sperimentazioni era `73eb7dd`. Le griglie 11×11 sono
 ## F7 — Release candidate PWA
 **Da autorizzare.** Il ricollaudo della stabile riguarda 14 controlli mirati. La verifica della Release Candidate resta da eseguire.
 
-1. Prima della candidata, disabilitare entrambi i comandi di collaudo Reset profilo e Reset achievement con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverli. Verificarne l'assenza dalla Home. Riesaminare le [eccezioni audit](03-technical-design.md), in particolare glob nella catena Workbox.
+1. Prima della candidata, disabilitare entrambi i comandi di collaudo Reset profilo e Reset achievement con `VITE_ENABLE_PROFILE_RESET=false` o rimuoverli. Verificarne l’assenza dalla Home e dalle Impostazioni. Riesaminare le [eccezioni audit](03-technical-design.md), in particolare glob nella catena Workbox.
 2. Prima della release definitiva, [riattivare il consumo degli aiuti](f67c/playtest-android.md) con `HINT_CONSUMPTION_ENABLED = true`, ricostruire e ripetere i test sul comportamento definitivo.
 3. Eseguire la suite di regressione e validare il catalogo, compresa la certificazione indipendente dell'unicità. Verificare installazione, aggiornamento PWA senza ricaricamenti involontari, conservazione dei salvataggi, ripresa e funzionamento offline dopo precache. Collaudare su iPhone reale.
 4. Documentare la copertura di tutti i [RF obbligatori e RNF](02-functional-requirements.md), risolvere o dichiarare i bug bloccanti, aggiornare setup e note di release. Il deploy richiede autorizzazione. App Store escluso.
@@ -280,4 +280,4 @@ Dalla baseline F6.12a 315a3f6, [sblocco dei 28 traguardi, medaglie e celebrazion
 
 ## F6.14 — Restyling della Home
 
-Da autorizzare. La revisione del punteggio mantiene la Home esistente con accesso al profilo.
+Implementazione locale in attesa di [review grafica](f614/consegna.md). Logo artistico su pergamena, scena centrale libera, accesso al livello con difficoltà effettiva e navigazione inferiore. Strumenti di collaudo spostati in Impostazioni.

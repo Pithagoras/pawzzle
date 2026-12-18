@@ -1,3 +1,4 @@
+import { RESERVE_CAPACITY } from '../../src/domain/procedural-puzzle';
 import { test, expect } from '@playwright/test';
 import { catalog } from '../../src/data/catalog';
 import { newSession, type Profile } from '../../src/application/progression';
@@ -59,13 +60,17 @@ test('Reset achievement offline conserva il profilo e conta solo le nuove vittor
   await page.reload();
   await page.locator('.home-continue').click();
   await button('Home').click();
+  // Compare entire snapshots after the independent background worker has finished filling the reserve.
+  await expect.poll(async () => (await saved()).procedural?.reserve.length).toBe(RESERVE_CAPACITY);
   const before = await saved();
   await button('I miei traguardi').click();
   await expect(page.locator('.album-total b')).toHaveText('28/28');
   await button('Torna alla Home').click();
+  await button('Impostazioni').click();
   const name = 'Reset achievement';
   const reset = button(name);
   const dialog = page.getByRole('dialog', { name });
+  await reset.scrollIntoViewIfNeeded();
   await expect(reset).toBeInViewport();
   expect((await reset.boundingBox())!.x).toBeGreaterThan(
     (await button('Reset profilo').boundingBox())!.x,

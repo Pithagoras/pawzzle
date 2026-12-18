@@ -8,7 +8,8 @@ import type { PuzzleDefinition } from '../domain/puzzle';
 import bulb from '../assets/commands/hint.svg';
 import logo from '../assets/brand/logo-positive.svg';
 import symbol from '../assets/brand/symbol.svg';
-import play from '../assets/commands/play.svg';
+import wordmark from '../assets/brand/pawzzle.webp';
+import { Difficulty } from './Difficulty';
 import restart from '../assets/commands/restart.svg';
 import next from '../assets/commands/next.svg';
 import home from '../assets/commands/home.svg';
@@ -30,104 +31,85 @@ export function Home({
   streak,
   previousBuild,
   puzzle,
-  completed,
   onContinue,
   updateButton,
   message,
   preparing,
   onRetry,
-  onResetProfile,
-  onResetAchievements,
   onCollection,
   onAchievements,
   onSettings,
 }: ScreenProps & {
   streak?: ReactNode;
-  completed: number;
   onProfile: () => void;
   previousBuild?: boolean;
-  onResetProfile?: () => void;
-  onResetAchievements?: () => void;
   onCollection: () => void;
   onAchievements: () => void;
   onSettings: () => void;
 }) {
   return (
     <main className="flow-screen">
-      <h1>
-        <img className="home-logo" src={logo} alt="Pawzzle" />
+      {!previousBuild && streak}
+      <button
+        type="button"
+        className="command home-settings"
+        aria-label="Impostazioni"
+        onClick={onSettings}
+      >
+        <span className="command-disc">
+          <img src={settings} alt="" draggable={false} />
+        </span>
+      </button>
+      <h1 className="home-sign">
+        <img src={wordmark} alt="Pawzzle" width="1086" height="362" />
       </h1>
-      <p className="flow-subtitle">Un’impronta alla volta.</p>
-      {previousBuild ? (
-        <p role="status">
-          Profilo di collaudo precedente conservato. Per giocare senza cancellarlo usa un altro
-          profilo del browser.
-        </p>
-      ) : (
-        <>
-          {streak}
-          {puzzle ? (
-            <Command className="home-continue" icon={play} onClick={onContinue}>
-              Continua
-              <span>Livello {puzzle.level}</span>
-            </Command>
-          ) : preparing === 'failed' ? (
-            <button className="flow-primary" type="button" onClick={onRetry}>
-              Riprova
-            </button>
-          ) : preparing === 'working' ? (
-            <p role="status">Preparazione del prossimo puzzle</p>
-          ) : (
-            <p>Hai completato tutti i livelli disponibili!</p>
-          )}
-          <p className="flow-completed">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="11" fill="currentColor" />
-              <path d="m7 12 3 3 7-7" fill="none" stroke="white" strokeWidth="2" />
-            </svg>
-            <span>
-              {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
-            </span>
+      <div className="home-actions">
+        {previousBuild ? (
+          <p role="status">
+            Profilo di collaudo precedente conservato. Per giocare senza cancellarlo usa un altro
+            profilo del browser.
           </p>
-          <div className="home-albums">
-            <Command icon={collection} onClick={onCollection}>
-              La mia collezione
-            </Command>
-            <Command icon={trophy} onClick={onAchievements}>
-              I miei traguardi
-            </Command>
-            <Command icon={profileIcon} onClick={onProfile}>
-              Il mio profilo
-            </Command>
-          </div>
+        ) : puzzle ? (
           <button
             type="button"
-            className="command home-settings"
-            aria-label="Impostazioni"
-            onClick={onSettings}
+            className="home-continue"
+            onClick={onContinue}
+            aria-label={'Continua Livello ' + puzzle.level}
+            aria-describedby="assigned-difficulty"
           >
-            <span className="command-disc">
-              <img src={settings} alt="" draggable={false} />
+            <span>
+              Livello {puzzle.level}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M4 3Q4 0 7 2L21 11Q23 12 21 14L7 23Q4 24 4 21Z" />
+              </svg>
             </span>
+            <Difficulty puzzle={puzzle} id="assigned-difficulty" />
           </button>
-        </>
-      )}
-      {updateButton}
-      {onResetProfile && (
-        <section className="testing-tools" aria-labelledby="testing-tools-title">
-          <h2 id="testing-tools-title">Strumenti di collaudo</h2>
-          <ResetCommand title="Reset profilo" onConfirm={onResetProfile}>
-            Tutti i progressi verranno cancellati. L’operazione è irreversibile.
-          </ResetCommand>
-          {onResetAchievements && (
-            <ResetCommand title="Reset achievement" onConfirm={onResetAchievements}>
-              Cancellerai solo le medaglie, le date e i progressi dei traguardi. L’operazione è
-              irreversibile.
-            </ResetCommand>
-          )}
-        </section>
-      )}
-      {message && <p role="status">{message}</p>}
+        ) : preparing === 'failed' ? (
+          <button className="flow-primary" type="button" onClick={onRetry}>
+            Riprova
+          </button>
+        ) : preparing === 'working' ? (
+          <p role="status">Preparazione del prossimo puzzle</p>
+        ) : (
+          <p>Hai completato tutti i livelli disponibili!</p>
+        )}
+        {updateButton}
+        {message && <p role="status">{message}</p>}
+        {!previousBuild && (
+          <nav className="home-albums" aria-label="Navigazione personale">
+            <Command icon={collection} aria-label="La mia collezione" onClick={onCollection}>
+              Collezione
+            </Command>
+            <Command icon={trophy} aria-label="I miei traguardi" onClick={onAchievements}>
+              Traguardi
+            </Command>
+            <Command icon={profileIcon} aria-label="Il mio profilo" onClick={onProfile}>
+              Profilo
+            </Command>
+          </nav>
+        )}
+      </div>
     </main>
   );
 }
@@ -321,6 +303,10 @@ function SettingsIcon({ path }: { path: string }) {
 }
 
 export function Settings({
+  onResetProfile,
+  onResetAchievements,
+  message,
+  previousBuild,
   microanimations,
   onMicroanimations,
   soundEffects,
@@ -329,6 +315,10 @@ export function Settings({
   onHapticFeedback,
   onHome,
 }: {
+  onResetProfile?: () => void;
+  onResetAchievements?: () => void;
+  message: string;
+  previousBuild: boolean;
   microanimations: boolean;
   onMicroanimations: (enabled: boolean) => void;
   soundEffects: boolean;
@@ -343,60 +333,82 @@ export function Settings({
         <img className="home-logo" src={logo} alt="Pawzzle" />
         <h1>Impostazioni</h1>
       </header>
-      <section className="ambient-panel settings-panel" aria-labelledby="game-experience">
-        <h2 id="game-experience">Esperienza di gioco</h2>
-        <SettingsSwitch
-          title="Effetti sonori"
-          description="Suoni e motivi musicali."
-          icon="M3 9h4l5-4v14l-5-4H3z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"
-          enabled={soundEffects}
-          change={onSoundEffects}
-        />
-        <SettingsSwitch
-          title="Microanimazioni"
-          description="Feedback visivi durante il gioco."
-          icon="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"
-          enabled={microanimations}
-          change={onMicroanimations}
-        />
-        {hapticFeedback !== undefined && (
-          <SettingsSwitch
-            title="Feedback aptico"
-            description="Vibrazioni durante il gioco."
-            icon="M8 5h8v14H8z M5 8v8 M19 8v8 M2 10v4 M22 10v4"
-            enabled={hapticFeedback}
-            change={onHapticFeedback}
-          />
-        )}
-      </section>
-      <details className="ambient-panel settings-panel settings-guide">
-        <summary className="settings-row">
-          <SettingsIcon path="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z M12 6v13" />
-          <span className="settings-copy">
-            <strong id="how-to-play">Come si gioca</strong>
-            <span>Regole e comandi di Pawzzle.</span>
-          </span>
-          <img className="settings-arrow" src={next} alt="" />
-        </summary>
-        <section className="settings-guide-copy" aria-labelledby="how-to-play">
-          <p>
-            Metti un’impronta in ogni riga, colonna e regione. Le impronte non possono toccarsi,
-            nemmeno in diagonale.
-          </p>
-          <p>
-            Un tap aggiunge o rimuove una croce. Due tap sulla stessa casella entro 250 ms tentano
-            un’impronta. In Normale, un’impronta errata costa una vita.
-          </p>
-          <p>
-            Trascina da una casella vuota per aggiungere croci, oppure da una croce per rimuoverle.
-            La modalità resta la stessa per tutto il gesto.
-          </p>
-          <p>
-            In modalità Prova puoi sperimentare, annullare una mossa con Undo e poi confermare o
-            scartare le ipotesi.
-          </p>
+      {!previousBuild && (
+        <>
+          <section className="ambient-panel settings-panel" aria-labelledby="game-experience">
+            <h2 id="game-experience">Esperienza di gioco</h2>
+            <SettingsSwitch
+              title="Effetti sonori"
+              description="Suoni e motivi musicali."
+              icon="M3 9h4l5-4v14l-5-4H3z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"
+              enabled={soundEffects}
+              change={onSoundEffects}
+            />
+            <SettingsSwitch
+              title="Microanimazioni"
+              description="Feedback visivi durante il gioco."
+              icon="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"
+              enabled={microanimations}
+              change={onMicroanimations}
+            />
+            {hapticFeedback !== undefined && (
+              <SettingsSwitch
+                title="Feedback aptico"
+                description="Vibrazioni durante il gioco."
+                icon="M8 5h8v14H8z M5 8v8 M19 8v8 M2 10v4 M22 10v4"
+                enabled={hapticFeedback}
+                change={onHapticFeedback}
+              />
+            )}
+          </section>
+          <details className="ambient-panel settings-panel settings-guide">
+            <summary className="settings-row">
+              <SettingsIcon path="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z M12 6v13" />
+              <span className="settings-copy">
+                <strong id="how-to-play">Come si gioca</strong>
+                <span>Regole e comandi di Pawzzle.</span>
+              </span>
+              <img className="settings-arrow" src={next} alt="" />
+            </summary>
+            <section className="settings-guide-copy" aria-labelledby="how-to-play">
+              <p>
+                Metti un’impronta in ogni riga, colonna e regione. Le impronte non possono toccarsi,
+                nemmeno in diagonale.
+              </p>
+              <p>
+                Un tap aggiunge o rimuove una croce. Due tap sulla stessa casella entro 250 ms
+                tentano un’impronta. In Normale, un’impronta errata costa una vita.
+              </p>
+              <p>
+                Trascina da una casella vuota per aggiungere croci, oppure da una croce per
+                rimuoverle. La modalità resta la stessa per tutto il gesto.
+              </p>
+              <p>
+                In modalità Prova puoi sperimentare, annullare una mossa con Undo e poi confermare o
+                scartare le ipotesi.
+              </p>
+            </section>
+          </details>
+        </>
+      )}
+      {onResetProfile && (
+        <section
+          className="testing-tools ambient-panel settings-panel"
+          aria-labelledby="testing-tools-title"
+        >
+          <h2 id="testing-tools-title">Strumenti di collaudo</h2>
+          <ResetCommand title="Reset profilo" onConfirm={onResetProfile}>
+            Tutti i progressi verranno cancellati. L’operazione è irreversibile.
+          </ResetCommand>
+          {onResetAchievements && (
+            <ResetCommand title="Reset achievement" onConfirm={onResetAchievements}>
+              Cancellerai solo le medaglie, le date e i progressi dei traguardi. L’operazione è
+              irreversibile.
+            </ResetCommand>
+          )}
         </section>
-      </details>
+      )}
+      {message && <p role="status">{message}</p>}
       <Command className="ambient-panel settings-panel settings-home" icon={home} onClick={onHome}>
         Torna alla Home
       </Command>

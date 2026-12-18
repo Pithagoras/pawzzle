@@ -1,3 +1,4 @@
+import { Difficulty } from './Difficulty';
 import { Multiplier } from './Score';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { playTap } from '../application/game';
@@ -254,12 +255,6 @@ export function Game({
       />
     );
   }
-  const difficulty =
-    puzzle.difficulty === 'BEGINNER'
-      ? 'EASY'
-      : puzzle.difficulty === 'MEDIUM'
-        ? 'NORMAL'
-        : puzzle.difficulty;
   return (
     <>
       <main className="game" data-mode={won ? 'won' : lost ? 'lost' : trial ? 'trial' : 'normal'}>
@@ -278,9 +273,7 @@ export function Game({
           </h1>
           <p className="game-level">
             <span>Livello {puzzle.level}</span>
-            <span className="difficulty" data-difficulty={difficulty}>
-              {difficulty}
-            </span>
+            <Difficulty puzzle={puzzle} />
           </p>
         </header>
         <div

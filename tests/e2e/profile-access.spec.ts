@@ -143,8 +143,10 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
     const button = (name: string | RegExp) =>
       page.getByRole('button', { name, exact: typeof name === 'string' });
     const cells = page.locator('.board .cell');
-    if (mode === 'reset') await button('Reset profilo').click();
-    else await home(page).click();
+    if (mode === 'reset') {
+      await button('Impostazioni').click();
+      await button('Reset profilo').click();
+    } else await home(page).click();
     if (mode === 'trial') {
       await button('Prova').click();
       await cells.last().click();

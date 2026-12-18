@@ -291,7 +291,7 @@ test('build ordinaria, profilo precedente al livello 52, punteggio da zero e ris
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await profileTotal(page, 0);
-  await expect(page.getByText('51 puzzle completati')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 52');
   await page.setViewportSize({ width: 390, height: 844 });
   await shot(page, 'home');
   await page.setViewportSize({ width: 320, height: 568 });
@@ -303,7 +303,7 @@ test('build ordinaria, profilo precedente al livello 52, punteggio da zero e ris
   await expect(page.locator('.medal-dialog')).toBeVisible();
   await page.reload();
   await profileTotal(page, 3);
-  await expect(page.getByText('52 puzzle completati')).toBeVisible();
+  await expect(page.locator('.home-continue')).toHaveAccessibleName('Continua Livello 53');
   await open(page);
   await expect(page.locator('.multiplier')).toHaveText('×2');
   expect(await read(page)).toMatchObject({

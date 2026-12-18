@@ -47,6 +47,7 @@ if (previous) {
       await context.setOffline(true);
       await page.reload();
       await expect(protectedText).toBeVisible();
+      await page.getByRole('button', { name: 'Impostazioni' }).click();
       const reset = page.getByRole('button', { name: 'Reset profilo' });
       await reset.click();
       await page.getByRole('button', { name: 'Annulla' }).click();

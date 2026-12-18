@@ -354,6 +354,7 @@ test('resetta il profilo offline, ignora risposte precedenti e conserva le chiav
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.waitForFunction(() => sessionStorage.getItem('held-reset-job'));
   await context.setOffline(true);
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
   const tools = page.getByRole('region', { name: 'Strumenti di collaudo' });
   const reset = tools.getByRole('button', { name: 'Reset profilo' });
   const confirmation = page.getByRole('dialog', { name: 'Reset profilo' });
@@ -361,11 +362,11 @@ test('resetta il profilo offline, ignora risposte precedenti e conserva le chiav
   await reset.click();
   await confirmation.getByRole('button', { name: 'Annulla' }).click();
   expect(await saved(page)).toEqual(before);
-  await expect(page.getByText('10 puzzle completati')).toBeVisible();
+  expect((await saved(page)).completedLevelIds).toHaveLength(10);
   await reset.click();
   await expect(confirmation.getByText(/irreversibile/)).toBeVisible();
   await confirmation.getByRole('button', { name: 'Reset profilo' }).click();
-  await expect(page.getByText('0 puzzle completati')).toBeVisible();
+  expect((await saved(page)).completedLevelIds).toHaveLength(0);
   await page.evaluate(() => window.dispatchEvent(new Event('stale-test-outcome')));
   const start = page.getByRole('button', { name: 'Continua Livello 1' });
   await expect(start).toBeVisible();
@@ -432,6 +433,7 @@ for (const procedural of [false, true]) {
     await expect(
       page.getByRole('button', { name: `Continua Livello ${procedural ? 12 : 2}` }),
     ).toBeVisible();
+    await page.getByRole('button', { name: 'Impostazioni' }).click();
     const reset = page
       .getByRole('region', { name: 'Strumenti di collaudo' })
       .getByRole('button', { name: 'Reset profilo' });

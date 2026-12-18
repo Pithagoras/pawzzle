@@ -200,6 +200,7 @@ test('medaglioni certificati, ipotesi e vite sopravvivono al ripristino', async 
   await cells.nth(first).dblclick();
   await expect(complete).toHaveCount(1);
   await command(page, 'Home').click();
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
   await command(page, 'Reset profilo').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
   await page.getByRole('button', { name: /Continua/ }).click();

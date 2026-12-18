@@ -188,3 +188,7 @@ Il profilo contiene il campo opzionale score con total e multiplier. Il lettore 
 La presentazione avvia Victory soltanto dopo la scrittura riuscita e attende la risoluzione di waitingWin. Il componente usa scoreResult con il fattore del tentativo. I timer animano il solo conteggio locale, vengono annullati allo smontaggio e non scrivono nel profilo. Il clic sintetico successivo al rilascio del dito sulla griglia non chiude il dialogo. Le note sono sintetizzate con Web Audio sul canale degli effetti di gioco. Multiplier condivide le cinque impronte SVG tra partita, risultato e profilo.
 
 Il profilo importa direttamente src/assets/magnus.webp (512×512 con trasparenza). Vite include il ritratto nella precache PWA degli asset WebP. Non occorre alcun campo nel salvataggio.
+
+## F6.14 · Home Storybook
+
+La Home riusa la scena selezionata e mantiene il centro libero con un layout flessibile entro le aree sicure. Il logo WebP deriva dal PNG approvato ed è indipendente dal supporto SVG. Entrambi sono locali e disponibili offline. Home e tabellone condividono Difficulty, che legge la categoria del puzzle assegnato. Il nome accessibile del pulsante include il livello e la descrizione annuncia la difficoltà. Gli strumenti passano a Impostazioni con gli stessi callback di conferma e il flag VITE_ENABLE_PROFILE_RESET.

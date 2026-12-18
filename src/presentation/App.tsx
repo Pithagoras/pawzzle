@@ -698,6 +698,12 @@ function ProfileApp({
     if (screen === 'settings') {
       return (
         <Settings
+          previousBuild={previousBuild}
+          message={error}
+          onResetProfile={enableProfileReset ? resetProfile : undefined}
+          onResetAchievements={
+            enableProfileReset && readable.current ? resetAchievements : undefined
+          }
           microanimations={profile.microanimations !== false}
           onMicroanimations={(microanimations) => publish({ ...latest.current, microanimations })}
           soundEffects={profile.soundEffects !== false}
@@ -805,15 +811,12 @@ function ProfileApp({
         }
         previousBuild={previousBuild}
         puzzle={nextPuzzle}
-        completed={completed}
         onAchievements={() => setScreen('achievements')}
         onCollection={() => setScreen('collection')}
         onSettings={() => setScreen('settings')}
         onContinue={continueGame}
         preparing={preparing}
         onRetry={retryPuzzle}
-        onResetProfile={enableProfileReset ? resetProfile : undefined}
-        onResetAchievements={enableProfileReset && readable.current ? resetAchievements : undefined}
         updateButton={updateButton}
         message={error}
       />
