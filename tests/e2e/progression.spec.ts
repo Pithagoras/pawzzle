@@ -154,6 +154,7 @@ test('su mobile conclude il catalogo statico e rende disponibile il livello 11 a
   await grid.scrollIntoViewIfNeeded();
   const bounds = await grid.boundingBox();
   for (const index of last.solution) await pair(board(page).nth(index));
+  await page.locator('.score-dialog').tap();
   await expect(page.getByText('Livello 10', { exact: true })).toBeVisible();
   await expect(page.getByText('Livello completato', { exact: true })).toBeVisible();
   expect(await grid.boundingBox()).toEqual(bounds);

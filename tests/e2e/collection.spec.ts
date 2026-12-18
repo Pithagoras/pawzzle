@@ -172,6 +172,7 @@ test('sblocco offline al decimo puzzle nella settima giornata, persistente e sen
   await lastCell.tap();
   await expect(lastCell).toHaveAccessibleName(/croce$/);
   await lastCell.tap();
+  await page.locator('.score-dialog').click();
   await expect(page.getByText(unlockMessage)).toHaveCount(1);
   expect(await documentBounds(grid)).toEqual(bounds);
   expect(await scene(page).evaluate((element, before) => element === before, originalScene)).toBe(

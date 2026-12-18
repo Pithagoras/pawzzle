@@ -57,8 +57,19 @@ async function seed(
 async function shot(page: Page, name: string) {
   if (process.env.PAWZZLE_SCORE_SHOTS && test.info().project.name === 'chromium') {
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: 'docs/f613/' + name + '.png', animations: 'disabled' });
+    await page.screenshot({ path: 'docs/f613-ux/' + name + '.png', animations: 'disabled' });
   }
+}
+
+async function profileTotal(page: Page, total: number) {
+  await expect(page.locator('.home-score')).toHaveCount(0);
+  await button(page, 'Il mio profilo').click();
+  await expect(page.locator('.profile-page .score-number')).toHaveText(String(total));
+  await button(page, 'Torna alla Home').click();
+}
+async function pause(page: Page) {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
 }
 for (const [width, height] of [
   [320, 568],
@@ -70,37 +81,62 @@ for (const [width, height] of [
   test('punteggio, geometria e riapertura offline ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const { last } = await seed(page, 2, 3, 3);
-    await expect(page.locator('.home-score')).toHaveText('9 punti');
-    if (width === 390) await shot(page, 'home');
+    await profileTotal(page, 9);
+
+    await pause(page);
     await open(page);
     const board = page.locator('.board');
     const before = await board.boundingBox();
+    expect(
+      await page
+        .locator('.game-mode')
+        .evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            Array.from(el.children).every((c) => c.clientHeight <= el.clientHeight),
+        ),
+    ).toBe(true);
+    await expect(page.locator('.multiplier .lit')).toHaveCount(3);
     await expect(board).toBeInViewport({ ratio: 0.99 });
     await expect(page.locator('.multiplier')).toHaveText('×3');
     await expect(page.locator('.score-award')).toHaveCount(0);
     await expect(page.locator('.game-lives img')).toHaveCount(3);
     await expect(page.locator('.difficulty')).toHaveText('EASY');
     if (width === 390) await shot(page, 'partita-x3');
-    await cell(page, last).dblclick();
-    await expect(page.locator('.score-formula')).toHaveText('× 3 = +9 punti');
-    await expect(page.locator('.score-formula img')).toHaveCount(3);
-    await expect(page.locator('.score-next')).toHaveText('Moltiplicatore ×4');
+    await cell(page, last).tap();
+    await cell(page, last).tap();
+
+    const dialog = page.locator('.score-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('img')).toHaveCount(3);
+    await expect(dialog.locator('.coin')).toHaveText('×3');
+    const count = dialog.locator('.score-number');
+    await expect(count).toHaveText('0');
+    expect((await read(page)).score).toEqual({ total: 18, multiplier: 4 });
+    for (const n of [1, 2, 3]) {
+      await page.clock.runFor(n === 1 ? 600 : 280);
+      await expect(count).toHaveText('+' + n * 3);
+      await expect(dialog.locator('img[data-lit=true]')).toHaveCount(n);
+    }
+    await page.clock.runFor(250);
+    await expect(dialog.locator('.lit')).toHaveCount(4);
+    await expect(dialog).toBeInViewport({ ratio: 0.99 });
     await expect(page.locator('.flow-stats')).toBeVisible();
     expect(await board.boundingBox()).toEqual(before);
-    expect(
-      await page.locator('.game-mode').evaluate((e) => {
-        const [label, award] = e.children;
-        return (
-          e.scrollWidth <= e.clientWidth &&
-          e.scrollHeight <= e.clientHeight &&
-          label.getBoundingClientRect().right <= award.getBoundingClientRect().left
-        );
-      }),
-    ).toBe(true);
-    if (width === 390) await shot(page, 'vittoria-tre-vite');
+    if (width === 390) await shot(page, 'vittoria');
+    if (width !== 320) {
+      await page.clock.runFor(500);
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByText('Livello completato')).toBeVisible();
+    }
     expect((await read(page)).score).toEqual({ total: 18, multiplier: 4 });
     await page.reload();
-    await expect(page.locator('.home-score')).toHaveText('18 punti');
+    await expect(page.locator('.score-dialog')).toHaveCount(0);
+    await button(page, 'Il mio profilo').click();
+    await expect(page.locator('.profile-page .score-number')).toHaveText('18');
+    await expect(page.locator('.lit')).toHaveCount(4);
+    if (width === 390) await shot(page, 'profilo');
+    await button(page, 'Torna alla Home').click();
     await open(page);
     await expect(page.locator('.multiplier')).toHaveText('×4');
     if (width === 390) await shot(page, 'incremento-x4');
@@ -115,9 +151,9 @@ test('una vita e aiuto conclusivo, movimento ridotto', async ({ page }) => {
   await page.getByRole('button', { name: /^Aiuto / }).click();
   await page.getByRole('button', { name: /^Rivela impronta/ }).click();
   await button(page, 'Utilizza aiuto').click();
-  await expect(page.locator('.score-formula img')).toHaveCount(1);
-  await expect(page.locator('.score-formula')).toHaveText('× 3 = +3 punti');
-  await expect(page.locator('.score-formula b')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.score-hearts img')).toHaveCount(1);
+  await expect(page.locator('.score-dialog .score-number')).toHaveText('+3');
+  await expect(page.locator('.score-number')).toHaveCSS('animation-name', 'none');
   expect(await read(page)).toMatchObject({
     score: { total: 12, multiplier: 4 },
     session: { hintsUsed: 1 },
@@ -135,9 +171,11 @@ test('Prova, Undo, conferma e massimo', async ({ page }) => {
   await button(page, 'Prova').click();
   await cell(page, last).dblclick();
   expect((await read(page)).score).toEqual({ total: 18, multiplier: 4 });
+  await pause(page);
   await button(page, 'Conferma').click();
-  await expect(page.locator('.score-formula')).toHaveText('× 4 = +12 punti');
-  await expect(page.locator('.score-next')).toHaveText('Moltiplicatore massimo ×5');
+  await page.clock.runFor(1500);
+  await expect(page.locator('.score-dialog .score-number')).toHaveText('+12');
+  await expect(page.locator('.multiplier[data-max=true] .lit')).toHaveCount(5);
   expect((await read(page)).score).toEqual({ total: 30, multiplier: 5 });
   await shot(page, 'massimo');
   await page.setViewportSize({ width: 320, height: 568 });
@@ -159,8 +197,14 @@ test('Home e inattività conservano il moltiplicatore, sconfitta e riapertura', 
   await open(page);
   await expect(page.locator('.multiplier')).toHaveText('×3');
   await cell(page, wrong).dblclick();
-  await expect(page.locator('.score-reset')).toHaveText('Moltiplicatore tornato a ×1');
-  await expect(page.locator('.score-formula')).toHaveCount(0);
+  await expect(page.locator('.multiplier')).toHaveText('×1');
+  await expect(page.locator('.dim')).toHaveCount(2);
+  expect(
+    await page
+      .locator('.dim')
+      .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).animationDelay)),
+  ).toEqual(['0.11s', '0s']);
+  await expect(page.locator('.score-dialog .score-number')).toHaveCount(0);
   await shot(page, 'sconfitta');
   expect(await read(page)).toMatchObject({
     score: { total: 9, multiplier: 1 },
@@ -200,12 +244,16 @@ test('premi al decimo puzzle e saldo durante recupero e celebrazione', async ({ 
     achievements: { wins: 10 },
     streak: { waitingWin: { level: 10 } },
   });
+  await expect(page.locator('.score-dialog')).toHaveCount(0);
   await page.getByText(/Usa uno/).click();
+  await expect(page.locator('.score-dialog')).toBeVisible();
+  await expect(page.locator('.streak-bonus,.medal-dialog')).toHaveCount(0);
+  await page.locator('.score-dialog').tap();
   await expect(page.locator('.streak-bonus')).toContainText('nuovo sfondo');
   await expect(page.locator('.medal-dialog h3')).toHaveText('Zampe in cammino', { timeout: 8000 });
   expect(await read(page)).toMatchObject({ score, streak: { freezes: 0, run: { count: 3 } } });
   await page.reload();
-  await expect(page.locator('.home-score')).toHaveText('15 punti');
+  await profileTotal(page, 15);
   expect((await read(page)).score).toEqual(score);
 });
 
@@ -224,16 +272,19 @@ test('build ordinaria, profilo precedente al livello 52, punteggio da zero e ris
   await page.goto('http://127.0.0.1:4173/pawzzle/');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
-  await expect(page.locator('.home-score')).toHaveText('0 punti');
+  await profileTotal(page, 0);
   await expect(page.getByText('51 puzzle completati')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, 'home');
+  await page.setViewportSize({ width: 320, height: 568 });
   await open(page);
   await expect(page.locator('.multiplier')).toHaveText('×1');
   for (const i of samples.A52.solution) await cell(page, i).dblclick();
-  await expect(page.locator('.score-formula')).toHaveText('× 1 = +3 punti');
-  await expect(page.locator('.score-formula b')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.score-dialog .score-number')).toHaveText('+3');
+  await expect(page.locator('.score-number')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.medal-dialog')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.home-score')).toHaveText('3 punti');
+  await profileTotal(page, 3);
   await expect(page.getByText('52 puzzle completati')).toBeVisible();
   await open(page);
   await expect(page.locator('.multiplier')).toHaveText('×2');
@@ -244,3 +295,26 @@ test('build ordinaria, profilo precedente al livello 52, punteggio da zero e ris
     achievements: { wins: 1 },
   });
 });
+
+for (const lives of [1, 2]) {
+  test('massimo, audio disattivato, vite ' + lives, async ({ page }) => {
+    const { last } = await seed(page, 2, lives, 5, { soundEffects: false });
+    await pause(page);
+    await open(page);
+    await page.evaluate(() => {
+      AudioBufferSourceNode.prototype.start = () => {
+        document.title = 'audio';
+      };
+    });
+    await cell(page, last).dblclick();
+    await page.clock.runFor(610);
+    await expect(page.locator('.score-number')).toHaveText('+5');
+    await page.clock.runFor(800);
+    await expect(page.locator('.score-number')).toHaveText('+' + 5 * lives);
+    await expect(page.locator('.multiplier .lit')).toHaveCount(5);
+    expect(await page.title()).not.toBe('audio');
+    await page.locator('.score-dialog').tap();
+    await expect(page.locator('.score-dialog')).toHaveCount(0);
+    await expect(page.getByText('Livello completato')).toBeVisible();
+  });
+}

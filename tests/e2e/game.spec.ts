@@ -186,6 +186,8 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   await last.tap();
   await last.tap();
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await page.locator('.score-dialog').click();
+  await confirmMedals(page);
   await expect(page.getByText('Livello completato', { exact: true })).toBeVisible();
   expect(await grid.boundingBox()).toEqual(placement);
   expect(await expectRegionColors(grid, 6)).toEqual(regionColors);
@@ -212,7 +214,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   await next.dispatchEvent('click', { detail: 1 });
   await page.clock.runFor(60000);
   await confirmMedals(page);
-  await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Livello completato' })).toBeVisible();
   await expect(page.getByRole('group', { name: /Tabellone 6 per 6/ })).toHaveCount(1);
   await page.reload();
   await expect(page.getByText('1 puzzle completato')).toBeVisible();

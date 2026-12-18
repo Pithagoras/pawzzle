@@ -276,8 +276,8 @@ Dalla baseline F6.12a 315a3f6, [sblocco dei 28 traguardi, medaglie e celebrazion
 
 ## F6.13 — Punteggio e moltiplicatore
 
-[Implementazione locale per review](f613/consegna.md). Punteggio permanente offline, moltiplicatore delle vittorie consecutive da ×1 a ×5, indicatore in partita e riepilogo del risultato. Nessuna funzionalità competitiva o remota.
+[Implementazione locale per review](f613/consegna.md). Punteggio permanente offline, moltiplicatore delle vittorie consecutive da ×1 a ×5, indicatore in partita e [revisione grafica con celebrazione e profilo](f613-ux/consegna.md). Nessuna funzionalità competitiva o remota.
 
 ## F6.14 — Restyling della Home
 
-Da autorizzare. Comprende la collocazione definitiva del punteggio e degli altri elementi della Home.
+Da autorizzare. La revisione del punteggio mantiene la Home esistente con accesso al profilo.

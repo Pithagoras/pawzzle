@@ -1,3 +1,4 @@
+import { confirmMedals } from './next-level';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -24,8 +25,8 @@ test('livello e banner mantengono il tabellone fermo a 320 pixel', async ({ page
   await page.setViewportSize({ width: 320, height: 568 });
   const cells = await openGame(page);
   const board = page.getByRole('group', { name: 'Tabellone 6 per 6' });
-  const normal = page.locator('.game-mode').filter({ hasText: /^MODALITÀ NORMALE$/ });
-  const trial = page.locator('.game-mode').filter({ hasText: /^MODALITÀ PROVA$/ });
+  const normal = page.locator('.game-mode').filter({ hasText: /^MODALITÀ NORMALE×[1-5]$/ });
+  const trial = page.locator('.game-mode').filter({ hasText: /^MODALITÀ PROVA×[1-5]$/ });
   const level = page.getByText(`Livello ${firstPuzzle.level}`, { exact: true });
   const background = page.locator('html');
   await expect(level).toBeVisible();
@@ -122,7 +123,7 @@ test('undo multiplo offline dopo reload, incluso un trascinamento interrotto', a
 
   await page.reload();
   await page.getByRole('button', { name: /Continua/ }).click();
-  const banner = page.locator('.game-mode').filter({ hasText: /^MODALITÀ PROVA$/ });
+  const banner = page.locator('.game-mode').filter({ hasText: /^MODALITÀ PROVA×[1-5]$/ });
   await expect(banner).toBeVisible();
   await expect(banner).toHaveCSS('background-color', 'rgb(100, 61, 143)');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(241, 231, 250)');
@@ -146,6 +147,8 @@ test('la conferma completa il puzzle senza anticipare la vittoria', async ({ pag
   await expect(page.getByText('Ben fatto!')).toHaveCount(0);
   await page.getByRole('button', { name: 'Conferma' }).click();
   await expect(page.getByText('Ben fatto!')).toBeVisible();
+  await page.locator('.score-dialog').tap();
+  await confirmMedals(page);
   await expect(page.getByText('Livello 1', { exact: true })).toBeVisible();
   await expect(page.getByText('Livello completato', { exact: true })).toBeVisible();
   await expect(

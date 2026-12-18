@@ -82,7 +82,9 @@ async function observeAudio(page: Page, vibrate = false) {
     };
     class Audio {
       state = 'suspended';
-      currentTime = 10;
+      get currentTime() {
+        return performance.now() / 1000;
+      }
       destination = {};
       onstatechange: (() => void) | null = null;
       constructor() {
@@ -404,6 +406,9 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   const last = cells(page).nth(puzzle.solution.at(-1)!);
   await last.tap();
   await last.tap();
+  await expect(page.locator('.score-dialog')).toBeVisible();
+  expect(await played(page)).toEqual([wave.insert, wave.victory]);
+  await page.clock.runFor(1900);
   await expect(page.getByText('Complimenti! Hai sbloccato un nuovo sfondo.')).toBeVisible();
   await expect(page.locator('.game-result-slot .flow-stats')).toBeVisible();
   expect(await played(page)).toEqual([wave.insert, wave.victory, wave.unlock]);
@@ -411,7 +416,7 @@ test('vittoria prioritaria e sblocco in sequenza, annullato lasciando la scherma
   const times = await page.evaluate(() =>
     window.soundTrace.starts.filter(({ id }) => id !== 'd73d23101ed5').map(({ when }) => when),
   );
-  expect(times[2] - times[1]).toBeCloseTo(0.545, 3);
+  expect(times[2] - times[1]).toBeCloseTo(1.9, 3);
   await command(page, 'Osserva').click();
   expect(
     await page.evaluate(() => window.soundTrace.stops.filter((id) => id !== 'd73d23101ed5')),
@@ -514,6 +519,7 @@ test('sessione offline attraverso tre livelli con sorgenti audio limitate', asyn
       await cells(page).nth(cell).tap();
     }
     await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
+    await page.locator('.score-dialog').click();
     if (index < 2) await advanceWithMedals(command(page, 'Prossimo livello'));
   }
   await command(page, /^Home$/).click();

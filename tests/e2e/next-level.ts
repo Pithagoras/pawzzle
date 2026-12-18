@@ -1,9 +1,10 @@
 import { expect, type Page, type Locator } from '@playwright/test';
 
-// The victory animation can finish either before the click or during it.
+// A paused test clock also pauses automatic score dismissal.
 // A fast click requests the next level as soon as the last medal is confirmed.
 export async function advanceWithMedals(button: Locator) {
   const page = button.page();
+  if (await page.locator('.score-dialog').isVisible()) await page.locator('.score-dialog').click();
   const dialog = page.getByRole('dialog', { name: 'Nuovo traguardo!' });
   const confirm = () => confirmMedals(page);
   await page.addLocatorHandler(dialog, confirm);

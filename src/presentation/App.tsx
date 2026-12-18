@@ -1,3 +1,4 @@
+import { ProfilePage, Victory } from './Score';
 import { initialScore } from '../domain/score';
 import { recordResult, resolveDay } from '../application/achievements';
 import { medals } from '../domain/achievements';
@@ -117,7 +118,7 @@ function ProfileApp({
   const [profile, setProfile] = useState(initial.profile);
   const latest = useRef(profile);
   const [screen, setScreen] = useState<
-    'home' | 'game' | 'result' | 'collection' | 'settings' | 'achievements'
+    'home' | 'profile' | 'game' | 'result' | 'collection' | 'settings' | 'achievements'
   >('home');
   const [openingWave, setOpeningWave] = useState(false);
   // Keep the applied multiplier visible even after settlement and background previews.
@@ -149,21 +150,16 @@ function ProfileApp({
   const [awards, setAwards] = useState<string[]>([]);
   const [victoryPlaying, setVictoryPlaying] = useState(false);
   const advanceAfterAwards = useRef(false);
-  useEffect(() => {
-    if (!victoryPlaying) return;
-    // The victory entrance lasts 350 ms, its musical cue 546 ms.
-    const timer = window.setTimeout(() => setVictoryPlaying(false), 600);
-    return () => window.clearTimeout(timer);
-  }, [victoryPlaying]);
+
   const [bonus, setBonus] = useState<{ participation: boolean; background: boolean }>();
   useEffect(() => {
-    if (!bonus) return;
+    if (!bonus || victoryPlaying) return;
     const timer = setTimeout(
       () => setBonus(undefined),
       bonus.participation && bonus.background ? 5600 : 4000,
     );
     return () => clearTimeout(timer);
-  }, [bonus]);
+  }, [bonus, victoryPlaying]);
 
   function persist(next: Profile) {
     if (!access.active()) return false;
@@ -180,6 +176,7 @@ function ProfileApp({
       }
       // Commit ownership on victory. Only presentation waits for the recovery decision.
       if (completedCount(next) > completedCount(previous)) {
+        setVictoryPlaying(true);
         pendingBackgrounds.current = backgrounds.filter(
           (item) =>
             !isAvailable(item, ownedBackgrounds(previous)) &&
@@ -510,14 +507,6 @@ function ProfileApp({
     syncQueue();
   }
 
-  function showUnlocks(previous: Profile, next: Profile) {
-    setVictoryPlaying(true);
-    const unlocked = ownedBackgrounds(next).length > ownedBackgrounds(previous).length;
-    if (next.soundEffects !== false && pagePresent.current && !document.hidden) {
-      audio.play('victory', undefined, unlocked);
-    }
-  }
-
   function openPreview(item: Background) {
     setBonus(undefined);
     stopFeedback();
@@ -530,7 +519,12 @@ function ProfileApp({
     else if (previewScroll.current !== null) {
       window.scrollTo(0, previewScroll.current);
       previewScroll.current = null;
-    } else if (screen === 'collection' || screen === 'settings' || screen === 'achievements')
+    } else if (
+      screen === 'collection' ||
+      screen === 'settings' ||
+      screen === 'profile' ||
+      screen === 'achievements'
+    )
       window.scrollTo(0, 0);
   }, [screen, preview]);
 
@@ -562,7 +556,7 @@ function ProfileApp({
       if (game.status === 'lost') {
         setScreen('result');
         if (needsChoice()) setGate('end');
-      } else showUnlocks(current, next);
+      }
     } else {
       persist(next);
     }
@@ -604,7 +598,6 @@ function ProfileApp({
     }
     setProfile(next);
     if (next.session.game.status === 'won') {
-      showUnlocks(current, next);
       inGame.current = false;
       clock.checkpoint(false);
       setShowMigration(false);
@@ -709,6 +702,8 @@ function ProfileApp({
         />
       );
     }
+    if (screen === 'profile')
+      return <ProfilePage score={profile.score ?? initialScore} onHome={() => setScreen('home')} />;
     if (screen === 'achievements')
       return (
         <Achievements
@@ -750,6 +745,7 @@ function ProfileApp({
           updateButton={updateButton}
           message={message}
           reward={
+            !victoryPlaying &&
             rewards.length > 0 && (
               <Rewards
                 items={rewards}
@@ -778,7 +774,7 @@ function ProfileApp({
     }
     return (
       <Home
-        total={(profile.score ?? initialScore).total}
+        onProfile={() => setScreen('profile')}
         streak={
           <StreakPanel
             data={profile.streak}
@@ -819,7 +815,20 @@ function ProfileApp({
           screen === 'collection' ||
           screen === 'achievements') && <Scene key={active.id} item={active} />}
       {renderScreen()}
-      {bonus && !preview && (
+      {victoryPlaying && session && !gate && !profile.streak?.waitingWin && (
+        <Victory
+          lives={session.game.lives}
+          applied={attemptMultiplier}
+          audio={profile.soundEffects === false ? undefined : audio}
+          motion={profile.microanimations !== false}
+          onDone={() => {
+            setVictoryPlaying(false);
+            if (profile.soundEffects !== false && rewards.length && !document.hidden)
+              audio.play('unlock');
+          }}
+        />
+      )}
+      {bonus && !victoryPlaying && !preview && (
         <div role="status" className="streak-bonus">
           {bonus.participation && (
             <span>Complimenti! Hai giocato per 7 giornate e ottenuto 2 aiuti gratuiti.</span>

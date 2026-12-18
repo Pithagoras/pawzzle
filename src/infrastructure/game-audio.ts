@@ -123,7 +123,7 @@ export function createGameAudio() {
     if (sources.size && activePriority === priority.opening) stop();
   }
 
-  function play(sound: Sound, drag?: boolean, unlock = false) {
+  function play(sound: Sound, drag?: boolean) {
     cancelOpening();
     if (drag !== undefined) {
       const now = performance.now();
@@ -135,14 +135,11 @@ export function createGameAudio() {
       return;
     }
     const buffer = buffers.get(sound);
-    const reward = unlock ? buffers.get('unlock') : undefined;
-    if (!buffer && !reward) return;
+    if (!buffer) return;
     if (sources.size && activePriority > priority[sound]) return;
     stop();
     activePriority = priority[sound];
-    const start = context.currentTime;
-    if (buffer) schedule(buffer, start);
-    if (reward) schedule(reward, start + (buffer?.duration ?? 0));
+    schedule(buffer, context.currentTime);
   }
 
   // A short D-major bell motif with a soft second harmonic.
@@ -167,5 +164,23 @@ export function createGameAudio() {
     });
     schedule(buffer, context.currentTime);
   }
-  return { fanfare, prepare, play, startLevel, cancelOpening, stop };
+  // Three rising, softly struck glass notes. Use the same gain and lifecycle as game sounds.
+  function chime(index: number) {
+    if (context?.state !== 'running' || document.hidden || !context.createBuffer) return;
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(1, Math.round(0.34 * rate), rate);
+    const data = buffer.getChannelData(0);
+    const frequency = [659.25, 830.61, 987.77][index];
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate;
+      const phase = 2 * Math.PI * frequency * t;
+      data[i] =
+        0.21 *
+        Math.min(1, t * 280) *
+        Math.exp(-14 * t) *
+        (Math.sin(phase) + 0.25 * Math.sin(phase * 2.01) + 0.08 * Math.sin(phase * 3.98));
+    }
+    schedule(buffer, context.currentTime);
+  }
+  return { chime, fanfare, prepare, play, startLevel, cancelOpening, stop };
 }

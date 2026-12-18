@@ -618,9 +618,14 @@ body:has(.flow-screen) #root {
 }
 
 .home-albums {
-  display: flex;
-  justify-content: center;
-  gap: clamp(4px, 4vw, 24px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 0;
+}
+.home-albums .command-label {
+  padding-inline: 3px;
+  text-wrap: balance;
 }
 .home-settings {
   position: absolute;
@@ -1151,106 +1156,5 @@ body:has(.ambient-preview) {
 @keyframes reward-rise {
   from {
     transform: translateY(4px);
-  }
-}
-
-/* Score lives inside the existing HUD and statistics slot. */
-.home-score,
-.multiplier {
-  color: #602e0d;
-  background: linear-gradient(#fff6d5, #ffd888);
-  border: 1px solid #aa631e;
-  border-radius: 100px;
-  font-variant-numeric: tabular-nums;
-}
-.home-score {
-  padding: 2px 9px;
-  font-size: 0.85rem;
-}
-.multiplier-slot {
-  height: 100%;
-  display: grid;
-  place-items: center;
-}
-.multiplier {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 12px;
-  font:
-    bold 1.15rem/1.35 Georgia,
-    serif;
-  border-width: 2px;
-  box-shadow:
-    inset 0 0 0 2px #fff3bb,
-    0 2px 3px #37180166;
-}
-.multiplier::before,
-.multiplier::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  background: #ad5c15;
-}
-.multiplier[data-max='true'] {
-  background: linear-gradient(#ffeb8a, #ffad37);
-}
-.game[data-mode='won'] .game-mode-label,
-.game[data-mode='lost'] .game-mode-label,
-.score-award {
-  display: grid;
-  text-align: left;
-  line-height: 1.2;
-}
-.victory-caption,
-.score-reset,
-.score-next {
-  margin: 0;
-  font-size: 0.75rem;
-}
-.score-award {
-  justify-items: end;
-  gap: 1px;
-}
-.score-formula {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-.score-formula span {
-  display: flex;
-}
-.score-formula img {
-  width: 15px;
-  height: 15px;
-}
-.score-formula b {
-  font-weight: 900;
-  color: #20532e;
-}
-.score-next[data-max='true'] {
-  background: #ffdf8c;
-  color: #643405;
-  padding-inline: 5px;
-  border-radius: 6px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .game-mode[data-motion='victory'] .score-formula b {
-    animation: score-credit 0.32s ease-out 0.12s both;
-  }
-}
-@keyframes score-credit {
-  0% {
-    transform: translateY(3px);
-    opacity: 0;
-  }
-  55% {
-    transform: translateY(-1px) scale(1.09);
-  }
-  100% {
-    transform: none;
-    opacity: 1;
   }
 }

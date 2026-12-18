@@ -1,3 +1,4 @@
+import profileIcon from '../assets/commands/profile.svg';
 import trophy from '../assets/commands/trophy.svg';
 import { useId, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
@@ -25,7 +26,7 @@ interface ScreenProps {
 }
 
 export function Home({
-  total,
+  onProfile,
   streak,
   previousBuild,
   puzzle,
@@ -42,7 +43,7 @@ export function Home({
 }: ScreenProps & {
   streak?: ReactNode;
   completed: number;
-  total: number;
+  onProfile: () => void;
   previousBuild?: boolean;
   onResetProfile?: () => void;
   onCollection: () => void;
@@ -86,9 +87,6 @@ export function Home({
             <span>
               {completed} {completed === 1 ? 'puzzle completato' : 'puzzle completati'}
             </span>
-            <strong className="home-score">
-              {total.toLocaleString('it-IT')} {total === 1 ? 'punto' : 'punti'}
-            </strong>
           </p>
           <div className="home-albums">
             <Command icon={collection} onClick={onCollection}>
@@ -96,6 +94,9 @@ export function Home({
             </Command>
             <Command icon={trophy} onClick={onAchievements}>
               I miei traguardi
+            </Command>
+            <Command icon={profileIcon} onClick={onProfile}>
+              Il mio profilo
             </Command>
           </div>
           <button

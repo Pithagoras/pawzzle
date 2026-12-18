@@ -189,6 +189,7 @@ for (const level of [1, 10]) {
       await advanceWithMedals(command(page, 'Prossimo livello'));
       await expect(page.getByText('Livello 2', { exact: true })).toBeVisible();
     } else {
+      await page.locator('.score-dialog').click();
       await expect(page.locator('.ambient-reward')).toHaveCSS('animation-name', 'reward-enter');
       await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /il-rifugio/);
       const observe = command(page, 'Osserva');
