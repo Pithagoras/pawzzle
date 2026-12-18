@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { assigned, samples } from '../fixtures/grid11';
@@ -62,9 +63,71 @@ for (const mode of ['missing', 'reject', 'throw']) {
   });
 }
 
+// Only the failing WebKit case. No extra storage reads or waits in the race.
+function observeClose(key: string) {
+  const role = location.pathname.endsWith('.svg') ? 'external' : 'app';
+  const documentId = performance.timeOrigin;
+  const describe = (raw: string | null) => {
+    const p = raw && JSON.parse(raw);
+    return p && [p.session?.puzzleId, p.availableHints, p.session?.elapsedMs];
+  };
+  const log = (event: string, ...data: unknown[]) =>
+    console.debug(
+      'profile-close',
+      JSON.stringify([documentId, performance.now(), role, event, ...data]),
+    );
+  const { getItem, setItem } = Storage.prototype;
+  let lastRead: string | null = null;
+  Storage.prototype.getItem = function (k) {
+    const value = getItem.call(this, k);
+    if (k === key) lastRead = value;
+    return value;
+  };
+  Storage.prototype.setItem = function (k, v) {
+    setItem.call(this, k, v);
+    if (k === key)
+      log('write', describe(lastRead), describe(v), role === 'app' ? new Error().stack : undefined);
+  };
+  // Capture before the fixture suppresses delivery to the application.
+  window.addEventListener(
+    'storage',
+    (e) => {
+      if (e.key === key) log('storage', e.url, describe(e.oldValue), describe(e.newValue));
+    },
+    true,
+  );
+  for (const name of ['pagehide', 'visibilitychange'])
+    window.addEventListener(
+      name,
+      () => log(name, document.visibilityState, describe(lastRead)),
+      true,
+    );
+}
+
+test.afterEach(async ({ context }, info) => {
+  if (info.project.name !== 'webkit-iphone' || info.title !== 'stale snapshot close') return;
+  if (info.status === 'passed') return context.tracing.stop();
+  try {
+    // Record independent bytes only after a failure, without starting another editor.
+    const fresh = await context.newPage();
+    await fresh.goto('./icons/app-icon.svg');
+    const readings = [];
+    for (const tab of context.pages()) {
+      readings.push({ url: tab.url(), fresh: tab === fresh, raw: await saved(tab) });
+    }
+    await writeFile(info.outputPath('profile-after-failure.json'), JSON.stringify(readings));
+  } finally {
+    await context.tracing.stop({ path: info.outputPath('profile-close-trace.zip') });
+  }
+});
+
 for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'storage']) {
   test('stale snapshot ' + mode, async ({ page, context }) => {
     test.setTimeout(45000);
+    if (mode === 'close' && test.info().project.name === 'webkit-iphone') {
+      await context.tracing.start({ snapshots: true });
+      await context.addInitScript(observeClose, profileKey);
+    }
     const other = await context.newPage();
     await other.goto('./icons/app-icon.svg');
     await seed(page);
