@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { hintStates } from '../fixtures/hint-states';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
@@ -428,7 +429,7 @@ test('vince con un aiuto residuo, salva la statistica e conserva il saldo al liv
     availableHints: consumes ? 0 : 1,
     session: { hintsUsed: 2, game: { status: 'won', lives: 3, errors: 0 } },
   });
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect(help(page)).toBeEnabled({ enabled: !consumes });
   await expect(help(page)).toHaveAccessibleName(consumes ? 'Aiuto 0' : 'Aiuto 1');
   await page.reload();

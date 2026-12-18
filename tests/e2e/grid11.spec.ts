@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { test, expect } from '@playwright/test';
 import { assigned, samples } from '../fixtures/grid11';
@@ -36,7 +37,7 @@ for (const mixed of [true, false]) {
       const cells = page.locator('.board .cell');
       const button = (name: string) => page.getByRole('button', { name, exact: true });
       for (const i of samples.D57.solution) await cells.nth(i).dblclick();
-      await button('Prossimo livello').click();
+      await advanceWithMedals(button('Prossimo livello'));
       await expect(cells).toHaveCount(121);
       await full();
       expect((await read()).active).toEqual(samples.D58);

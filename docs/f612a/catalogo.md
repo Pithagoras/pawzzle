@@ -1,8 +1,8 @@
 # F6.12a · Catalogo ufficiale dei traguardi
 
-La bacheca presenta 28 alloggiamenti in sei famiglie, nell’ordine riportato sotto. Gli ID sono chiavi permanenti per le future medaglie, indipendenti da titolo, posizione e traduzioni. Il catalogo applicativo è in [achievements.ts](../../src/data/achievements.ts).
+La bacheca presenta 28 alloggiamenti in sei famiglie, nell’ordine riportato sotto. Gli ID sono chiavi permanenti per le medaglie, indipendenti da titolo, posizione e traduzioni. Il catalogo applicativo è in [achievements.ts](../../src/data/achievements.ts).
 
-In F6.12a la barra complessiva indica 0/28. Le barre individuali partono da zero e indicano il totale richiesto per i conteggi cumulativi e le serie. Il trattino identifica una condizione da soddisfare con una singola vittoria. Per «Nove vite» conta la vittoria successiva ai tentativi falliti. Nessun calcolo dal profilo, data simulata, sblocco o premio. Le soglie di Costanza sono indipendenti dai premi della collezione di sfondi.
+La barra complessiva parte da 0/28 e conta gli ID conquistati. Le barre individuali partono da zero e indicano il totale richiesto per i conteggi cumulativi e le serie. Il trattino identifica una condizione da soddisfare con una singola vittoria. Per «Nove vite» conta la vittoria successiva ai tentativi falliti. Dal rilascio F6.12b–c ogni ID corrisponde al file omonimo WebP in public/art/medals. Le soglie di Costanza sono indipendenti dai premi della collezione di sfondi.
 
 ## Progressione
 

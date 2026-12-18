@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { expect, test } from '@playwright/test';
 import { newSession } from '../../src/application/progression';
 import { catalog } from '../../src/data/catalog';
@@ -37,7 +38,7 @@ test('migra offline una partita 6×6 e assegna il nuovo catalogo dal livello suc
   await expect(oldBoard.getByRole('button').nth(mark)).toHaveAccessibleName(/croce$/);
   for (const cell of legacy.solution) await oldBoard.getByRole('button').nth(cell).dblclick();
   await expect(page.getByText('Ben fatto!')).toBeVisible();
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect(page.getByRole('group', { name: 'Tabellone 7 per 7' })).toBeVisible();
   const profile = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), profileKey);
   expect(profile).toMatchObject({

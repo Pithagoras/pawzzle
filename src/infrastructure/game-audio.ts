@@ -145,5 +145,27 @@ export function createGameAudio() {
     if (reward) schedule(reward, start + (buffer?.duration ?? 0));
   }
 
-  return { prepare, play, startLevel, cancelOpening, stop };
+  // A short D-major bell motif with a soft second harmonic.
+  function fanfare() {
+    if (context?.state !== 'running' || document.hidden || !context.createBuffer) return;
+    stop();
+    activePriority = priority.victory;
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(1, rate, rate);
+    const samples = buffer.getChannelData(0);
+    [587.33, 739.99, 880, 1174.66].forEach((frequency, index) => {
+      const offset = Math.round(rate * [0, 0.115, 0.23, 0.42][index]);
+      for (let i = offset; i < samples.length; i++) {
+        const t = (i - offset) / rate;
+        const phase = 2 * Math.PI * frequency * t;
+        samples[i] +=
+          0.18 *
+          Math.min(1, t * 160) *
+          Math.exp(-10 * t) *
+          (Math.sin(phase) + 0.22 * Math.sin(2 * phase));
+      }
+    });
+    schedule(buffer, context.currentTime);
+  }
+  return { fanfare, prepare, play, startLevel, cancelOpening, stop };
 }

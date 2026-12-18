@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { beforeReward } from '../fixtures/streak';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
@@ -513,7 +514,7 @@ test('sessione offline attraverso tre livelli con sorgenti audio limitate', asyn
       await cells(page).nth(cell).tap();
     }
     await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
-    if (index < 2) await command(page, 'Prossimo livello').click();
+    if (index < 2) await advanceWithMedals(command(page, 'Prossimo livello'));
   }
   await command(page, /^Home$/).click();
   const audio = await page.evaluate(() => ({

@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { assigned, samples } from '../fixtures/grid11';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -768,7 +769,7 @@ if (previous && rollback && sibling) {
       };
       const advance = async (solution: readonly number[]) => {
         for (const i of solution) await cells.nth(i).dblclick();
-        await button('Prossimo livello').click();
+        await advanceWithMedals(button('Prossimo livello'));
         await page.waitForFunction(
           (k) => JSON.parse(localStorage.getItem(k)!).procedural.reserve.length === 5,
           profileKey,

@@ -269,3 +269,7 @@ Review funzionale favorevole per F6.11.2, baseline 5639dbd. La [revisione F6.11.
 ## F6.11.4 · Collezione definitiva, in review locale
 
 Da b4d0bf3, [undici sfondi](f6114/consegna.md) con riconoscimento dal record storico. Pubblicazione sospesa fino alla review di Alberto e ChatGPT. F6.12 e F6.13 ferme.
+
+## F6.12b–c · Review locale
+
+Dalla baseline F6.12a 315a3f6, [sblocco dei 28 traguardi, medaglie e celebrazione](f612bc/consegna.md). Nessuna pubblicazione. F6.13 resta ferma.

@@ -1,3 +1,4 @@
+import { confirmMedals } from './next-level';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
@@ -210,6 +211,7 @@ test('mantiene posizione e marcature del tabellone alla vittoria e avanza solo s
   const next = page.getByRole('button', { name: 'Prossimo livello' });
   await next.dispatchEvent('click', { detail: 1 });
   await page.clock.runFor(60000);
+  await confirmMedals(page);
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
   await expect(page.getByRole('group', { name: /Tabellone 6 per 6/ })).toHaveCount(1);
   await page.reload();

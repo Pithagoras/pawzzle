@@ -1,3 +1,4 @@
+import { medals, type Album } from '../domain/achievements';
 import { restoreStreak } from '../application/streak';
 import { localStamp } from './streak-clock';
 import { INITIAL_HINTS, saveSession } from '../application/progression';
@@ -53,7 +54,10 @@ function parseProfile(
       !unlockedBackgrounds.every((id) => typeof id === 'string'))
   )
     return null;
+  const { achievements } = value;
+  if (achievements !== undefined && !validAlbum(achievements)) return null;
   const base = {
+    ...(achievements ? { achievements } : {}),
     ...(participation ? { participation } : {}),
     ...(unlockedBackgrounds ? { unlockedBackgrounds } : {}),
     ...(value.streak ? { streak: migrateStreak(value.streak) } : {}),
@@ -312,4 +316,22 @@ function validParticipation(p: unknown): p is import('../domain/participation').
     dates.add(entry.date);
     return true;
   });
+}
+
+function validAlbum(a: unknown): a is Album {
+  return (
+    object(a) &&
+    [a.wins, a.lastWin, a.failures, a.failureLevel, a.dayLevel, a.flawless, a.hard, a.days].every(
+      nonnegativeInteger,
+    ) &&
+    typeof a.series === 'string' &&
+    object(a.dates) &&
+    !Array.isArray(a.dates) &&
+    Object.entries(a.dates).every(
+      ([id, date]) =>
+        medals.some((m) => m.id === id) &&
+        typeof date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(date),
+    )
+  );
 }

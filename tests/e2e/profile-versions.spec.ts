@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { test, expect, type Page } from '@playwright/test';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { assigned, samples } from '../fixtures/grid11';
@@ -52,7 +53,7 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
           expect(await js(b)).not.toEqual(await js(a));
           await home(b).click();
           for (const i of samples.A52.solution) await b.locator('.board .cell').nth(i).dblclick();
-          await b.getByRole('button', { name: 'Prossimo livello' }).click();
+          await advanceWithMedals(b.getByRole('button', { name: 'Prossimo livello' }));
           await b.waitForFunction(
             (k) => JSON.parse(localStorage.getItem(k)!).procedural.reserve.length === 5,
             profileKey,

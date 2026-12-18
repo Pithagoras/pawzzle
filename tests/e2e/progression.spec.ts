@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -50,7 +51,7 @@ test('riprende Prova dalla Home offline, avanza una sola volta e riprova dopo la
   await page.getByRole('button', { name: 'Conferma' }).click();
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
   expect((await saved(page)).completedLevelIds).toEqual(['LEVEL_001']);
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect(page.getByText('Livello 2', { exact: true })).toBeVisible();
   const wrong = Array.from({ length: 36 }, (_, i) => i)
     .filter((i) => !catalog[1].solution.includes(i))

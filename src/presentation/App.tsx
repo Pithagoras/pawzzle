@@ -1,4 +1,6 @@
-import { Achievements } from './Achievements';
+import { recordResult, resolveDay } from '../application/achievements';
+import { medals } from '../domain/achievements';
+import { Achievements, Celebration } from './Achievements';
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
 import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../application/streak';
 import { decide, status, requestId, type Decision } from '../domain/streak';
@@ -140,6 +142,15 @@ function ProfileApp({
   const [updateReady, setUpdateReady] = useState(false);
   const update = useRef<ReturnType<typeof registerUpdate>>(undefined);
 
+  const [awards, setAwards] = useState<string[]>([]);
+  const [victoryPlaying, setVictoryPlaying] = useState(false);
+  const advanceAfterAwards = useRef(false);
+  useEffect(() => {
+    if (!victoryPlaying) return;
+    // The victory entrance lasts 350 ms, its musical cue 546 ms.
+    const timer = window.setTimeout(() => setVictoryPlaying(false), 600);
+    return () => window.clearTimeout(timer);
+  }, [victoryPlaying]);
   const [bonus, setBonus] = useState<{ participation: boolean; background: boolean }>();
   useEffect(() => {
     if (!bonus) return;
@@ -157,6 +168,12 @@ function ProfileApp({
     if (!readable.current) return false;
     try {
       writeProfile(next, access);
+      if (next.achievements !== previous.achievements && next.achievements) {
+        const earned = medals
+          .filter(({ id }) => next.achievements?.dates[id] && !previous.achievements?.dates[id])
+          .map((m) => m.id);
+        if (earned.length) setAwards((old) => [...old, ...earned]);
+      }
       if (!next.streak?.waitingWin) {
         const days = next.participation?.days;
         const participation =
@@ -367,6 +384,8 @@ function ProfileApp({
   function saveDecision(next: Profile) {
     const current = latest.current;
     if (!access.active() || next.streak === current.streak) return false;
+    resolveDay(current, next);
+    if (current.streak?.waitingWin && next.soundEffects !== false) audio.prepare();
     if (!persist(next)) {
       latest.current = current;
       return false;
@@ -387,6 +406,15 @@ function ProfileApp({
     return true;
   }
   function continueGame() {
+    if (awards.length) {
+      setBonus(undefined);
+      setVictoryPlaying(false);
+      advanceAfterAwards.current = true;
+      return;
+    }
+    continueAfterAwards();
+  }
+  function continueAfterAwards() {
     if (needsChoice()) {
       setGate('play');
       return;
@@ -464,6 +492,8 @@ function ProfileApp({
     setShowMigration(false);
     setPreviousBuild(false);
     setBonus(undefined);
+    setAwards([]);
+    advanceAfterAwards.current = false;
     setProfile(next);
     setRewards([]);
     setScreen('home');
@@ -471,6 +501,7 @@ function ProfileApp({
   }
 
   function showUnlocks(previous: Profile, next: Profile) {
+    setVictoryPlaying(true);
     const unlocked = ownedBackgrounds(next).length > ownedBackgrounds(previous).length;
     if (next.soundEffects !== false && pagePresent.current && !document.hidden) {
       audio.play('victory', undefined, unlocked);
@@ -514,6 +545,7 @@ function ProfileApp({
       logicalHint: undefined,
     });
     registerWin(current, next, localStamp());
+    recordResult(current, next, puzzle);
     if (terminal) {
       publish(next);
       setShowMigration(false);
@@ -555,6 +587,7 @@ function ProfileApp({
       session: { ...revealed.session, elapsedMs: current.session!.elapsedMs },
     };
     registerWin(current, next, localStamp());
+    recordResult(current, next, puzzle);
     if (!persist(next)) {
       latest.current = current;
       return null;
@@ -666,7 +699,14 @@ function ProfileApp({
         />
       );
     }
-    if (screen === 'achievements') return <Achievements onHome={() => setScreen('home')} />;
+    if (screen === 'achievements')
+      return (
+        <Achievements
+          album={profile.achievements}
+          run={profile.streak?.run}
+          onHome={() => setScreen('home')}
+        />
+      );
     if (screen === 'collection') {
       return (
         <Collection
@@ -776,6 +816,25 @@ function ProfileApp({
           {bonus.background && <strong>Complimenti! Hai sbloccato un nuovo sfondo.</strong>}
         </div>
       )}
+      {awards.length > 0 &&
+        !victoryPlaying &&
+        !bonus &&
+        !preview &&
+        !gate &&
+        !profile.streak?.waitingWin && (
+          <Celebration
+            ids={awards}
+            motion={profile.microanimations !== false}
+            sound={profile.soundEffects !== false ? audio.fanfare : undefined}
+            onDone={() => {
+              setAwards([]);
+              if (advanceAfterAwards.current) {
+                advanceAfterAwards.current = false;
+                continueAfterAwards();
+              }
+            }}
+          />
+        )}
       {profile.streak && (gate || profile.streak.waitingWin) && (
         <RecoveryDialog
           data={profile.streak}

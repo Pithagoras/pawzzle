@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { confirmRestart } from './confirm-restart';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -136,7 +137,7 @@ test('il passaggio di livello e il riavvio dopo sconfitta avviano una nuova onda
   const cells = grid(page).getByRole('button');
   await expect(grid(page)).not.toHaveAttribute('data-opening-wave');
   await cells.nth(first.solution.at(-1)!).dblclick();
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect(grid(page)).toHaveAttribute('data-opening-wave', 'true');
   const second = catalogV2[1];
   const wrong = second.regions

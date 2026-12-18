@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { readdirSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { freshProfile, newSession, type Profile } from '../../src/application/progression';
@@ -226,7 +227,7 @@ test('B-E 11×11 salva aiuti, tempo, Prova, errori e vittoria offline', async ({
   await cmd(/^Conferma$/);
   expect((await read(page)).session!.game.board[remaining[0]]).toBe('paw');
   for (const i of remaining.slice(1)) await cells.nth(i).dblclick();
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect.poll(async () => (await read(page)).procedural?.active?.level).toBe(59);
   expect((await read(page)).procedural?.completed).toBe(48);
 });

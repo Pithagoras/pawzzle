@@ -1,9 +1,12 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { emptyAlbum, progress, medals, type Album } from '../domain/achievements';
+import { status, type Streak } from '../domain/streak';
+const image = (id: string) => import.meta.env.BASE_URL + 'art/medals/' + id + '.webp';
+import { achievementFamilies } from '../data/achievements';
 import back from '../assets/commands/back.svg';
 import './achievements.css';
 
-import { achievementFamilies } from '../data/achievements';
-
-const total = achievementFamilies.reduce((sum, family) => sum + family.entries.length, 0);
+const total = medals.length;
 
 function Sprig() {
   return (
@@ -14,7 +17,17 @@ function Sprig() {
   );
 }
 
-export function Achievements({ onHome }: { onHome: () => void }) {
+export function Achievements({
+  album = emptyAlbum(),
+  run,
+  onHome,
+}: {
+  album?: Album;
+  run?: Streak['run'];
+  onHome: () => void;
+}) {
+  const count = Object.keys(album.dates).length;
+  const current = status(run, Date.now()).label === 'Interrotto' ? { ...album, days: 0 } : album;
   return (
     <main className="album">
       <header>
@@ -29,41 +42,121 @@ export function Achievements({ onHome }: { onHome: () => void }) {
       <div className="album-pages" tabIndex={0} role="region" aria-label="Medaglie">
         <div className="album-total">
           <strong>Medaglie conquistate</strong>
-          <b>0/{total}</b>
-          <progress value={0} max={total} aria-label="Medaglie conquistate" />
+          <b>
+            {count}/{total}
+          </b>
+          <progress value={count} max={total} aria-label="Medaglie conquistate" />
         </div>
         {achievementFamilies.map((f) => (
           <section key={f.name}>
             <h2>{f.name}</h2>
-            {f.entries.map((slot) => (
-              <article key={slot.id} data-achievement={slot.id}>
-                <div className="socket" role="img" aria-label="Medaglia da conquistare">
-                  <svg viewBox="0 0 24 28" aria-hidden="true">
-                    <rect x="2" y="11" width="20" height="16" rx="3" />
-                    <path
-                      d="M6 12V8a6 6 0 0 1 12 0v4"
-                      stroke="currentColor"
-                      fill="none"
-                      strokeWidth="3"
-                    />
-                    <path d="M12 17v4" stroke="#ffe0ab" strokeWidth="2.5" strokeLinecap="round" />
-                  </svg>
-                </div>
-                <div className="album-copy">
-                  <h3>{slot.title}</h3>
-                  <p>{slot.description}</p>
-                  {slot.target && (
-                    <div className="album-meter">
-                      <progress value={0} max={slot.target} aria-label={slot.title} />
-                      0/{slot.target}
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
+            {f.entries.map((slot) => {
+              const date = album.dates[slot.id];
+              const amount = date ? slot.target : progress(slot.id, current);
+              return (
+                <article key={slot.id} data-achievement={slot.id}>
+                  <div
+                    className="socket"
+                    role="img"
+                    aria-label={date ? 'Medaglia conquistata' : 'Medaglia da conquistare'}
+                  >
+                    {date ? (
+                      <img src={image(slot.id)} alt="" />
+                    ) : (
+                      <svg viewBox="0 0 24 28" aria-hidden="true">
+                        <rect x="2" y="11" width="20" height="16" rx="3" />
+                        <path
+                          d="M6 12V8a6 6 0 0 1 12 0v4"
+                          stroke="currentColor"
+                          fill="none"
+                          strokeWidth="3"
+                        />
+                        <path
+                          d="M12 17v4"
+                          stroke="#ffe0ab"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="album-copy">
+                    <h3>{slot.title}</h3>
+                    <p>{slot.description}</p>
+                    {slot.target && (
+                      <div className="album-meter">
+                        <progress value={amount} max={slot.target} aria-label={slot.title} />
+                        {amount}/{slot.target}
+                      </div>
+                    )}
+                    {date && <time dateTime={date}>{date.split('-').reverse().join('/')}</time>}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         ))}
       </div>
     </main>
+  );
+}
+
+export function Celebration({
+  ids,
+  motion,
+  sound,
+  onDone,
+}: {
+  ids: string[];
+  motion: boolean;
+  sound?: () => void;
+  onDone: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+  const slot = medals.find((m) => m.id === ids[index])!;
+  const src = image(slot.id);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => sound?.(), motion ? 300 : 0);
+    return () => window.clearTimeout(timer);
+  }, [sound, index, motion]);
+  return (
+    <dialog
+      ref={ref}
+      className="medal-dialog"
+      data-motion={motion}
+      aria-labelledby="award-heading"
+      onCancel={(event) => event.preventDefault()}
+    >
+      <h2 id="award-heading">Nuovo traguardo!</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <div key={slot.id} className="medal-art">
+          <img src={src} alt="" />
+          <i style={{ maskImage: 'url(' + src + ')', WebkitMaskImage: 'url(' + src + ')' }} />
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span>
+        </div>
+        <h3>{slot.title}</h3>
+        <p>{slot.description}</p>
+        {ids.length > 1 && (
+          <small>
+            {index + 1} / {ids.length}
+          </small>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => (index + 1 === ids.length ? onDone() : setIndex(index + 1))}
+      >
+        Continua
+      </button>
+    </dialog>
   );
 }

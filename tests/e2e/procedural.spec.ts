@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { HINT_CONSUMPTION_ENABLED as consumes } from '../../src/application/hints';
 import { confirmRestart } from './confirm-restart';
 import { useLegacyCatalogFixture } from './legacy-catalog-fixture';
@@ -257,7 +258,7 @@ test('migra la fine del catalogo, genera offline e conserva lo stesso puzzle nei
   await expect(page.getByRole('heading', { name: 'Ben fatto!' })).toBeVisible();
   expect(await grid.boundingBox()).toEqual(placement);
   await expect(grid.locator('button:disabled')).toHaveCount(first.size ** 2);
-  await page.getByRole('button', { name: 'Prossimo livello' }).click();
+  await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
   await expect(page.getByText('Livello 12', { exact: true })).toBeVisible();
   expect(await saved(page)).toMatchObject({
     availableHints: consumes ? 6 : 7,

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { profileKey } from '../../src/infrastructure/profile-storage';
 import { assigned, samples } from '../fixtures/grid11';
+import { advanceWithMedals } from './next-level';
 const base = () => assigned('A52', ['A53', 'A54', 'A55', 'A56', 'A57']);
 const saved = (page: Page) => page.evaluate((k) => localStorage.getItem(k), profileKey);
 const home = (page: Page) => page.locator('.home-continue');
@@ -107,7 +108,7 @@ for (const mode of ['trial', 'hint', 'advance', 'reset', 'timer', 'close', 'stor
     });
     if (mode === 'trial') await button('Undo').click();
     if (mode === 'hint') await button('Utilizza aiuto').click();
-    if (mode === 'advance') await button('Prossimo livello').click();
+    if (mode === 'advance') await advanceWithMedals(button('Prossimo livello'));
     if (mode === 'reset')
       await page.getByRole('dialog').getByRole('button', { name: 'Reset profilo' }).click();
     if (mode === 'close') {

@@ -21,6 +21,7 @@ export interface Session {
 }
 
 export interface Profile {
+  achievements?: import('../domain/achievements').Album;
   streak?: import('../domain/streak').Streak;
   participation?: import('../domain/participation').Participation;
   unlockedBackgrounds?: string[];

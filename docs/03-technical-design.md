@@ -172,3 +172,9 @@ Il pannello della Collezione calcola il totale sbloccato e la soglia mancante pi
 ## F6.11.3 · Persistenza di serie, partecipazione e collezione
 
 Il [contratto aggiornato](f6113/consegna.md) conserva streak v2. run.count 1 è visibile per 24 ore dall’ultima vittoria, senza preavviso o recupero. waitingWin registra un risultato già acquisito in attesa di attribuzione alla serie. La partecipazione v1 è separata e registra subito la data della vittoria. Il totale deriva dalle date univoche, senza ricostruire lo storico precedente. ProfileAccess protegge la scrittura unica di profilo, partecipazione, saldo aiuti, sblocchi e consumo di Freeze. Gli id degli sfondi sono indipendenti dalla selezione. Le vecchie ricevute restano leggibili. La configurazione streakMilestones in src/domain/streak.ts associa le soglie agli id pubblicati in public/backgrounds-manifest.json. restoreStreak integra gli ID mancanti in base al record con earnedBackgrounds. La rilettura a diritti invariati conserva lo stesso profilo. Nessun servizio remoto. RewardedService rimane un contratto. Le simulazioni sono confinate alla build regression.
+
+## F6.12b–c · Medaglie persistenti
+
+Il campo opzionale `achievements` fa parte dello stesso salvataggio del risultato. Il dominio conserva vittorie, serie impeccabile, vittorie HARD o superiori senza aiuti, livello e numero di sconfitte, identificativo serie, giorni maturati e date locali per ID. Le chiavi lastWin e dayLevel distinguono la vittoria dalla sua eventuale conferma differita nello streak. La prima data per ID resta immutabile. Il lettore valida i contatori e gli ID. Nessuna migrazione o scansione delle vittorie storiche.
+
+Dopo la scrittura protetta, la presentazione accoda soltanto i nuovi ID in memoria. Il Service Worker include i WebP nella precache. La fanfara sintetizzata con Web Audio usa il contesto audio di gioco. [Verifiche e immagini](f612bc/consegna.md).

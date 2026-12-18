@@ -117,6 +117,10 @@ La partecipazione parte dalla prima vittoria dopo l’attivazione. La prima vitt
 
 Per serie di almeno due giorni da 24 ore incluse a 48 escluse una modale separata impone la scelta prima di iniziare, riprendere o ricominciare. Se la scadenza arriva in partita si termina senza interruzioni. Il risultato viene salvato subito e la vittoria conteggiata nella serie soltanto dopo la decisione. La protezione con pubblicità completata oppure un Freeze offline conserva la serie senza incremento autonomo e senza rinviare la scadenza. Le opzioni indisponibili sono disabilitate. Continuare senza recuperare è sempre libero e azzera la serie. Da 48 ore nessun recupero. Record, premi e traguardi rimangono. [Contratto e premi](f6113/consegna.md).
 
-## F6.12a · I miei traguardi
+## F6.12a–c · I miei traguardi
 
-Il trofeo in Home apre la bacheca con ritorno sempre accessibile. Il [catalogo ufficiale](f612a/catalogo.md) definisce ordine, identificativi, testi e barre individuali dei 28 traguardi. La bacheca mostra 0/28 e alloggiamenti vuoti, senza sblocchi, date o progressi simulati. Non legge lo storico per attribuire medaglie.
+Il trofeo in Home apre la bacheca con ritorno sempre accessibile. Il [catalogo ufficiale](f612a/catalogo.md) definisce ordine, identificativi, testi e barre individuali dei 28 traguardi. La bacheca parte da 0/28. Mostra il lucchetto fino allo sblocco, poi la medaglia e la data locale della prima conquista. I contatori individuali si fermano al traguardo raggiunto. Le medaglie sono permanenti, senza premi consumabili e senza ricostruzione dallo storico.
+
+Contano soltanto i risultati registrati dopo l’attivazione. Costanza segue la serie corrente e conta le nuove date valide. La decisione di recupero può conservare la continuità, senza aggiungere una giornata. Velocità usa il tempo attivo completo e soglie strette. Maestria usa la difficoltà assegnata e considera entrambi i tipi di aiuto. Una sconfitta o una vittoria con errori interrompe la sequenza impeccabile. I tentativi falliti sono sconfitte sullo stesso livello. Un riavvio volontario non costituisce una sconfitta.
+
+La modale «Nuovo traguardo!» segue la vittoria, l’eventuale decisione di recupero e gli avvisi dei premi. «Continua» scorre gli sblocchi in ordine di catalogo. La fanfara rispetta gli effetti sonori. La preferenza di movimento ridotto o la disattivazione delle microanimazioni elimina gli effetti animati. Riapertura e bacheca non ripetono le celebrazioni.

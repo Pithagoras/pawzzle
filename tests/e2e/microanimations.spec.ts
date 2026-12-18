@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { beforeReward } from '../fixtures/streak';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -185,7 +186,7 @@ for (const level of [1, 10]) {
     expect((await persisted(page)).completedLevelIds).toHaveLength(level);
     expect(await board.boundingBox()).toEqual(bounds);
     if (level === 1) {
-      await command(page, 'Prossimo livello').click();
+      await advanceWithMedals(command(page, 'Prossimo livello'));
       await expect(page.getByText('Livello 2', { exact: true })).toBeVisible();
     } else {
       await expect(page.locator('.ambient-reward')).toHaveCSS('animation-name', 'reward-enter');

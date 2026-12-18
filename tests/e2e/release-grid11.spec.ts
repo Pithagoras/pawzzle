@@ -1,3 +1,4 @@
+import { advanceWithMedals } from './next-level';
 import { execFileSync } from 'node:child_process';
 import { catalog } from '../../src/data/catalog';
 import { catalogV2 } from '../../src/data/catalog-v2';
@@ -97,7 +98,7 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
         }
         await home(a).click();
         for (const i of samples.A52.solution) await a.locator('.board .cell').nth(i).dblclick();
-        await a.getByRole('button', { name: 'Prossimo livello' }).click();
+        await advanceWithMedals(a.getByRole('button', { name: 'Prossimo livello' }));
         await full(a);
         await a.locator('.game-home').click();
         const snapshot = (p: Page) => p.evaluate((k) => localStorage.getItem(k), profileKey);
@@ -333,7 +334,7 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
       });
       await home(page).click();
       for (const i of samples.A52.solution) await page.locator('.board .cell').nth(i).dblclick();
-      await page.getByRole('button', { name: 'Prossimo livello' }).click();
+      await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
       await page.locator('.game-home').click();
       const update = page.getByRole('button', { name: 'Aggiorna Pawzzle' });
       await update.waitFor({ timeout: 5000 });
@@ -397,7 +398,7 @@ if (previous && rollback && process.env.PAWZZLE_RELEASE_PROBES === '1') {
         await home(page).click();
         for (const i of progress.active!.solution)
           await page.locator('.board .cell').nth(i).dblclick();
-        await page.getByRole('button', { name: 'Prossimo livello' }).click();
+        await advanceWithMedals(page.getByRole('button', { name: 'Prossimo livello' }));
         await full(page);
         const current = await read(page);
         expect(current.active).toEqual(progress.reserve[0]);
