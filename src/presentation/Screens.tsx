@@ -37,6 +37,7 @@ export function Home({
   preparing,
   onRetry,
   onResetProfile,
+  onResetAchievements,
   onCollection,
   onAchievements,
   onSettings,
@@ -46,11 +47,11 @@ export function Home({
   onProfile: () => void;
   previousBuild?: boolean;
   onResetProfile?: () => void;
+  onResetAchievements?: () => void;
   onCollection: () => void;
   onAchievements: () => void;
   onSettings: () => void;
 }) {
-  const resetDialog = useRef<HTMLDialogElement>(null);
   return (
     <main className="flow-screen">
       <h1>
@@ -115,39 +116,63 @@ export function Home({
       {onResetProfile && (
         <section className="testing-tools" aria-labelledby="testing-tools-title">
           <h2 id="testing-tools-title">Strumenti di collaudo</h2>
-          <Command icon={restart} onClick={() => resetDialog.current?.showModal()}>
-            Reset profilo
-          </Command>
-          <dialog
-            ref={resetDialog}
-            className="hint-dialog"
-            aria-labelledby="reset-title"
-            aria-describedby="reset-description"
-          >
-            <h2 id="reset-title">Reset profilo</h2>
-            <p id="reset-description">
-              Tutti i progressi verranno cancellati. L’operazione è irreversibile.
-            </p>
-            <form method="dialog">
-              <button type="submit" className="flow-secondary" autoFocus>
-                Annulla
-              </button>
-            </form>
-            <button
-              type="button"
-              className="flow-primary"
-              onClick={() => {
-                resetDialog.current?.close();
-                onResetProfile();
-              }}
-            >
-              Reset profilo
-            </button>
-          </dialog>
+          <ResetCommand title="Reset profilo" onConfirm={onResetProfile}>
+            Tutti i progressi verranno cancellati. L’operazione è irreversibile.
+          </ResetCommand>
+          {onResetAchievements && (
+            <ResetCommand title="Reset achievement" onConfirm={onResetAchievements}>
+              Cancellerai solo le medaglie, le date e i progressi dei traguardi. L’operazione è
+              irreversibile.
+            </ResetCommand>
+          )}
         </section>
       )}
       {message && <p role="status">{message}</p>}
     </main>
+  );
+}
+
+function ResetCommand({
+  title,
+  onConfirm,
+  children,
+}: {
+  title: string;
+  onConfirm: () => void;
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  return (
+    <>
+      <Command icon={restart} onClick={() => dialog.current?.showModal()}>
+        {title}
+      </Command>
+      <dialog
+        ref={dialog}
+        className="hint-dialog"
+        aria-labelledby={id}
+        aria-describedby={id + '-description'}
+      >
+        <h2 id={id}>{title}</h2>
+        <p id={id + '-description'}>{children}</p>
+        <form method="dialog">
+          <button type="submit" className="flow-secondary" autoFocus>
+            Annulla
+          </button>
+        </form>
+        <button
+          type="button"
+          className="flow-primary"
+          onClick={() => {
+            dialog.current?.close();
+            onConfirm();
+          }}
+        >
+          {title}
+        </button>
+      </dialog>
+    </>
   );
 }
 

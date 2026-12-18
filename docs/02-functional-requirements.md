@@ -146,3 +146,7 @@ Cinque impronte e il numero ×1–×5 indicano il moltiplicatore. Le impronte at
 Dopo il salvataggio della vittoria e l’eventuale decisione di recupero, la modale «Ben fatto!» mostra i cuori residui e il medaglione del fattore applicato. Il conteggio parte da zero. Ogni cuore si illumina, aggiunge il fattore al conteggio e produce una nota crescente se gli effetti sonori sono attivi. Il risultato finale brilla, poi si illumina la nuova impronta o l’intera serie al massimo. Riduci movimento o microanimazioni disattivate presentano direttamente il risultato definitivo.
 
 La modale si chiude automaticamente entro circa due secondi o con un nuovo tap. Seguono eventuali avvisi di ricompensa e celebrazioni dei traguardi, senza sovrapposizioni. Il puzzle resta completato, con tempo, errori e aiuti. Solo il giocatore può avanzare. Riaprire l’app non ripete né la celebrazione né l’accredito.
+
+## Strumenti di collaudo · Reset achievement
+
+Accanto a Reset profilo, Reset achievement richiede conferma esplicita e svuota solo la bacheca (0/28), date, contatori individuali e coda delle celebrazioni. Il reset persiste offline. I progressi ripartono dai nuovi eventi senza importare lo storico. Partita, livello, puzzle completati, punteggio, moltiplicatore, streak, partecipazione, aiuti, Freeze, sfondi e preferenze restano invariati. Entrambi i comandi sono esclusivi del collaudo e vanno rimossi prima della distribuzione pubblica.

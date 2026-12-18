@@ -1,7 +1,7 @@
 import { ProfilePage, Victory } from './Score';
 import { initialScore } from '../domain/score';
 import { recordResult, resolveDay } from '../application/achievements';
-import { medals } from '../domain/achievements';
+import { emptyAlbum, medals } from '../domain/achievements';
 import { Achievements, Celebration } from './Achievements';
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
 import { registerWin, ownedBackgrounds } from '../application/streak';
@@ -481,6 +481,18 @@ function ProfileApp({
     setScreen('home');
   }
 
+  function resetAchievements() {
+    const current = latest.current;
+    const next = { ...current, achievements: emptyAlbum() };
+    if (!persist(next)) {
+      latest.current = current;
+      return;
+    }
+    setAwards([]);
+    advanceAfterAwards.current = false;
+    setProfile(next);
+  }
+
   function resetProfile() {
     stopFeedback();
     queue.current?.update(false);
@@ -801,6 +813,7 @@ function ProfileApp({
         preparing={preparing}
         onRetry={retryPuzzle}
         onResetProfile={enableProfileReset ? resetProfile : undefined}
+        onResetAchievements={enableProfileReset && readable.current ? resetAchievements : undefined}
         updateButton={updateButton}
         message={error}
       />
