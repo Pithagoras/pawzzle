@@ -685,7 +685,7 @@ Confrontare con `ae7ee03` su Chromium e WebKit a 320×568, 390×844, 430×932 e 
 
 ### Verifica F6.3e
 
-Controllare nella Collezione il pannello con 0, 4 e 9 livelli completati, il singolare a un livello dalla soglia e il riepilogo completo con 10 e 11 livelli. Verificare su Chromium e WebKit le viewport 320×568, 390×844, 430×932 e 1280×900. Ripetere dopo reset e offline. Usare un manifesto simulato con soglie fuori ordine per verificare la riapertura dello stato incompleto e la scelta della soglia mancante più bassa. [Consegna F6.3e](f63/prossima-ricompensa.md)
+Verificare le dieci soglie da 10 a 500 puzzle, le vittorie immediatamente precedenti e successive e la conservazione dei diritti. Controllare [prima](collection/prima.png) e [dopo](collection/dopo.png) il decimo puzzle, la sequenza con partecipazione, recupero e medaglie e il riepilogo completo a 11/11 sfondi. Verificare su Chromium e WebKit le viewport 320×568, 390×844, 430×932 e 1280×900. Ripetere dopo reset e offline. Verificare che gli sblocchi preesistenti e le soglie trascorse siano esclusi dalla prossima ricompensa. [Consegna F6.3e](f63/prossima-ricompensa.md)
 
 ### Verifica F6.4
 

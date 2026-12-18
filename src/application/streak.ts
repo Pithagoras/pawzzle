@@ -27,14 +27,7 @@ export function registerWin(before: Profile, next: Profile, time: Stamp) {
   const { participation, hints } = participate(next.participation, level, stamp);
   next.participation = participation;
   next.availableHints += hints;
-  next.unlockedBackgrounds = earnedBackgrounds(next.streak.record, ownedBackgrounds(before));
-}
-
-export function unlockAfterChoice(profile: Profile): Profile {
-  return {
-    ...profile,
-    unlockedBackgrounds: earnedBackgrounds(profile.streak?.record ?? 0, ownedBackgrounds(profile)),
-  };
+  next.unlockedBackgrounds = earnedBackgrounds(level, ownedBackgrounds(before));
 }
 
 // Balance and receipts are committed as one profile, including legacy awards.
@@ -68,10 +61,5 @@ export function restoreStreak(profile: Profile, at: number) {
     else if (current.run.recovered)
       current = { ...current, run: { ...current.run, recovered: false } };
   }
-  const owned = earnedBackgrounds(current.record, ownedBackgrounds(profile));
-  const restored =
-    current === s && owned.length === ownedBackgrounds(profile).length
-      ? profile
-      : { ...profile, streak: current, unlockedBackgrounds: owned };
-  return creditLegacyHints(restored, at);
+  return creditLegacyHints(current === s ? profile : { ...profile, streak: current }, at);
 }

@@ -1,7 +1,6 @@
-import { backgrounds, backgroundUrl, isAvailable, requiredStreak } from '../data/backgrounds';
 import { participationReward } from '../domain/participation';
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
-import { type Decision, status, requestId, streakMilestones, type Streak } from '../domain/streak';
+import { type Decision, status, requestId, type Streak } from '../domain/streak';
 import './streak.css';
 
 function duration(ms: number) {
@@ -12,12 +11,10 @@ function duration(ms: number) {
 }
 export function StreakPanel({
   data,
-  owned,
   played,
   onTestFreeze,
 }: {
   data?: Streak;
-  owned?: string[];
   played: number;
   onTestFreeze: () => boolean;
 }) {
@@ -36,11 +33,6 @@ export function StreakPanel({
 
   const { label, left } = status(data?.run, now);
   const count = label === 'Interrotto' ? 0 : (data?.run.count ?? 0);
-  const target = streakMilestones.find((m) => m.target > count)?.target;
-  const next = streakMilestones
-    .filter((m) => m.target > count)
-    .map((m) => backgrounds.find((item) => item.id === m.backgroundId))
-    .find((item) => item && !isAvailable(item, owned));
   const progress = played ? ((played - 1) % participationReward.days) + 1 : 0;
 
   return (
@@ -80,21 +72,6 @@ export function StreakPanel({
             : label + (left ? ' · ' + duration(left) : '')}
         </p>
         <div role="status">{message}</div>
-        <section className="streak-goal">
-          {next && <img src={backgroundUrl(next.thumbnail)} alt="" />}
-          <div>
-            <strong>
-              {target ? 'Prossimo traguardo · ' + target + ' giorni' : 'Traguardi completati'}
-            </strong>
-            {target && <progress value={count} max={target} aria-label="Verso il traguardo" />}
-            {next && (
-              <span>
-                {next.title}
-                {requiredStreak(next) !== target ? ' · ' + requiredStreak(next) + ' giorni' : ''}
-              </span>
-            )}
-          </div>
-        </section>
         <section className="attendance">
           <strong>Premio di partecipazione</strong>
           <div className="day-track" aria-hidden="true">

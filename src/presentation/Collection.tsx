@@ -1,11 +1,10 @@
-import { status, type Streak } from '../domain/streak';
-import { memo, useState, useEffect } from 'react';
+import { memo, useState } from 'react';
 import {
   backgrounds,
   backgroundUrl,
   collectionProgress,
   isAvailable,
-  requiredStreak,
+  requiredPuzzles,
 } from '../data/backgrounds';
 import type { Background } from '../data/backgrounds';
 import { Command } from './Command';
@@ -46,28 +45,22 @@ function Thumbnail({ item, described = false }: { item: Background; described?: 
 
 export function Collection({
   owned,
-  streak,
+  completed,
   activeId,
   onSelect,
   onPreview,
   onHome,
 }: {
   owned?: string[];
-  streak?: Streak;
+  completed: number;
   activeId: string;
   onSelect: (item: Background) => void;
   onPreview: (item: Background) => void;
   onHome: () => void;
 }) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const count = status(streak?.run, now).label === 'Interrotto' ? 0 : (streak?.run.count ?? 0);
-  const { unlocked, next } = collectionProgress(backgrounds, owned);
-  const goal = next ? requiredStreak(next)! : 0;
-  const remaining = goal - count;
+  const { unlocked, next } = collectionProgress(backgrounds, owned, completed);
+  const goal = next ? requiredPuzzles(next)! : 0;
+  const remaining = goal - completed;
   return (
     <main className="collection-screen">
       <header className="ambient-panel">
@@ -95,23 +88,25 @@ export function Collection({
               <Thumbnail key={next.id} item={next} />
               <div>
                 <strong>{next.title}</strong>
-                <p>{remaining === 1 ? 'Manca 1 giorno' : `Mancano ${remaining} giorni`}</p>
+                <p>{remaining === 1 ? 'Manca 1 puzzle' : `Mancano ${remaining} puzzle`}</p>
                 <progress
                   aria-label="Progresso verso la prossima ricompensa"
-                  value={count}
+                  value={completed}
                   max={goal}
                 />
                 <p>
-                  {count}/{goal} giorni in serie
+                  {completed}/{goal} puzzle completati
                 </p>
               </div>
             </div>
           </div>
-        ) : (
+        ) : unlocked === backgrounds.length ? (
           <div className="collection-complete">
             <h2>Collezione completa!</h2>
             <p>Hai sbloccato tutti gli sfondi disponibili.</p>
           </div>
+        ) : (
+          <p>Hai raggiunto l’ultima soglia di sblocco.</p>
         )}
       </section>
       <div className="ambient-cards">
@@ -130,7 +125,7 @@ export function Collection({
                   ? item.id === activeId
                     ? 'In uso'
                     : 'Disponibile'
-                  : `Bloccato · Serie di ${requiredStreak(item)} giorni`}
+                  : `Bloccato · ${requiredPuzzles(item)} puzzle completati`}
               </p>
               {available && (
                 <>

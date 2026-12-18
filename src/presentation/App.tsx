@@ -2,7 +2,7 @@ import { recordResult, resolveDay } from '../application/achievements';
 import { medals } from '../domain/achievements';
 import { Achievements, Celebration } from './Achievements';
 import { StreakPanel, RecoveryDialog } from './StreakPanel';
-import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../application/streak';
+import { registerWin, ownedBackgrounds } from '../application/streak';
 import { decide, status, requestId, type Decision } from '../domain/streak';
 import { participationReward } from '../domain/participation';
 import { localStamp } from '../infrastructure/streak-clock';
@@ -122,6 +122,7 @@ function ProfileApp({
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Background | null>(null);
   const previewScroll = useRef<number | null>(null);
+  const pendingBackgrounds = useRef<Background[]>([]);
   const [rewards, setRewards] = useState<Background[]>([]);
   const inGame = useRef(false);
   const pagePresent = useRef(true);
@@ -174,6 +175,14 @@ function ProfileApp({
           .map((m) => m.id);
         if (earned.length) setAwards((old) => [...old, ...earned]);
       }
+      // Commit ownership on victory. Only presentation waits for the recovery decision.
+      if (completedCount(next) > completedCount(previous)) {
+        pendingBackgrounds.current = backgrounds.filter(
+          (item) =>
+            !isAvailable(item, ownedBackgrounds(previous)) &&
+            isAvailable(item, ownedBackgrounds(next)),
+        );
+      }
       if (!next.streak?.waitingWin) {
         const days = next.participation?.days;
         const participation =
@@ -181,11 +190,8 @@ function ProfileApp({
           days.length % participationReward.days === 0 &&
           (days.length !== (previous.participation?.days.length ?? 0) ||
             previous.streak?.waitingWin?.level === days.at(-1)?.level);
-        const unlocked = backgrounds.filter(
-          (item) =>
-            !isAvailable(item, ownedBackgrounds(previous)) &&
-            isAvailable(item, ownedBackgrounds(next)),
-        );
+        const unlocked = pendingBackgrounds.current;
+        pendingBackgrounds.current = [];
         if (unlocked.length) setRewards(unlocked);
         if (participation || unlocked.length)
           setBonus({ participation, background: !!unlocked.length });
@@ -399,7 +405,7 @@ function ProfileApp({
     const ad = import.meta.env.MODE === 'regression' ? 'completed' : 'unavailable';
     const time = localStamp();
     const streak = decide(current.streak, key, choice, time, ad);
-    if (!saveDecision(unlockAfterChoice({ ...current, streak }))) return false;
+    if (!saveDecision({ ...current, streak })) return false;
     setGate(null);
     if (gate === 'play') continueGame();
     if (gate === 'restart' && puzzle) reset(puzzle);
@@ -711,7 +717,7 @@ function ProfileApp({
       return (
         <Collection
           owned={ownedBackgrounds(profile)}
-          streak={profile.streak}
+          completed={completed}
           activeId={active.id}
           onSelect={selectBackground}
           onPreview={openPreview}
@@ -770,7 +776,6 @@ function ProfileApp({
         streak={
           <StreakPanel
             data={profile.streak}
-            owned={ownedBackgrounds(profile)}
             played={profile.participation?.days.length ?? 0}
             onTestFreeze={() => {
               const current = latest.current;

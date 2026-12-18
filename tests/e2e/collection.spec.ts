@@ -1,3 +1,4 @@
+import { emptyAlbum } from '../../src/domain/achievements';
 import { backgrounds } from '../../src/data/backgrounds';
 import { beforeReward } from '../fixtures/streak';
 import { confirmRestart } from './confirm-restart';
@@ -81,7 +82,7 @@ async function documentBounds(locator: Locator) {
 async function selectOrbital(page: Page) {
   await catalogButton(page).click();
   await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
-  await expect(page.getByRole('progressbar')).toHaveAttribute('max', '3');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('max', '50');
   await preview(page, 'Orizzonte orbitale').click();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
   await expect(page.getByRole('button', { name: 'Sfondo in uso' })).toBeDisabled();
@@ -102,13 +103,13 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   await catalogButton(page).click();
   await expect(page.getByRole('heading', { name: 'La mia collezione' })).toBeVisible();
   await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
-  await expect(page.getByText('Mancano 3 giorni')).toBeVisible();
-  await expect(page.getByText('0/3 giorni in serie')).toBeVisible();
+  await expect(page.getByText('Mancano 10 puzzle')).toBeVisible();
+  await expect(page.getByText('0/10 puzzle completati')).toBeVisible();
   const lockedThumbnail = page.locator('.collection-next .ambient-thumb');
   await expect(lockedThumbnail).toHaveAttribute('src', /giardino-giapponese/);
   await expect(lockedThumbnail).toHaveCSS('filter', 'brightness(0.62)');
   await lockedThumbnail.evaluate((image: HTMLImageElement) => image.decode());
-  await expect(page.getByText('Bloccato · Serie di 7 giorni')).toBeVisible();
+  await expect(page.getByText('Bloccato · 25 puzzle completati')).toBeVisible();
   await expect(preview(page, 'Orizzonte orbitale')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Usa sfondo · Orizzonte orbitale' })).toHaveCount(
     0,
@@ -149,7 +150,7 @@ test('profilo nuovo, prima installazione offline e anteprima integrale', async (
   expect(inventory).toEqual([3, backgrounds.flatMap((item) => [item.width, item.thumbnailWidth])]);
 });
 
-test('sblocco offline alla settima giornata, persistente e senza ripetere l’avviso', async ({
+test('sblocco offline al decimo puzzle nella settima giornata, persistente e senza ripetere l’avviso', async ({
   page,
   context,
 }) => {
@@ -181,20 +182,20 @@ test('sblocco offline alla settima giornata, persistente e senza ripetere l’av
   await expect(page.locator('.game-result-slot .flow-stats')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Osserva' }).click();
-  await expect(page.getByRole('heading', { name: 'Orizzonte orbitale' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giardino giapponese' })).toBeVisible();
   await page.getByRole('button', { name: 'Usa questo sfondo' }).click();
   await page.getByRole('button', { name: 'Indietro' }).click();
   await expect(page.getByText(unlockMessage)).toHaveCount(0);
   await expect(grid.locator('button:disabled')).toHaveCount(100);
-  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+  await expect(scene(page)).toHaveAttribute('src', /giardino-giapponese/);
   await page.reload();
   await expect(page.getByText(unlockMessage)).toHaveCount(0);
-  await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+  await expect(scene(page)).toHaveAttribute('src', /giardino-giapponese/);
   await expect(page.getByText('Prossimo sfondo al livello 10')).toHaveCount(0);
 });
 
 for (const done of [10, 11]) {
-  test(`profilo precedente con ${done} completati, disponibilità retroattiva e progressione`, async ({
+  test(`profilo precedente con ${done} completati, conservazione dello sfondo precedente e progressione`, async ({
     page,
   }) => {
     const profile = previousProfile(done);
@@ -243,7 +244,7 @@ for (const done of [10, 11]) {
     await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
     await catalogButton(page).click();
     await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
-    await expect(page.getByText('Mancano 3 giorni')).toBeVisible();
+    await expect(page.getByText('Mancano 10 puzzle')).toBeVisible();
   });
 }
 
@@ -254,24 +255,24 @@ for (const [width, height] of [
   [1280, 900],
 ]) {
   for (const [done, remaining] of [
-    [4, 'Mancano 3 giorni'],
-    [6, 'Manca 1 giorno'],
+    [4, 'Mancano 6 puzzle'],
+    [9, 'Manca 1 puzzle'],
   ] as const) {
-    test(`prossima ricompensa dopo ${done} giorni a ${width}×${height}`, async ({ page }) => {
+    test(`prossima ricompensa dopo ${done} puzzle a ${width}×${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await seed(page, { ...previousProfile(done), ...beforeReward(done) });
       await page.goto('./');
       await expect(page.getByRole('heading', { name: 'Prossima ricompensa' })).toHaveCount(0);
       await catalogButton(page).click();
       const panel = page.locator('.collection-next');
-      await expect(panel.getByText('Orizzonte orbitale')).toBeVisible();
+      await expect(panel.getByText('Giardino giapponese')).toBeVisible();
       await expect(panel.getByText(remaining, { exact: true })).toBeVisible();
-      await expect(panel.getByText(`${done}/7 giorni in serie`)).toBeVisible();
+      await expect(panel.getByText(`${done}/10 puzzle completati`)).toBeVisible();
       const progress = panel.getByRole('progressbar', {
         name: 'Progresso verso la prossima ricompensa',
       });
       await expect(progress).toHaveAttribute('value', String(done));
-      await expect(progress).toHaveAttribute('max', '7');
+      await expect(progress).toHaveAttribute('max', '10');
       await expect(panel).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
@@ -279,7 +280,10 @@ for (const [width, height] of [
 
   test(`collezione completa a ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await seed(page, { ...previousProfile(10), ...beforeReward(365) });
+    await seed(page, {
+      ...previousProfile(10),
+      unlockedBackgrounds: backgrounds.slice(1).map((item) => item.id),
+    });
     await page.goto('./');
     await catalogButton(page).click();
     await expect(page.locator('.collection-complete')).toBeInViewport({ ratio: 1 });
@@ -472,23 +476,59 @@ test('selezione diretta offline e anteprima indipendente conservano la partita',
   await expect(page.locator('html')).toHaveAttribute('data-observed-opening', 'true');
   await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
 });
-test('la decima vittoria da sola non sblocca più lo sfondo', async ({ page }) => {
+test('decimo puzzle offline, sfondo e medaglia, selezione e riapertura', async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const last = catalogV2[9];
   const session = newSession(last);
+  session.elapsedMs = 180000;
+  session.game.errors = 1;
   for (const i of last.solution.slice(0, -1)) session.game.board[i] = 'paw';
-  await seed(page, { ...previousProfile(9), session });
-  await page.clock.install();
+  await seed(page, {
+    ...previousProfile(9),
+    session,
+    achievements: { ...emptyAlbum(), wins: 9, lastWin: 9, dates: { 'first-puzzle': '2026-01-01' } },
+  });
   await page.goto('./');
-  await continueGame(page);
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
-  const cell = page.locator('.board .cell').nth(last.solution.at(-1)!);
-  await cell.tap();
-  await cell.tap();
-  await expect(page.getByText('Ben fatto!')).toBeVisible();
-  await expect(page.getByText(unlockMessage)).toHaveCount(0);
-  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  const shot = async (name: string) => {
+    if (process.env.PAWZZLE_COLLECTION_SHOTS && info.project.name === 'chromium') {
+      await page.evaluate(() => document.fonts.ready);
+      await page
+        .locator('.ambient-thumb')
+        .evaluateAll((nodes) => Promise.all(nodes.map((n) => (n as HTMLImageElement).decode())));
+      await page.screenshot({ path: 'docs/collection/' + name + '.png', animations: 'disabled' });
+    }
+  };
   await catalogButton(page).click();
-  await expect(page.getByText('Sfondi sbloccati: 1/11')).toBeVisible();
+  await expect(page.getByText('9/10 puzzle completati')).toBeVisible();
+  await expect(page.getByText('Manca 1 puzzle')).toBeVisible();
+  await expect(page.getByText('Bloccato · 10 puzzle completati')).toBeVisible();
+  await shot('prima');
+  await page.getByRole('button', { name: 'Torna alla Home' }).click();
+  await continueGame(page);
+  await page.locator('.board .cell').nth(last.solution.at(-1)!).dblclick();
+  await expect(page.getByText('Ben fatto!')).toBeVisible();
+  await expect(page.getByText(unlockMessage)).toHaveCount(1);
+  await expect(page.locator('.medal-dialog')).toHaveCount(0);
+  await expect(page.getByText(unlockMessage)).toHaveCount(0);
+  await expect(page.locator('.medal-dialog h3')).toHaveText('Zampe in cammino');
+  await page.locator('.medal-dialog button').click();
+  await page.reload();
+  await expect(page.locator('.flame')).toHaveText('1');
+  await expect(scene(page)).toHaveAttribute('src', /il-rifugio/);
+  await catalogButton(page).click();
+  await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
+  await expect(page.getByText('10/25 puzzle completati')).toBeVisible();
+  await expect(page.getByText('Mancano 15 puzzle')).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '10');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('max', '25');
+  await expect(preview(page, 'Giardino giapponese')).toBeVisible();
+  await expect(page.getByText(unlockMessage)).toHaveCount(0);
+  await shot('dopo');
 });
 for (const [width, height] of [
   [320, 568],
@@ -498,74 +538,71 @@ for (const [width, height] of [
   [430, 932],
   [1280, 900],
 ]) {
-  test(
-    'catalogo offline e record storico a ' + width + '×' + height,
-    async ({ page, context }, info) => {
-      test.setTimeout(120000);
-      const capture = process.env.PAWZZLE_F6114 && info.project.name === 'chromium';
-      await page.setViewportSize({ width, height });
-      const prior = beforeReward(2);
-      prior.streak!.record = 365;
-      await seed(page, {
-        ...previousProfile(2, 'orizzonte-orbitale'),
-        ...prior,
-        unlockedBackgrounds: ['orizzonte-orbitale'],
-      });
-      await page.goto('./');
-      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-      await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
-      await expect(page.locator('.streak-bonus')).toHaveCount(0);
-      await context.setOffline(true);
-      await page.reload();
-      await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
-      for (const item of backgrounds) {
-        await catalogButton(page).click();
-        await expect(page.locator('.ambient-card')).toHaveCount(11);
-        await expect(page.getByText('Collezione completa!')).toBeVisible();
-        await expect(page.getByText('In uso', { exact: true })).toHaveCount(1);
-        expect(
-          await page
-            .locator('.ambient-card h2')
-            .evaluateAll((nodes) => nodes.every((n) => n.scrollWidth <= n.clientWidth)),
-        ).toBe(true);
-        if (capture && width === 390 && item === backgrounds[0]) {
-          await page
-            .locator('.ambient-thumb')
-            .evaluateAll((images) =>
-              Promise.all(images.map((i) => (i as HTMLImageElement).decode())),
-            );
-          await page.screenshot({ path: 'docs/f6114/collezione.jpg', quality: 92, fullPage: true });
-        }
-        const select = page.getByRole('button', { name: 'Usa sfondo · ' + item.title });
-        await select.click();
-        await expect(select).toHaveAttribute('aria-pressed', 'true');
-        await page.getByRole('button', { name: 'Torna alla Home' }).click();
-        await page.reload();
-        await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
-        await scene(page).evaluate((i: HTMLImageElement) => i.decode());
-        await expect(scene(page)).toHaveCSS('object-fit', 'cover');
-        expect(await scene(page).boundingBox()).toEqual({ x: 0, y: 0, width, height });
-        await expect(page.locator('.home-continue')).toBeInViewport();
-        if (capture)
-          await page.screenshot({
-            path: 'dist-regression/' + width + '-' + height + '-home-' + item.id + '.jpg',
-            quality: 92,
-          });
-        await continueGame(page);
-        await expect(page.locator('.board')).toBeInViewport({ ratio: 0.99 });
-        await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
-        if (capture)
-          await page.screenshot({
-            path: 'dist-regression/' + width + '-' + height + '-game-' + item.id + '.jpg',
-            quality: 92,
-          });
-        await page.getByRole('button', { name: /^Aiuto / }).click();
-        await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
-        await page.getByRole('button', { name: /Utilizza aiuto|Riapri suggerimento/ }).click();
-        await expect(page.locator('.board [data-spotlight]').first()).toBeVisible();
-        await page.getByRole('button', { name: /^Ho capito/ }).click();
-        await page.getByRole('button', { name: 'Home', exact: true }).click();
+  test('catalogo acquisito offline a ' + width + '×' + height, async ({ page, context }, info) => {
+    test.setTimeout(120000);
+    const capture = process.env.PAWZZLE_F6114 && info.project.name === 'chromium';
+    await page.setViewportSize({ width, height });
+    const prior = beforeReward(2);
+    prior.streak!.record = 365;
+    await seed(page, {
+      ...previousProfile(2, 'orizzonte-orbitale'),
+      ...prior,
+      unlockedBackgrounds: backgrounds.slice(1).map((item) => item.id),
+    });
+    await page.goto('./');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+    await expect(page.locator('.streak-bonus')).toHaveCount(0);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(scene(page)).toHaveAttribute('src', /orizzonte-orbitale/);
+    for (const item of backgrounds) {
+      await catalogButton(page).click();
+      await expect(page.locator('.ambient-card')).toHaveCount(11);
+      await expect(page.getByText('Collezione completa!')).toBeVisible();
+      await expect(page.getByText('In uso', { exact: true })).toHaveCount(1);
+      expect(
+        await page
+          .locator('.ambient-card h2')
+          .evaluateAll((nodes) => nodes.every((n) => n.scrollWidth <= n.clientWidth)),
+      ).toBe(true);
+      if (capture && width === 390 && item === backgrounds[0]) {
+        await page
+          .locator('.ambient-thumb')
+          .evaluateAll((images) =>
+            Promise.all(images.map((i) => (i as HTMLImageElement).decode())),
+          );
+        await page.screenshot({ path: 'docs/f6114/collezione.jpg', quality: 92, fullPage: true });
       }
-    },
-  );
+      const select = page.getByRole('button', { name: 'Usa sfondo · ' + item.title });
+      await select.click();
+      await expect(select).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: 'Torna alla Home' }).click();
+      await page.reload();
+      await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
+      await scene(page).evaluate((i: HTMLImageElement) => i.decode());
+      await expect(scene(page)).toHaveCSS('object-fit', 'cover');
+      expect(await scene(page).boundingBox()).toEqual({ x: 0, y: 0, width, height });
+      await expect(page.locator('.home-continue')).toBeInViewport();
+      if (capture)
+        await page.screenshot({
+          path: 'dist-regression/' + width + '-' + height + '-home-' + item.id + '.jpg',
+          quality: 92,
+        });
+      await continueGame(page);
+      await expect(page.locator('.board')).toBeInViewport({ ratio: 0.99 });
+      await expect(scene(page)).toHaveAttribute('src', new RegExp(item.scene + '$'));
+      if (capture)
+        await page.screenshot({
+          path: 'dist-regression/' + width + '-' + height + '-game-' + item.id + '.jpg',
+          quality: 92,
+        });
+      await page.getByRole('button', { name: /^Aiuto / }).click();
+      await page.getByRole('button', { name: /^Suggerimento logico/ }).click();
+      await page.getByRole('button', { name: /Utilizza aiuto|Riapri suggerimento/ }).click();
+      await expect(page.locator('.board [data-spotlight]').first()).toBeVisible();
+      await page.getByRole('button', { name: /^Ho capito/ }).click();
+      await page.getByRole('button', { name: 'Home', exact: true }).click();
+    }
+  });
 }

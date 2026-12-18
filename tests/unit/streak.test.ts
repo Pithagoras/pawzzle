@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { decide, hour, win, status, requestId } from '../../src/domain/streak';
-import { registerWin, unlockAfterChoice, ownedBackgrounds } from '../../src/application/streak';
+import { registerWin, ownedBackgrounds } from '../../src/application/streak';
 import { freshProfile } from '../../src/application/progression';
 import { localStamp } from '../../src/infrastructure/streak-clock';
 import { readProfile, writeProfile } from '../../src/infrastructure/profile-storage';
@@ -181,7 +181,7 @@ function play(before: ReturnType<typeof freshProfile>, hours: number) {
   registerWin(before, next, t(hours));
   return next;
 }
-it('sette giornate consecutive, premi simultanei e replay senza doppio premio', () => {
+it('sette giornate consecutive, premi indipendenti e replay senza doppio premio', () => {
   let p = freshProfile();
   for (let i = 0; i < 7; i++) {
     const before = p;
@@ -191,13 +191,13 @@ it('sette giornate consecutive, premi simultanei e replay senza doppio premio', 
     p = play(p, i * 23 + 1);
   }
   expect(p.participation?.days).toHaveLength(7);
-  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
+  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese']);
   expect(p.backgroundId).toBeUndefined();
   const original = p.streak?.milestones;
   for (let i = 0; i < 7; i++) p = play(p, 240 + i * 23);
   expect(p.availableHints).toBe(14);
   expect(p.streak?.milestones).toEqual(original);
-  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
+  expect(p.unlockedBackgrounds).toEqual(['giardino-giapponese']);
 });
 it('giornate sparse, ripetizioni, reload e perdita della serie', () => {
   let p = freshProfile();
@@ -206,7 +206,9 @@ it('giornate sparse, ripetizioni, reload e perdita della serie', () => {
     expect(p.streak?.record).toBe(1);
     expect(p.participation?.days).toHaveLength(i);
     expect(p.availableHints).toBe(10 + 2 * Math.floor(i / 7));
-    expect(p.unlockedBackgrounds).toEqual([]);
+    expect(p.unlockedBackgrounds).toEqual(
+      i < 5 ? [] : i < 13 ? ['giardino-giapponese'] : ['giardino-giapponese', 'orizzonte-orbitale'],
+    );
     let raw = '';
     writeProfile(
       { ...p, completedLevelIds: [] },
@@ -227,21 +229,21 @@ it('la vittoria vale subito anche se la serie attende, Freeze e pubblicità non 
   const s = { ...p.streak!, freezes: 1 };
   const key = requestId(s.run);
   for (const choice of ['freeze', 'rewarded'] as const) {
-    const saved = unlockAfterChoice({ ...p, streak: decide(s, key, choice, t(140), 'completed') });
+    const saved = { ...p, streak: decide(s, key, choice, t(140), 'completed') };
     expect(saved.participation?.days).toHaveLength(6);
     expect(saved.availableHints).toBe(10);
     const waiting = play({ ...p, streak: s }, 140);
     expect(waiting.availableHints).toBe(12);
-    const done = unlockAfterChoice({
+    const done = {
       ...waiting,
       streak: decide(waiting.streak!, key, choice, t(141), 'completed'),
-    });
+    };
     expect(done.availableHints).toBe(12);
     expect(done.participation?.days).toHaveLength(7);
-    expect(done.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
+    expect(done.unlockedBackgrounds).toEqual([]);
   }
 });
-it('conserva i diritti precedenti alla prima vittoria ma non premia il nuovo livello 10', () => {
+it('conserva i diritti precedenti alla prima vittoria e premia la decima vittoria', () => {
   const old = {
     ...freshProfile(),
     completedLevelIds: Array.from({ length: 10 }, (_, i) => String(i)),
@@ -261,5 +263,5 @@ it('conserva i diritti precedenti alla prima vittoria ma non premia il nuovo liv
   };
   const ten = play(nine, 0);
   expect(ten.completedLevelIds).toHaveLength(10);
-  expect(ownedBackgrounds(ten)).toEqual([]);
+  expect(ownedBackgrounds(ten)).toEqual(['giardino-giapponese']);
 });

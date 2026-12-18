@@ -1,18 +1,6 @@
 export const hour = 3600000;
 const day = 24 * hour;
-// Only configured assets are prizes. Empty slots are milestones, never placeholders.
-export const streakMilestones: readonly { target: number; backgroundId?: string }[] = [
-  { target: 3, backgroundId: 'giardino-giapponese' },
-  { target: 7, backgroundId: 'orizzonte-orbitale' },
-  { target: 30, backgroundId: 'biblioteca-incantata' },
-  { target: 45, backgroundId: 'borgo-sul-mare' },
-  { target: 60, backgroundId: 'baita-sotto-la-neve' },
-  { target: 90, backgroundId: 'foresta-delle-lanterne' },
-  { target: 120, backgroundId: 'palazzo-tra-le-nuvole' },
-  { target: 180, backgroundId: 'citta-sommersa' },
-  { target: 270, backgroundId: 'santuario-dell-aurora' },
-  { target: 365, backgroundId: 'giardino-delle-stelle' },
-];
+const streakMilestones = [3, 7, 30, 45, 60, 90, 120, 180, 270, 365];
 export interface Stamp {
   at: number;
   date: string;
@@ -71,7 +59,7 @@ export function requestId(run: Run) {
 function earn(s: Streak, from: number) {
   const { run } = s;
   s.record = Math.max(s.record, run.count);
-  for (const { target } of streakMilestones) {
+  for (const target of streakMilestones) {
     if (target <= from || target > run.count || s.milestones.some((m) => m.target === target))
       continue;
     s.milestones.push({ ...run.last, series: run.id, id: run.id + '/' + target, target });

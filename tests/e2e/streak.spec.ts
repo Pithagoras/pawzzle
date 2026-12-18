@@ -304,7 +304,7 @@ test('secondo e terzo giorno senza aiuti di serie offline', async ({ page, conte
     }
     await page.getByRole('button', { name: 'Conferma' }).click();
     await expect(page.getByText('Ben fatto!')).toBeVisible();
-    await expect(page.locator('.streak-bonus')).toHaveCount(i === 2 ? 1 : 0);
+    await expect(page.locator('.streak-bonus')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('.flame')).toHaveText(String(i + 1));
     const state = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
@@ -324,12 +324,12 @@ for (const [width, height] of [
   test('partecipazione e sfondo a ' + width + 'x' + height, async ({ page, context }, info) => {
     await page.setViewportSize({ width, height });
     await page.clock.setFixedTime(start);
-    const puzzle = catalog[6];
+    const puzzle = catalog[9];
     const session = newSession(puzzle);
     for (const i of puzzle.solution.slice(0, -1)) session.game.board[i] = 'paw';
     const profile = {
       schemaVersion: 2,
-      completedLevelIds: catalog.slice(0, 6).map((p) => p.id),
+      completedLevelIds: catalog.slice(0, 9).map((p) => p.id),
       session,
       availableHints: 10,
       ...beforeReward(6, start),
@@ -347,7 +347,8 @@ for (const [width, height] of [
     await expect(track.locator('i')).toHaveCount(7);
     await expect(track.locator('[data-filled=true]')).toHaveCount(6);
     await expect(page.getByText('6/7 giornate · +2 aiuti')).toBeVisible();
-    await expect(page.locator('.streak-goal')).toContainText('Orizzonte orbitale');
+    await expect(page.locator('dialog.series img')).toHaveCount(0);
+    await expect(page.locator('dialog.series')).not.toContainText('sfondo');
     expect(
       await page.locator('dialog.series').evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);
@@ -378,10 +379,10 @@ for (const [width, height] of [
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
     expect(saved.availableHints).toBe(12);
     expect(saved.participation.days).toHaveLength(7);
-    expect(saved.unlockedBackgrounds).toEqual(['giardino-giapponese', 'orizzonte-orbitale']);
+    expect(saved.unlockedBackgrounds).toEqual(['giardino-giapponese']);
     await expect(page.locator('.ambient-scene')).toHaveAttribute('src', /il-rifugio/);
     await page.getByText('La mia collezione').click();
-    await expect(page.getByText('Sfondi sbloccati: 3/11')).toBeVisible();
+    await expect(page.getByText('Sfondi sbloccati: 2/11')).toBeVisible();
     await shot('collezione');
   });
 }
@@ -389,13 +390,14 @@ for (const prize of ['partecipazione', 'sfondo']) {
   test('solo premio ' + prize + ' e nessun doppio dopo riapertura', async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.setFixedTime(start);
-    const puzzle = catalog[6];
+    const done = prize === 'sfondo' ? 9 : 6;
+    const puzzle = catalog[done];
     const session = newSession(puzzle);
     for (const i of puzzle.solution.slice(0, -1)) session.game.board[i] = 'paw';
     const six = beforeReward(6, start);
     const profile = {
       schemaVersion: 2,
-      completedLevelIds: catalog.slice(0, 6).map((p) => p.id),
+      completedLevelIds: catalog.slice(0, done).map((p) => p.id),
       session,
       availableHints: 10,
       streak:
@@ -426,8 +428,6 @@ for (const prize of ['partecipazione', 'sfondo']) {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pawzzle.savegame')!));
     expect(saved.availableHints).toBe(prize === 'partecipazione' ? 12 : 10);
     expect(saved.participation.days).toHaveLength(prize === 'partecipazione' ? 7 : 1);
-    expect(saved.unlockedBackgrounds).toEqual(
-      prize === 'sfondo' ? ['giardino-giapponese', 'orizzonte-orbitale'] : [],
-    );
+    expect(saved.unlockedBackgrounds).toEqual(prize === 'sfondo' ? ['giardino-giapponese'] : []);
   });
 }

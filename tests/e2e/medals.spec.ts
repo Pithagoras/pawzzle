@@ -116,7 +116,7 @@ test('recupero a fine partita, poi premio sfondo e infine medaglia', async ({ pa
   const start = Date.UTC(2026, 1, 10, 12);
   await page.clock.setFixedTime(start);
   const { streak } = beforeReward(2, start);
-  const puzzle = catalog[2];
+  const puzzle = catalog[9];
   const session = newSession(puzzle);
   session.elapsedMs = 150000;
   session.game.errors = 1;
@@ -125,7 +125,7 @@ test('recupero a fine partita, poi premio sfondo e infine medaglia', async ({ pa
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.evaluate((data) => localStorage.setItem('pawzzle.savegame', JSON.stringify(data)), {
     schemaVersion: 2,
-    completedLevelIds: catalog.slice(0, 2).map((p) => p.id),
+    completedLevelIds: catalog.slice(0, 9).map((p) => p.id),
     session,
     availableHints: 10,
     streak: { ...streak, freezes: 1 },
@@ -146,10 +146,20 @@ test('recupero a fine partita, poi premio sfondo e infine medaglia', async ({ pa
   const medal = page.locator('.medal-dialog');
   await expect(page.getByText(/Vittoria salvata/)).toBeVisible();
   await expect(medal).toHaveCount(0);
+  await expect(page.locator('.streak-bonus')).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('pawzzle.savegame')!).unlockedBackgrounds,
+    ),
+  ).toEqual(['giardino-giapponese']);
   await page.getByText(/Usa uno/).click();
   await expect(page.locator('.streak-bonus')).toContainText('nuovo sfondo');
   await expect(medal).toHaveCount(0);
   await expect(page.locator('.streak-bonus')).toHaveCount(0);
+  await expect(medal.locator('h3')).toHaveText('Istinto felino');
+  await expect(medal.locator('small')).toHaveText('1 / 2');
+  await medal.getByText('Continua').click();
+  await expect(medal.locator('small')).toHaveText('2 / 2');
   await expect(medal.locator('h3')).toHaveText("Prende forma un'abitudine");
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await page.reload();
